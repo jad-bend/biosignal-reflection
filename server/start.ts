@@ -21,4 +21,4 @@ http
     res.setHeader('Content-Type', TYPES[path.extname(file)] ?? 'application/octet-stream');
     fs.createReadStream(file).pipe(res);
   })
-  .listen(PORT, () => console.log(`Wise(r) Mind on http://localhost:${PORT}  (LLM: ${llmMode()})`));
+  .listen(PORT, () => console.log(`Biosignal Reflection on http://localhost:${PORT}  (LLM: ${llmMode()})`));

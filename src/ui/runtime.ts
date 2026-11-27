@@ -83,7 +83,7 @@ export function exportSessions(pid?: string) {
   const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `wiser-mind-sessions${pid ? `-${pid}` : ''}-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `biosignal-reflection-sessions${pid ? `-${pid}` : ''}-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
 }

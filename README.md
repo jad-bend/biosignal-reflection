@@ -1,4 +1,4 @@
-# Wise(r) Mind: reflection layer for Memory Palace
+# Biosignal Reflection: a reflection layer for Memory Palace
 
 Text-only reflection on top of Memory Palace. One episode per session (flow v3):
 
@@ -15,6 +15,8 @@ The app runs today as a standalone page on **synthetic, DAPPER-shaped demo data*
 ## Run it
 
 ```bash
+git clone https://github.com/jad-bend/biosignal-reflection.git
+cd biosignal-reflection
 npm install
 npm run dev            # http://localhost:5173/?pid=P2026&condition=routed
 ```
