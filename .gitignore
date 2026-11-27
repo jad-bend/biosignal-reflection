@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+# research data: participant sessions are never committed
+data/sessions/*
+!data/sessions/.gitkeep
+data/exports/
+.DS_Store

@@ -1,0 +1,147 @@
+/**
+ * Episode drawer with Memory Palace's tabs (Overview · Body signals · Details)
+ * plus the new Reflect tab. On integration, add the Reflect tab and the
+ * "Your reflections" block to Memory Palace's own drawer.
+ */
+import type { ReactNode } from 'react';
+import { computeDiscrepancy } from '../core/discrepancy';
+import type { SessionRecord } from '../core/session';
+import type { DaySignals, Episode } from '../core/types';
+import { durationMinutes } from '../core/types';
+import { AffectCard, Chip, DiscrepancyChips, EvidenceCard, GeneratedTag, Icon, kindIcon } from './parts';
+
+export type DrawerTab = 'overview' | 'signals' | 'details' | 'reflect';
+
+export function EpisodeHeader({ ep, index, total }: { ep: Episode; index?: number; total?: number }) {
+  const dur = durationMinutes(ep);
+  return (
+    <div className="ep-header">
+      <div className="ep-badges">
+        <Chip tone="blue">
+          {kindIcon(ep, 12)} {ep.kind === 'recalled' ? 'Recalled' : ep.kind[0].toUpperCase() + ep.kind.slice(1)}
+        </Chip>
+        <Chip tone="grey">{ep.source === 'recalled+checkin' ? 'Recalled + check-in' : ep.source === 'recalled-only' ? 'Recalled only' : 'Detected'}</Chip>
+        {index !== undefined && <span className="muted small">{index + 1} of {total}</span>}
+      </div>
+      <h2>{ep.title}</h2>
+      <div className="ep-meta muted">
+        <span>{Icon.clock(13)} {ep.start}–{ep.end} · {dur >= 60 ? `${Math.round((dur / 60) * 10) / 10}h` : `${dur}m`}</span>
+        <span>{Icon.pin(13)} {ep.place}</span>
+        {ep.people.length > 0 && <span>{Icon.people(13)} {ep.people.join(', ')}</span>}
+      </div>
+    </div>
+  );
+}
+
+export function PastReflections({ sessions }: { sessions: SessionRecord[] }) {
+  const done = sessions.filter((s) => s.completed).sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+  if (!done.length) return null;
+  return (
+    <div className="past-reflections">
+      <div className="section-label">YOUR REFLECTIONS</div>
+      {done.map((s) => (
+        <div key={s.session_id} className="past">
+          <div className="muted small">{new Date(s.updated_at).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</div>
+          {s.takeaway ? <blockquote>{s.takeaway}</blockquote> : <div className="muted small">No takeaway written.</div>}
+          {s.re_recall && (
+            <div className="small">
+              <span className="muted">How it felt, after reflecting:</span> {s.re_recall.feeling || '—'}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function EpisodeDrawer(props: {
+  ep: Episode;
+  index: number;
+  total: number;
+  signals?: DaySignals;
+  tab: DrawerTab;
+  setTab: (t: DrawerTab) => void;
+  pastSessions: SessionRecord[];
+  reflect: ReactNode;
+  onClose: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+}) {
+  const { ep } = props;
+  const d = computeDiscrepancy(ep.checkin, ep.nightRecall);
+  return (
+    <aside className="drawer" aria-label="Episode">
+      <div className="drawer-top">
+        <EpisodeHeader ep={ep} index={props.index} total={props.total} />
+        <div className="drawer-nav">
+          {props.onPrev && <button className="btn ghost icon" onClick={props.onPrev} aria-label="Previous">‹</button>}
+          {props.onNext && <button className="btn ghost icon" onClick={props.onNext} aria-label="Next">›</button>}
+          <button className="btn ghost icon" onClick={props.onClose} aria-label="Close">{Icon.close(16)}</button>
+        </div>
+      </div>
+      <nav className="tabs">
+        {(['overview', 'signals', 'details', 'reflect'] as const).map((t) => (
+          <button key={t} className={props.tab === t ? 'on' : ''} onClick={() => props.setTab(t)}>
+            {t === 'overview' ? 'Overview' : t === 'signals' ? 'Body signals' : t === 'details' ? 'Details' : 'Reflect'}
+          </button>
+        ))}
+      </nav>
+
+      <div className="drawer-body">
+        {props.tab === 'overview' && (
+          <>
+            <p>
+              {ep.description} {ep.descriptionGenerated && <GeneratedTag />}
+            </p>
+            {(
+              <>
+                <div className="section-label">HOW IT FELT</div>
+                <div className="two-col">
+                  <AffectCard title="In the moment" sub="check-in during this time" report={ep.checkin} empty="No check-in during this moment." />
+                  <AffectCard title="Remembered that night" sub="end-of-day recall" report={ep.nightRecall} empty="Not recalled that night." />
+                </div>
+                {d && (
+                  <>
+                    <div className="chips-row">
+                      <DiscrepancyChips ep={ep} />
+                    </div>
+                    <div className="muted small">Remembered minus in the moment: {d.summary}.</div>
+                  </>
+                )}
+              </>
+            )}
+            <PastReflections sessions={props.pastSessions} />
+          </>
+        )}
+
+        {props.tab === 'signals' &&
+          (props.signals ? (
+            <div className="stack">
+              <EvidenceCard type="heart_rate" ep={ep} signals={props.signals} />
+              <EvidenceCard type="skin_conductance" ep={ep} signals={props.signals} />
+              <EvidenceCard type="movement" ep={ep} signals={props.signals} />
+            </div>
+          ) : (
+            <div className="muted">No body signals for this day.</div>
+          ))}
+
+        {props.tab === 'details' && (
+          <dl className="details">
+            <dt>Activity</dt>
+            <dd>{ep.activity}</dd>
+            <dt>Place</dt>
+            <dd>{ep.place}</dd>
+            <dt>People</dt>
+            <dd>{ep.people.join(', ') || '—'}</dd>
+            <dt>Date</dt>
+            <dd>{ep.date}</dd>
+            <dt>Episode id</dt>
+            <dd><code>{ep.id}</code></dd>
+          </dl>
+        )}
+
+        {props.tab === 'reflect' && props.reflect}
+      </div>
+    </aside>
+  );
+}
