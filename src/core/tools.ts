@@ -7,6 +7,7 @@ import type { ApiTool } from './llm/types';
 import type { CardType, SessionRecord } from './session';
 import { summarizeSignals } from './signals';
 import type { MemoryStore } from './types';
+import { fromMinutes, toMinutes } from './types';
 
 const idParam = { type: 'string', description: 'The episode id from the session start message.' };
 
@@ -37,7 +38,7 @@ export const TOOL_DEFS: ApiTool[] = [
   },
   {
     name: 'get_solo_recall',
-    description: 'What the person wrote on their own just before this conversation: what happened, how it felt, and their ratings on the same four scales.',
+    description: "The person's sketch of how intense the moment felt (drawn before seeing any data) next to their body's record, both 0 calm to 1 very intense at 12 times across the moment; where the two differ most, in plain words; their optional note; their feeling rating (1 unpleasant to 5 pleasant); and which they said feels more right, their memory or the record.",
     strict: true,
     input_schema: {
       type: 'object',
@@ -104,14 +105,27 @@ export function executeTool(
 
   if (name === 'get_solo_recall') {
     if (input.session_id !== session.session_id) return err(`Unknown session id. Use ${session.session_id}.`);
-    if (!session.solo_recall) return err('The person has not submitted their recall yet.');
-    const s = session.solo_recall;
+    if (!session.sketch_before) return err('The person has not drawn their sketch yet.');
+    const ep = store.getEpisode(epId);
+    const at = (t: number) => (ep ? fromMinutes(toMinutes(ep.start) + Math.round(t / 60)) : `${Math.round(t / 60)} min`);
+    const every = (c: Array<[number, number]>) => c.filter((_, i) => i % 5 === 0 || i === c.length - 1).map(([t, v]) => ({ time: at(t), level: v }));
+    const d = session.divergence_before;
     return {
       output: {
-        what_happened: s.what,
-        how_it_felt: s.feeling,
-        ratings: { ...s.scales, scale_note: 'feeling 1 unpleasant–5 pleasant; energy 1 calm–5 excited; positive and negative 1–5' },
-        source: "the person's own recall, written before seeing any evidence",
+        sketch: every(session.sketch_before),
+        body_record: session.body_curve ? every(session.body_curve) : null,
+        body_usual_level: session.body_curve_meta?.usual ?? null,
+        where_they_differ_most: session.divergence_plain,
+        comparison: d && {
+          average_difference: d.mean_signed_gap,
+          difference_note: 'sketch minus body; negative = drawn calmer than the body, positive = drawn more intense',
+          largest_difference: { from: at(d.largest_divergence.start_sec), to: at(d.largest_divergence.end_sec), drawn: d.largest_divergence.sign === 'above' ? 'more intense than the body' : 'calmer than the body' },
+          end_difference: d.end_gap,
+        },
+        note: session.sketch_note || null,
+        feeling_rating: session.valence_before,
+        feels_more_right: session.trust_choice,
+        source: "the person's own sketch and note, made before seeing any body data",
       },
       is_error: false,
     };

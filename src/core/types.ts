@@ -47,10 +47,23 @@ export interface Episode {
   /** Short description; Memory Palace generates it (labelled GENERATED). */
   description: string;
   descriptionGenerated: boolean;
+  /**
+   * The person's own description and sketch, saved from a reflection (flow v3).
+   * The generated `description` above is kept unchanged alongside it.
+   */
+  userMemory?: UserMemory;
   /** In-the-moment check-in, if any. */
   checkin?: AffectReport;
   /** End-of-day recall ("Remembered that night"), if any. */
   nightRecall?: AffectReport;
+}
+
+export interface UserMemory {
+  description: string;
+  /** revised sketch, [t_sec from episode start, intensity 0..1] */
+  sketch: Array<[number, number]>;
+  session_id: string;
+  saved_at: string;
 }
 
 /** Per-day body signals on a fixed grid. */
@@ -86,13 +99,16 @@ export interface ParticipantMeta {
 }
 
 /**
- * Read-only view of Memory Palace. The agents only ever see data through this.
+ * View of Memory Palace. The agents only ever read through this; the one write
+ * is the person saving their own description and sketch at the end of a reflection.
  */
 export interface MemoryStore {
   listParticipants(): ParticipantMeta[];
   listEpisodes(participantId: string, date: string): Episode[];
   getEpisode(id: string): Episode | undefined;
   getDaySignals(participantId: string, date: string): DaySignals | undefined;
+  /** "Save to Memory Palace": the person's own words and sketch for one episode. */
+  saveUserMemory(episodeId: string, memory: UserMemory): void;
 }
 
 export function toMinutes(hhmm: string): number {

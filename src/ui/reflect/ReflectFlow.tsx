@@ -1,27 +1,31 @@
 /**
- * The reflection session, shown full screen in one quiet reading column:
- *   Pick → Remember (write, then rate) → Talk → Again (write, then rate) → Compare
- * Nothing about the episode (check-in, night recall, body signals) is on
- * screen until the solo recall is submitted.
+ * The reflection session (flow v3), full screen:
+ *   Pick → Sketch (draw how intense it felt) → Reveal (body's record over it)
+ *        → Talk (one neutral guide) → Revise (redraw, re-describe) → save
+ * Nothing about the body is on screen, or in the record, until the sketch is submitted.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Orchestrator } from '../../core/orchestrator';
+import type { TrustChoice } from '../../core/policy';
 import { CRISIS_RESOURCES } from '../../core/safety';
 import type { ScoredEpisode } from '../../core/selector';
-import type { RecallEntry, Scales, Step } from '../../core/session';
+import type { Step } from '../../core/session';
+import { binsOf, coverage, fillSketch, N_POINTS } from '../../core/sketch';
 import type { DaySignals, Episode } from '../../core/types';
 import { toMinutes } from '../../core/types';
-import { Icon, SCALE_LABELS } from '../parts';
+import { Dots, Icon } from '../parts';
 import { Chat } from './Chat';
-import { RecallForm } from './RecallForm';
+import { CurveChart, Legend, revealSeries, shadeKinds, SketchPad, type Series } from './Curves';
 
 const STEPS: Array<{ key: Step[]; label: string }> = [
   { key: ['pick'], label: 'Pick' },
-  { key: ['recall'], label: 'Recall' },
+  { key: ['sketch'], label: 'Sketch' },
+  { key: ['reveal'], label: 'Reveal' },
   { key: ['chat'], label: 'Talk' },
-  { key: ['rerecall'], label: 'Recall again' },
-  { key: ['compare', 'done'], label: 'Compare' },
+  { key: ['revise', 'final', 'done'], label: 'Revise' },
 ];
+
+const COVER_MIN = 0.6;
 
 function Progress({ step }: { step: Step }) {
   const cur = STEPS.findIndex((s) => s.key.includes(step));
@@ -45,7 +49,7 @@ function PickStep({ suggestions, episodes, onPick }: { suggestions: ScoredEpisod
   return (
     <section className="step">
       <h1 className="step-title">Which moment would you like to revisit?</h1>
-      <p className="lede">A few moments from today stood out in your data. Choose one.</p>
+      <p className="lede">A few moments from today stood out. Choose one.</p>
       <div className="choices">
         {suggestions.map((s) => {
           const ep = episodes.find((e) => e.id === s.id)!;
@@ -78,98 +82,217 @@ function PickStep({ suggestions, episodes, onPick }: { suggestions: ScoredEpisod
   );
 }
 
-/** One scale, three markers on a single 1–5 line: at the time, before, after. */
-function ScaleTrack({ name, lo, hi, then, before, after }: { name: string; lo: string; hi: string; then: number | null; before: number; after: number | null }) {
-  const pts = [
-    { k: 'then', v: then },
-    { k: 'before', v: before },
-    { k: 'after', v: after },
-  ].filter((p): p is { k: string; v: number } => p.v !== null);
-  // Markers at the same value sit side by side instead of on top of each other.
-  const groups = new Map<number, number>();
+// ---------------- Sketch ----------------
+
+function SketchStep({ ep, onSubmit }: { ep: Episode; onSubmit: (e: Parameters<Orchestrator['submitSketch']>[0]) => void }) {
+  const [bins, setBins] = useState<Array<number | null>>(() => new Array(N_POINTS).fill(null));
+  const [note, setNote] = useState('');
+  const [valence, setValence] = useState<number | null>(null);
+  const strokes = useRef(0);
+  const clears = useRef(0);
+  const t0 = useRef(Date.now());
+  const cov = coverage(bins);
+  const ready = cov >= COVER_MIN && valence !== null;
   return (
-    <div className="track-row">
-      <div className="track-name">{name}</div>
-      <div className="track">
-        <div className="track-line" />
-        {[1, 2, 3, 4, 5].map((t) => <span key={t} className="track-tick" style={{ left: `${(t - 1) * 25}%` }} />)}
-        {pts.map((p) => {
-          const key = Math.round(p.v * 2) / 2;
-          const n = groups.get(key) ?? 0;
-          groups.set(key, n + 1);
-          return (
-            <span
-              key={p.k}
-              className={`marker m-${p.k}`}
-              style={{ left: `calc(${((p.v - 1) / 4) * 100}% + ${n * 14}px)` }}
-              title={`${p.k === 'then' ? 'At the time' : p.k === 'before' ? 'Before talking' : 'After talking'}: ${Number.isInteger(p.v) ? p.v : p.v.toFixed(1)}`}
-            />
-          );
-        })}
+    <form
+      className="step"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!ready) return;
+        onSubmit({
+          sketch: fillSketch(ep, bins),
+          note,
+          valence: valence!,
+          redraws: clears.current + Math.max(0, strokes.current - 1),
+          time_ms: Date.now() - t0.current,
+        });
+      }}
+    >
+      <h1 className="step-title">Draw how intense this moment felt, from start to end.</h1>
+      <p className="lede">Drag across with your mouse or finger. Higher is more intense. Draw over any part to change it.</p>
+      <SketchPad ep={ep} bins={bins} onBins={setBins} onStroke={() => (strokes.current += 1)} />
+      <div className="pad-row">
+        <span className="muted small">
+          {cov === 0 ? '' : cov < COVER_MIN ? 'Keep going, across most of the moment.' : ''}
+        </span>
+        <button
+          type="button"
+          className="link quiet"
+          disabled={cov === 0}
+          onClick={() => {
+            clears.current += 1;
+            setBins(new Array(N_POINTS).fill(null));
+          }}
+        >
+          Clear
+        </button>
       </div>
-      <div className="track-ends"><span>{lo}</span><span>{hi}</span></div>
+      <label className="field">
+        <span>Anything you want to note? (optional)</span>
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="A word or a sentence" />
+      </label>
+      <div className="rate-row single">
+        <span className="rate-name">Overall, how did it feel?</span>
+        <span className="rate-scale">
+          <span className="rate-end">unpleasant</span>
+          <Dots name="Feeling" value={valence} onChange={setValence} />
+          <span className="rate-end">pleasant</span>
+        </span>
+      </div>
+      <p className="note">{Icon.lock(12)} Your body's record stays hidden until you've drawn this.</p>
+      <div className="step-actions">
+        <button className="btn primary" type="submit" disabled={!ready}>Show me</button>
+      </div>
+    </form>
+  );
+}
+
+// ---------------- Reveal ----------------
+
+const TRUST: Array<{ k: TrustChoice; label: string }> = [
+  { k: 'memory', label: 'My memory' },
+  { k: 'record', label: 'The record' },
+  { k: 'between', label: 'Somewhere in between' },
+  { k: 'unsure', label: 'Not sure' },
+];
+
+function TrustQuestion({ value, onChange }: { value: TrustChoice | null; onChange: (t: TrustChoice) => void }) {
+  return (
+    <fieldset className="trust">
+      <legend>Which feels more right to you here, your memory or this record?</legend>
+      <div className="segmented" role="radiogroup">
+        {TRUST.map((t) => (
+          <button key={t.k} type="button" role="radio" aria-checked={value === t.k} className={value === t.k ? 'on' : ''} onClick={() => onChange(t.k)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function CheckinChip({ ep }: { ep: Episode }) {
+  if (!ep.checkin) return null;
+  return (
+    <div className="checkin-chip">
+      <span className="muted">Your check-in at the time</span> <strong>{ep.checkin.label}</strong>
+      <span className="source-note">from the check-in you made during this moment</span>
     </div>
   );
 }
 
-function CompareStep({ ep, solo, after, noneRoute, onSave }: {
-  ep: Episode; solo: RecallEntry; after: RecallEntry | null; noneRoute: boolean; onSave: (t: string) => void;
-}) {
-  const [takeaway, setTakeaway] = useState('');
-  const [showText, setShowText] = useState(false);
-  const keys = Object.keys(SCALE_LABELS) as (keyof Scales)[];
+function RevealStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; onChange: () => void }) {
+  const s = orch.session;
+  const [trust, setTrust] = useState<TrustChoice | null>(null);
+  const [busy, setBusy] = useState(false);
+  const t0 = useRef(Date.now());
+  const series = revealSeries(orch, true);
   return (
-    <section className="step">
-      <h1 className="step-title">Before and after</h1>
-      {noneRoute && <p className="lede">Your memory was already close to how it was at the time, so there was no conversation this time.</p>}
-
-      <div className="legend">
-        {ep.checkin && <span><i className="marker m-then" /> At the time</span>}
-        <span><i className="marker m-before" /> Before talking</span>
-        {after && <span><i className="marker m-after" /> After talking</span>}
-      </div>
-      <div className="tracks">
-        {keys.map((k) => (
-          <ScaleTrack
-            key={k}
-            name={SCALE_LABELS[k][0]}
-            lo={SCALE_LABELS[k][1]}
-            hi={SCALE_LABELS[k][2]}
-            then={ep.checkin ? ep.checkin[k] : null}
-            before={solo.scales[k]}
-            after={after ? after.scales[k] : null}
+    <section className="step wide">
+      <h1 className="step-title">Your line, and what your body recorded</h1>
+      {s.body_curve ? (
+        <>
+          <CurveChart
+            ep={ep}
+            series={series}
+            usual={s.body_curve_meta?.usual}
+            shade={{ sketch: s.sketch_before!, body: s.body_curve, largest: s.divergence_before?.largest_divergence }}
+            reveal
+            hover
+            label="Your sketch with your body's record over it"
           />
-        ))}
-      </div>
-
-      <div className="felt">
-        <figure>
-          <figcaption>How it felt, before</figcaption>
-          <blockquote>{solo.feeling}</blockquote>
-        </figure>
-        {after && (
-          <figure>
-            <figcaption>How it felt, after</figcaption>
-            <blockquote>{after.feeling}</blockquote>
-          </figure>
-        )}
-      </div>
-      <button className="link quiet" onClick={() => setShowText(!showText)}>
-        {showText ? 'Hide' : 'Show'} what you wrote about what happened
-      </button>
-      {showText && (
-        <div className="felt">
-          <figure><figcaption>Before</figcaption><p>{solo.what}</p></figure>
-          {after && <figure><figcaption>After</figcaption><p>{after.what}</p></figure>}
-        </div>
+          <Legend series={series} usual shade={shadeKinds(s.sketch_before!, s.body_curve)} />
+          <p className="reveal-sentence fade-late">{s.divergence_plain}</p>
+        </>
+      ) : (
+        <p className="lede">There's no body record for this moment, so there's nothing to compare your line with.</p>
       )}
+      <CheckinChip ep={ep} />
+      <TrustQuestion value={trust} onChange={setTrust} />
+      <div className="step-actions">
+        <button
+          className="btn primary"
+          disabled={!trust || busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await orch.submitTrust(trust!, Date.now() - t0.current);
+            } finally {
+              setBusy(false);
+              onChange();
+            }
+          }}
+        >
+          {busy ? 'One moment…' : 'Talk it through →'}
+        </button>
+      </div>
+    </section>
+  );
+}
 
-      <label className="field takeaway">
-        <span>Anything you want to remember about this moment?</span>
-        <textarea rows={2} value={takeaway} onChange={(e) => setTakeaway(e.target.value)} placeholder="Optional" />
+// ---------------- Revise ----------------
+
+function ReviseStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; onChange: () => void }) {
+  const s = orch.session;
+  const first = s.sketch_before!;
+  const [bins, setBins] = useState<Array<number | null>>(() => binsOf(first));
+  const [trust, setTrust] = useState<TrustChoice | null>(null);
+  const [text, setText] = useState(s.description_before ?? ep.description);
+  const strokes = useRef(0);
+  const t0 = useRef(Date.now());
+  const cov = coverage(bins);
+  const ready = cov >= COVER_MIN && trust !== null && text.trim().length > 0;
+  const background: Series[] = [
+    { key: 'first', curve: first, kind: 'first', label: 'First sketch' },
+    ...(s.body_curve ? [{ key: 'body', curve: s.body_curve, kind: 'body' as const, label: "Your body's record" }] : []),
+  ];
+  return (
+    <form
+      className="step wide"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!ready) return;
+        orch.submitRevision({ sketch: fillSketch(ep, bins), trust: trust!, description: text, redraws: strokes.current, time_ms: Date.now() - t0.current });
+        onChange();
+      }}
+    >
+      <h1 className="step-title">Redraw your line</h1>
+      <p className="lede">Your first line is faded underneath. Draw over any part you'd change, or leave it as it is.</p>
+      <SketchPad ep={ep} bins={bins} onBins={setBins} onStroke={() => (strokes.current += 1)} background={background} usual={s.body_curve_meta?.usual} />
+      <div className="pad-row">
+        <Legend series={[{ key: 'now', curve: first, kind: 'sketch', label: 'Your line now' }, ...background]} />
+        <button type="button" className="link quiet" onClick={() => setBins(binsOf(first))}>Back to my first line</button>
+      </div>
+      <TrustQuestion value={trust} onChange={setTrust} />
+      <label className="field">
+        <span>Update how you'd describe this moment, in your own words.</span>
+        <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
       <div className="step-actions">
-        <button className="btn primary" onClick={() => onSave(takeaway)}>Save to this moment</button>
+        <button className="btn primary" type="submit" disabled={!ready}>See them together →</button>
+      </div>
+    </form>
+  );
+}
+
+function FinalStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; onChange: () => void }) {
+  const s = orch.session;
+  const series: Series[] = [
+    { key: 'first', curve: s.sketch_before!, kind: 'first', label: 'First sketch' },
+    { key: 'revised', curve: s.sketch_after!, kind: 'sketch', label: 'Revised sketch' },
+    ...(s.body_curve ? [{ key: 'body', curve: s.body_curve, kind: 'body' as const, label: 'Body' }] : []),
+  ];
+  return (
+    <section className="step wide">
+      <h1 className="step-title">This moment, before and after</h1>
+      <CurveChart ep={ep} series={series} usual={s.body_curve_meta?.usual} hover label="First sketch, revised sketch and body's record" />
+      <Legend series={series} usual />
+      <figure className="in-words">
+        <figcaption>In your words</figcaption>
+        <blockquote>{s.description_after}</blockquote>
+      </figure>
+      <div className="step-actions">
+        <button className="btn primary" onClick={() => { orch.complete(); onChange(); }}>Save to Memory Palace</button>
       </div>
     </section>
   );
@@ -211,53 +334,18 @@ export function ReflectSession(props: {
   else if (s.step === 'pick')
     body = <PickStep suggestions={props.suggestions} episodes={props.episodes} onPick={(id) => { orch.pickEpisode(id); onChange(); }} />;
   else if (!ep) body = null;
-  else if (s.step === 'recall')
-    body = (
-      <RecallForm
-        key="solo"
-        title="What do you remember?"
-        intro="Before looking at anything, write it in your own words."
-        note="Your check-in and body data stay hidden until you've done this."
-        rateTitle="How did it feel at the time?"
-        submitLabel="Continue"
-        onSubmit={async (entry) => {
-          try {
-            await orch.submitSoloRecall(entry);
-          } finally {
-            onChange();
-          }
-        }}
-      />
-    );
+  else if (s.step === 'sketch') body = <SketchStep ep={ep} onSubmit={(e) => { orch.submitSketch(e); onChange(); }} />;
+  else if (s.step === 'reveal') body = <RevealStep orch={orch} ep={ep} onChange={onChange} />;
   else if (s.step === 'chat') body = <Chat orch={orch} ep={ep} signals={signals} onChange={onChange} />;
-  else if (s.step === 'rerecall')
-    body = (
-      <RecallForm
-        key="again"
-        title="Now, write it again"
-        intro="From the start, as you remember it now. It's fine if it's the same as before."
-        rateTitle="And how did it feel at the time?"
-        submitLabel="See before and after"
-        onSubmit={(entry) => { orch.submitReRecall(entry); onChange(); }}
-      />
-    );
-  else if (s.step === 'compare')
-    body = (
-      <CompareStep
-        ep={ep}
-        solo={s.solo_recall!}
-        after={s.re_recall}
-        noneRoute={s.route?.agent === 'none'}
-        onSave={(t) => { orch.complete(t); onChange(); }}
-      />
-    );
+  else if (s.step === 'revise') body = <ReviseStep orch={orch} ep={ep} onChange={onChange} />;
+  else if (s.step === 'final') body = <FinalStep orch={orch} ep={ep} onChange={onChange} />;
   else if (s.step === 'done')
     body = (
       <section className="step done">
         <div className="done-mark">{Icon.spark(20)}</div>
-        <h1 className="step-title">Saved to this moment</h1>
-        {s.takeaway && <blockquote>{s.takeaway}</blockquote>}
-        <p className="lede">You'll find it with this moment in your day.</p>
+        <h1 className="step-title">Saved to Memory Palace</h1>
+        {s.description_after && <blockquote>{s.description_after}</blockquote>}
+        <p className="lede">Your words and your line are now with this moment.</p>
         <div className="step-actions center"><button className="btn primary" onClick={props.onClose}>Back to your day</button></div>
       </section>
     );

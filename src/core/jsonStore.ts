@@ -22,6 +22,10 @@ export function createJsonStore(dump: StoreDump): MemoryStore {
     listEpisodes: (pid, date) => dump.episodes.filter((e) => e.participantId === pid && e.date === date).sort((a, b) => a.start.localeCompare(b.start)),
     getEpisode: (id) => byId.get(id),
     getDaySignals: (pid, date) => sig.get(`${pid}|${date}`),
+    saveUserMemory: (id, memory) => {
+      const e = byId.get(id);
+      if (e) e.userMemory = memory;
+    },
   };
 }
 

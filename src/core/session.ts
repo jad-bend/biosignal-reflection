@@ -5,26 +5,21 @@
  */
 import { CONFIG, type Condition, type Mode, type Route } from './config';
 import type { ApiMessage } from './llm/types';
-import type { PolicyFeatures, TextFlags } from './policy';
+import type { PolicyFeatures, TextFlags, TrustChoice } from './policy';
+import type { Curve, Divergence } from './sketch';
 import type { TurnCheck, TurnPlan, ValidationMove } from './turnCheck';
 import type { ScoredEpisode } from './selector';
 import type { SignalsSummary } from './signals';
 import type { AffectReport } from './types';
 
-export type Step = 'pick' | 'recall' | 'chat' | 'rerecall' | 'compare' | 'done' | 'crisis';
+/** Flow v3: Pick · Sketch · Reveal · Talk · Revise ('final' is the last view of Revise). */
+export type Step = 'pick' | 'sketch' | 'reveal' | 'chat' | 'revise' | 'final' | 'done' | 'crisis';
 
 export interface Scales {
   feeling: number;
   energy: number;
   positive: number;
   negative: number;
-}
-
-export interface RecallEntry {
-  what: string;
-  feeling: string;
-  scales: Scales;
-  ts: string;
 }
 
 export interface ToolCallLog {
@@ -51,7 +46,7 @@ export interface TurnLog {
   /** agent turns: the mode the policy chose for this turn */
   mode?: Mode;
   mode_reason?: string;
-  mode_decided_by?: 'rule' | 'model' | 'scripted' | 'carry' | 'user_override';
+  mode_decided_by?: 'rule' | 'model' | 'scripted' | 'carry';
   text: string;
   tool_calls: ToolCallLog[];
   evidence_cards: EvidenceCardLog[];
@@ -102,12 +97,14 @@ export interface RouteLog {
   ts: string;
 }
 
-export interface AgentOverrideLog {
-  from: Mode;
-  to: Mode;
-  at_turn: number;
-  ts: string;
+/** Flow v3 §6: the approach in the spec's words, plus what it was decided from. */
+export interface RoutingLog {
+  mode: 'feelings' | 'what_happened';
+  reason: string;
+  inputs: PolicyFeatures;
 }
+
+export const approachOf = (m: Mode): RoutingLog['mode'] => (m === 'emotion' ? 'feelings' : 'what_happened');
 
 export interface SessionRecord {
   session_id: string;
@@ -120,23 +117,42 @@ export interface SessionRecord {
   suggested_episodes: Array<Pick<ScoredEpisode, 'id' | 'score' | 'rank' | 'features' | 'raw' | 'reason'>>;
   user_override: boolean;
   step: Step;
-  solo_recall: RecallEntry | null;
+  // ---- flow v3 §6 ----
+  /** drawn before seeing any body data, 60 points [t_sec, 0..1] */
+  sketch_before: Curve | null;
+  sketch_after: Curve | null;
+  body_curve: Curve | null;
+  /** where "your usual" sits on the 0..1 scale, and how the curve was scaled */
+  body_curve_meta: { usual: number; uses_skin: boolean; scale: { lo: number; hi: number; smoothing_min: number } } | null;
+  divergence_before: Divergence | null;
+  divergence_after: Divergence | null;
+  /** the plain sentence shown under the reveal chart (and given to the guide) */
+  divergence_plain: string | null;
+  /** the optional note under the sketch */
+  sketch_note: string;
+  /** Feeling, 1 unpleasant … 5 pleasant, rated with the sketch */
+  valence_before: number | null;
+  trust_choice: TrustChoice | null;
+  trust_choice_after: TrustChoice | null;
+  description_before: string | null;
+  description_after: string | null;
+  description_diff: { added: string; removed: string } | null;
+  routing: RoutingLog | null;
+  disclosure_shown: boolean;
+  interaction: { sketch_redraws: number; time_on_sketch_ms: number; time_on_reveal_ms: number; revise_redraws: number; time_on_revise_ms: number };
+  // ----
   route: RouteLog | null;
-  /** null if never used; otherwise every switch (routed condition only) */
-  agent_override: AgentOverrideLog[] | null;
   turns: TurnLog[];
-  re_recall: RecallEntry | null;
   evidence: {
     checkin: AffectReport | null;
     night_recall: AffectReport | null;
     signals_summary: SignalsSummary | null;
   } | null;
-  takeaway: string;
   /** v0.4: the closing summary was given; no more chat replies */
   chat_closed: boolean;
   completed: boolean;
   ended_reason: 'completed' | 'crisis' | 'none_route' | null;
-  safety: { flagged: boolean; source: 'solo_recall' | 'chat' | 're_recall' | 'agent_tool'; match: string; ts: string } | null;
+  safety: { flagged: boolean; source: 'sketch_note' | 'chat' | 'description' | 'agent_tool'; match: string; ts: string } | null;
   prompt_version: string;
   model: string;
   llm_provider: 'live' | 'scripted';
@@ -170,13 +186,26 @@ export function createSession(args: {
     suggested_episodes: [],
     user_override: false,
     step: 'pick',
-    solo_recall: null,
+    sketch_before: null,
+    sketch_after: null,
+    body_curve: null,
+    body_curve_meta: null,
+    divergence_before: null,
+    divergence_after: null,
+    divergence_plain: null,
+    sketch_note: '',
+    valence_before: null,
+    trust_choice: null,
+    trust_choice_after: null,
+    description_before: null,
+    description_after: null,
+    description_diff: null,
+    routing: null,
+    disclosure_shown: false,
+    interaction: { sketch_redraws: 0, time_on_sketch_ms: 0, time_on_reveal_ms: 0, revise_redraws: 0, time_on_revise_ms: 0 },
     route: null,
-    agent_override: null,
     turns: [],
-    re_recall: null,
     evidence: null,
-    takeaway: '',
     chat_closed: false,
     completed: false,
     ended_reason: null,
@@ -192,10 +221,12 @@ export function createSession(args: {
 
 export const agentTurns = (s: SessionRecord) => s.turns.filter((t) => t.role === 'agent');
 
-/** Every top-level field the handoff's §7 record lists. Used by tests and the simulator. */
+/** Every top-level field the handoff's §7 record and flow v3 §6 list. Used by tests and the simulator. */
 export const SPEC_FIELDS = [
-  'session_id', 'pid', 'condition', 'episode_id', 'suggested_episodes', 'user_override', 'solo_recall', 'route',
-  'agent_override', 'turns', 're_recall', 'evidence', 'takeaway', 'completed', 'prompt_version', 'model',
+  'session_id', 'pid', 'condition', 'episode_id', 'suggested_episodes', 'user_override', 'route', 'turns', 'evidence',
+  'completed', 'prompt_version', 'model',
+  'sketch_before', 'sketch_after', 'body_curve', 'divergence_before', 'divergence_after', 'valence_before', 'trust_choice',
+  'trust_choice_after', 'description_before', 'description_after', 'description_diff', 'routing', 'disclosure_shown', 'interaction',
 ] as const;
 export const SPEC_TURN_FIELDS = ['role', 'mode', 'text', 'tool_calls', 'evidence_cards', 'correction', 'ts'] as const;
 

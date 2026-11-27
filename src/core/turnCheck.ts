@@ -2,6 +2,7 @@
  * Turn planning and turn checking (prompts v0.4).
  *
  * Planning (before a reply), in code so the rules can't drift:
+ *   first        — reply 1: points at where the sketch and the body's record differ most, and asks about it
  *   closing      — the last allowed reply, or the person asked to move on
  *   distress     — the person's latest words show strong distress → validation only
  *   reflect_only — the previous two replies both asked a question → validation only
@@ -19,7 +20,7 @@ import type { PromptBundle } from './prompts';
 import type { SessionRecord, TurnLog } from './session';
 import { agentTurns } from './session';
 
-export type TurnPlan = 'open' | 'reflect_only' | 'distress' | 'closing';
+export type TurnPlan = 'first' | 'open' | 'reflect_only' | 'distress' | 'closing';
 export type ValidationMove = 'reflection' | 'unspoken' | 'make-sense' | 'normalize' | 'none';
 
 // ---------------- distress ----------------
@@ -39,6 +40,7 @@ export function planTurn(s: SessionRecord, latestUserText: string, latestFlags: 
   const turnNo = done.length + 1;
   if (requestedClose) return { plan: 'closing', reason: 'the person chose to move on' };
   if (turnNo >= CONFIG.maxAgentTurns) return { plan: 'closing', reason: `reply ${turnNo} is the last allowed` };
+  if (turnNo === 1) return { plan: 'first', reason: 'first reply: ask about the largest divergence' };
   const d = distressIn(latestUserText, latestFlags);
   if (d) return { plan: 'distress', reason: `strong distress: "${d}"` };
   const last2 = done.filter((t) => t.text).slice(-2);
@@ -47,10 +49,10 @@ export function planTurn(s: SessionRecord, latestUserText: string, latestFlags: 
   return { plan: 'open', reason: 'default' };
 }
 
-/** Evidence cards may be shown on open turns only, and at most maxEvidenceCards per session. */
+/** Evidence cards may be shown on first and open turns only, and at most maxEvidenceCards per session. */
 export function cardsAllowed(s: SessionRecord, plan: TurnPlan): { ok: boolean; why?: string; left: number } {
   const left = CONFIG.maxEvidenceCards - agentTurns(s).reduce((n, t) => n + t.evidence_cards.length, 0);
-  if (plan !== 'open') return { ok: false, why: 'This reply is reflection only; no evidence on this turn.', left };
+  if (plan !== 'open' && plan !== 'first') return { ok: false, why: 'This reply is reflection only; no evidence on this turn.', left };
   if (left <= 0) return { ok: false, why: `Evidence limit reached (${CONFIG.maxEvidenceCards} per conversation).`, left };
   return { ok: true, left };
 }
@@ -75,6 +77,9 @@ export function bannedIn(text: string): string[] {
 
 export const questionCount = (t: string) => (t.match(/\?/g) ?? []).length;
 
+/** First four words, lowercased without punctuation: two replies opening the same way read as a template (v0.5). */
+export const opening = (t: string) => t.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
+
 export interface TurnCheck {
   passed: boolean;
   problems: string[];
@@ -82,6 +87,8 @@ export interface TurnCheck {
   validation_move: ValidationMove;
   grades_answer: boolean | null;
   tells_feeling: boolean | null;
+  /** v0.5: advice, coping tips, reframes, or suggestions for next time */
+  gives_advice: boolean | null;
   mentions_next_step: boolean | null;
   refers_to_data: boolean | null;
   is_summary: boolean | null;
@@ -95,11 +102,12 @@ const CHECK_SCHEMA = {
     validation_move: { type: 'string', enum: ['reflection', 'unspoken', 'make-sense', 'normalize', 'none'] },
     grades_answer: { type: 'boolean' },
     tells_feeling: { type: 'boolean' },
+    gives_advice: { type: 'boolean' },
     mentions_next_step: { type: 'boolean' },
     refers_to_data: { type: 'boolean' },
     is_summary: { type: 'boolean' },
   },
-  required: ['starts_with_validation', 'validation_move', 'grades_answer', 'tells_feeling', 'mentions_next_step', 'refers_to_data', 'is_summary'],
+  required: ['starts_with_validation', 'validation_move', 'grades_answer', 'tells_feeling', 'gives_advice', 'mentions_next_step', 'refers_to_data', 'is_summary'],
   additionalProperties: false,
 };
 
@@ -120,8 +128,9 @@ export function heuristicCheck(reply: string): Omit<TurnCheck, 'passed' | 'probl
     validation_move: move,
     grades_answer: bannedIn(reply).some((b) => b.startsWith('grading')),
     tells_feeling: null,
-    mentions_next_step: /\b(write it again|rewrite|re-?write|next step)\b/i.test(reply),
-    refers_to_data: /\b(heart|bpm|beats a minute|check(ed)?[- ]in|signals?|racing)\b|\byour body (was|went|stayed)\b/i.test(reply),
+    gives_advice: /\b(next time|you (should|could try|might try)|try to|it helps to|remember to)\b/i.test(reply),
+    mentions_next_step: /\b(write it again|rewrite|re-?write|redraw|next step)\b/i.test(reply),
+    refers_to_data: /\b(heart|bpm|beats a minute|check(ed)?[- ]in|signals?|racing|record|your line|you drew)\b|\byour body (was|went|stayed)\b/i.test(reply),
     is_summary: /^so[:,]/i.test(reply.trim()),
     source: 'heuristic',
   };
@@ -130,7 +139,7 @@ export function heuristicCheck(reply: string): Omit<TurnCheck, 'passed' | 'probl
 export async function checkTurn(
   llm: LLMProvider,
   prompts: PromptBundle,
-  args: { lastUser: string; reply: string; plan: TurnPlan },
+  args: { lastUser: string; reply: string; plan: TurnPlan; earlier?: string[] },
 ): Promise<TurnCheck> {
   let judged: Omit<TurnCheck, 'passed' | 'problems'>;
   if (llm.kind === 'live') {
@@ -151,12 +160,18 @@ export async function checkTurn(
   const q = questionCount(args.reply);
   const words = (args.reply.match(/\S+/g) ?? []).length;
   if (words > CONFIG.wordLimit) problems.push(`${words} words; keep it under ${CONFIG.wordLimit}`);
+  if (args.plan === 'first' && q !== 1) problems.push(`${q} questions; the first reply asks exactly one, about where the sketch and the record differ`);
+  if (args.plan === 'first' && judged.refers_to_data === false) problems.push('the first reply must point to where the sketch and the record differ most');
   if (args.plan === 'open' && q > 1) problems.push(`${q} questions; ask at most one`);
-  if (args.plan !== 'open' && q > 0) problems.push(`this reply must have no question (${args.plan.replace('_', ' ')})`);
+  if (args.plan !== 'open' && args.plan !== 'first' && q > 0) problems.push(`this reply must have no question (${args.plan.replace('_', ' ')})`);
   if (judged.starts_with_validation === false) problems.push('does not start with a validating sentence');
   problems.push(...bannedIn(args.reply).map((b) => `banned wording, ${b}`));
   if (judged.grades_answer) problems.push("grades or praises the person's answer");
   if (judged.tells_feeling) problems.push('tells the person what they felt');
+  if (judged.gives_advice) problems.push('gives advice or coaching');
+  const open4 = opening(args.reply);
+  if (open4.split(' ').length === 4 && (args.earlier ?? []).some((e) => opening(e) === open4))
+    problems.push(`opens the same way as an earlier reply ("${open4}…"); validate in fresh words`);
   if (judged.mentions_next_step && args.plan !== 'closing') problems.push('mentions the next step while the feeling is still open');
   if (args.plan === 'closing' && judged.is_summary === false) problems.push('the closing reply must sum up the moment');
   return { ...judged, passed: problems.length === 0, problems };

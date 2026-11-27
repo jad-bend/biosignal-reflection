@@ -12,9 +12,10 @@ type ToolUse = { name: string; input: Record<string, unknown> };
 interface Facts {
   sessionId?: string;
   episodeId?: string;
-  solo?: { what_happened: string; how_it_felt: string };
+  solo?: { note: string | null; where_they_differ_most: string | null; feeling_rating: number | null };
   checkin?: { available: boolean; label?: string; feeling?: number; energy?: number };
   signals?: SignalsSummary;
+  divergence?: string;
 }
 
 const snippet = (t: string | undefined, n = 9) => {
@@ -37,6 +38,8 @@ function gatherFacts(messages: ApiMessage[]): Facts {
         const eid = /Episode id: (\S+?)\./.exec(b.text);
         if (sid) facts.sessionId = sid[1];
         if (eid) facts.episodeId = eid[1];
+        const div = /Where the two differ most: (.+?) Asked which/.exec(b.text);
+        if (div) facts.divergence = div[1];
       }
       if (b.type === 'tool_use') names.set(b.id as string, b.name as string);
       if (b.type === 'tool_result') {
@@ -89,12 +92,17 @@ const REASONING: Line[] = [
   { text: () => 'What part of the memory feels most accurate to you now?' },
 ];
 
-/** Validation openers, rotated so the moves are mixed (the heuristic check recognises each). */
+/**
+ * Validation openers, one per reply number, each opening differently (v0.5:
+ * not templated) and each recognised by the heuristic check.
+ */
 const VALIDATE: Array<(last: string) => string> = [
+  () => 'It makes sense to look closely at this one.',
   (last) => `So it felt like "${snippet(last, 8)}".`,
-  () => 'It makes sense that this stayed with you.',
   () => 'A lot of people feel exactly that in a moment like this.',
   () => 'The build-up before something like this can be the hardest part.',
+  (last) => `It sounds like "${snippet(last, 6)}" stayed with you.`,
+  () => 'Of course that stayed with you.',
 ];
 
 const lastUserText = (messages: ApiMessage[]) => {
@@ -148,7 +156,7 @@ export class ScriptedProvider implements LLMProvider {
     // Cards shown in earlier turns (this turn's own card must not change which line is used).
     const cardsShown = messages.slice(0, sysIdx + 1).flatMap(blocks).filter((b) => b.type === 'tool_result' && String(b.content).includes('"shown":true')).length;
 
-    const last = lastUserText(messages) || facts.solo?.how_it_felt || '';
+    const last = lastUserText(messages) || facts.solo?.note || '';
     const bank = mode === 'emotion' ? EMOTION : REASONING;
     let line: Line | undefined;
     for (let i = (turn - 1) % bank.length, n = 0; n < bank.length; i = (i + 1) % bank.length, n++) {
@@ -169,14 +177,17 @@ export class ScriptedProvider implements LLMProvider {
     }
 
     if (plan === 'CLOSING') {
-      const was = snippet(facts.solo?.how_it_felt, 6) || 'one way';
       const now = snippet(last, 10);
       const text = mode === 'emotion'
-        ? `So: when you first wrote about it, it felt "${was}", and talking it through, "${now}". That's an important part of how this moment really went.`
-        : `So: what happened, in your words, is "${now}". That's a fair account of this moment.`;
+        ? `So: talking it through, "${now}". Your first line left some of that out; it was a bigger part of this moment than you drew.`
+        : `So: what happened, in your words, is "${now}". Your first line had it more intense than you describe it now.`;
       return this.reply([{ type: 'text', text }]);
     }
-    const validate = correction ? 'It makes sense to set that aside, thanks for telling me.' : VALIDATE[(turn - 1) % VALIDATE.length](last);
+    if (plan === 'FIRST') {
+      const where = facts.divergence ?? facts.solo?.where_they_differ_most ?? 'Your line and your body\'s record differ in places.';
+      return this.reply([{ type: 'text', text: `${VALIDATE[0]('')} ${where} What was going on for you then?` }]);
+    }
+    const validate = correction ? "Of course, let's set that aside." : VALIDATE[(turn - 1) % VALIDATE.length](last);
     if (plan === 'REFLECT_ONLY') return this.reply([{ type: 'text', text: `${validate} That's worth staying with for a moment.` }]);
     return this.reply([{ type: 'text', text: `${validate} ${line ? line.text(facts) : ''}`.trim() }]);
   }

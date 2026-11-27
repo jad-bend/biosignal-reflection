@@ -4,7 +4,7 @@
  */
 export const CONFIG = {
   /** Folder under prompts/ that is loaded. Freeze before the study (§5.4). */
-  promptVersion: 'v0.4',
+  promptVersion: 'v0.5',
 
   /** One model for every LLM call (agent turns, classifier, tie-break). */
   model: 'claude-opus-5-5',
@@ -22,8 +22,8 @@ export const CONFIG = {
   useServerFallback: true,
 
   /** §3 step 3 */
-  /** Agent replies per session, reflection-only and closing replies included (v0.4). */
-  maxAgentTurns: 8,
+  /** Agent replies per session, reflection-only and closing replies included (flow v3: 6). */
+  maxAgentTurns: 6,
   /** Evidence cards the agent may show per session (v0.4: body data at most twice). */
   maxEvidenceCards: 2,
   /** A reply that fails the turn check is regenerated this many times. */
@@ -35,9 +35,10 @@ export const CONFIG = {
   /** §4 open decision: third route that skips the chat when recall is already accurate. */
   enableNoneRoute: false,
 
-  /** §5.2 router thresholds. Intensities are on 0..1; valence on the 1..5 feeling scale. */
+  /** §5.2 router thresholds. Sketch gaps are on 0..1; valence on the 1..5 feeling scale. */
   router: {
-    intensityGapThreshold: 0.2,
+    /** flow v3: mean signed gap (sketch − body) at or beyond ±this decides the route by rule */
+    sketchGapThreshold: 0.1,
     valenceThreshold: 1.5,
     /** "none" route only: max |gap| and |valence gap| to count as already accurate. */
     accurateGap: 0.1,
@@ -54,12 +55,11 @@ export const CONFIG = {
       has_people: 0.1,
     },
     /**
-     * 'full' follows the handoff ("Your body was very activated here, and you
-     * remembered it as calm"). 'neutral' avoids hinting at the direction of the
-     * gap before solo recall (see README, "Open questions").
+     * 'tease' (flow v3, default): short reasons that make the moment worth a look
+     * without explaining it, different for each suggestion. 'full' follows the
+     * original handoff ("Your body was very activated here, and you remembered it as calm").
      */
-    /** 'neutral' (default): reasons never hint at the direction of a gap, so the solo recall stays a clean baseline. */
-    reasonStyle: 'neutral' as 'full' | 'neutral',
+    reasonStyle: 'tease' as 'full' | 'tease',
   },
 } as const;
 

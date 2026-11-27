@@ -28,7 +28,8 @@ export function App() {
     chooseProvider(params.llm).then(setLlm);
   }, []);
 
-  const episodes = useMemo(() => (participant ? store.listEpisodes(participant.id, date) : []), [participant, date]);
+  // `sessions` changes after "Save to Memory Palace", so saved descriptions show up.
+  const episodes = useMemo(() => (participant ? store.listEpisodes(participant.id, date) : []), [participant, date, sessions]);
   const signals = participant ? store.getDaySignals(participant.id, date) : undefined;
   const scored = useMemo(() => scoreEpisodes(store, episodes), [episodes]);
   const suggestions = scored.slice(0, CONFIG.selector.topK);
@@ -76,7 +77,7 @@ export function App() {
 
   const reflectTab = selected && (
     <div className="reflect-start">
-      <p>Look at this moment again. First you write what you remember, then talk it through, then write it again and see what changed.</p>
+      <p>Look at this moment again. First you draw how intense it felt, then see what your body recorded, talk it through, and redraw it.</p>
       <p className="muted small">About 10 minutes.</p>
       <button className="btn primary" disabled={!llm} onClick={() => startSession('episode_tab', selected.id)}>
         Start

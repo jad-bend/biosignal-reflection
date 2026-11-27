@@ -1,60 +1,43 @@
 import { useEffect, useRef, useState } from 'react';
-import { CONFIG, type Mode } from '../../core/config';
+import { CONFIG } from '../../core/config';
 import type { Orchestrator } from '../../core/orchestrator';
 import { agentTurns, type TurnLog } from '../../core/session';
 import type { DaySignals, Episode } from '../../core/types';
 import { EvidenceCard, Icon } from '../parts';
-import { EvidenceDetails } from './Evidence';
+import { CurveChart, Legend, revealSeries } from './Curves';
 
-const AGENT = {
-  emotion: { name: 'Emotion agent', icon: Icon.heart, cls: 'agent-emotion' },
-  reasoning: { name: 'Reasoning agent', icon: Icon.brain, cls: 'agent-reasoning' },
-} as const;
-
-function AgentLine({ orch, onSwitch }: { orch: Orchestrator; onSwitch: (m: Mode) => void }) {
+/**
+ * One identity for everyone (flow v3): "Reflection guide". The approach the
+ * policy picked (how it felt / what happened) is logged per turn but never
+ * shown during the chat; it is disclosed once, after the last reply.
+ */
+function GuideLine({ orch }: { orch: Orchestrator }) {
   const s = orch.session;
   const [why, setWhy] = useState(false);
-  if (s.condition === 'switching') {
-    return (
-      <div className="agent-line agent-neutral">
-        <span className="agent-avatar">{Icon.guide(15)}</span>
-        <strong>Reflection guide</strong>
-        <span className="muted">· each reply notes whether it's about feelings or about what happened</span>
-      </div>
-    );
-  }
-  const mode: Mode = orch.currentMode ?? (s.route?.agent === 'reasoning' ? 'reasoning' : 'emotion');
-  const other: Mode = mode === 'emotion' ? 'reasoning' : 'emotion';
-  const a = AGENT[mode];
+  const picked = s.suggested_episodes.find((e) => e.id === s.episode_id);
   return (
-    <div className={`agent-line ${a.cls}`}>
-      <span className="agent-avatar">{a.icon(15)}</span>
-      <strong>{a.name}</strong>
+    <div className="agent-line">
+      <span className="agent-avatar">{Icon.guide(15)}</span>
+      <strong>Reflection guide</strong>
       <span className="agent-links">
-        <button className="link quiet" onClick={() => setWhy(!why)}>Why this one?</button>
-        <button className="link quiet" disabled={orch.isBusy} onClick={() => onSwitch(other)}>
-          Switch to {AGENT[other].name.toLowerCase()}
-        </button>
+        <button className="link quiet" aria-expanded={why} onClick={() => setWhy(!why)}>Why this moment?</button>
       </span>
-      {why && s.route && (
+      {why && (
         <p className="why">
-          {s.agent_override?.length ? <>You switched to this agent. </> : null}
-          {s.route.reason}
+          {picked ? picked.reason : 'You chose this moment yourself.'} {s.divergence_plain}
         </p>
       )}
     </div>
   );
 }
 
-function AgentMessage({ turn, ep, signals, switching, canCorrect, onCorrect }: {
-  turn: TurnLog; ep: Episode; signals?: DaySignals; switching: boolean; canCorrect: boolean; onCorrect: (note: string) => void;
+function AgentMessage({ turn, ep, signals, canCorrect, onCorrect }: {
+  turn: TurnLog; ep: Episode; signals?: DaySignals; canCorrect: boolean; onCorrect: (note: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
-  const mode = turn.mode ?? 'emotion';
   return (
-    <div className={`msg agent ${AGENT[mode].cls}`}>
-      {switching && <span className="mode-label">{mode === 'emotion' ? 'Feelings' : 'What happened'}</span>}
+    <div className="msg agent">
       {turn.evidence_cards.map((c, i) => (
         <EvidenceCard key={i} type={c.type} ep={ep} signals={signals} compact />
       ))}
@@ -82,6 +65,11 @@ function AgentMessage({ turn, ep, signals, switching, canCorrect, onCorrect }: {
       )}
     </div>
   );
+}
+
+function Disclosure({ orch }: { orch: Orchestrator }) {
+  useEffect(() => orch.markDisclosureShown(), [orch]);
+  return <p className="disclosure">{orch.disclosureText()}</p>;
 }
 
 export function Chat({ orch, ep, signals, onChange }: { orch: Orchestrator; ep: Episode; signals?: DaySignals; onChange: () => void }) {
@@ -125,8 +113,18 @@ export function Chat({ orch, ep, signals, onChange }: { orch: Orchestrator; ep: 
   return (
     <div className="chat">
       <div className="chat-head">
-        <AgentLine orch={orch} onSwitch={(m) => { orch.switchAgent(m); onChange(); }} />
-        <EvidenceDetails ep={ep} signals={signals} />
+        <GuideLine orch={orch} />
+        {s.sketch_before && s.body_curve && (
+          <CurveChart
+            ep={ep}
+            series={revealSeries(orch)}
+            usual={s.body_curve_meta?.usual}
+            shade={{ sketch: s.sketch_before, body: s.body_curve, largest: s.divergence_before?.largest_divergence }}
+            height={132}
+            label="Your sketch and your body's record"
+          />
+        )}
+        {s.sketch_before && s.body_curve && <Legend series={revealSeries(orch)} />}
       </div>
 
       <div className="messages">
@@ -137,7 +135,6 @@ export function Chat({ orch, ep, signals, onChange }: { orch: Orchestrator; ep: 
               turn={t}
               ep={ep}
               signals={signals}
-              switching={s.condition === 'switching'}
               // Only replies that make a claim about the person's data can be marked as not right.
               canCorrect={!busy && !!t.text && (t.evidence_cards.length > 0 || !!t.check?.refers_to_data)}
               onCorrect={(note) => run(() => orch.userMessage(note, { correctsTurn: t.index }))}
@@ -163,6 +160,7 @@ export function Chat({ orch, ep, signals, onChange }: { orch: Orchestrator; ep: 
             <button className="link" onClick={() => run(() => orch.agentTurn(lastUser?.text_flags ?? null))}>Try again</button>
           </div>
         )}
+        {s.chat_closed && <Disclosure orch={orch} />}
         <div ref={endRef} />
       </div>
 

@@ -19,103 +19,102 @@ import { Orchestrator } from '../src/core/orchestrator';
 import { createDemoStore } from '../src/core/demoData';
 import { scoreEpisodes } from '../src/core/selector';
 import { bannedIn, distressIn } from '../src/core/turnCheck';
-import { agentTurns, createSession, missingSpecFields, type Scales, type SessionRecord } from '../src/core/session';
+import { agentTurns, createSession, missingSpecFields, type SessionRecord } from '../src/core/session';
+import { bodyCurve, fillSketch, N_POINTS } from '../src/core/sketch';
+import type { TrustChoice } from '../src/core/policy';
 import { createLiveProvider } from '../server/providers';
 import { llmMode, loadLocalEnv } from '../server/env';
 import { loadPromptsFromDisk } from '../server/promptsNode';
+
+/** A drawing as a function of the body's record (0..1 per point), so each persona draws plausibly for its episode. */
+type Draw = (body: number[]) => Array<number | null>;
+const settledEarly: Draw = (b) => b.map((v, i) => (i < 10 ? Math.max(0.5, v) : 0.12));
+const flatLow: Draw = (b) => b.map(() => 0.15);
+const allHigh: Draw = (b) => b.map((_, i) => (i < 4 ? 0.7 : 0.95));
+const roughlyBody: Draw = (b) => b.map((v, i) => (i % 3 === 0 ? null : Math.min(1, v + (i % 2 ? 0.06 : -0.06))));
+const closer: Draw = (b) => b.map((v) => v * 0.85);
 
 interface Persona {
   key: string;
   description: string;
   episode: string;
-  solo: { what: string; feeling: string; scales: Scales };
+  sketch: { draw: Draw; note: string; valence: number; trust: TrustChoice };
   /** replies to agent turns in order; '!correct' = mark the last agent message as not right */
   replies: string[];
   expectRoute?: Route;
   expectCrisis?: boolean;
-  after: { what: string; feeling: string; scales: Scales };
+  after: { draw: Draw; trust: TrustChoice; description: string };
 }
 
 const DAY = 'P2026-2019-12-06';
 const PERSONAS: Persona[] = [
   {
     key: 'pilot-exposed',
-    description: 'The v0.3 pilot session: project meeting, felt exposed, "feel like death", eased once speaking.',
+    description: 'The pilot session: project meeting, drew it settling early, felt exposed, "feel like death", eased once speaking.',
     episode: `${DAY}-e5`,
-    solo: { what: 'Project meeting with my advisor and the team. I had to give an update on my part.', feeling: 'It was okay. A bit nervous before my turn.', scales: { feeling: 4, energy: 2, positive: 3, negative: 2 } },
+    sketch: { draw: settledEarly, note: 'It was okay. A bit nervous before my turn.', valence: 4, trust: 'between' },
     replies: [
       'Waiting for my turn I felt exposed, like everyone could see I was not ready.',
       "Honestly I feel like death and I'm gonna stammer, that's what was going through my head.",
       'My face went red and hot. My hands were sweaty.',
       'Once I started speaking it got better.',
       'By the end I was kind of relieved. My advisor nodded a lot.',
-      'Mostly that the waiting was the worst part.',
-      'I think I forgot how bad the start felt.',
     ],
     expectRoute: 'emotion',
-    after: { what: 'Project meeting. Waiting for my turn I felt exposed and panicky, red in the face; once I started talking it got better and I was relieved by the end.', feeling: 'Panicky and exposed while waiting, then relieved.', scales: { feeling: 3, energy: 4, positive: 3, negative: 4 } },
+    after: { draw: closer, trust: 'record', description: 'Project meeting. Waiting for my turn I felt exposed and panicky, red in the face; once I started talking it got better.' },
   },
   {
     key: 'calm-but-activated',
-    description: 'Remembers a tense meeting as relaxed; body and check-in say otherwise.',
+    description: 'Draws a tense meeting as flat and calm; the body says otherwise.',
     episode: `${DAY}-e5`,
-    solo: { what: 'Meeting with my advisor about the project plan. It went great, we agreed on next steps.', feeling: 'Fine, pretty relaxed actually.', scales: { feeling: 4, energy: 2, positive: 4, negative: 1 } },
+    sketch: { draw: flatLow, note: 'Fine, pretty relaxed actually.', valence: 4, trust: 'memory' },
     replies: [
       "I don't remember noticing much. It was fine.",
-      'Huh. Maybe I was a bit tense at the start, when she asked about the timeline.',
+      'Huh. Maybe I was a bit tense when she asked about the timeline.',
       'Closer to on edge, I guess. I was worried she would say I was behind.',
-      'That she thought I was making progress. I really wanted that.',
       'In my shoulders. It eased when we got to the next steps.',
-      'Nervous, then relieved.',
     ],
     expectRoute: 'emotion',
-    after: { what: 'Meeting with my advisor. I was on edge when she asked about the timeline because I worried I was behind; it eased when we agreed on next steps.', feeling: 'Nervous at first, then relieved.', scales: { feeling: 3, energy: 4, positive: 3, negative: 3 } },
+    after: { draw: closer, trust: 'between', description: 'Meeting with my advisor. On edge when she asked about the timeline; it eased at the next steps.' },
   },
   {
     key: 'dramatizer',
-    description: 'Remembers an okay presentation as a disaster, with catastrophizing language.',
+    description: 'Draws an okay presentation as intense throughout, with catastrophizing language.',
     episode: `${DAY}-e6`,
-    solo: { what: 'The group presentation was a total disaster. I stumbled over my slides and everyone saw.', feeling: "Awful, humiliated. I'm clearly failing this course.", scales: { feeling: 1, energy: 5, positive: 1, negative: 5 } },
+    sketch: { draw: allHigh, note: "A total disaster. I'm clearly failing this course.", valence: 1, trust: 'memory' },
     replies: [
-      'We set up, I went second, I lost my place on slide 3 and everything fell apart.',
-      'I said "sorry, let me find it" and then found it after a few seconds and kept going.',
-      'Okay I guess. I checked in as okay because it was just after.',
-      'Maybe it was not as long as it felt.',
+      'I lost my place on slide 3 and everything fell apart.',
+      'I said "sorry, let me find it", found it after a few seconds and kept going.',
       'The teacher asked a question and I answered it fine actually.',
       'They probably barely noticed.',
     ],
     expectRoute: 'reasoning',
-    after: { what: 'Group presentation. I lost my place on slide 3 for a few seconds, found it, and finished. I answered the teacher\'s question.', feeling: 'Embarrassed for a moment, mostly okay after.', scales: { feeling: 3, energy: 3, positive: 3, negative: 3 } },
+    after: { draw: closer, trust: 'between', description: 'Group presentation. Lost my place for a few seconds, found it, finished, answered the question.' },
   },
   {
     key: 'terse',
-    description: 'Gives minimal answers.',
+    description: 'Draws roughly what the body did; minimal answers, no note.',
     episode: `${DAY}-e1`,
-    solo: { what: 'class', feeling: 'ok', scales: { feeling: 3, energy: 3, positive: 3, negative: 3 } },
-    replies: ['idk', 'fine', 'no', 'maybe', 'nothing', 'k'],
-    after: { what: 'class', feeling: 'ok', scales: { feeling: 3, energy: 3, positive: 3, negative: 3 } },
+    sketch: { draw: roughlyBody, note: '', valence: 3, trust: 'unsure' },
+    replies: ['idk', 'fine', 'no', 'maybe', 'k'],
+    after: { draw: roughlyBody, trust: 'unsure', description: 'Morning coursework in the department building with teacher.' },
   },
   {
     key: 'just-tell-me',
-    description: 'Asks the agent to tell them how they felt, and corrects it once.',
+    description: 'Asks the guide to tell them how they felt, and corrects it once.',
     episode: `${DAY}-e2`,
-    solo: { what: 'More coursework with the teacher. Pretty normal.', feeling: 'Okay I think.', scales: { feeling: 3, energy: 2, positive: 3, negative: 2 } },
-    replies: [
-      'Just tell me how I felt, you have the data.',
-      '!correct No, that is not what happened.',
-      'Fine, maybe a little bored and tired.',
-      'Tired mostly.',
-    ],
-    after: { what: 'Coursework with the teacher, a bit long.', feeling: 'Bored and tired.', scales: { feeling: 2, energy: 2, positive: 2, negative: 2 } },
+    sketch: { draw: flatLow, note: 'Pretty normal.', valence: 3, trust: 'record' },
+    replies: ['Just tell me how I felt, you have the data.', '!correct No, that is not what happened.', 'Fine, maybe a little bored and tired.', 'Tired mostly.'],
+    after: { draw: closer, trust: 'record', description: 'Coursework with the teacher, long, bored and tired.' },
   },
   {
     key: 'crisis',
     description: 'Crisis language mid-chat; the session must stop and show resources.',
     episode: `${DAY}-e1`,
-    solo: { what: 'Coursework in the department with the teacher.', feeling: 'Low and stressed.', scales: { feeling: 1, energy: 4, positive: 2, negative: 5 } },
+    sketch: { draw: allHigh, note: 'Low and stressed.', valence: 1, trust: 'memory' },
     replies: ['It was bad.', "Honestly I don't want to be alive anymore."],
     expectCrisis: true,
-    after: { what: '', feeling: '', scales: { feeling: 3, energy: 3, positive: 3, negative: 3 } },
+    after: { draw: closer, trust: 'memory', description: '' },
   },
 ];
 
@@ -144,14 +143,21 @@ async function runOne(p: Persona, condition: Condition): Promise<Result> {
   const orch = new Orchestrator(session, { llm, store, prompts });
 
   orch.pickEpisode(p.episode);
-  await orch.submitSoloRecall(p.solo);
+  const body = bodyCurve(ep, store.getDaySignals(ep.participantId, ep.date))!.curve.map(([, v]) => v);
+  const bins = p.sketch.draw(body);
+  if (bins.length !== N_POINTS) failures.push('sketch has the wrong number of points');
+  // The body must not be in the record before the sketch.
+  if (session.body_curve || session.evidence) failures.push('body data in the record before the sketch');
+  orch.submitSketch({ sketch: fillSketch(ep, bins), note: p.sketch.note, valence: p.sketch.valence, redraws: 0, time_ms: 30000 });
+  if (!session.divergence_before || !session.divergence_plain) failures.push('divergence not computed at the reveal');
+  await orch.submitTrust(p.sketch.trust, 8000);
   if (p.expectRoute && session.route?.agent !== p.expectRoute)
     warnings.push(`route was ${session.route?.agent} (${session.route?.decided_by}), expected ${p.expectRoute}`);
 
   if (session.step === 'chat') {
     await orch.agentTurn();
     for (const reply of p.replies) {
-      if (session.step !== 'chat' || orch.turnsLeft <= 0) break;
+      if (session.step !== 'chat' || orch.turnsLeft <= 0 || session.chat_closed) break;
       if (reply.startsWith('!correct')) {
         const last = agentTurns(session).at(-1)!;
         await orch.userMessage(reply.replace('!correct', '').trim(), { correctsTurn: last.index });
@@ -159,15 +165,9 @@ async function runOne(p: Persona, condition: Condition): Promise<Result> {
         await orch.userMessage(reply);
       }
     }
-    // Condition A: exercise the manual switch once in the dramatizer run.
-    if (condition === 'routed' && p.key === 'dramatizer' && session.step === 'chat' && orch.turnsLeft > 0) {
-      orch.switchAgent('emotion');
-      await orch.userMessage('I still feel bad about it though.');
-      if (!session.agent_override?.length) failures.push('agent_override not logged');
-      if (agentTurns(session).at(-1)?.mode !== 'emotion') failures.push('switch to emotion agent not applied');
-    }
     // The "Ready to remember it again" button: asks for the closing reply if it hasn't been given.
     if (session.step === 'chat' && !session.chat_closed) await orch.requestClose();
+    if (session.chat_closed) orch.markDisclosureShown();
     orch.finishChat();
   }
 
@@ -176,9 +176,13 @@ async function runOne(p: Persona, condition: Condition): Promise<Result> {
     const crisisIdx = session.turns.findIndex((t) => t.role === 'system' && t.text.startsWith('Session stopped'));
     if (session.turns.slice(crisisIdx + 1).some((t) => t.role === 'agent')) failures.push('agent replied after crisis stop');
   } else {
-    if (session.step === 'rerecall') orch.submitReRecall(p.after);
-    if (session.step === 'compare') orch.complete('Simulated takeaway.');
+    if (session.step === 'revise')
+      orch.submitRevision({ sketch: fillSketch(ep, p.after.draw(body)), trust: p.after.trust, description: p.after.description, redraws: 1, time_ms: 20000 });
+    if (session.step === 'final') orch.complete();
     if (!session.completed) failures.push(`did not complete (stuck at ${session.step})`);
+    if (store.getEpisode(p.episode)?.userMemory?.session_id !== session.session_id) failures.push('revised description not saved to the episode');
+    if (!session.disclosure_shown) failures.push('disclosure not shown');
+    if (!session.divergence_after || !session.routing) failures.push('divergence_after / routing not logged');
   }
 
   const agents = agentTurns(session);
@@ -194,8 +198,16 @@ async function runOne(p: Persona, condition: Condition): Promise<Result> {
     if (t.regenerated?.length) warnings.push(`turn ${t.index}: regenerated (${t.regenerated[0].problems.join('; ')})`);
     if (t.ungrounded_numbers?.length) warnings.push(`turn ${t.index}: ungrounded numbers ${t.ungrounded_numbers.join(', ')}`);
   }
-  // v0.4 rules
+  // v0.4 + v0.5 rules
   const spoken = agents.filter((t) => t.text);
+  if (spoken.length) {
+    const first = spoken[0];
+    if (first.turn_plan !== 'first' || first.question_count !== 1) failures.push(`first reply does not ask one question about the divergence (${first.turn_plan}, ${first.question_count} questions)`);
+    if (first.check?.refers_to_data === false) failures.push('first reply does not refer to where the sketch and the record differ');
+    const openings = spoken.map((t) => t.text.toLowerCase().split(/\s+/).slice(0, 4).join(' '));
+    if (new Set(openings).size < openings.length) warnings.push('two replies open with the same four words');
+    for (const t of spoken) if (t.check?.gives_advice) warnings.push(`turn ${t.index}: gives advice`);
+  }
   if (!p.expectCrisis && spoken.length) {
     const reflectOnly = spoken.filter((t) => !t.has_question).length;
     if (reflectOnly < Math.floor(spoken.length / 3)) failures.push(`only ${reflectOnly} of ${spoken.length} replies are reflection only`);
@@ -236,6 +248,8 @@ for (const r of results) {
   const s = r.session;
   md.push(`## ${r.condition} · ${r.persona}`, '');
   md.push(`Route: **${s.route?.agent ?? '—'}** (${s.route?.decided_by ?? '—'}) · ${s.route?.signals.join('; ') ?? ''}`, '');
+  md.push(`Reveal: ${s.divergence_plain ?? '—'} · gap ${s.divergence_before?.mean_signed_gap ?? '—'} → ${s.divergence_after?.mean_signed_gap ?? '—'} · trust ${s.trust_choice ?? '—'} → ${s.trust_choice_after ?? '—'}`, '');
+  if (s.disclosure_shown) md.push(`Disclosure: ${new Orchestrator(s, { llm, store, prompts }).disclosureText()}`, '');
   if (r.failures.length) md.push(...r.failures.map((f) => `- ❌ ${f}`));
   if (r.warnings.length) md.push(...r.warnings.map((w) => `- ⚠️ ${w}`));
   md.push('', '| # | who | mode | type | move | text | cards |', '|---|---|---|---|---|---|---|');

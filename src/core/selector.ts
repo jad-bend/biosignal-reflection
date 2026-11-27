@@ -27,6 +27,8 @@ export interface SelectorRaw {
   negative_source: 'checkin' | 'night_recall' | null;
   duration_min: number;
   n_people: number;
+  /** minutes for the heart to settle after its peak (null = never left the usual range) */
+  settle_min: number | null;
   source: Episode['source'];
 }
 
@@ -75,37 +77,29 @@ export function episodeFeatures(ep: Episode, store: MemoryStore): { features: Se
       negative_source: negSource,
       duration_min: dur,
       n_people: ep.people.length,
+      settle_min: sig.time_to_settle_minutes ?? null,
       source: ep.source,
     },
   };
 }
 
 /**
- * Neutral reasons name what made the moment stand out (its largest weighted
- * feature) but never the direction of a gap, so they can't hint at the answer.
+ * Teaser reasons (flow v3): make the moment worth a look without explaining
+ * it. Each episode gets its candidates in order; scoreEpisodes() then gives
+ * every suggestion a different one. No technical terms.
  */
-function neutralReason(ep: Episode, f: SelectorFeatures): string {
-  const w = CONFIG.selector.weights;
-  const who = ep.people.length ? ep.people.join(' and ').toLowerCase() : 'other people';
-  const phrase: Record<keyof SelectorFeatures, string> = {
-    arousal_peak: 'your body signals stood out',
-    recall_gap: 'your notes from the time and from that evening differ',
-    negativity: 'you noted strong feelings at the time',
-    has_people: `you were with ${who}`,
-    duration: 'it was one of the longer moments of your day',
-  };
-  const top = (Object.keys(w) as (keyof SelectorFeatures)[])
-    .filter((k) => f[k] >= 0.5)
-    .sort((a, b) => f[b] * w[b] - f[a] * w[a])
-    .slice(0, 2)
-    .map((k) => phrase[k]);
-  if (!top.length) return 'One of the moments from your day.';
-  const s = top.join(', and ');
-  return `${s[0].toUpperCase()}${s.slice(1)}.`;
+export function teaserCandidates(ep: Episode, f: SelectorFeatures, raw: SelectorRaw): string[] {
+  const out: string[] = [];
+  if ((raw.recall_gap_size ?? 0) >= 0.3) out.push('You remember this one differently than you rated it at the time.');
+  if ((raw.settle_min ?? 0) >= 20) out.push(`Something in this ${raw.duration_min >= 45 && raw.duration_min <= 75 ? 'hour' : 'moment'} didn't settle.`);
+  if (f.arousal_peak >= 0.5 && ep.people.length)
+    out.push(`Your body reacted strongly while you were with ${ep.people.map((p) => (p === p.toUpperCase() ? p : p.toLowerCase())).join(' and ')}.`);
+  return out;
 }
 
-function reasonFor(ep: Episode, f: SelectorFeatures, raw: SelectorRaw, style: 'full' | 'neutral'): string {
-  if (style === 'neutral') return neutralReason(ep, f);
+export const TEASER_FALLBACKS = ['This one stood out in your day.', 'This moment might be worth a second look.', 'There may be more to this one than you noticed.'];
+
+function reasonFor(ep: Episode, f: SelectorFeatures, raw: SelectorRaw): string {
   const d = raw.recall_diff;
   const veryActivated = f.arousal_peak >= 0.75;
   const activated = f.arousal_peak >= 0.4;
@@ -146,13 +140,24 @@ export function scoreEpisodes(store: MemoryStore, episodes: Episode[], style = C
     const score = r3(Object.values(contributions).reduce((a, b) => a + b, 0));
     return {
       id: ep.id, title: ep.title, start: ep.start, end: ep.end, rank: 0, score, features, contributions, raw,
-      reason: reasonFor(ep, features, raw, style),
+      reason: style === 'full' ? reasonFor(ep, features, raw) : '',
+      ep,
     };
   });
   // Ties broken by earlier start so the ranking is deterministic.
   scored.sort((a, b) => b.score - a.score || toMinutes(a.start) - toMinutes(b.start));
   scored.forEach((s, i) => (s.rank = i + 1));
-  return scored;
+  if (style === 'tease') {
+    // In rank order, each episode takes its first reason not already used, so suggestions read differently.
+    const used = new Set<string>();
+    let fb = 0;
+    for (const s of scored) {
+      const pick = teaserCandidates(s.ep, s.features, s.raw).find((r) => !used.has(r)) ?? TEASER_FALLBACKS[fb++ % TEASER_FALLBACKS.length];
+      used.add(pick);
+      s.reason = pick;
+    }
+  }
+  return scored.map(({ ep: _ep, ...rest }) => rest);
 }
 
 export function suggestEpisodes(store: MemoryStore, episodes: Episode[], k = CONFIG.selector.topK): ScoredEpisode[] {

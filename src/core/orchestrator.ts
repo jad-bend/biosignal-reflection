@@ -20,10 +20,12 @@ import {
   routedMode,
   type ModeDecision,
   type TextFlags,
+  type TrustChoice,
 } from './policy';
 import { agentSystemPrompt, modeMessage, sessionStartMessage, type PromptBundle } from './prompts';
 import { detectCrisis } from './safety';
-import { agentTurns, type EvidenceCardLog, type RecallEntry, type SessionRecord, type ToolCallLog, type TurnLog } from './session';
+import { agentTurns, approachOf, type EvidenceCardLog, type SessionRecord, type ToolCallLog, type TurnLog } from './session';
+import { bodyCurve, describeDivergence, divergence, textDiff, type Curve } from './sketch';
 import { cardsAllowed, checkTurn, isClosing, planTurn, questionCount, regenerateNote, type TurnCheck } from './turnCheck';
 import { summarizeSignals } from './signals';
 import { executeTool, TOOL_DEFS } from './tools';
@@ -100,46 +102,74 @@ export class Orchestrator {
     return CONFIG.maxAgentTurns - agentTurns(this.session).length;
   }
 
-  // ---------------- step 1 ----------------
+  // ---------------- Pick ----------------
 
   pickEpisode(episodeId: string) {
     const s = this.session;
     s.episode_id = episodeId;
     s.user_override = !s.suggested_episodes.some((e) => e.id === episodeId);
-    s.step = 'recall';
+    s.step = 'sketch';
     this.changed();
   }
 
-  // ---------------- step 2 ----------------
+  // ---------------- Sketch ----------------
 
-  /** Returns false if the session was stopped for safety. */
-  async submitSoloRecall(entry: Omit<RecallEntry, 'ts'>): Promise<boolean> {
+  /**
+   * The sketch is submitted before anything about the body is computed into the
+   * record, so nothing can leak into it. Returns false if stopped for safety.
+   */
+  submitSketch(entry: { sketch: Curve; note: string; valence: number; redraws: number; time_ms: number }): boolean {
     const s = this.session;
-    s.solo_recall = { ...entry, ts: now() };
-    const crisis = detectCrisis(`${entry.what}\n${entry.feeling}`);
+    s.sketch_before = entry.sketch;
+    s.sketch_note = entry.note.trim();
+    s.valence_before = entry.valence;
+    s.interaction.sketch_redraws = entry.redraws;
+    s.interaction.time_on_sketch_ms = entry.time_ms;
+    const crisis = detectCrisis(s.sketch_note);
     if (crisis.flagged) {
-      this.stopForCrisis('solo_recall', crisis.match!);
+      this.stopForCrisis('sketch_note', crisis.match!);
       return false;
     }
     const ep = this.deps.store.getEpisode(s.episode_id!)!;
-    const signals = summarizeSignals(ep, this.deps.store.getDaySignals(ep.participantId, ep.date));
-    s.evidence = { checkin: ep.checkin ?? null, night_recall: ep.nightRecall ?? null, signals_summary: signals };
+    const sig = this.deps.store.getDaySignals(ep.participantId, ep.date);
+    const body = bodyCurve(ep, sig);
+    s.evidence = { checkin: ep.checkin ?? null, night_recall: ep.nightRecall ?? null, signals_summary: summarizeSignals(ep, sig) };
+    if (body) {
+      s.body_curve = body.curve;
+      s.body_curve_meta = { usual: body.usual, uses_skin: body.uses_skin, scale: body.scale };
+      s.divergence_before = divergence(entry.sketch, body.curve);
+      s.divergence_plain = describeDivergence(ep, s.divergence_before, entry.sketch, body.curve, body.usual);
+    }
+    s.description_before = s.sketch_note || ep.userMemory?.description || ep.description;
+    s.step = 'reveal';
     this.changed();
+    return true;
+  }
 
-    const flags = await classifyText(this.deps.llm, this.deps.prompts, `What happened: ${entry.what}\nHow it felt: ${entry.feeling}`);
-    const features = computeFeatures(entry.scales, ep.checkin ?? null, signals.available ? signals : null, flags);
+  // ---------------- Reveal ----------------
+
+  /** "Which feels more right…", then the route (decided now, so it can use the answer and the note). */
+  async submitTrust(choice: TrustChoice, timeOnRevealMs: number): Promise<void> {
+    const s = this.session;
+    s.trust_choice = choice;
+    s.interaction.time_on_reveal_ms = timeOnRevealMs;
+    this.changed();
+    const ep = this.deps.store.getEpisode(s.episode_id!)!;
+    const flags = s.sketch_note ? await classifyText(this.deps.llm, this.deps.prompts, s.sketch_note) : null;
+    const features = computeFeatures(s.divergence_before, s.valence_before, ep.checkin ?? null, choice, flags);
+    const signals = s.evidence?.signals_summary;
     const decision = await decideRoute(this.deps.llm, this.deps.prompts, features, {
-      solo_what: entry.what, solo_feeling: entry.feeling, checkin: ep.checkin ?? null, signals: signals.available ? signals : null,
+      note: s.sketch_note, divergence_plain: s.divergence_plain, checkin: ep.checkin ?? null, signals: signals?.available ? signals : null,
     });
     s.route = { ...decision, features, ts: now() };
     if (decision.agent === 'none') {
-      s.step = 'compare';
+      s.step = 'revise';
       s.ended_reason = 'none_route';
     } else {
+      s.routing = { mode: approachOf(decision.agent), reason: decision.reason, inputs: features };
       s.step = 'chat';
     }
     this.changed();
-    return true;
   }
 
   // ---------------- step 3 ----------------
@@ -150,12 +180,12 @@ export class Orchestrator {
     return nextSwitchingMode(this.currentMode, { ...s.route!, agent: s.route!.agent }, latestFlags);
   }
 
-  /** The text the next reply answers: the latest user message, or the solo recall for the first reply. */
+  /** The text the next reply answers: the latest user message, or the sketch and note for the first reply. */
   private lastUserText(): string {
     const s = this.session;
     const u = [...s.turns].reverse().find((t) => t.role === 'user');
     if (u) return u.text;
-    return s.solo_recall ? `${s.solo_recall.what}\n${s.solo_recall.feeling}` : '';
+    return [`(The person drew their line. ${s.divergence_plain ?? ''})`, s.sketch_note].filter(Boolean).join('\n');
   }
 
   /** One model reply with its tool rounds, appended to the transcript. */
@@ -220,11 +250,16 @@ export class Orchestrator {
     const rollback = s.api_transcript.length;
     const t0 = Date.now();
 
-    if (turnNo === 1) s.api_transcript.push({ role: 'user', content: sessionStartMessage(this.deps.prompts, s.session_id, s.episode_id!) });
+    if (turnNo === 1)
+      s.api_transcript.push({
+        role: 'user',
+        content: sessionStartMessage(this.deps.prompts, s.session_id, s.episode_id!, { divergence: s.divergence_plain, trust: s.trust_choice }),
+      });
     const modeIdx = s.api_transcript.length;
     // Ask for a different validation move than the last reply's, so the moves stay mixed.
-    const lastMove = agentTurns(s).filter((t) => t.text).at(-1)?.validation_move;
-    const modeText = modeMessage(this.deps.prompts, decision.mode, turnNo, CONFIG.maxAgentTurns, plan, lastMove !== 'none' ? lastMove : undefined);
+    const earlier = agentTurns(s).filter((t) => t.text);
+    const lastMove = earlier.at(-1)?.validation_move;
+    const modeText = modeMessage(this.deps.prompts, decision.mode, turnNo, CONFIG.maxAgentTurns, plan, lastMove !== 'none' ? lastMove : undefined, s.divergence_plain);
     s.api_transcript.push({ role: 'system', content: modeText } as ApiMessage);
 
     const regenerated: NonNullable<TurnLog['regenerated']> = [];
@@ -236,7 +271,7 @@ export class Orchestrator {
         out = await this.runAgentCall(cards);
         usage.push(...out.usage);
         if (out.safetyReason || !out.text) break;
-        check = await checkTurn(this.deps.llm, this.deps.prompts, { lastUser, reply: out.text, plan });
+        check = await checkTurn(this.deps.llm, this.deps.prompts, { lastUser, reply: out.text, plan, earlier: earlier.map((t) => t.text) });
         if (check.passed || attempt >= CONFIG.maxRegenerations) break;
         // Not shown: drop this attempt (a trailing run of this turn only) and ask again with the reasons.
         regenerated.push({ text: out.text, problems: check.problems });
@@ -356,45 +391,62 @@ export class Orchestrator {
     return this.agentTurn(turn.text_flags);
   }
 
-  /** Condition A only: the person switches to the other agent. */
-  switchAgent(to: Mode) {
+  /** The end-of-session disclosure (flow v3): the same pattern in both conditions. */
+  disclosureText(): string {
     const s = this.session;
-    if (s.condition !== 'routed') throw new Error('Manual switching is only available in the routed condition.');
-    const from = this.currentMode ?? (s.route!.agent === 'none' ? 'emotion' : s.route!.agent);
-    if (from === to) return;
-    (s.agent_override ??= []).push({ from, to, at_turn: agentTurns(s).length, ts: now() });
-    s.turns.push({
-      index: s.turns.length, role: 'system', text: `Switched to the ${to === 'emotion' ? 'Emotion' : 'Reasoning'} agent.`,
-      tool_calls: [], evidence_cards: [], correction: false, ts: now(),
-    });
-    this.changed();
+    const focus =
+      s.condition === 'switching'
+        ? 'moved between how it felt and what happened'
+        : `focused on ${s.route?.agent === 'reasoning' ? 'what happened' : 'how it felt'}`;
+    return `Tonight's guide ${focus}, because your sketch and your body's record differed.`;
   }
 
-  finishChat() {
-    if (this.session.step === 'chat') {
-      this.session.step = 'rerecall';
+  /** Called by the UI when the disclosure is actually on screen. */
+  markDisclosureShown() {
+    if (!this.session.disclosure_shown) {
+      this.session.disclosure_shown = true;
       this.changed();
     }
   }
 
-  // ---------------- step 4 & 5 ----------------
+  finishChat() {
+    if (this.session.step === 'chat') {
+      this.session.step = 'revise';
+      this.changed();
+    }
+  }
 
-  submitReRecall(entry: Omit<RecallEntry, 'ts'>): boolean {
+  // ---------------- Revise ----------------
+
+  /** Redrawn line, "Which feels more right" again, and the person's own description. */
+  submitRevision(entry: { sketch: Curve; trust: TrustChoice; description: string; redraws: number; time_ms: number }): boolean {
     const s = this.session;
-    s.re_recall = { ...entry, ts: now() };
-    const crisis = detectCrisis(`${entry.what}\n${entry.feeling}`);
+    s.sketch_after = entry.sketch;
+    s.trust_choice_after = entry.trust;
+    s.description_after = entry.description.trim();
+    s.description_diff = textDiff(s.description_before ?? '', s.description_after);
+    s.interaction.revise_redraws = entry.redraws;
+    s.interaction.time_on_revise_ms = entry.time_ms;
+    if (s.body_curve) s.divergence_after = divergence(entry.sketch, s.body_curve);
+    const crisis = detectCrisis(s.description_after);
     if (crisis.flagged) {
-      this.stopForCrisis('re_recall', crisis.match!);
+      this.stopForCrisis('description', crisis.match!);
       return false;
     }
-    s.step = 'compare';
+    s.step = 'final';
     this.changed();
     return true;
   }
 
-  complete(takeaway: string) {
+  /** "Save to Memory Palace": the revised sketch and description go onto the episode. */
+  complete() {
     const s = this.session;
-    s.takeaway = takeaway.trim();
+    this.deps.store.saveUserMemory(s.episode_id!, {
+      description: s.description_after ?? '',
+      sketch: s.sketch_after ?? s.sketch_before ?? [],
+      session_id: s.session_id,
+      saved_at: now(),
+    });
     s.completed = true;
     s.ended_reason ??= 'completed';
     s.step = 'done';

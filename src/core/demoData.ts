@@ -11,7 +11,7 @@
  *   - 09:00 coursework: remembered more positively AND more intense         → tie-break
  */
 import { affectLabel } from './discrepancy';
-import type { AffectReport, DaySignals, Episode, EpisodeKind, EpisodeSource, MemoryStore, ParticipantMeta } from './types';
+import type { AffectReport, DaySignals, Episode, EpisodeKind, EpisodeSource, MemoryStore, ParticipantMeta, UserMemory } from './types';
 import { toMinutes } from './types';
 
 // ---------- seeded RNG ----------
@@ -265,9 +265,17 @@ function buildDay(pid: string, date: string): DayData {
   return { episodes, signals: generateSignals(pid, date, specs, rng) };
 }
 
+/** Where saved user memories live (localStorage in the browser; memory only in Node). */
+export interface MemoryPersistence {
+  load(): Record<string, UserMemory>;
+  save(all: Record<string, UserMemory>): void;
+}
+
 /** Lazily generated, cached in memory. */
-export function createDemoStore(): MemoryStore {
+export function createDemoStore(persist?: MemoryPersistence): MemoryStore {
   const cache = new Map<string, DayData>();
+  const memories: Record<string, UserMemory> = persist?.load() ?? {};
+  const withMemory = (e: Episode): Episode => (memories[e.id] ? { ...e, userMemory: memories[e.id] } : e);
   const day = (pid: string, date: string) => {
     const key = `${pid}|${date}`;
     if (!cache.has(key)) cache.set(key, buildDay(pid, date));
@@ -279,7 +287,7 @@ export function createDemoStore(): MemoryStore {
     },
     listEpisodes(pid, date) {
       if (!PARTICIPANTS.includes(pid) || !WEEK.includes(date)) return [];
-      return day(pid, date).episodes;
+      return day(pid, date).episodes.map(withMemory);
     },
     getEpisode(id) {
       const m = /^(P\d+)-(\d{4}-\d{2}-\d{2})-e\d+$/.exec(id);
@@ -289,6 +297,10 @@ export function createDemoStore(): MemoryStore {
     getDaySignals(pid, date) {
       if (!PARTICIPANTS.includes(pid) || !WEEK.includes(date)) return undefined;
       return day(pid, date).signals;
+    },
+    saveUserMemory(id, memory) {
+      memories[id] = memory;
+      persist?.save(memories);
     },
   };
 }

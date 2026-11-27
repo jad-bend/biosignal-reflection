@@ -33,6 +33,8 @@ export function EpisodeHeader({ ep, index, total }: { ep: Episode; index?: numbe
   );
 }
 
+const TRUST_WORDS = { memory: 'your memory', record: 'the record', between: 'in between', unsure: 'not sure' } as const;
+
 export function PastReflections({ sessions }: { sessions: SessionRecord[] }) {
   const done = sessions.filter((s) => s.completed).sort((a, b) => b.updated_at.localeCompare(a.updated_at));
   if (!done.length) return null;
@@ -42,10 +44,10 @@ export function PastReflections({ sessions }: { sessions: SessionRecord[] }) {
       {done.map((s) => (
         <div key={s.session_id} className="past">
           <div className="muted small">{new Date(s.updated_at).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</div>
-          {s.takeaway ? <blockquote>{s.takeaway}</blockquote> : <div className="muted small">No takeaway written.</div>}
-          {s.re_recall && (
+          {s.description_after ? <blockquote>{s.description_after}</blockquote> : <div className="muted small">No description written.</div>}
+          {s.trust_choice && s.trust_choice_after && (
             <div className="small">
-              <span className="muted">How it felt, after reflecting:</span> {s.re_recall.feeling || '—'}
+              <span className="muted">What felt more right:</span> {TRUST_WORDS[s.trust_choice]} before talking, {TRUST_WORDS[s.trust_choice_after]} after
             </div>
           )}
         </div>
@@ -90,7 +92,13 @@ export function EpisodeDrawer(props: {
       <div className="drawer-body">
         {props.tab === 'overview' && (
           <>
-            <p>
+            {ep.userMemory && (
+              <>
+                <div className="section-label">IN YOUR WORDS</div>
+                <p className="user-words">{ep.userMemory.description}</p>
+              </>
+            )}
+            <p className={ep.userMemory ? 'muted small' : ''}>
               {ep.description} {ep.descriptionGenerated && <GeneratedTag />}
             </p>
             {(

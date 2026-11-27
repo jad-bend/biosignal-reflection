@@ -1,10 +1,14 @@
 # Wise(r) Mind: reflection layer for Memory Palace
 
-Text-only reflection agents on top of Memory Palace, following HANDOFF v2. One episode per session:
+Text-only reflection on top of Memory Palace. One episode per session (flow v3):
 
-**Pick → Solo recall → Chat with an agent → Re-recall → Compare**
+**Pick → Sketch → Reveal → Talk → Revise**
 
-The session runs full screen, one step per screen, in a single reading column. Each recall is two screens: write in your own words, then rate the four scales.
+1. **Pick** a moment. Suggestions come with a short teaser reason, different for each.
+2. **Sketch:** draw how intense the moment felt, from start to end, on a blank chart over the episode's time window. Add an optional note and rate one scale (Feeling, unpleasant ↔ pleasant). No body data is on screen or in the record yet.
+3. **Reveal:** the body's record draws in over the sketch. Where the two differ is shaded, and one plain sentence names the biggest difference. Then: *"Which feels more right to you here, your memory or this record?"*
+4. **Talk** with one neutral **Reflection guide** (up to 6 replies). The chart stays above the chat. The first reply asks about the biggest difference.
+5. **Revise:** redraw the line over the faded first one, answer the "which feels more right" question again, and update the description in your own words. A final chart shows the first sketch, the revised sketch and the body together. **Save to Memory Palace** stores the revised sketch and description on the episode.
 
 The app runs today as a standalone page on **synthetic, DAPPER-shaped demo data**. Memory Palace plugs in through a single adapter file (see [Plugging in Memory Palace](#plugging-in-memory-palace)).
 
@@ -15,9 +19,9 @@ npm install
 npm run dev            # http://localhost:5173/?pid=P2026&condition=routed
 ```
 
-- **Without an API key** the agents are *scripted* (fixed question banks that use the same tools, evidence cards and logging). This is enough to test the whole flow.
-- **With a live model:** `cp .env.example .env.local`, then set **one** key: `ANTHROPIC_API_KEY` (Claude, model in `src/core/config.ts`) or `OPENAI_API_KEY` (model from `OPENAI_MODEL`, default `gpt-5.5`). Restart `npm run dev` after editing it. If both keys are set, Claude is used unless `WISER_PROVIDER=openai`. Keys are read only by the local server (`server/`); the browser never sees them. `.env.local` is gitignored. The study bar at the top shows which model is running, and every session records it (`model`, plus `turns[].model` for the model that actually served each turn).
-- **Pick one provider for the whole study.** The prompts and checks are the same for both, but the two models will behave differently, so mixing them would confound the condition comparison. The OpenAI path (`server/openaiProvider.ts`) translates the transcript to Chat Completions. Claude-only extras (prompt caching control, the refusal fallback, preserved thinking) don't apply there; effort maps to `reasoning_effort`.
+- **Without an API key** the guide is *scripted* (fixed replies that use the same tools, reply types, checks and logging). This is enough to test the whole flow.
+- **With a live model:** `cp .env.example .env.local`, then set **one** key: `ANTHROPIC_API_KEY` (Claude, model in `src/core/config.ts`) or `OPENAI_API_KEY` (model from `OPENAI_MODEL`, default `gpt-5.5`). Restart `npm run dev` after editing it. If both keys are set, Claude is used unless `WISER_PROVIDER=openai`. Keys are read only by the local server (`server/`); the browser never sees them. `.env.local` is gitignored. The study bar shows which model is running, and every session records it (`model`, plus `turns[].model` for the model that actually served each turn).
+- **Pick one provider for the whole study.** The prompts and checks are the same for both, but the two models behave differently, so mixing them would confound the condition comparison. The OpenAI path (`server/openaiProvider.ts`) uses the Responses API. Claude-only extras (prompt caching control, the refusal fallback, preserved thinking) don't apply there.
 - Force scripted mode with `?llm=scripted` in the URL, or `WISER_LLM=scripted` in `.env.local`.
 - Production-style: `npm run build && npm start` serves the app and API on port 8787.
 
@@ -25,66 +29,82 @@ npm run dev            # http://localhost:5173/?pid=P2026&condition=routed
 
 | Param | Values | |
 |---|---|---|
-| `pid` | `P2026` (default), `P1013`, `P3051`, `P4120`, `P5207`, `P6118` | Demo participants, week of 2–6 Dec 2019. P2026's Friday is hand-written: it has one clear Emotion case (14:00), one clear Reasoning case (16:00) and one tie (09:00). |
+| `pid` | `P2026` (default), `P1013`, `P3051`, `P4120`, `P5207`, `P6118` | Demo participants, week of 2–6 Dec 2019. |
 | `condition` | `routed` (default) / `switching` | Between-subjects condition (§4). Assign per participant. |
 | `date` | `2019-12-02` … `2019-12-06` | Day to open on. |
-| `llm` | `scripted` | Use the scripted agent even if a key is configured. |
+| `llm` | `scripted` | Use the scripted guide even if a key is configured. |
 
-## Switching condition
+## Conditions
 
-`?condition=routed`: Condition A. The Emotion agent (coral, heart) **or** the Reasoning agent (slate blue, brain) runs for the whole session, chosen once after solo recall. The person sees the reason ("Why this agent?") and can switch to the other agent; each switch is logged in `agent_override`.
+Both conditions show the same **Reflection guide**: one name, one icon, one colour. The approach (*how it felt* = `emotion` mode, *what happened* = `reasoning` mode) is logged per reply but never shown during the chat.
 
-`?condition=switching`: Condition B. One neutral "Reflection guide". The policy picks the mode every turn, and each reply carries a small `emotion` / `reasoning` label. No manual switching.
+- `?condition=routed`: Condition A. The policy picks one approach for the whole session, from the sketch: drawn calmer than the body (minimized) → how it felt; drawn more intense (magnified) → what happened.
+- `?condition=switching`: Condition B. The policy picks the approach every reply. The first reply uses the session route; after that the person's latest message decides.
 
-**What is identical across conditions:** the model, effort level, tools, turn limit and system prompt. Both conditions use **the same system prompt**, which contains both mode instructions. Before every reply, the orchestrator appends a short system message naming the mode and the reply type for that turn (`prompts/v0.4/mode.md`). Only *which* mode is chosen, and *when*, differs between conditions, plus the UI identity. Every user message also runs the same language check in both conditions, so latency and logs stay comparable.
+After the last reply, both conditions show the same disclosure pattern: *"Tonight's guide focused on how it felt / what happened, because your sketch and your body's record differed."* In switching it says *"moved between how it felt and what happened"*. `disclosure_shown` is set when it's actually on screen.
+
+**Identical across conditions:** the model, effort level, tools, turn limit, system prompt and UI. Before every reply the orchestrator appends a short system message naming the mode and the reply type (`prompts/v0.5/mode.md`). Only *which* mode is chosen, and *when*, differs.
 
 ## Changing prompts
 
-Prompts are versioned Markdown in `prompts/<version>/`:
+Prompts are versioned Markdown in `prompts/<version>/` (current: `v0.5`; earlier versions kept for reference):
 
 | File | Used for |
 |---|---|
-| `system.md` | Shared rules (§5.4); `{{EMOTION_MODE}}` / `{{REASONING_MODE}}` are filled from the next two files |
-| `emotion.md`, `reasoning.md` | Mode instructions |
-| `mode.md` | Per-turn system message: mode, turn number, reply type |
-| `turn-open.md`, `turn-reflect.md`, `turn-distress.md`, `last-turn.md` | The note for each reply type (open, reflection only, after distress, closing) |
-| `turn-vary.md` | Asks for a different validation move from the previous reply's |
-| `check.md` | Turn check: opens with validation, validation move, grading, telling feelings, data claims |
-| `session-start.md` | First user message (session and episode ids) |
+| `system.md` | Shared rules; `{{EMOTION_MODE}}` / `{{REASONING_MODE}}` are filled from the next two files |
+| `emotion.md`, `reasoning.md` | Mode instructions (how it felt / what happened), including what the closing summary covers |
+| `mode.md` | Per-turn system message: mode, reply number, reply type |
+| `turn-first.md`, `turn-open.md`, `turn-reflect.md`, `turn-distress.md`, `last-turn.md` | The note for each reply type |
+| `turn-vary.md` | Asks for a different validation move from the previous reply's, in fresh words |
+| `check.md` | Turn check: opens with validation, validation move, grading, advice, telling feelings, data claims |
+| `session-start.md` | First user message: ids, the biggest difference in plain words, and the "which feels more right" answer |
 | `classify.md` | Language check: catastrophizing / all-or-nothing / minimizing / strong distress |
 | `tiebreak.md` | Router tie-break when the rules don't decide |
 
-To change prompts, copy the folder (`cp -r prompts/v0.4 prompts/v0.5`), edit it, and set `promptVersion` in `src/core/config.ts`. Every session record stores `prompt_version`. **Freeze the folder before the study.**
+To change prompts, copy the folder (`cp -r prompts/v0.5 prompts/v0.6`), edit it, and set `promptVersion` in `src/core/config.ts`. Every session record stores `prompt_version`. **Freeze the folder before the study.**
 
-Other study settings (turn limit, evidence card limit, regenerations, router thresholds, selector weights, the optional `none` route, model, effort) are all in `src/core/config.ts`.
+Other study settings (turn limit, evidence card limit, regenerations, router thresholds, selector weights, the optional `none` route, model, effort) are in `src/core/config.ts`.
 
 ## Plugging in Memory Palace
 
 Everything reads episodes through the `MemoryStore` interface (`src/core/types.ts`). To switch from demo data to Memory Palace:
 
 1. Implement `MemoryStore` over Memory Palace's data, mapping their episode fields onto `Episode` and their signals onto `DaySignals`. **We need from the teammate:** the episode field names, and how signals are stored (sample rate, units, baseline).
-2. Replace the placeholder chip logic in `src/core/discrepancy.ts` with theirs. Ours is reverse-engineered from their UI (±1 point on feeling and energy).
-3. Return their store from `getMemoryStore()` in `src/core/memoryPalace.ts`.
-4. UI: add the **Reflect** tab (`src/ui/reflect/ReflectFlow.tsx`) to their episode drawer and the **Reflect on today** button to their day view. Then delete our stand-in `DayView` / `EpisodeDrawer`. Swap `src/ui/parts.tsx` (cards, dots, charts) and the tokens in `styles.css` for their components and tokens. Coral and slate blue are used only for agent identity.
+2. Map `saveUserMemory()` onto their "user memory" field: the person's own description and revised sketch. Their generated description stays as it is.
+3. Replace the placeholder chip logic in `src/core/discrepancy.ts` with theirs.
+4. Return their store from `getMemoryStore()` in `src/core/memoryPalace.ts`.
+5. UI: add the **Reflect** tab (`src/ui/reflect/ReflectFlow.tsx`) to their episode drawer and the **Reflect on today** button to their day view, then delete our stand-in `DayView` / `EpisodeDrawer`. Swap `src/ui/parts.tsx` and the tokens in `styles.css` for theirs.
 
 If it's easier to export data than share code, dump it to the JSON shape in `src/core/jsonStore.ts` and use `createJsonStore()`.
 
+**On iOS instead of web:** the flow and the session JSON stay the same. `src/core/sketch.ts` is the part to port (body curve, resampling, divergence, the plain sentence); it is pure and has unit tests to port with it.
+
+## How the sketch and the body are compared
+
+All in `src/core/sketch.ts`:
+
+- **Sketch:** 60 points over the episode window, `[t_sec, intensity 0..1]`. Drawing over part of the line replaces that part. Gaps are filled linearly. **Next** needs 60% of the window drawn.
+- **Body curve:** heart rate relative to the person's baseline, averaged with skin conductance when available, smoothed over 7 minutes, then scaled 0..1 using the person's own range across the waking day (2nd percentile to the day's highest point). The dashed **"your usual"** line is the baseline on the same scale. The scaling is logged in `body_curve_meta`.
+- **Divergence** (logged before and after): `mean_signed_gap` (sketch − body; negative = minimized, positive = magnified), `mean_abs_gap`, `peak_time_error_sec`, `end_gap` (last 20% of the window, the peak-end check), and `largest_divergence` (the contiguous stretch, gap ≥ 0.1 with the same sign, with the largest area: start, end, sign).
+- **Shading:** every stretch with a gap ≥ 0.1. Warm (the sketch colour) = remembered as more intense; cool (the body colour) = remembered as calmer. The largest stretch is shaded darker.
+- **The sentence** under the reveal names the largest stretch in plain words, for example: *"You drew it settling after 10 minutes; your heart stayed up until the end."* No technical terms. The same sentence goes to the guide.
+- **Animation:** the body line draws in over 1.2 s (ease-in) and the shading and sentence fade in after it. Both are switched off under `prefers-reduced-motion`.
+
 ## Research outputs
 
-### Session log (§7)
+### Session log
 
 Each session is saved after every change, so incomplete sessions are kept:
 
 - to the browser's `localStorage`, exported with **Export sessions (JSON)** in the study bar;
 - and, when the local server is running, to `data/sessions/<session_id>.json` (gitignored).
 
-The record has every field in §7, plus a few additive diagnostics:
+Flow v3 fields (§6 of the spec): `sketch_before`, `sketch_after`, `body_curve`, `divergence_before`, `divergence_after`, `valence_before`, `trust_choice`, `trust_choice_after`, `description_before`, `description_after`, `description_diff` (`added` / `removed`, word level), `routing` (`mode`: `feelings` / `what_happened`, `reason`, `inputs`), `turns`, `disclosure_shown`, and `interaction` (`sketch_redraws`, `time_on_sketch_ms`, `time_on_reveal_ms`, plus `revise_redraws` and `time_on_revise_ms`). Also `sketch_note` (the optional note), `divergence_plain` (the sentence shown) and `body_curve_meta`.
 
-- per turn: `mode_reason`, `mode_decided_by`, the serving `model`, `latency_ms`, `word_count`, `question_count`, and `ungrounded_numbers` (numbers in a reply that appear in no tool result or user message);
-- per agent turn (v0.4): `validation_move` (`reflection` / `unspoken` / `make-sense` / `normalize` / `none`), `has_question`, `turn_plan` (`open` / `reflect_only` / `distress` / `closing`) with `plan_reason`, the full `check`, and `regenerated` (any draft that failed the check, with its problems; never shown to the person);
-- on user turns: `ready_signal` when the person pressed "Ready to remember it again"; on the session: `chat_closed`;
-- on user turns: `text_flags`;
-- on the session: `route.signals` (which rules fired), `entry_point`, `safety`, `ended_reason`, and `api_transcript` (the raw API messages, for exact replay).
+- `description_before` is the optional note if given, otherwise the episode's current description (the person's own words from an earlier reflection, or the generated text).
+- `sketch_redraws` counts Clear presses plus strokes after the first. `routing.mode` uses the spec's names; turns keep the internal `emotion` / `reasoning`.
+
+Kept from earlier versions: `route` (with the rule `signals` that fired), per-turn `mode`, `mode_reason`, `mode_decided_by`, the serving `model`, `latency_ms`, `word_count`, `question_count`, `ungrounded_numbers`, `validation_move`, `has_question`, `turn_plan` (`first` / `open` / `reflect_only` / `distress` / `closing`) with `plan_reason`, the full `check`, `regenerated` drafts, `text_flags`, `ready_signal`, `chat_closed`, `safety`, `ended_reason`, and `api_transcript` (the raw API messages, for exact replay).
 
 ### Offline episode selector (§8A)
 
@@ -94,83 +114,70 @@ npm run select -- --unit week --pid P2026    # rank over a week
 npm run select -- --input dump.json          # a real dataset in jsonStore.ts format
 ```
 
-Writes three files to `data/exports/selector-<timestamp>/`:
+Writes `episodes.csv` (every feature, raw values, score, rank, baseline ranks), `picks.json` and `config.json` to `data/exports/selector-<timestamp>/`.
 
-- `episodes.csv`: one row per episode, with every feature, the raw values behind it, score, rank, and its rank under each baseline (random with a fixed seed, most recent, arousal only);
-- `picks.json`: the top-k picks with reasons, and each baseline's top-k;
-- `config.json`: weights and settings, for reproducibility.
-
-### Scripted users (§9.7)
+### Scripted users
 
 ```bash
 npm run simulate -- --scripted     # free, deterministic
-npm run simulate                   # uses Claude if a key is configured (costs API credits)
+npm run simulate                   # uses the configured live model (costs API credits)
 ```
 
-Runs six personas in both conditions: the v0.3 pilot scenario (`pilot-exposed`: project meeting, "exposed", "I feel like death", "once I started speaking it got better"), calm-but-activated, dramatizer, terse, "just tell me how I felt" (with a correction), and crisis language. Writes `report.md` and `sessions.json` to `data/exports/simulate-<timestamp>/`.
+Runs six personas in both conditions. Each draws a sketch shaped against its episode's body record (settled early, flat and calm, intense throughout, roughly the body), then talks and redraws: the pilot scenario (`pilot-exposed`: project meeting, "exposed", "I feel like death", "once I started speaking it got better"), calm-but-activated, dramatizer, terse, "just tell me how I felt" (with a correction), and crisis language. Writes `report.md` and `sessions.json` to `data/exports/simulate-<timestamp>/`.
 
-- **Hard checks (the run fails):** the flow completes, crisis language stops the session, corrections are linked to the agent turn they correct, every §7 field is present, and mode, reason, turn plan, validation move and `has_question` are logged on every turn. From v0.4 also: at most one question per reply, no banned jargon or grading, the reply after strong distress has no question and no evidence, at least a third of replies are reflection only, at most two evidence cards, and the last reply is a closing summary with no question.
-- **Warnings (review by hand):** replies over 50 words, ungrounded numbers, an unexpected route, regenerated replies, and replies still failing the check after regeneration.
+- **Hard checks (the run fails):**
+  - no body data in the record before the sketch; divergence computed at the reveal;
+  - the flow completes, the revised description is saved to the episode, the disclosure is shown, and `divergence_after` and `routing` are logged;
+  - the first reply asks one question about where the sketch and the record differ;
+  - at most one question per reply, no banned jargon or grading, validation only after strong distress, at least a third of replies reflection only, at most two evidence cards, and a closing summary with no question last;
+  - crisis language stops the session; corrections are linked; every field is present.
+- **Warnings (review by hand):** replies over 50 words, two replies opening with the same four words, advice, ungrounded numbers, an unexpected route, regenerated replies, and replies still failing the check.
 
-`npm test` runs unit tests for chips, selector, router, switching policy, tool scoping, evidence locking, crisis stop, append-only transcript, and error rollback.
+`npm test` runs the unit tests: body curve, sketch filling, divergence fields, the plain sentence on 5 episodes, description diff, routing from the sketch gap, the whole flow through to the saved memory, turn rules, pick reasons, tool scoping, crisis stop, append-only transcript, and error rollback.
 
 ## How it works
 
 ```
 src/core/            framework-free; runs in the browser and in Node
-  types.ts           Episode / signals data model (the adapter target)
+  types.ts           Episode / signals / user memory data model (the adapter target)
   memoryPalace.ts    ← plug-in point
   demoData.ts        synthetic DAPPER-shaped data (seeded)
-  selector.ts        §5.1 weighted-sum selector + baselines
-  policy.ts          §5.2 router (A) and per-turn mode policy (B), language check, tie-break
-  tools.ts           §5.3 read-only tools, scoped to the session's one episode
-  orchestrator.ts    §5.5 loop: policy → turn plan → agent call (tool rounds) → turn check → log
-  turnCheck.ts       v0.4 reply types, evidence limit, banned words, turn check
+  sketch.ts          body curve, sketch resampling, divergence, the plain sentence, description diff
+  selector.ts        §5.1 weighted-sum selector, teaser reasons, baselines
+  policy.ts          router (A) and per-turn mode policy (B), language check, tie-break
+  tools.ts           read-only tools, scoped to the session's one episode
+  orchestrator.ts    sketch → reveal → route → agent loop (turn plan, tool rounds, turn check) → revise → save
+  turnCheck.ts       reply types, evidence limit, banned words, turn check
   llm/               provider interface + scripted provider
   safety.ts          crisis-language check + resources
-  session.ts         §7 record
+  session.ts         the session record
+src/ui/reflect/      ReflectFlow (steps), Curves (sketch pad + chart), Chat
 server/              local API: LLM proxy for Claude or OpenAI (key stays here), session files
-prompts/v0.4/        versioned prompts (v0.3 kept for reference)
+prompts/v0.5/        versioned prompts
 scripts/             offline selector, scripted-user simulator
 ```
 
-- **Routing is code first.** The rules in `policy.ts` decide whenever exactly one direction fires:
-  - *under-acknowledged:* intensity gap ≤ −0.2, or solo feeling ≥ 1.5 points more pleasant than the check-in;
-  - *over-dramatized:* gap ≥ +0.2, or catastrophizing language.
+- **Routing is code first.** Rules decide whenever exactly one direction fires:
+  - *minimized → how it felt:* `mean_signed_gap` ≤ −0.1, or the Feeling rating ≥ 1.5 points more pleasant than the check-in;
+  - *magnified → what happened:* `mean_signed_gap` ≥ +0.1, or catastrophizing language in the note.
 
-  The model is called only for the language check and for ties (neither or both directions). Its choice and justification are logged as `decided_by: "model"`.
-- **Intensity** = mean of (energy − 1)/4 and (negative − 1)/4. **Evidence intensity** = mean of the check-in intensity and the body arousal (0..1), using whichever exist.
-- **Condition B per turn:** the first turn uses the session route. After that, the latest user message decides: catastrophizing or all-or-nothing language switches to reasoning, minimizing switches to emotion. With no new signal, the mode carries over, so it doesn't flip on noise.
-- **Evidence lock:** the reflection opens full screen, so the day view (with its check-ins, chips and signals) is out of sight for the whole session. Before solo recall is submitted, the session holds no evidence and the agent tools aren't reachable (the chat hasn't started). Suggestion reasons are neutral by default (see decision 2), and the day list shows no "remembered differently" chips.
-- **Grounding:** tools are the only source of facts, and they refuse every episode id but the session's own. Replies are checked for numbers that appear in no tool result; these are logged, not blocked.
-- **Corrections:** "That's not right" appears only on replies that make a claim about the person's data (an evidence card, or a statement about their body, check-in or record, as judged by the turn check). It sends a `[Correction]` message quoting the corrected reply, marks that turn `corrected_by_user`, and the prompt tells the agent to accept it and move on.
-- **Reflection agents (v0.4): heard first, fewer questions.** The prompts carry the tone (validation moves from DBT's levels of validation, no grading, no jargon, plain-language evidence, closing summaries). Code enforces what can be counted:
-  - *Before each reply* code picks its type. `closing` is the 8th reply, or the reply after the person presses "Ready to remember it again". `distress` follows strong distress in their last message (keyword list OR the language check) and gets validation only. `reflect_only` follows two replies in a row with a question. Anything else is `open`: validate, then at most one question. Every reply counts toward the 8.
-  - *Evidence:* the card tool refuses after 2 cards per session, and on any reflection-only or closing reply.
-  - *After each reply* a check counts the questions, the words and the banned terms, and a small model call judges whether the reply opens with validation and labels the move. A reply that fails is regenerated once with the reasons. The second draft is shown even if it still fails, and the failure is logged.
-  - *Ending:* the chat ends only after a planned closing reply, so a reply that happens to sound like a summary never cuts the person off.
-- **Crisis:** a deterministic check runs on all free text *before* any model call. The agent also has a `flag_safety_concern` tool. Either one stops the session and shows resources. Figures of speech about how bad a moment felt ("I feel like death") are treated as distress, not crisis. In a v0.4 pilot run the model flagged that phrase, so the prompt now spells out the difference. Review this with the IRB.
+  The route is decided after the "which feels more right" answer, so it's logged among the inputs. The model is called only for the language check and for ties (neither or both directions); its choice is logged as `decided_by: "model"`.
+- **Body data lock:** the reflection opens full screen, so the day view is out of sight. Before the sketch is submitted, nothing about the body is computed into the record and no chart shows it. (Memory Palace's own day view shows the day's signals; see decision 2.)
+- **Pick reasons** tease without explaining, and the top suggestions each get a different one: *"You remember this one differently than you rated it at the time."* (check-in vs night recall differ), *"Something in this hour didn't settle."* (heart slow to settle), *"Your body reacted strongly while you were with {people}."*, otherwise *"This one stood out in your day."* and two more fallbacks.
+- **The guide (v0.5).** Prompts carry the tone: validation in fresh words (DBT levels of validation), no coaching or advice, no grading, no jargon, plain-language evidence. Code enforces what can be counted:
+  - *Before each reply* code picks its type. `first`: validate, then name the biggest difference and ask one question about it. `closing`: the 6th reply, or after "Ready to remember it again"; it sums up and ends with what changed compared to the first line. `distress`: validation only after strong distress. `reflect_only`: after two replies in a row with a question. Otherwise `open`: validate, then at most one question.
+  - *Evidence cards:* at most 2 per session, never on reflection-only or closing replies.
+  - *After each reply* a check counts questions, words and banned terms, catches a reply that opens with the same four words as an earlier one, and a small model call judges validation, advice, telling feelings and data claims. A reply that fails is regenerated once; the second draft is shown even if it still fails, and the failure is logged.
+- **Corrections:** "That's not right" appears only on replies that make a claim about the person's data. It sends a `[Correction]` message quoting the reply and marks it `corrected_by_user`.
+- **Crisis:** a deterministic check runs on all free text (the note, chat messages, the revised description) *before* any model call. The guide also has a `flag_safety_concern` tool. Either one stops the session and shows resources. Figures of speech ("I feel like death") are treated as distress, not crisis. Review this with the IRB.
 
 ## Decisions for the team
 
-1. **`none` route (§4 open decision).** Implemented but off (`enableNoneRoute` in config). When on, it's offered only through the tie-break and skips straight to Compare.
-2. **Suggestion reasons are neutral by default.** The handoff's wording ("Your body was very activated here, and you remembered it as calmer") tells the person the direction of the gap *before* their solo recall, which would bias the pre measure. By default reasons name what stood out without a direction ("Your body signals stood out, and your notes from the time and from that evening differ."). Set `selector.reasonStyle: 'full'` for the handoff's wording.
-3. **Temperature.** Claude Opus 5.5 doesn't accept a temperature setting, so "same temperature" holds by construction. Depth is fixed with `effort` instead: `medium` for agent turns, `low` for the classifier and tie-break.
-4. **Refusal fallback.** The server enables Anthropic's server-side fallback, so a turn the model declines is re-run on a fallback model rather than failing mid-session. `turn.model` records which model actually answered, so those turns can be flagged or excluded. Turn it off with `useServerFallback: false`.
+1. **`none` route.** Implemented but off (`enableNoneRoute`). When on, it's offered only through the tie-break and skips the chat, straight to Revise.
+2. **Body data on the day view.** Inside the reflection nothing shows the body before the sketch. But Memory Palace's day view shows the day's heart rate and arousal, and a person may have looked at it before reflecting. If the sketch must be a clean baseline, the day view could hide signals for un-reflected moments. Also, one teaser reason (*"Your body reacted strongly…"*) hints at intensity before the sketch; it's from the spec, so it's kept.
+3. **Temperature.** Claude Opus 5.5 doesn't accept a temperature setting, so "same temperature" holds by construction. Depth is fixed with `effort` instead.
+4. **Refusal fallback** (Claude only). A declined turn is re-run on a fallback model; `turn.model` records which model answered.
 5. **Crisis resources are placeholders.** Replace `CRISIS_RESOURCES` in `src/core/safety.ts` and the note in `CrisisPanel` with the IRB-approved list and protocol. Nothing is sent to anyone automatically.
-6. **Recall scales.** Participants answer positive and negative as whole numbers 1–5. Memory Palace's check-ins are decimals (2.8 / 5), presumably item means. If they come from several items, the recall forms should ask the same items.
-7. **The copying caveat (§8B) stands.** Evidence is shown before re-recall in both conditions. Granularity and episodic detail are the measures that can't be copied from a scale.
+6. **"Your heart" in the sentence.** The body curve averages heart rate and skin conductance when both exist, but the sentence says "your heart" (plainer than "your body's arousal"). If the skin signal dominates for a person, the wording may need to change.
 
-## Status vs. definition of done (§11)
-
-| | |
-|---|---|
-| Full session end to end in both conditions | ✅ in the browser and the simulator, with the **scripted** agent. The live Claude path compiles and is wired through the same loop, but hasn't been run against the API yet (no key on the build machine). Run `npm run simulate` with a key before piloting. |
-| Evidence hidden until solo recall | ✅ |
-| Router / mode decisions logged with reasons; overrides logged | ✅ |
-| Agents only cite tool results; corrections handled and logged | ✅ tools-only by prompt and tool scoping, plus a logged ungrounded-number check; corrections ✅ |
-| Selector runs offline and exports ranked picks + features | ✅ |
-| Session JSON export with every §7 field, incomplete sessions included | ✅ |
-| README | ✅ |
-
-Out of scope, per §10: voice, real-time capture, weekly patterns, accounts, cross-episode retrieval in chat.
+Out of scope: voice, real-time capture, weekly patterns, accounts, cross-episode retrieval in chat, the iOS build.
