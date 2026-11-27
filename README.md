@@ -22,9 +22,9 @@ npm run dev            # http://localhost:5173/?pid=P2026&condition=routed
 ```
 
 - **Without an API key** the guide is *scripted* (fixed replies that use the same tools, reply types, checks and logging). This is enough to test the whole flow.
-- **With a live model:** `cp .env.example .env.local`, then set **one** key: `ANTHROPIC_API_KEY` (Claude, model in `src/core/config.ts`) or `OPENAI_API_KEY` (model from `OPENAI_MODEL`, default `gpt-5.5`). Restart `npm run dev` after editing it. If both keys are set, Claude is used unless `WISER_PROVIDER=openai`. Keys are read only by the local server (`server/`); the browser never sees them. `.env.local` is gitignored. The study bar shows which model is running, and every session records it (`model`, plus `turns[].model` for the model that actually served each turn).
+- **With a live model:** `cp .env.example .env.local`, then set **one** key: `ANTHROPIC_API_KEY` (Claude, model in `src/core/config.ts`) or `OPENAI_API_KEY` (model from `OPENAI_MODEL`, default `gpt-5.5`). Restart `npm run dev` after editing it. If both keys are set, Claude is used unless `REFLECTION_PROVIDER=openai`. Keys are read only by the local server (`server/`); the browser never sees them. `.env.local` is gitignored. The study bar shows which model is running, and every session records it (`model`, plus `turns[].model` for the model that actually served each turn).
 - **Pick one provider for the whole study.** The prompts and checks are the same for both, but the two models behave differently, so mixing them would confound the condition comparison. The OpenAI path (`server/openaiProvider.ts`) uses the Responses API. Claude-only extras (prompt caching control, the refusal fallback, preserved thinking) don't apply there.
-- Force scripted mode with `?llm=scripted` in the URL, or `WISER_LLM=scripted` in `.env.local`.
+- Force scripted mode with `?llm=scripted` in the URL, or `REFLECTION_LLM=scripted` in `.env.local`.
 - Production-style: `npm run build && npm start` serves the app and API on port 8787.
 
 ### URL parameters

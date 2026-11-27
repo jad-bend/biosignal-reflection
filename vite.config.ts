@@ -5,7 +5,7 @@ import { handleApi } from './server/api';
 /** Mounts the local API (server/api.ts) inside the dev server: one `npm run dev`. */
 function localApi(): Plugin {
   return {
-    name: 'wiser-mind-api',
+    name: 'biosignal-reflection-api',
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {

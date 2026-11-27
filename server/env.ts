@@ -18,11 +18,11 @@ export function loadLocalEnv(root = process.cwd()) {
 export type LiveBackend = 'anthropic' | 'openai';
 
 /**
- * Which live API to use. WISER_PROVIDER=anthropic|openai forces one; otherwise
+ * Which live API to use. REFLECTION_PROVIDER=anthropic|openai forces one; otherwise
  * the first key found wins (Anthropic, then OpenAI).
  */
 export function liveBackend(): LiveBackend | null {
-  const forced = process.env.WISER_PROVIDER;
+  const forced = process.env.REFLECTION_PROVIDER ?? process.env.WISER_PROVIDER; // WISER_* = old name, still accepted
   if (forced === 'anthropic' || forced === 'openai') return forced;
   if (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) return 'anthropic';
   if (process.env.OPENAI_API_KEY) return 'openai';
@@ -30,11 +30,11 @@ export function liveBackend(): LiveBackend | null {
 }
 
 /**
- * 'live' when a credential is configured, unless WISER_LLM=scripted.
- * (An `ant auth login` profile also works: set WISER_LLM=live to use it.)
+ * 'live' when a credential is configured, unless REFLECTION_LLM=scripted.
+ * (An `ant auth login` profile also works: set REFLECTION_LLM=live to use it.)
  */
 export function llmMode(): 'live' | 'scripted' {
-  const forced = process.env.WISER_LLM;
+  const forced = process.env.REFLECTION_LLM ?? process.env.WISER_LLM; // WISER_* = old name, still accepted
   if (forced === 'scripted' || forced === 'live') return forced;
   return liveBackend() ? 'live' : 'scripted';
 }
