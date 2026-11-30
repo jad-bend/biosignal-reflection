@@ -1,10 +1,15 @@
 /**
  * Episode selector (§5.1). A transparent weighted sum over 0..1 features.
  * Runs in the browser (suggestions) and offline (scripts/select-offline.ts).
+ *
+ * Only suggestible moments are offered (isSuggestible): 15–120 minutes long, with a body
+ * record the reveal can show. Moments with both a check-in and a night recall rank first.
  */
 import { CONFIG } from './config';
 import { computeDiscrepancy, recallGapSize } from './discrepancy';
+import { peoplePhrase } from './phrases';
 import { summarizeSignals } from './signals';
+import { bodyCurve } from './sketch';
 import type { Episode, MemoryStore } from './types';
 import { durationMinutes, toMinutes } from './types';
 
@@ -20,6 +25,11 @@ export interface SelectorFeatures {
 export interface SelectorRaw {
   hr_peak_z: number | null;
   sc_peak_z: number | null;
+  /** robust high level (90th percentile), what arousal_peak is computed from */
+  hr_high_z: number | null;
+  sc_high_z: number | null;
+  /** moving a lot (mean movement over 2 sd above usual): a raised heart rate is likely exertion, so arousal counts 0 */
+  exertion: boolean;
   arousal_mean: number | null;
   recall_gap_size: number | null;
   recall_diff: { feeling: number; energy: number; positive: number; negative: number } | null;
@@ -52,7 +62,10 @@ export function episodeFeatures(ep: Episode, store: MemoryStore): { features: Se
   const sig = summarizeSignals(ep, store.getDaySignals(ep.participantId, ep.date));
   const hrZ = sig.heart_rate?.peak_z ?? null;
   const scZ = sig.skin_conductance?.peak_z ?? null;
-  const peakZ = Math.max(hrZ ?? 0, scZ ?? 0);
+  const hrHigh = sig.heart_rate?.high_z ?? null;
+  const scHigh = sig.skin_conductance?.high_z ?? null;
+  const exertion = sig.movement?.level === 'active';
+  const highZ = exertion ? 0 : Math.max(hrHigh ?? 0, scHigh ?? 0);
   const gap = recallGapSize(ep.checkin, ep.nightRecall);
   const disc = computeDiscrepancy(ep.checkin, ep.nightRecall);
   const negSource = ep.checkin ? 'checkin' : ep.nightRecall ? 'night_recall' : null;
@@ -61,7 +74,7 @@ export function episodeFeatures(ep: Episode, store: MemoryStore): { features: Se
 
   return {
     features: {
-      arousal_peak: r3(clamp01(peakZ / 4)),
+      arousal_peak: r3(clamp01(highZ / 3)),
       recall_gap: r3(gap ?? 0),
       negativity: r3(neg === null ? 0 : clamp01((neg - 1) / 4)),
       duration: r3(clamp01(dur / 120)),
@@ -70,6 +83,9 @@ export function episodeFeatures(ep: Episode, store: MemoryStore): { features: Se
     raw: {
       hr_peak_z: hrZ,
       sc_peak_z: scZ,
+      hr_high_z: hrHigh,
+      sc_high_z: scHigh,
+      exertion,
       arousal_mean: sig.arousal?.mean ?? null,
       recall_gap_size: gap === null ? null : r3(gap),
       recall_diff: disc?.diff ?? null,
@@ -93,7 +109,7 @@ export function teaserCandidates(ep: Episode, f: SelectorFeatures, raw: Selector
   if ((raw.recall_gap_size ?? 0) >= 0.3) out.push('You remember this one differently than you rated it at the time.');
   if ((raw.settle_min ?? 0) >= 20) out.push(`Something in this ${raw.duration_min >= 45 && raw.duration_min <= 75 ? 'hour' : 'moment'} didn't settle.`);
   if (f.arousal_peak >= 0.5 && ep.people.length)
-    out.push(`Your body reacted strongly while you were with ${ep.people.map((p) => (p === p.toUpperCase() ? p : p.toLowerCase())).join(' and ')}.`);
+    out.push(`Your body reacted strongly while you were with ${peoplePhrase(ep.people)}.`);
   return out;
 }
 
@@ -122,7 +138,7 @@ function reasonFor(ep: Episode, f: SelectorFeatures, raw: SelectorRaw): string {
       ? 'You checked in feeling quite negative during this moment.'
       : 'You remembered this moment as quite negative.';
   }
-  const who = ep.people.length ? ` with ${ep.people.join(' and ').toLowerCase()}` : '';
+  const who = ep.people.length ? ` with ${peoplePhrase(ep.people)}` : '';
   return `One of the longer moments of your day${who}.`;
 }
 
@@ -144,8 +160,10 @@ export function scoreEpisodes(store: MemoryStore, episodes: Episode[], style = C
       ep,
     };
   });
-  // Ties broken by earlier start so the ranking is deterministic.
-  scored.sort((a, b) => b.score - a.score || toMinutes(a.start) - toMinutes(b.start));
+  // Moments with both a check-in and a night recall first (memory, the moment and the body can all
+  // be compared), then by score; ties broken by earlier start so the ranking is deterministic.
+  const tier = (e: Episode) => (e.source === 'recalled+checkin' ? 1 : 0);
+  scored.sort((a, b) => tier(b.ep) - tier(a.ep) || b.score - a.score || toMinutes(a.start) - toMinutes(b.start));
   scored.forEach((s, i) => (s.rank = i + 1));
   if (style === 'tease') {
     // In rank order, each episode takes its first reason not already used, so suggestions read differently.
@@ -160,8 +178,20 @@ export function scoreEpisodes(store: MemoryStore, episodes: Episode[], style = C
   return scored.map(({ ep: _ep, ...rest }) => rest);
 }
 
+/** The reveal can show this moment: enough of it has a body record (same rule as bodyCurve). */
+export function canReveal(ep: Episode, store: MemoryStore): boolean {
+  return bodyCurve(ep, store.getDaySignals(ep.participantId, ep.date)) !== null;
+}
+
+/** A moment that may be suggested: CONFIG.selector.minMinutes..maxMinutes long, and revealable. */
+export function isSuggestible(ep: Episode, store: MemoryStore): boolean {
+  const d = durationMinutes(ep);
+  return d >= CONFIG.selector.minMinutes && d <= CONFIG.selector.maxMinutes && canReveal(ep, store);
+}
+
+/** The suggestions: suggestible moments only, ranked. May be fewer than k (or none) on a sparse day. */
 export function suggestEpisodes(store: MemoryStore, episodes: Episode[], k = CONFIG.selector.topK): ScoredEpisode[] {
-  return scoreEpisodes(store, episodes).slice(0, k);
+  return scoreEpisodes(store, episodes.filter((e) => isSuggestible(e, store))).slice(0, k);
 }
 
 // ---------- baselines for the rater study (§8A) ----------

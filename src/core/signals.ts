@@ -11,6 +11,11 @@ export interface SignalStat {
   peak_above_baseline: number;
   /** (peak − baseline mean) / baseline sd */
   peak_z: number;
+  /**
+   * A robust high level: the 90th percentile of the episode's values, as (value − baseline mean) / sd.
+   * Unlike peak_z it isn't driven by one spiky minute, and it doesn't grow just because the episode is long.
+   */
+  high_z: number;
   /** minutes in the episode more than 1 sd above baseline */
   minutes_above_usual: number;
 }
@@ -56,11 +61,12 @@ export function arousal01(x: number): number {
   return Math.max(0, Math.min(1, (x + 1) / 2));
 }
 
+/** Minutes in [fromMin, toMin) with a valid heart rate. `sc` / `movement` may still hold NaN. */
 export function sliceSignals(sig: DaySignals, fromMin: number, toMin: number): SignalSlice {
   const out: SignalSlice = { minutes: [], hr: [], sc: [], movement: [], arousal: [] };
   for (let i = 0; i < sig.hr.length; i++) {
     const m = sig.startMinute + i * sig.stepMinutes;
-    if (m < fromMin || m >= toMin) continue;
+    if (m < fromMin || m >= toMin || !Number.isFinite(sig.hr[i])) continue;
     out.minutes.push(m);
     out.hr.push(sig.hr[i]);
     out.sc.push(sig.sc[i]);
@@ -70,7 +76,29 @@ export function sliceSignals(sig: DaySignals, fromMin: number, toMin: number): S
   return out;
 }
 
-function stat(values: number[], minutes: number[], base: { mean: number; sd: number }, unit: string, digits: (x: number) => number): SignalStat {
+function quantile(values: number[], q: number): number {
+  const s = [...values].sort((a, b) => a - b);
+  const i = (s.length - 1) * q;
+  const lo = Math.floor(i);
+  return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo);
+}
+
+/** Keeps the finite values and their minutes. */
+function finitePairs(values: number[], minutes: number[]): [number[], number[]] {
+  const v: number[] = [];
+  const m: number[] = [];
+  values.forEach((x, i) => {
+    if (Number.isFinite(x)) {
+      v.push(x);
+      m.push(minutes[i]);
+    }
+  });
+  return [v, m];
+}
+
+function stat(allValues: number[], allMinutes: number[], base: { mean: number; sd: number }, unit: string, digits: (x: number) => number): SignalStat | undefined {
+  const [values, minutes] = finitePairs(allValues, allMinutes);
+  if (!values.length || !(base.sd > 0)) return undefined;
   let peakIdx = 0;
   for (let i = 1; i < values.length; i++) if (values[i] > values[peakIdx]) peakIdx = i;
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
@@ -83,6 +111,7 @@ function stat(values: number[], minutes: number[], base: { mean: number; sd: num
     peak_time: fromMinutes(minutes[peakIdx]),
     peak_above_baseline: digits(values[peakIdx] - base.mean),
     peak_z: r1((values[peakIdx] - base.mean) / base.sd),
+    high_z: r1((quantile(values, 0.9) - base.mean) / base.sd),
     minutes_above_usual: above,
   };
 }
@@ -93,9 +122,10 @@ export function summarizeSignals(ep: Episode, sig: DaySignals | undefined): Sign
   const s = sliceSignals(sig, toMinutes(ep.start), toMinutes(ep.end));
   if (s.hr.length === 0) return { episode_id: ep.id, available: false, source: sig.device, window };
 
-  const hr = stat(s.hr, s.minutes, sig.baseline.hr, 'bpm', Math.round);
+  const hr = stat(s.hr, s.minutes, sig.baseline.hr, 'bpm', Math.round)!;
   const sc = stat(s.sc, s.minutes, sig.baseline.sc, 'µS', r2);
-  const mvMean = s.movement.reduce((a, b) => a + b, 0) / s.movement.length;
+  const [mv] = finitePairs(s.movement, s.minutes);
+  const mvMean = mv.length ? mv.reduce((a, b) => a + b, 0) / mv.length : NaN;
   const arMean = s.arousal.reduce((a, b) => a + b, 0) / s.arousal.length;
   const arPeak = Math.max(...s.arousal);
   const level = arousalLevel(arMean);
@@ -124,12 +154,14 @@ export function summarizeSignals(ep: Episode, sig: DaySignals | undefined): Sign
     window,
     heart_rate: hr,
     skin_conductance: sc,
-    movement: {
-      unit: 'm/s²',
-      mean: r2(mvMean),
-      peak: r2(Math.max(...s.movement)),
-      level: mvMean < sig.baseline.movement.mean ? 'still' : mvMean < sig.baseline.movement.mean + 2 * sig.baseline.movement.sd ? 'light' : 'active',
-    },
+    movement: mv.length
+      ? {
+          unit: 'm/s²',
+          mean: r2(mvMean),
+          peak: r2(Math.max(...mv)),
+          level: mvMean < sig.baseline.movement.mean ? 'still' : mvMean < sig.baseline.movement.mean + 2 * sig.baseline.movement.sd ? 'light' : 'active',
+        }
+      : undefined,
     arousal: {
       mean: r2(arMean),
       peak: r2(arPeak),

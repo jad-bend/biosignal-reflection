@@ -4,13 +4,13 @@ Text-only reflection on top of Memory Palace. One episode per session (flow v3):
 
 **Pick → Sketch → Reveal → Talk → Revise**
 
-1. **Pick** a moment. Suggestions come with a short teaser reason, different for each.
+1. **Pick** a moment. Suggestions come with a short teaser reason, different for each. Only moments that can be compared with the body's record are offered (see [Choosing the suggestions](#choosing-the-suggestions)).
 2. **Sketch:** draw how intense the moment felt, from start to end, on a blank chart over the episode's time window. Add an optional note and rate one scale (Feeling, unpleasant ↔ pleasant). No body data is on screen or in the record yet.
 3. **Reveal:** the body's record draws in over the sketch. Where the two differ is shaded, and one plain sentence names the biggest difference. Then: *"Which feels more right to you here, your memory or this record?"*
 4. **Talk** with one neutral **Reflection guide** (up to 6 replies). The chart stays above the chat. The first reply asks about the biggest difference.
 5. **Revise:** redraw the line over the faded first one, answer the "which feels more right" question again, and update the description in your own words. A final chart shows the first sketch, the revised sketch and the body together. **Save to Memory Palace** stores the revised sketch and description on the episode.
 
-The app runs today as a standalone page on **synthetic, DAPPER-shaped demo data**. Memory Palace plugs in through a single adapter file (see [Plugging in Memory Palace](#plugging-in-memory-palace)).
+The app runs on **Memory Palace data**: real DAPPER participants, prepared by the data add-on in [memory-palace/](memory-palace/) (see [Memory Palace data](#memory-palace-data)). Without a built dataset, or with `?data=demo`, it falls back to the synthetic, DAPPER-shaped demo data.
 
 ## Run it
 
@@ -18,7 +18,7 @@ The app runs today as a standalone page on **synthetic, DAPPER-shaped demo data*
 git clone https://github.com/jad-bend/biosignal-reflection.git
 cd biosignal-reflection
 npm install
-npm run dev            # http://localhost:5173/?pid=P2026&condition=routed
+npm run dev            # http://localhost:5173/?condition=routed  (DAPPER participant 2026 if the data is built, else demo P2026)
 ```
 
 - **Without an API key** the guide is *scripted* (fixed replies that use the same tools, reply types, checks and logging). This is enough to test the whole flow.
@@ -31,9 +31,10 @@ npm run dev            # http://localhost:5173/?pid=P2026&condition=routed
 
 | Param | Values | |
 |---|---|---|
-| `pid` | `P2026` (default), `P1013`, `P3051`, `P4120`, `P5207`, `P6118` | Demo participants, week of 2–6 Dec 2019. |
+| `pid` | e.g. `2026` (default), `1001` … | DAPPER participant: only the 87 with wristband data (three cohorts: 25–29 Nov, 2–6 Dec, 9–13 Dec 2019). Demo data: `P2026` (default), `P1013`, `P3051`, `P4120`, `P5207`, `P6118`, each with one or more weeks between 11 Nov and 6 Dec 2019. The **participant · week** picker in the top bar (calendar + searchable list) sets `pid` and `date`. |
+| `data` | `demo` | Use the demo data even if Memory Palace data is available. The **DAPPER · Demo** switch in the top bar sets this. |
 | `condition` | `routed` (default) / `switching` | Between-subjects condition (§4). Assign per participant. |
-| `date` | `2019-12-02` … `2019-12-06` | Day to open on. |
+| `date` | e.g. `2019-12-06` | Day to open on (default: the participant's last day). |
 | `llm` | `scripted` | Use the scripted guide even if a key is configured. |
 
 ## Conditions
@@ -67,17 +68,30 @@ To change prompts, copy the folder (`cp -r prompts/v0.5 prompts/v0.6`), edit it,
 
 Other study settings (turn limit, evidence card limit, regenerations, router thresholds, selector weights, the optional `none` route, model, effort) are in `src/core/config.ts`.
 
-## Plugging in Memory Palace
+## Memory Palace data
 
-Everything reads episodes through the `MemoryStore` interface (`src/core/types.ts`). To switch from demo data to Memory Palace:
+Memory Palace is the data side and lives in [memory-palace/](memory-palace/), a Python add-on with its own README:
+- the DAPPER pipeline, which turns raw downloads into episodes with in-the-moment and recalled ratings, recall flags and wristband signals;
+- the ring service, which streams and records heart rate;
+- the data format ([memory-palace/docs/DATA_FORMAT.md](memory-palace/docs/DATA_FORMAT.md)).
 
-1. Implement `MemoryStore` over Memory Palace's data, mapping their episode fields onto `Episode` and their signals onto `DaySignals`. **We need from the teammate:** the episode field names, and how signals are stored (sample rate, units, baseline).
-2. Map `saveUserMemory()` onto their "user memory" field: the person's own description and revised sketch. Their generated description stays as it is.
-3. Replace the placeholder chip logic in `src/core/discrepancy.ts` with theirs.
-4. Return their store from `getMemoryStore()` in `src/core/memoryPalace.ts`.
-5. UI: add the **Reflect** tab (`src/ui/reflect/ReflectFlow.tsx`) to their episode drawer and the **Reflect on today** button to their day view, then delete our stand-in `DayView` / `EpisodeDrawer`. Swap `src/ui/parts.tsx` and the tokens in `styles.css` for theirs.
+All data lives in the gitignored `data/` folder.
 
-If it's easier to export data than share code, dump it to the JSON shape in `src/core/jsonStore.ts` and use `createJsonStore()`.
+How the app reads it:
+
+1. `server/palace.ts` (part of `npm run dev` / `npm start`) reads `data/datasets/dapper/` and serves one participant at a time. It also writes "Save to Memory Palace" to `data/user-memories/`, which the dataset rebuild never touches.
+   - **Only participants with body signals are served:** for DAPPER, the 87 who wore the wristband. The reflection compares a sketch with the body's record, so people without one are left out entirely. `PALACE_ALL_PARTICIPANTS=1` serves everyone (e.g. for analysis).
+2. `src/core/palace.ts` maps their format onto `Episode` / `DaySignals`. It's pure and unit-tested on a synthetic fixture (`tests/palace.test.ts`):
+   - **Times:** unix seconds become local `HH:MM`.
+   - **Sources:** `drm` → recalled + check-in, `drm_unmatched` → recalled only, `esm_only` → `checkin-only` (new: checked in, not recalled; dashed).
+   - **Ratings:** valence/arousal/PA/NA become feeling/energy/positive/negative.
+   - **Chips:** come from Memory Palace's recall flags (`recallFlags`), so both sides agree.
+   - **Signals:** 30 s bins go onto a 1-minute grid. Gaps over 5 min stay gaps (NaN). `sliceSignals` skips them, the charts break there, and an episode with under 50% heart-rate coverage has no body curve.
+   - **Baseline:** median and MAD-scaled spread over awake minutes outside measured exertion.
+   - **Zero-length episodes** are dropped.
+3. `initMemoryStore()` in `src/core/memoryPalace.ts` loads the participant before the app renders. It uses the demo store when there's no dataset or no server.
+
+Rank real episodes offline with `npm run select -- --palace [--pid 2026]`.
 
 **On iOS instead of web:** the flow and the session JSON stay the same. `src/core/sketch.ts` is the part to port (body curve, resampling, divergence, the plain sentence); it is pure and has unit tests to port with it.
 
@@ -108,6 +122,17 @@ Flow v3 fields (§6 of the spec): `sketch_before`, `sketch_after`, `body_curve`,
 
 Kept from earlier versions: `route` (with the rule `signals` that fired), per-turn `mode`, `mode_reason`, `mode_decided_by`, the serving `model`, `latency_ms`, `word_count`, `question_count`, `ungrounded_numbers`, `validation_move`, `has_question`, `turn_plan` (`first` / `open` / `reflect_only` / `distress` / `closing`) with `plan_reason`, the full `check`, `regenerated` drafts, `text_flags`, `ready_signal`, `chat_closed`, `safety`, `ended_reason`, and `api_transcript` (the raw API messages, for exact replay).
 
+### Choosing the suggestions
+
+`src/core/selector.ts`, with settings in `CONFIG.selector`:
+
+- **Which moments qualify** (`isSuggestible`): 15 minutes to 2 hours long, and the body's record covers at least half of the moment (the same rule the reveal uses). A day with no such moment has **Reflect on today** turned off, and the Reflect tab is off for a moment without enough body record.
+- **Order:** moments with both an in-the-moment check-in and a night recall come first, so memory, the moment and the body can all be compared. Then by score.
+- **Score:** a weighted sum, with recall gap 0.35, arousal 0.25, negativity 0.2, duration 0.1 and people 0.1. The recall gap leads because recall distortion is what the reflection targets.
+  - Arousal uses a robust high level: the 90th percentile of heart rate and skin conductance against the person's usual, not the single highest minute. A single highest minute favoured long, spiky episodes.
+  - Arousal counts 0 when the person was moving a lot (movement more than 2 sd above usual), because a raised heart rate is then likely exertion.
+- **Pick cards** show the time range, duration and who was there, so moments with the same title can be told apart.
+
 ### Offline episode selector (§8A)
 
 ```bash
@@ -116,7 +141,7 @@ npm run select -- --unit week --pid P2026    # rank over a week
 npm run select -- --input dump.json          # a real dataset in jsonStore.ts format
 ```
 
-Writes `episodes.csv` (every feature, raw values, score, rank, baseline ranks), `picks.json` and `config.json` to `data/exports/selector-<timestamp>/`.
+Writes `episodes.csv` (every feature, raw values, score, rank, baseline ranks), `picks.json` and `config.json` to `data/exports/selector-<timestamp>/`. It ranks the same pool as the app (suggestible moments only), so the baselines are compared on equal terms.
 
 ### Scripted users
 
@@ -142,7 +167,8 @@ Runs six personas in both conditions. Each draws a sketch shaped against its epi
 ```
 src/core/            framework-free; runs in the browser and in Node
   types.ts           Episode / signals / user memory data model (the adapter target)
-  memoryPalace.ts    ← plug-in point
+  memoryPalace.ts    ← plug-in point: Memory Palace data, or the demo store
+  palace.ts          Memory Palace format → Episode / DaySignals
   demoData.ts        synthetic DAPPER-shaped data (seeded)
   sketch.ts          body curve, sketch resampling, divergence, the plain sentence, description diff
   selector.ts        §5.1 weighted-sum selector, teaser reasons, baselines
@@ -154,7 +180,9 @@ src/core/            framework-free; runs in the browser and in Node
   safety.ts          crisis-language check + resources
   session.ts         the session record
 src/ui/reflect/      ReflectFlow (steps), Curves (sketch pad + chart), Chat
-server/              local API: LLM proxy for Claude or OpenAI (key stays here), session files
+server/              local API: LLM proxy for Claude or OpenAI (key stays here), session files,
+                     Memory Palace data (palace.ts)
+memory-palace/       Python data add-on: DAPPER pipeline, ring service, data format
 prompts/v0.5/        versioned prompts
 scripts/             offline selector, scripted-user simulator
 ```
@@ -176,10 +204,12 @@ scripts/             offline selector, scripted-user simulator
 ## Decisions for the team
 
 1. **`none` route.** Implemented but off (`enableNoneRoute`). When on, it's offered only through the tie-break and skips the chat, straight to Revise.
-2. **Body data on the day view.** Inside the reflection nothing shows the body before the sketch. But Memory Palace's day view shows the day's heart rate and arousal, and a person may have looked at it before reflecting. If the sketch must be a clean baseline, the day view could hide signals for un-reflected moments. Also, one teaser reason (*"Your body reacted strongly…"*) hints at intensity before the sketch; it's from the spec, so it's kept.
+2. **Body data on the day view.** Inside the reflection nothing shows the body before the sketch. But the day view shows the day's heart rate and arousal, and a person may have looked at it before reflecting. If the sketch must be a clean baseline, the day view could hide signals for un-reflected moments. Also, one teaser reason (*"Your body reacted strongly…"*) hints at intensity before the sketch; it's from the spec, so it's kept.
 3. **Temperature.** Claude Opus 5.5 doesn't accept a temperature setting, so "same temperature" holds by construction. Depth is fixed with `effort` instead.
 4. **Refusal fallback** (Claude only). A declined turn is re-run on a fallback model; `turn.model` records which model answered.
 5. **Crisis resources are placeholders.** Replace `CRISIS_RESOURCES` in `src/core/safety.ts` and the note in `CrisisPanel` with the IRB-approved list and protocol. Nothing is sent to anyone automatically.
 6. **"Your heart" in the sentence.** The body curve averages heart rate and skin conductance when both exist, but the sentence says "your heart" (plainer than "your body's arousal"). If the skin signal dominates for a person, the wording may need to change.
+7. **Study population (Memory Palace data).** Only the 87 DAPPER participants with wristband data are included. The other 55 have no body record, so the sketch-vs-body comparison can't happen for them.
+8. **Selector changes vs §5.1, tuned on real data.** Only moments the reveal can show (15 min to 2 h, body record for at least half) are suggested, and moments with both a check-in and a night recall rank first. The weights moved from 0.3/0.3 to arousal 0.25 and recall gap 0.35. Arousal uses the 90th percentile instead of the peak and counts 0 during exertion. See [Choosing the suggestions](#choosing-the-suggestions). Weights and length limits are in `CONFIG.selector`; eligibility and ranking order are in `src/core/selector.ts` (`isSuggestible`, `scoreEpisodes`).
 
 Out of scope: voice, real-time capture, weekly patterns, accounts, cross-episode retrieval in chat, the iOS build.

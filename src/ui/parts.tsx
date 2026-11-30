@@ -1,7 +1,7 @@
 /**
- * Small shared pieces, styled to match Memory Palace: icons, signal charts,
- * check-in cards with dot scales, discrepancy chips, evidence cards.
- * When integrating, swap these for Memory Palace's own components.
+ * Small shared pieces: icons, signal charts, check-in cards with dot scales,
+ * discrepancy chips, evidence cards. This is the app's visual language;
+ * Memory Palace features ported into the app should reuse these.
  */
 import type { ReactNode } from 'react';
 import { computeDiscrepancy } from '../core/discrepancy';
@@ -47,7 +47,7 @@ export function GeneratedTag() {
   return <span className="generated-tag">GENERATED</span>;
 }
 export function DiscrepancyChips({ ep }: { ep: Episode }) {
-  const d = computeDiscrepancy(ep.checkin, ep.nightRecall);
+  const d = computeDiscrepancy(ep.checkin, ep.nightRecall, ep.recallFlags);
   if (!d) return null;
   return (
     <>
@@ -134,6 +134,8 @@ export function AffectCard({ title, sub, report, empty }: { title: string; sub: 
 }
 
 // ---------------- charts ----------------
+/** A jump of more than this many minutes between samples is drawn as a gap. */
+const GAP_MIN = 5;
 export function LineChart({
   minutes, values, from, to, color, height = 64, baseline, highlight, min, max, fill = true,
 }: {
@@ -141,18 +143,28 @@ export function LineChart({
   baseline?: number; highlight?: [number, number]; min?: number; max?: number; fill?: boolean;
 }) {
   const W = 1000;
-  if (!values.length) return <svg className="chart" viewBox={`0 0 ${W} ${height}`} />;
-  const lo = min ?? Math.min(...values, baseline ?? Infinity);
-  const hi = max ?? Math.max(...values, baseline ?? -Infinity);
+  // Real recordings have gaps: missing values and jumps of more than GAP_MIN minutes break the line.
+  const segs: Array<Array<[number, number]>> = [];
+  values.forEach((v, i) => {
+    if (!Number.isFinite(v)) return;
+    const cur = segs.at(-1);
+    const prev = cur?.at(-1);
+    if (!cur || !prev || minutes[i] - prev[0] > GAP_MIN || !Number.isFinite(values[i - 1])) segs.push([[minutes[i], v]]);
+    else cur.push([minutes[i], v]);
+  });
+  const finite = segs.flat().map(([, v]) => v);
+  if (!finite.length) return <svg className="chart" viewBox={`0 0 ${W} ${height}`} />;
+  const lo = min ?? Math.min(...finite, baseline ?? Infinity);
+  const hi = max ?? Math.max(...finite, baseline ?? -Infinity);
   const x = (m: number) => ((m - from) / (to - from)) * W;
   const y = (v: number) => height - 4 - ((v - lo) / (hi - lo || 1)) * (height - 8);
-  const pts = values.map((v, i) => `${x(minutes[i]).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const ptsOf = (seg: Array<[number, number]>) => seg.map(([m, v]) => `${x(m).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
   return (
     <svg className="chart" viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" style={{ height }}>
       {highlight && <rect x={x(highlight[0])} width={x(highlight[1]) - x(highlight[0])} y={0} height={height} className="chart-hl" />}
-      {fill && <polygon points={`${x(minutes[0])},${height} ${pts} ${x(minutes[minutes.length - 1])},${height}`} fill={color} opacity={0.1} />}
+      {fill && segs.map((seg, k) => <polygon key={k} points={`${x(seg[0][0])},${height} ${ptsOf(seg)} ${x(seg[seg.length - 1][0])},${height}`} fill={color} opacity={0.1} />)}
       {baseline !== undefined && <line x1={0} x2={W} y1={y(baseline)} y2={y(baseline)} className="chart-base" />}
-      <polyline points={pts} fill="none" stroke={color} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
+      {segs.map((seg, k) => <polyline key={k} points={ptsOf(seg)} fill="none" stroke={color} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />)}
     </svg>
   );
 }
@@ -162,7 +174,8 @@ export function ArousalBand({ minutes, values, from, to, height = 14 }: { minute
   const step = 5;
   const cells: ReactNode[] = [];
   for (let i = 0; i < values.length; i += step) {
-    const chunk = values.slice(i, i + step);
+    const chunk = values.slice(i, i + step).filter(Number.isFinite);
+    if (!chunk.length) continue;
     const v = chunk.reduce((a, b) => a + b, 0) / chunk.length;
     const x0 = ((minutes[i] - from) / (to - from)) * W;
     const w = (step / (to - from)) * W + 0.5;
@@ -207,6 +220,7 @@ export function EvidenceCard({ type, ep, signals, compact }: { type: CardType; e
   const s = sliceSignals(signals, a - pad, b + pad);
   const sum = summarizeSignals(ep, signals);
   const stat = type === 'heart_rate' ? sum.heart_rate : type === 'skin_conductance' ? sum.skin_conductance : undefined;
+  if (!s[meta.key].some(Number.isFinite)) return null;
   return (
     <div className={`evidence-card ${compact ? 'compact' : ''}`}>
       <div className="evidence-title">

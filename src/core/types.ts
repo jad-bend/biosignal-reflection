@@ -1,9 +1,8 @@
 /**
  * Episode data model the reflection layer reads.
  *
- * This is OUR guess at Memory Palace's model, based on what its UI shows.
- * When the teammate's code arrives, write an adapter that maps their objects
- * onto these types (see memoryPalace.ts) rather than changing the agents.
+ * Memory Palace data is mapped onto these types by src/core/palace.ts; the
+ * agents only ever see this model.
  */
 
 /** One self-report on the Memory Palace scales. */
@@ -25,9 +24,22 @@ export type EpisodeKind = 'work' | 'home' | 'social' | 'leisure' | 'commute' | '
 /**
  * recalled+checkin: reported at night AND checked in during the moment.
  * recalled-only:    reported at night only (grey blocks in Memory Palace).
+ * checkin-only:     checked in during the moment, not recalled that night (DAPPER esm_only).
  * detected:         found from sensors/calendar, no reports (dashed blocks).
  */
-export type EpisodeSource = 'recalled+checkin' | 'recalled-only' | 'detected';
+export type EpisodeSource = 'recalled+checkin' | 'recalled-only' | 'checkin-only' | 'detected';
+
+/** Memory Palace's recall flags (remembered vs in the moment), from its data pipeline. */
+export interface RecallFlags {
+  /** negative affect up by ≥1, or feeling down by ≥1 */
+  amplified_negative: boolean;
+  /** the reverse: negative affect down by ≥1, or feeling up by ≥1 */
+  softened: boolean;
+  /** energy up by ≥1 */
+  amplified_arousal: boolean;
+  /** energy down by ≥1 */
+  dampened_arousal: boolean;
+}
 
 export interface Episode {
   id: string;
@@ -43,6 +55,8 @@ export interface Episode {
   place: string;
   people: string[];
   kind: EpisodeKind;
+  /** Memory Palace's finer category (work, learning, meal, exercise, …), when known. */
+  category?: string;
   source: EpisodeSource;
   /** Short description; Memory Palace generates it (labelled GENERATED). */
   description: string;
@@ -56,6 +70,8 @@ export interface Episode {
   checkin?: AffectReport;
   /** End-of-day recall ("Remembered that night"), if any. */
   nightRecall?: AffectReport;
+  /** Memory Palace's recall flags; the chips use these when present. */
+  recallFlags?: RecallFlags;
 }
 
 export interface UserMemory {
@@ -66,7 +82,11 @@ export interface UserMemory {
   saved_at: string;
 }
 
-/** Per-day body signals on a fixed grid. */
+/**
+ * Per-day body signals on a fixed grid. Real recordings have gaps: a minute with
+ * no valid heart rate is NaN (sliceSignals skips it), and `sc` / `movement` may
+ * be NaN on their own. A day without skin conductance has baseline.sc.sd = 0.
+ */
 export interface DaySignals {
   participantId: string;
   date: string;
@@ -96,6 +116,8 @@ export interface ParticipantMeta {
   label: string;
   /** YYYY-MM-DD, in order */
   days: string[];
+  /** Has body signals (wristband/ring) at all; shown in the participant picker. */
+  hasBody?: boolean;
 }
 
 /**

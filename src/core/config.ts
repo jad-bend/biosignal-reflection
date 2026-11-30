@@ -47,13 +47,24 @@ export const CONFIG = {
   /** §5.1 selector: transparent weighted sum over features in 0..1. */
   selector: {
     topK: 3,
+    /**
+     * Recall distortion (remembered vs in the moment) is what the reflection targets, so it
+     * weighs most. On real data (DAPPER) arousal had dominated: 46% of the score at 0.3.
+     */
     weights: {
-      arousal_peak: 0.3,
-      recall_gap: 0.3,
+      arousal_peak: 0.25,
+      recall_gap: 0.35,
       negativity: 0.2,
       duration: 0.1,
       has_people: 0.1,
     },
+    /**
+     * Which moments can be suggested: long enough to draw, short enough to be one moment, and
+     * with a body record the reveal can show (see isSuggestible). Moments with both an
+     * in-the-moment check-in and a night recall are ranked first.
+     */
+    minMinutes: 15,
+    maxMinutes: 120,
     /**
      * 'tease' (flow v3, default): short reasons that make the moment worth a look
      * without explaining it, different for each suggestion. 'full' follows the

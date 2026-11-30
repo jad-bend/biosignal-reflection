@@ -1,18 +1,55 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CONFIG } from '../core/config';
 import type { LLMProvider } from '../core/llm/types';
-import { getMemoryStore } from '../core/memoryPalace';
+import { dataSource, getMemoryStore } from '../core/memoryPalace';
 import { Orchestrator } from '../core/orchestrator';
-import { scoreEpisodes } from '../core/selector';
+import { canReveal, suggestEpisodes } from '../core/selector';
 import { createSession, type SessionRecord } from '../core/session';
 import { DayView } from './DayView';
 import { EpisodeDrawer, type DrawerTab, PastReflections } from './EpisodeDrawer';
+import { ParticipantPicker } from './ParticipantPicker';
 import { ReflectSession } from './reflect/ReflectFlow';
 import { chooseProvider, exportSessions, loadPrompts, loadSessions, readParams, saveSession } from './runtime';
 
 const store = getMemoryStore();
 const prompts = loadPrompts();
 const params = readParams();
+
+/** Opens another person (or week): reloads, since Memory Palace data is loaded one participant at a time. */
+function openParticipant(pid: string, date: string) {
+  const q = new URLSearchParams(location.search);
+  q.set('pid', pid);
+  q.set('date', date);
+  location.search = q.toString();
+}
+
+/**
+ * DAPPER ↔ demo data. Reloads into the other dataset; the participant and day are
+ * dropped (the two use different ids and weeks), the condition and guide setting kept.
+ */
+function DataSwitch() {
+  const src = dataSource();
+  if (!src.palaceAvailable) return null;
+  const go = (kind: 'palace' | 'demo') => {
+    if (kind === src.kind) return;
+    const q = new URLSearchParams(location.search);
+    q.delete('pid');
+    q.delete('date');
+    if (kind === 'demo') q.set('data', 'demo');
+    else q.delete('data');
+    location.search = q.toString();
+  };
+  return (
+    <nav className="day-tabs data-switch" aria-label="Data">
+      <button className={src.kind === 'palace' ? 'on' : ''} aria-pressed={src.kind === 'palace'} onClick={() => go('palace')} title="Real participants from the DAPPER study">
+        DAPPER
+      </button>
+      <button className={src.kind === 'demo' ? 'on' : ''} aria-pressed={src.kind === 'demo'} onClick={() => go('demo')} title="Synthetic, DAPPER-shaped demo data">
+        Demo
+      </button>
+    </nav>
+  );
+}
 
 export function App() {
   const participant = store.listParticipants().find((p) => p.id === params.pid);
@@ -31,10 +68,19 @@ export function App() {
   // `sessions` changes after "Save to Memory Palace", so saved descriptions show up.
   const episodes = useMemo(() => (participant ? store.listEpisodes(participant.id, date) : []), [participant, date, sessions]);
   const signals = participant ? store.getDaySignals(participant.id, date) : undefined;
-  const scored = useMemo(() => scoreEpisodes(store, episodes), [episodes]);
-  const suggestions = scored.slice(0, CONFIG.selector.topK);
+  // Only moments the reveal can show are suggested (15–120 min, with a body record).
+  const suggestions = useMemo(() => suggestEpisodes(store, episodes, CONFIG.selector.topK), [episodes]);
+  const revealable = useMemo(() => episodes.filter((e) => canReveal(e, store)), [episodes]);
 
-  if (!participant) return <div className="fatal">Unknown participant “{params.pid}”. Use ?pid=P2026 (demo ids: {store.listParticipants().map((p) => p.id).join(', ')}).</div>;
+  if (!participant) {
+    const ids = store.listParticipants().map((p) => p.id);
+    return (
+      <div className="fatal">
+        Unknown participant “{params.pid}” in {dataSource().label}. Use ?pid={ids[0]} ({ids.length} participants: {ids.slice(0, 12).join(', ')}
+        {ids.length > 12 ? ', …' : ''}). Add ?data=demo for the demo data.
+      </div>
+    );
+  }
 
   /** The session being run in this tab (kept until the drawer is closed, also after done/crisis). */
   const active = orchRef.current;
@@ -75,11 +121,16 @@ export function App() {
   const selected = selectedId ? episodes.find((e) => e.id === selectedId) : undefined;
   const idx = selected ? episodes.findIndex((e) => e.id === selected.id) : -1;
 
+  const selectedRevealable = !!selected && revealable.some((e) => e.id === selected.id);
   const reflectTab = selected && (
     <div className="reflect-start">
       <p>Look at this moment again. First you draw how intense it felt, then see what your body recorded, talk it through, and redraw it.</p>
-      <p className="muted small">About 10 minutes.</p>
-      <button className="btn primary" disabled={!llm} onClick={() => startSession('episode_tab', selected.id)}>
+      {selectedRevealable ? (
+        <p className="muted small">About 10 minutes.</p>
+      ) : (
+        <p className="muted small">Your body's record doesn't cover enough of this moment to compare with, so it can't be reflected on here.</p>
+      )}
+      <button className="btn primary" disabled={!llm || !selectedRevealable} onClick={() => startSession('episode_tab', selected.id)}>
         Start
       </button>
       <PastReflections sessions={sessions.filter((s) => s.episode_id === selected.id)} />
@@ -94,7 +145,7 @@ export function App() {
           {!params.conditionGiven && <em> (default; set ?condition=routed|switching)</em>}
         </span>
         <span>
-          agent: <strong>{llm ? (llm.kind === 'live' ? `live · ${llm.model ?? CONFIG.model}` : 'scripted (no LLM)') : '…'}</strong> · prompts {CONFIG.promptVersion}
+          data: <strong>{dataSource().label}</strong> · agent: <strong>{llm ? (llm.kind === 'live' ? `live · ${llm.model ?? CONFIG.model}` : 'scripted (no LLM)') : '…'}</strong> · prompts {CONFIG.promptVersion}
         </span>
         <button className="link" onClick={() => exportSessions(participant.id)}>Export sessions (JSON)</button>
       </div>
@@ -102,11 +153,18 @@ export function App() {
         <div className="brand">
           Memory&nbsp;Palace
         </div>
-        <span className="muted">{participant.label}</span>
+        <div className="topbar-right">
+          {!active && <DataSwitch />}
+          {active ? (
+            <span className="muted">{participant.label}</span>
+          ) : (
+            <ParticipantPicker participants={store.listParticipants()} current={participant} date={date} onChoose={openParticipant} />
+          )}
+        </div>
       </div>
 
       {active ? (
-        <ReflectSession orch={active} ep={sessEp} episodes={episodes} suggestions={suggestions} signals={signals} onChange={refresh} onClose={closeSession} />
+        <ReflectSession orch={active} ep={sessEp} episodes={revealable} suggestions={suggestions} signals={signals} onChange={refresh} onClose={closeSession} />
       ) : (
         <>
           <DayView
@@ -118,7 +176,7 @@ export function App() {
             selectedId={selected?.id ?? null}
             sessions={sessions}
             onSelect={onSelect}
-            onReflectToday={() => startSession('reflect_today')}
+            onReflectToday={suggestions.length ? () => startSession('reflect_today') : undefined}
           />
           {selected && (
             <EpisodeDrawer
