@@ -60,16 +60,21 @@ async def test_api_roundtrip(store, monkeypatch):
         assert (await c.get("/")).status == 404  # API only: the reflection app is the UI
 
 
-DAPPER = DATA_DIR / "datasets" / "dapper"
+DAPPER = DATA_DIR / "datasets" / "dapper"  # full export: built locally, gitignored
+SAMPLE = DATA_DIR / "samples" / "dapper-sample"  # committed subset (tools/make_samples.py)
 
 
-@pytest.mark.skipif(not (DAPPER / "manifest.json").exists(), reason="DAPPER export not built locally")
-def test_dapper_export_schema():
-    m = json.loads((DAPPER / "manifest.json").read_text(encoding="utf-8"))
-    assert len(m["participants"]) == 142
-    sample = random.Random(0).sample([(p["id"], d["date"]) for p in m["participants"] for d in p["days"]], 25)
+@pytest.mark.parametrize("root,n_participants", [
+    pytest.param(DAPPER, 142, marks=pytest.mark.skipif(not (DAPPER / "manifest.json").exists(), reason="DAPPER export not built locally")),
+    pytest.param(SAMPLE, 3),
+], ids=["export", "sample"])
+def test_dapper_export_schema(root, n_participants):
+    m = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    assert len(m["participants"]) == n_participants
+    days = [(p["id"], d["date"]) for p in m["participants"] for d in p["days"]]
+    sample = random.Random(0).sample(days, min(25, len(days)))
     for pid, date in sample:
-        doc = json.loads((DAPPER / "days" / pid / f"{date}.json").read_text(encoding="utf-8"))
+        doc = json.loads((root / "days" / pid / f"{date}.json").read_text(encoding="utf-8"))
         assert doc["tz_offset_min"] == 480
         for ep in doc["episodes"]:
             assert REQUIRED_EPISODE <= ep.keys()

@@ -22,9 +22,10 @@ python -m venv .venv
 
 ## Data
 
-Everything lives in the repo's `data/` folder, which is gitignored (set `PALACE_DATA_DIR` to use another folder):
+Everything lives in the repo's `data/` folder, which is gitignored except for `data/samples/` (set `PALACE_DATA_DIR` to use another folder):
 
 ```
+data/samples/dapper-sample/   committed: 3 participants copied verbatim from the export (tools/make_samples.py)
 data/dapper/                  DAPPER: Synapse zips (never modified), extracted/, interim/, processed/, reports/
                               (DAPPER_DIR to keep these elsewhere)
 data/datasets/dapper/         the episodes the app reads: manifest.json + days/<participant>/<date>.json
@@ -41,6 +42,15 @@ Build DAPPER once, after placing the Synapse downloads in `data/dapper/`:
 
 The build replaces `data/datasets/dapper/` completely. That's why saved memories live in `data/user-memories/`.
 
+To refresh the committed sample after a rebuild, or to pick other participants (each must have wristband data), run:
+
+```powershell
+.venv\Scripts\python tools\make_samples.py                          # 1001, 2026, 3002: one per cohort week
+.venv\Scripts\python tools\make_samples.py --participants 1001,2026
+```
+
+The app uses `data/datasets/dapper/` when it's built and falls back to the sample otherwise.
+
 ### DAPPER
 
 Shui et al. (2021), *A dataset of daily ambulatory psychological and physiological recording for emotion research*, Scientific Data 8:161 (doi:10.1038/s41597-021-00945-4). It covers 142 students over 5 weekdays:
@@ -48,7 +58,7 @@ Shui et al. (2021), *A dataset of daily ambulatory psychological and physiologic
 - end-of-day recall of the day's events (DRM);
 - for 87 of them, a wristband recording heart rate, skin conductance and movement.
 
-**Research use only.** Nothing derived from it is committed or published. Check the data-use terms before sending episodes to a hosted LLM.
+**Access:** the dataset is open access on Synapse (syn22418021; no access requirements) and was shared with the participants' consent. It carries no formal licence, so cite the paper and don't try to re-identify anyone. Only the 3-participant sample is committed; the full dataset stays local.
 
 Each episode is one of three kinds:
 - a recalled event matched to an overlapping check-in (`drm`), so it has both ratings and the recall gap;

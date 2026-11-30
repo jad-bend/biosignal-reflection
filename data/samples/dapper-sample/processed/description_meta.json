@@ -1,0 +1,44 @@
+{
+  "method": "template",
+  "version": "1",
+  "model": null,
+  "prompt": null,
+  "inputs": [
+    "start time (time of day)",
+    "duration (unmatched recalled events only)",
+    "place",
+    "people",
+    "activity_type"
+  ],
+  "excluded": [
+    "valence",
+    "arousal",
+    "PANAS items",
+    "PA/NA",
+    "physiology"
+  ],
+  "templates": {
+    "with_context": "<Time-of-day> <activity phrase> <place phrase> [alone | with <people>].",
+    "without_context": "<Time-of-day> [<N>-minute ]event recalled that night; its setting was not recorded."
+  },
+  "activity_phrases": {
+    "major-related academic": "coursework",
+    "personal-interest academic": "self-directed study",
+    "non-academic group": "time with others",
+    "non-academic personal": "personal time"
+  },
+  "place_phrases": {
+    "classroom": "in a classroom",
+    "library": "in the library",
+    "student dormitory": "in the dorm",
+    "playground": "on the sports field",
+    "gymnasium": "at the gym",
+    "canteen": "at the canteen",
+    "department building": "in the department building",
+    "other on-campus": "elsewhere on campus",
+    "home": "at home",
+    "internship (off-campus)": "at an internship",
+    "other off-campus": "off campus"
+  },
+  "note": "DAPPER's real DRM event descriptions were withheld by the authors; these stubs are synthetic."
+}

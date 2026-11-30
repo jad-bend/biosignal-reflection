@@ -147,7 +147,7 @@ export function ParticipantPicker(props: {
                     className={`cal-week ${w === week ? 'on' : ''} ${w === weekOf(date) ? 'current' : ''}`}
                     disabled={!info}
                     onClick={() => setWeek(w)}
-                    aria-label={info ? `Week of ${weekLabel(w, [...info.days])}, ${info.people.length} people` : undefined}
+                    aria-label={info ? `Week of ${weekLabel(w, [...info.days])}, ${info.people.length} ${info.people.length === 1 ? 'person' : 'people'}` : undefined}
                     aria-pressed={w === week}
                   >
                     {[0, 1, 2, 3, 4, 5, 6].map((i) => {

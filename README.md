@@ -10,7 +10,7 @@ Text-only reflection on top of Memory Palace. One episode per session (flow v3):
 4. **Talk** with one neutral **Reflection guide** (up to 6 replies). The chart stays above the chat. The first reply asks about the biggest difference.
 5. **Revise:** redraw the line over the faded first one, answer the "which feels more right" question again, and update the description in your own words. A final chart shows the first sketch, the revised sketch and the body together. **Save to Memory Palace** stores the revised sketch and description on the episode.
 
-The app runs on **Memory Palace data**: real DAPPER participants, prepared by the data add-on in [memory-palace/](memory-palace/) (see [Memory Palace data](#memory-palace-data)). Without a built dataset, or with `?data=demo`, it falls back to the synthetic, DAPPER-shaped demo data.
+The app runs on **Memory Palace data**: real DAPPER participants, prepared by the data add-on in [memory-palace/](memory-palace/) (see [Memory Palace data](#memory-palace-data)). A fresh clone runs on a committed **sample of 3 DAPPER participants** (`data/samples/dapper-sample/`). The full dataset (87 participants) is built locally. With `?data=demo` it uses the synthetic, DAPPER-shaped demo data instead.
 
 ## Run it
 
@@ -75,11 +75,14 @@ Memory Palace is the data side and lives in [memory-palace/](memory-palace/), a 
 - the ring service, which streams and records heart rate;
 - the data format ([memory-palace/docs/DATA_FORMAT.md](memory-palace/docs/DATA_FORMAT.md)).
 
-All data lives in the gitignored `data/` folder.
+Data lives in `data/`. Everything there is gitignored except `data/samples/`:
+
+- **`data/samples/dapper-sample/`** (committed): 3 DAPPER participants copied verbatim, one per cohort week (1001, 2026, 3002), in the app's format plus the pipeline's processed files. DAPPER is open access on Synapse (syn22418021) and was shared with the participants' consent; cite Shui et al. (2021). Regenerate with `python memory-palace/tools/make_samples.py`.
+- **`data/datasets/dapper/`** (local): the full build. When it's there, the app uses it instead of the sample.
 
 How the app reads it:
 
-1. `server/palace.ts` (part of `npm run dev` / `npm start`) reads `data/datasets/dapper/` and serves one participant at a time. It also writes "Save to Memory Palace" to `data/user-memories/`, which the dataset rebuild never touches.
+1. `server/palace.ts` (part of `npm run dev` / `npm start`) reads `data/datasets/dapper/`, or `data/samples/dapper-sample/` if the full build isn't there, and serves one participant at a time. It also writes "Save to Memory Palace" to `data/user-memories/`, which the dataset rebuild never touches.
    - **Only participants with body signals are served:** for DAPPER, the 87 who wore the wristband. The reflection compares a sketch with the body's record, so people without one are left out entirely. `PALACE_ALL_PARTICIPANTS=1` serves everyone (e.g. for analysis).
 2. `src/core/palace.ts` maps their format onto `Episode` / `DaySignals`. It's pure and unit-tested on a synthetic fixture (`tests/palace.test.ts`):
    - **Times:** unix seconds become local `HH:MM`.

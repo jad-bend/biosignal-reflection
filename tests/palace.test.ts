@@ -275,3 +275,39 @@ describe('study population and suggestions (audit fixes)', () => {
     expect(weekLabel('2019-12-30')).toBe('Dec 30 – Jan 3, 2020');
   });
 });
+
+describe('committed DAPPER sample (data/samples/dapper-sample)', () => {
+  const prev = { data: process.env.PALACE_DATA_DIR, ds: process.env.PALACE_DATASET, all: process.env.PALACE_ALL_PARTICIPANTS };
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'palace-sample-'));
+  afterAll(() => {
+    process.env.PALACE_DATA_DIR = prev.data;
+    process.env.PALACE_DATASET = prev.ds;
+    process.env.PALACE_ALL_PARTICIPANTS = prev.all;
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+  const repoData = path.join(__dirname, '..', 'data');
+
+  it('is used when the full dataset is not built', () => {
+    fs.cpSync(path.join(repoData, 'samples', 'dapper-sample'), path.join(tmp, 'samples', 'dapper-sample'), { recursive: true });
+    process.env.PALACE_DATA_DIR = tmp;
+    delete process.env.PALACE_DATASET;
+    delete process.env.PALACE_ALL_PARTICIPANTS;
+    const b = loadParticipant(null)!;
+    expect(b.dataset.id).toBe('dapper-sample');
+    expect(b.participants.map((p) => p.id)).toEqual(['1001', '2026', '3002']);
+  });
+
+  it('holds three full weeks the reflection can run on', () => {
+    process.env.PALACE_DATA_DIR = repoData;
+    process.env.PALACE_DATASET = 'dapper-sample';
+    for (const pid of ['1001', '2026', '3002']) {
+      const b = loadParticipant(pid)!;
+      expect(b.days).toHaveLength(5);
+      const st = createPalaceStore(b);
+      const daysWithSuggestions = b.days.filter((d) => suggestEpisodes(st, st.listEpisodes(pid, d.date)).length > 0).length;
+      expect(daysWithSuggestions).toBeGreaterThanOrEqual(4);
+      for (const d of b.days)
+        for (const e of st.listEpisodes(pid, d.date)) expect(JSON.stringify(summarizeSignals(e, st.getDaySignals(pid, d.date)))).not.toMatch(/NaN|Infinity/);
+    }
+  });
+});

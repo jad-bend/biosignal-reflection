@@ -8,7 +8,9 @@
  * Reads the dataset files written by the memory-palace add-on (memory-palace/docs/DATA_FORMAT.md):
  *   <data>/datasets/<dataset>/manifest.json
  *   <data>/datasets/<dataset>/days/<participant>/<YYYY-MM-DD>.json
- * Saved memories go to <data>/user-memories/<dataset>/<participant>.json, outside the dataset
+ * If that isn't built, the committed sample is used instead:
+ *   <data>/samples/<dataset>-sample/   (DAPPER: 3 participants, memory-palace/tools/make_samples.py)
+ * Saved memories go to <data>/user-memories/<dataset folder>/<participant>.json, outside the dataset
  * folder, because rebuilding the dataset (tools/build_dapper.py) replaces that folder.
  *
  * <data> is PALACE_DATA_DIR or ./data; <dataset> is PALACE_DATASET or "dapper".
@@ -31,7 +33,15 @@ const PREFERRED_DEFAULT = '2026';
 export function palaceConfig() {
   const dataDir = path.resolve(process.env.PALACE_DATA_DIR ?? path.join(process.cwd(), 'data'));
   const dataset = process.env.PALACE_DATASET ?? 'dapper';
-  return { dataDir, dataset, root: path.join(dataDir, 'datasets', dataset), memories: path.join(dataDir, 'user-memories', dataset) };
+  // The full dataset (built locally, gitignored) wins; otherwise the committed sample.
+  const candidates = [
+    path.join(dataDir, 'datasets', dataset),
+    path.join(dataDir, 'samples', `${dataset}-sample`),
+    path.join(dataDir, 'samples', dataset),
+  ];
+  const root = candidates.find((c) => fs.existsSync(path.join(c, 'manifest.json'))) ?? candidates[0];
+  const folder = path.basename(root);
+  return { dataDir, dataset, root, sample: root !== candidates[0], memories: path.join(dataDir, 'user-memories', folder) };
 }
 
 interface Manifest {
@@ -122,6 +132,7 @@ export async function handlePalace(req: IncomingMessage, res: ServerResponse, ur
     const ids = m?.participants?.map((p) => p.id) ?? [];
     send(res, 200, {
       available: ids.length > 0,
+      sample: cfg.sample,
       dataset: m?.id ?? cfg.dataset,
       name: m?.name ?? null,
       participants: ids.length,
