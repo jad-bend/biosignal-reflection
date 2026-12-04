@@ -4,6 +4,7 @@
  *   POST /api/llm           → proxies one LLMRequest to Claude or OpenAI (key stays here)
  *   POST /api/sessions      → writes data/sessions/<session_id>.json
  *   GET  /api/sessions      → all saved sessions (for export)
+ *   /api/palace/*           → Memory Palace data (server/palace.ts)
  */
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -14,6 +15,7 @@ import type { LLMRequest } from '../src/core/llm/types';
 import OpenAI from 'openai';
 import type { LLMProvider } from '../src/core/llm/types';
 import { liveBackend, llmMode, loadLocalEnv } from './env';
+import { handlePalace } from './palace';
 import { createLiveProvider } from './providers';
 
 loadLocalEnv();
@@ -40,6 +42,8 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse): Prom
   if (!url.pathname.startsWith('/api/')) return false;
 
   try {
+    if (await handlePalace(req, res, url)) return true;
+
     if (url.pathname === '/api/status' && req.method === 'GET') {
       const live = llmMode() === 'live';
       send(res, 200, { llm: llmMode(), backend: live ? (liveBackend() ?? 'anthropic') : null, model: live ? liveModel() : null, prompt_version: CONFIG.promptVersion });

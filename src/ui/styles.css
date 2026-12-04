@@ -93,7 +93,56 @@ code { font-size: 12px; background: var(--line-soft); padding: 1px 5px; border-r
 .study-bar { display: flex; gap: 16px; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); padding: 5px 32px; border-bottom: 1px solid var(--line-soft); flex-wrap: wrap; }
 .topbar { position: sticky; top: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; padding: 16px 48px; background: rgba(243, 242, 237, 0.86); backdrop-filter: blur(10px); }
 .brand { font-family: var(--serif); font-size: 24px; letter-spacing: -0.02em; color: var(--moss); }
-.topbar > .muted { font-size: 14px; color: var(--ink); }
+.topbar > .muted, .topbar-right > .muted { font-size: 14px; color: var(--ink); }
+.topbar-right { display: flex; align-items: center; gap: 18px; }
+.data-switch button { font-size: 13px; font-weight: 500; padding: 5px 14px; }
+
+/* ---------- participant + week picker ---------- */
+.picker { position: relative; }
+.picker-btn { gap: 6px; color: var(--ink); }
+.picker-btn .muted { font-weight: 400; }
+.picker-caret { font-size: 10px; color: var(--muted); }
+.picker-pop { position: absolute; right: 0; top: 46px; z-index: 20; width: min(700px, calc(100vw - 24px)); display: grid; grid-template-columns: 320px 1fr; gap: 22px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; box-shadow: 0 16px 40px rgba(53, 67, 46, .12); }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 6px; }
+.cal-head strong { font-family: var(--serif); font-weight: 400; font-size: 19px; color: var(--moss); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr) 46px; row-gap: 3px; }
+.cal-dow { font-size: 10.5px; letter-spacing: 0.06em; color: var(--faint); text-align: center; padding-bottom: 4px; }
+.cal-count-head { text-align: right; }
+.cal-week { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; border: 0; background: none; border-radius: 999px; padding: 3px 0; cursor: pointer; color: var(--ink); font: inherit; }
+.cal-week:disabled { cursor: default; color: var(--faint); }
+.cal-week:not(:disabled):hover { background: var(--surface); }
+.cal-week.current:not(.on) { box-shadow: inset 0 0 0 1px #d6dccb; }
+.cal-week.on { background: var(--moss); color: #fff; }
+.cal-day { position: relative; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; padding: 5px 0 7px; }
+.cal-day.out { opacity: 0.4; }
+.cal-day.has::after { content: ''; position: absolute; left: 50%; bottom: 1px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--sage); }
+.cal-week.on .cal-day.has::after { background: #c9d2bd; }
+.cal-day.today { font-weight: 600; }
+.cal-count { text-align: right; padding-right: 12px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cal-week.on .cal-count { color: #c9d2bd; }
+.cal-note { margin: 10px 0 0; }
+.pp { display: flex; flex-direction: column; min-width: 0; }
+.pp-search { margin: 10px 0 8px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; background: #fff; font: inherit; font-size: 13.5px; color: var(--ink); outline: none; }
+.pp-search:focus { border-color: var(--sage); }
+.pp-list { max-height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
+.pp-row { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; text-align: left; border: 0; background: none; border-radius: var(--radius-sm); padding: 8px 12px; cursor: pointer; font: inherit; color: var(--ink); }
+.pp-row:hover { background: var(--surface); }
+.pp-row.on { background: var(--sage-bg); }
+.pp-name { font-family: var(--serif); font-size: 16.5px; color: var(--moss); }
+.pp-row .small { grid-column: 1; }
+.pp-mark { grid-column: 2; grid-row: 1 / span 2; font-size: 11.5px; color: var(--sage); font-weight: 500; }
+.pp-empty { padding: 10px 12px; }
+@media (max-width: 760px) {
+  /* the top bar wraps: brand on its own line, then the data switch and the person */
+  /* no backdrop blur here: it would make the fixed picker sheet position itself inside the bar */
+  .topbar { flex-wrap: wrap; row-gap: 8px; backdrop-filter: none; background: var(--bg); }
+  .topbar-right { width: 100%; justify-content: space-between; gap: 10px; }
+  .brand { font-size: 21px; }
+  .data-switch button { padding: 5px 11px; }
+  .picker-btn .muted { display: none; }
+  /* the picker becomes a sheet that fits the screen */
+  .picker-pop { grid-template-columns: 1fr; position: fixed; left: 12px; right: 12px; top: 12px; width: auto; max-height: calc(100vh - 24px); overflow-y: auto; }
+}
 .day { padding: 4px 40px 64px; max-width: 1360px; margin: 0 auto; }
 .card { background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(53, 67, 46, 0.03); }
 
@@ -130,8 +179,11 @@ code { font-size: 12px; background: var(--line-soft); padding: 1px 5px; border-r
 .ep-block.src-recalled-only { background: var(--recalled); }
 .ep-block.src-detected { background: var(--sage-soft); border: 1.5px dashed #a9b495; color: var(--sage); justify-content: center; }
 .ep-block.src-detected.kind-home { background: #efecf2; border-color: #b9aec3; color: var(--mauve); }
+.ep-block.src-checkin-only { background: var(--card); border: 1.5px dashed var(--moss-2); color: var(--moss); }
+.ep-block.narrow { justify-content: center; padding: 0; }
 .ep-block.selected { outline: 2px solid var(--moss); outline-offset: 2px; }
 .tl-signals { position: relative; display: grid; gap: 4px; margin-top: 4px; }
+.tl-empty { height: 40px; display: flex; align-items: center; }
 .chart { display: block; width: 100%; }
 .chart-base { stroke: #b4b1a7; stroke-dasharray: 3 4; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .chart-hl { fill: rgba(104, 119, 77, 0.09); }
@@ -148,6 +200,7 @@ code { font-size: 12px; background: var(--line-soft); padding: 1px 5px; border-r
 .moment-main > div:first-child { font-family: var(--serif); font-size: 19px; color: var(--moss); letter-spacing: -0.005em; }
 .moment-icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--moss-2); }
 .moment-icon.src-recalled-only { background: var(--recalled); }
+.moment-icon.src-checkin-only { background: var(--card); color: var(--moss); border: 1.5px dashed var(--moss-2); }
 .moment-icon.src-detected { background: var(--sage-soft); color: var(--sage); border: 1.5px dashed #a9b495; }
 .moment-icon.src-detected.kind-home { background: #efecf2; color: var(--mauve); border-color: #b9aec3; }
 .moment-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
@@ -239,6 +292,7 @@ button.dot:hover { border-color: var(--moss); transform: scale(1.06); }
 .choice:hover { background: var(--surface); }
 .choice-time { font-variant-numeric: tabular-nums; color: var(--faint); font-size: 14px; }
 .choice-title { display: block; font-family: var(--serif); font-size: 25px; line-height: 1.2; color: var(--moss); letter-spacing: -0.01em; }
+.choice-meta { display: block; color: var(--ink); font-size: 13px; margin-top: 3px; font-variant-numeric: tabular-nums; }
 .choice-reason { display: block; color: var(--muted); font-size: 14.5px; margin-top: 5px; }
 .choice-go { color: var(--faint); font-size: 18px; transition: transform .2s, color .2s; }
 .choice:hover .choice-go { transform: translateX(4px); color: var(--moss); }

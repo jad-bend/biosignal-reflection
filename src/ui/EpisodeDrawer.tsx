@@ -1,7 +1,6 @@
 /**
  * Episode drawer with Memory Palace's tabs (Overview · Body signals · Details)
- * plus the new Reflect tab. On integration, add the Reflect tab and the
- * "Your reflections" block to Memory Palace's own drawer.
+ * plus the Reflect tab and the "Your reflections" block.
  */
 import type { ReactNode } from 'react';
 import { computeDiscrepancy } from '../core/discrepancy';
@@ -12,6 +11,13 @@ import { AffectCard, Chip, DiscrepancyChips, EvidenceCard, GeneratedTag, Icon, k
 
 export type DrawerTab = 'overview' | 'signals' | 'details' | 'reflect';
 
+const SOURCE_LABEL: Record<Episode['source'], string> = {
+  'recalled+checkin': 'Recalled + check-in',
+  'recalled-only': 'Recalled only',
+  'checkin-only': 'Check-in, not recalled',
+  detected: 'Detected',
+};
+
 export function EpisodeHeader({ ep, index, total }: { ep: Episode; index?: number; total?: number }) {
   const dur = durationMinutes(ep);
   return (
@@ -20,13 +26,13 @@ export function EpisodeHeader({ ep, index, total }: { ep: Episode; index?: numbe
         <Chip tone="blue">
           {kindIcon(ep, 12)} {ep.kind === 'recalled' ? 'Recalled' : ep.kind[0].toUpperCase() + ep.kind.slice(1)}
         </Chip>
-        <Chip tone="grey">{ep.source === 'recalled+checkin' ? 'Recalled + check-in' : ep.source === 'recalled-only' ? 'Recalled only' : 'Detected'}</Chip>
+        <Chip tone="grey">{SOURCE_LABEL[ep.source]}</Chip>
         {index !== undefined && <span className="muted small">{index + 1} of {total}</span>}
       </div>
       <h2>{ep.title}</h2>
       <div className="ep-meta muted">
         <span>{Icon.clock(13)} {ep.start}–{ep.end} · {dur >= 60 ? `${Math.round((dur / 60) * 10) / 10}h` : `${dur}m`}</span>
-        <span>{Icon.pin(13)} {ep.place}</span>
+        {ep.place && <span>{Icon.pin(13)} {ep.place}</span>}
         {ep.people.length > 0 && <span>{Icon.people(13)} {ep.people.join(', ')}</span>}
       </div>
     </div>
@@ -70,7 +76,7 @@ export function EpisodeDrawer(props: {
   onNext?: () => void;
 }) {
   const { ep } = props;
-  const d = computeDiscrepancy(ep.checkin, ep.nightRecall);
+  const d = computeDiscrepancy(ep.checkin, ep.nightRecall, ep.recallFlags);
   return (
     <aside className="drawer" aria-label="Episode">
       <div className="drawer-top">
@@ -136,9 +142,9 @@ export function EpisodeDrawer(props: {
         {props.tab === 'details' && (
           <dl className="details">
             <dt>Activity</dt>
-            <dd>{ep.activity}</dd>
+            <dd>{ep.activity ? ep.activity[0].toUpperCase() + ep.activity.slice(1) : '—'}</dd>
             <dt>Place</dt>
-            <dd>{ep.place}</dd>
+            <dd>{ep.place || '—'}</dd>
             <dt>People</dt>
             <dd>{ep.people.join(', ') || '—'}</dd>
             <dt>Date</dt>

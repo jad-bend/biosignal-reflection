@@ -1,10 +1,16 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './ui/App';
+import { initMemoryStore } from './core/memoryPalace';
 import './ui/styles.css';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// Load the participant's Memory Palace data (or the demo data) before the app reads the store.
+const q = new URLSearchParams(location.search);
+initMemoryStore({ pid: q.get('pid'), forceDemo: q.get('data') === 'demo' })
+  .then(() => import('./ui/App'))
+  .then(({ App }) =>
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    ),
+  );

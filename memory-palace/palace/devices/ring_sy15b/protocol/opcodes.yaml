@@ -1,0 +1,95 @@
+# Opcode table. Read by ring/protocol.py, ring/client.py, tools/trigger.py.
+# Source: RW Fit 6.2.4 APK (BleKey.java codes, b7/g0.java framing, m.java init batch,
+# b7/q.java + x7/*.java realtime control, b7/f.java parsers), 2026-11-18.
+#
+# framing_confirmed: true here means framing + CRC are *understood* (from APK code, rule 4);
+# every entry stays `inferred` until the ring answers it (then flip to `confirmed`).
+#
+# Fields: name, opcode ((cmd<<8)|key), flag (UPDATE|READ|CREATE|...), payload (hex),
+#         source (apk|capture|guess), kind (oneshot|stream), stop, confidence, notes.
+
+framing: RWSDK
+framing_confirmed: true   # from APK; CONFIRMED on the wire 2026-11-18 (battery + firmware replies)
+
+opcodes:
+  # --- read-only queries ---------------------------------------------------------------
+  - name: battery
+    opcode: 0x0203          # BLE_KEY_POWER
+    flag: READ
+    source: apk
+    confidence: confirmed   # 2026-11-18: reply in ACK frame, payload 53 10 3b
+    notes: "reply (inside the type-0x11 ACK): [percent][voltage u16 BE, likely mV][status?]  (b7/f.java l0)"
+  - name: firmware_version
+    opcode: 0x0204          # BLE_KEY_FIRMWARE_VERSION
+    flag: READ
+    source: apk
+    confidence: confirmed   # 2026-11-18: 2.3.7, model "30460003"
+    notes: "reply (inside ACK): [a][b][c] -> 'a.b.c'; >=16 B adds screen type/w/h and 8-char model"
+  - name: function_list
+    opcode: 0x0263          # BLE_KEY_FUNCTION_LIST_V2 (part of the app's connect batch)
+    flag: READ
+    source: apk
+    confidence: inferred
+    notes: "capability bitmap (SupportMenuBean) -- raw for now"
+  - name: hr_monitoring_read
+    opcode: 0x0216          # BLE_KEY_HR_MONITORING
+    flag: READ
+    source: apk
+    confidence: inferred
+  - name: spo2_monitoring_read
+    opcode: 0x0225          # BLE_KEY_SPO2_MONITORING
+    flag: READ
+    source: apk
+    confidence: inferred
+  - name: ring_hid_read
+    opcode: 0x0264          # BLE_KEY_RING_HID (gesture/HID settings)
+    flag: READ
+    source: apk
+    confidence: inferred
+  - name: wear_hand_read
+    opcode: 0x0268          # BLE_KEY_RING_WEAR_HAND
+    flag: READ
+    source: apk
+    confidence: inferred
+
+  # --- connect handshake (m.java A(): "SDK init set") -------------------------------------
+  - name: session_create
+    opcode: 0x0302          # BLE_KEY_SESSION, CREATE, userId=1 (u32 BE)
+    flag: CREATE
+    payload: "00000001"
+    source: apk
+    confidence: inferred
+  - name: password_auth
+    opcode: 0x0304          # BLE_KEY_DEVICE_PASSWORD, READ with default "0000"
+    flag: READ
+    payload: "30303030"
+    source: apk
+    confidence: inferred
+    notes: "only sent if FUNCTION_LIST says password auth is supported; reply payload[0]==0 -> ok"
+  # time_zone (0x0202 UPDATE [offset_h*4, 2]) and time (0x0201 UPDATE [yy-2000,mo,d,h,mi,s])
+  # are built at runtime by ring/client.py Ring.handshake().
+
+  # --- realtime measurements: APP_DATA_CONTROL 0x0609 UPDATE [type, 0x05, on/off] ---------
+  # type = HealthDataType & 0xFF; results arrive as 0x01 frames on the matching realtime key.
+  - {name: hr_start,     opcode: 0x0609, flag: UPDATE, payload: "030501", source: apk, kind: stream, stop: hr_stop,     confidence: confirmed, notes: "2026-11-18: ACK, then ~1 record/1-5 s on 0x0224 (type 0x11) [u32 BE s since 2000 local][bpm][0]; ring auto-ends after ~40 s with CMD 0x0609 [03 05 00]"}
+  - {name: hr_stop,      opcode: 0x0609, flag: UPDATE, payload: "030500", source: apk, confidence: confirmed}
+  - {name: spo2_start,   opcode: 0x0609, flag: UPDATE, payload: "090501", source: apk, kind: stream, stop: spo2_stop,   confidence: inferred, notes: "data on 0x024E: [ts][spo2 %][-]"}
+  - {name: spo2_stop,    opcode: 0x0609, flag: UPDATE, payload: "090500", source: apk, confidence: inferred}
+  - {name: temp_start,   opcode: 0x0609, flag: UPDATE, payload: "080501", source: apk, kind: stream, stop: temp_stop,   confidence: inferred, notes: "data on 0x0230: [ts][int][frac]"}
+  - {name: temp_stop,    opcode: 0x0609, flag: UPDATE, payload: "080500", source: apk, confidence: inferred}
+  - {name: hrv_start,    opcode: 0x0609, flag: UPDATE, payload: "0a0501", source: apk, kind: stream, stop: hrv_stop,    confidence: inferred, notes: "data on 0x0269: [ts][hrv][-]"}
+  - {name: hrv_stop,     opcode: 0x0609, flag: UPDATE, payload: "0a0500", source: apk, confidence: inferred}
+  - {name: stress_start, opcode: 0x0609, flag: UPDATE, payload: "0d0501", source: apk, kind: stream, stop: stress_stop, confidence: inferred, notes: "data on 0x024F: [ts][stress][-]"}
+  - {name: stress_stop,  opcode: 0x0609, flag: UPDATE, payload: "0d0500", source: apk, confidence: inferred}
+  - {name: bp_start,     opcode: 0x0609, flag: UPDATE, payload: "040501", source: apk, kind: stream, stop: bp_stop,     confidence: inferred, notes: "data on 0x0231: [ts][sys][dia]"}
+  - {name: bp_stop,      opcode: 0x0609, flag: UPDATE, payload: "040500", source: apk, confidence: inferred}
+
+  # --- stored history (READ only; the app follows with DELETE, which our guard refuses) ----
+  - {name: hr_history,   opcode: 0x0503, flag: READ, source: apk, confidence: confirmed, notes: "6-byte records [ts][bpm][0]; 3 records on 2026-11-18"}
+  - {name: spo2_history, opcode: 0x0509, flag: READ, source: apk, confidence: confirmed, notes: "6-byte records [ts][spo2][0]"}
+
+  # --- workout mode (b0.java "RingSportCommands": APP_WORKOUT_CONTROL [sport, control]) ----------
+  # control: 1 begin, 2 continue, 3 pause, 4 finish.  sport 0x15 = BLE_ACTIVITY_FREE_TRAINING
+  - {name: workout_start,  opcode: 0x0604, flag: UPDATE, payload: "1501", source: apk, kind: stream, stop: workout_finish, confidence: inferred,
+     notes: "ring should push workout data (0x0223/0x0274): [time u32][steps u32][dist u32][kcal*10 u32][hr]"}
+  - {name: workout_finish, opcode: 0x0604, flag: UPDATE, payload: "1504", source: apk, confidence: inferred}

@@ -1,12 +1,11 @@
-import type { AffectReport } from './types';
+import type { AffectReport, RecallFlags } from './types';
 
 /**
  * Discrepancy chips ("Remembered more positively", "Remembered as more intense").
  *
- * PLACEHOLDER until we get Memory Palace's own computation. Reverse-engineered
- * from its UI: "Remembered minus in the moment: feeling +1, energy +2,
- * positive −0.6, negative ±0" produced both chips, so the chips appear to key
- * off feeling (valence) and energy (intensity) with a threshold of 1 point.
+ * With Memory Palace data the chips come from its recall flags (`flags`), so
+ * both apps agree. Without them (demo data) a ±1 rule on feeling and energy
+ * stands in, reverse-engineered from Memory Palace's UI.
  */
 
 export type ChipKind = 'more_positive' | 'more_negative' | 'more_intense' | 'calmer';
@@ -30,6 +29,7 @@ const THRESHOLD = 1;
 export function computeDiscrepancy(
   moment: AffectReport | undefined,
   remembered: AffectReport | undefined,
+  flags?: RecallFlags,
 ): Discrepancy | null {
   if (!moment || !remembered) return null;
   const round = (x: number) => Math.round(x * 10) / 10;
@@ -39,11 +39,18 @@ export function computeDiscrepancy(
     positive: round(remembered.positive - moment.positive),
     negative: round(remembered.negative - moment.negative),
   };
+  const f = flags ?? {
+    amplified_negative: diff.feeling <= -THRESHOLD,
+    softened: diff.feeling >= THRESHOLD,
+    amplified_arousal: diff.energy >= THRESHOLD,
+    dampened_arousal: diff.energy <= -THRESHOLD,
+  };
   const chips: Chip[] = [];
-  if (diff.feeling >= THRESHOLD) chips.push({ kind: 'more_positive', text: 'Remembered more positively', tone: 'blue' });
-  if (diff.feeling <= -THRESHOLD) chips.push({ kind: 'more_negative', text: 'Remembered more negatively', tone: 'red' });
-  if (diff.energy >= THRESHOLD) chips.push({ kind: 'more_intense', text: 'Remembered as more intense', tone: 'red' });
-  if (diff.energy <= -THRESHOLD) chips.push({ kind: 'calmer', text: 'Remembered as calmer', tone: 'blue' });
+  // Memory Palace shows one valence chip and one energy chip at most.
+  if (f.amplified_negative) chips.push({ kind: 'more_negative', text: 'Remembered more negatively', tone: 'red' });
+  else if (f.softened) chips.push({ kind: 'more_positive', text: 'Remembered more positively', tone: 'blue' });
+  if (f.amplified_arousal) chips.push({ kind: 'more_intense', text: 'Remembered as more intense', tone: 'red' });
+  else if (f.dampened_arousal) chips.push({ kind: 'calmer', text: 'Remembered as calmer', tone: 'blue' });
 
   const fmt = (x: number) => (x === 0 ? '±0' : x > 0 ? `+${x}` : `−${Math.abs(x)}`);
   const summary = `feeling ${fmt(diff.feeling)}, energy ${fmt(diff.energy)}, positive ${fmt(diff.positive)}, negative ${fmt(diff.negative)}`;

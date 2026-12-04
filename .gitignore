@@ -8,3 +8,14 @@ data/sessions/*
 !data/sessions/.gitkeep
 data/exports/
 .DS_Store
+
+# Memory Palace data add-on (memory-palace/): real participant data and personal recordings stay local
+data/datasets/
+data/recordings/
+data/user-memories/
+data/dapper/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/

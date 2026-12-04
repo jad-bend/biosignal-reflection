@@ -1,0 +1,226 @@
+{
+ "id": "dapper-sample",
+ "name": "DAPPER sample (3 participants)",
+ "description": "3 participants copied verbatim from the DAPPER export, for running the app without the full dataset. Real ambulatory data from Shui et al. (2021), Scientific Data 8:161: in-the-moment check-ins (ESM), end-of-day recall (DRM) and wristband heart rate, skin conductance and movement. Event descriptions are synthetic templates; the original texts were withheld by the authors.",
+ "synthetic": false,
+ "citation": "Shui X. et al. A dataset of daily ambulatory psychological and physiological recording for emotion research. Sci Data 8, 161 (2021). doi:10.1038/s41597-021-00945-4",
+ "tz_offset_min": 480,
+ "devices": [
+  {
+   "kind": "watch",
+   "streams": [
+    "hr",
+    "eda",
+    "motion"
+   ]
+  }
+ ],
+ "signals": [
+  "hr",
+  "eda",
+  "motion"
+ ],
+ "modalities": [
+  "esm",
+  "drm",
+  "wristband"
+ ],
+ "days": [],
+ "sample": true,
+ "source": {
+  "repository": "Synapse",
+  "id": "syn22418021",
+  "doi": "10.7303/syn22418021",
+  "access": "open",
+  "consent": "participants consented to data sharing (Shui et al. 2021, Methods)"
+ },
+ "participants": [
+  {
+   "id": "1001",
+   "batch": 1,
+   "has_physio": true,
+   "days": [
+    {
+     "date": "2019-11-25",
+     "label": "Monday · batch 1",
+     "episodes": 10,
+     "counts": {
+      "drm": 3,
+      "drm_unmatched": 4,
+      "esm_only": 3
+     },
+     "has_physio": true
+    },
+    {
+     "date": "2019-11-26",
+     "label": "Tuesday · batch 1",
+     "episodes": 10,
+     "counts": {
+      "drm": 2,
+      "drm_unmatched": 4,
+      "esm_only": 4
+     },
+     "has_physio": true
+    },
+    {
+     "date": "2019-11-27",
+     "label": "Wednesday · batch 1",
+     "episodes": 9,
+     "counts": {
+      "drm": 3,
+      "drm_unmatched": 3,
+      "esm_only": 3
+     },
+     "has_physio": true
+    },
+    {
+     "date": "2019-11-28",
+     "label": "Thursday · batch 1",
+     "episodes": 9,
+     "counts": {
+      "drm": 1,
+      "drm_unmatched": 6,
+      "esm_only": 2
+     },
+     "has_physio": true
+    },
+    {
+     "date": "2019-11-29",
+     "label": "Friday · batch 1",
+     "episodes": 8,
+     "counts": {
+      "drm": 3,
+      "drm_unmatched": 4,
+      "esm_only": 1
+     },
+     "has_physio": true
+    }
+   ]
+  },
+  {
+   "id": "2026",
+   "batch": 2,
+   "has_physio": true,
+   "days": [
+    {
+     "date": "2019-12-02",
+     "label": "Monday · batch 2",
+     "episodes": 10,
+     "counts": {
+      "drm": 2,
+      "drm_unmatched": 4,
+      "esm_only": 4
+     },
+     "has_physio": true
+    },
+    {
+     "date": "2019-12-03",
+     "label": "Tuesday · batch 2",
+     "episodes": 9,
+     "counts": {
+      "drm": 3,
+      "drm_unmatched": 3,
+      "esm_only": 3
+     },
+     "has_physio": true
+    },
+    {
+     "date": "2019-12-04",
+     "label": "Wednesday · batch 2",
+     "episodes": 9,
+     "counts": {
+      "drm": 4,
+      "drm_unmatched": 2,
+      "esm_only": 3
+     },
+     "has_physio": true
+    },
+    {
+     "date": "2019-12-05",
+     "label": "Thursday · batch 2",
+     "episodes": 10,
+     "counts": {
+      "drm": 2,
+      "drm_unmatched": 4,
+      "esm_only": 4
+     },
+     "has_physio": true
+    },
+    {
+     "date": "2019-12-06",
+     "label": "Friday · batch 2",
+     "episodes": 9,
+     "counts": {
+      "drm": 3,
+      "drm_unmatched": 3,
+      "esm_only": 3
+     },
+     "has_physio": true
+    }
+   ]
+  },
+  {
+   "id": "3002",
+   "batch": 3,
+   "has_physio": true,
+   "days": [
+    {
+     "date": "2019-12-09",
+     "label": "Monday · batch 3",
+     "episodes": 11,
+     "counts": {
+      "drm": 1,
+      "drm_unmatched": 5,
+      "esm_only": 5
+     },
+     "has_physio": true
+    },
+    {
+     "date": "2019-12-10",
+     "label": "Tuesday · batch 3",
+     "episodes": 9,
+     "counts": {
+      "drm": 3,
+      "drm_unmatched": 3,
+      "esm_only": 3
+     },
+     "has_physio": true
+    },
+    {
+     "date": "2019-12-11",
+     "label": "Wednesday · batch 3",
+     "episodes": 9,
+     "counts": {
+      "drm": 4,
+      "drm_unmatched": 2,
+      "esm_only": 3
+     },
+     "has_physio": true
+    },
+    {
+     "date": "2019-12-12",
+     "label": "Thursday · batch 3",
+     "episodes": 6,
+     "counts": {
+      "drm": 0,
+      "drm_unmatched": 0,
+      "esm_only": 6
+     },
+     "has_physio": true
+    },
+    {
+     "date": "2019-12-13",
+     "label": "Friday · batch 3",
+     "episodes": 11,
+     "counts": {
+      "drm": 3,
+      "drm_unmatched": 5,
+      "esm_only": 3
+     },
+     "has_physio": true
+    }
+   ]
+  }
+ ],
+ "generator": "memory-palace/tools/make_samples.py"
+}

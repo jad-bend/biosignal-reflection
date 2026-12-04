@@ -17,7 +17,7 @@ import { ScriptedProvider } from '../src/core/llm/scripted';
 import type { LLMProvider } from '../src/core/llm/types';
 import { Orchestrator } from '../src/core/orchestrator';
 import { createDemoStore } from '../src/core/demoData';
-import { scoreEpisodes } from '../src/core/selector';
+import { suggestEpisodes } from '../src/core/selector';
 import { bannedIn, distressIn } from '../src/core/turnCheck';
 import { agentTurns, createSession, missingSpecFields, type SessionRecord } from '../src/core/session';
 import { bodyCurve, fillSketch, N_POINTS } from '../src/core/sketch';
@@ -138,7 +138,7 @@ async function runOne(p: Persona, condition: Condition): Promise<Result> {
   const warnings: string[] = [];
   const ep = store.getEpisode(p.episode)!;
   const session = createSession({ pid: 'P2026', condition, date: ep.date, entry_point: 'reflect_today', llm_provider: llm.kind, model: llm.model });
-  session.suggested_episodes = scoreEpisodes(store, store.listEpisodes('P2026', ep.date)).slice(0, CONFIG.selector.topK)
+  session.suggested_episodes = suggestEpisodes(store, store.listEpisodes('P2026', ep.date))
     .map(({ id, score, rank, features, raw, reason }) => ({ id, score, rank, features, raw, reason }));
   const orch = new Orchestrator(session, { llm, store, prompts });
 
