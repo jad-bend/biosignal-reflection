@@ -5,15 +5,31 @@ import { dataSource, getMemoryStore } from '../core/memoryPalace';
 import { Orchestrator } from '../core/orchestrator';
 import { canReveal, suggestEpisodes } from '../core/selector';
 import { createSession, type SessionRecord } from '../core/session';
+import { activityOpenSaved, AgentActivity, saveActivityOpen, startConsoleLog } from './AgentActivity';
 import { DayView } from './DayView';
 import { EpisodeDrawer, type DrawerTab, PastReflections } from './EpisodeDrawer';
 import { ParticipantPicker } from './ParticipantPicker';
+import type { PrecedentMode } from '../core/patterns';
+import { PatternsPanel } from './PatternsPanel';
 import { ReflectSession } from './reflect/ReflectFlow';
 import { chooseProvider, exportSessions, loadPrompts, loadSessions, readParams, saveSession } from './runtime';
 
 const store = getMemoryStore();
 const prompts = loadPrompts();
 const params = readParams();
+// Agent activity mirrors to the console in dev builds, or with ?dev=1.
+if (import.meta.env.DEV || params.dev) startConsoleLog();
+
+const PRECEDENT_ORDER: PrecedentMode[] = ['similar', 'contrasting', 'none'];
+/**
+ * Study manipulation: which earlier moment is set beside the chosen one. ?precedent= overrides;
+ * otherwise it rotates through the three across this person's sessions (within-person design).
+ */
+function precedentModeFor(pid: string): PrecedentMode {
+  if (PRECEDENT_ORDER.includes(params.precedent as PrecedentMode)) return params.precedent as PrecedentMode;
+  const n = loadSessions().filter((x) => x.pid === pid && x.episode_id).length;
+  return PRECEDENT_ORDER[n % PRECEDENT_ORDER.length];
+}
 
 /** Opens another person (or week): reloads, since Memory Palace data is loaded one participant at a time. */
 function openParticipant(pid: string, date: string) {
@@ -25,7 +41,7 @@ function openParticipant(pid: string, date: string) {
 
 /**
  * DAPPER ↔ demo data. Reloads into the other dataset; the participant and day are
- * dropped (the two use different ids and weeks), the condition and guide setting kept.
+ * dropped (the two use different ids and weeks), the guide setting kept.
  */
 function DataSwitch() {
   const src = dataSource();
@@ -56,6 +72,29 @@ export function App() {
   const [date, setDate] = useState(() => (params.date && participant?.days.includes(params.date) ? params.date : participant?.days.at(-1) ?? ''));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tab, setTab] = useState<DrawerTab>('overview');
+  const [showPatterns, setShowPatterns] = useState(false);
+  const [showActivity, setShowActivityState] = useState(() => params.dev || activityOpenSaved());
+  // the floating toggle shows once the viewer has been used (or with ?dev=1), never for a fresh participant browser
+  const [devOn, setDevOn] = useState(() => params.dev || localStorage.getItem('agentActivity.open') !== null);
+  const setShowActivity = (v: boolean) => {
+    setShowActivityState(v);
+    saveActivityOpen(v);
+    setDevOn(true);
+  };
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.key === '.') {
+        e.preventDefault();
+        setShowActivityState((v) => {
+          saveActivityOpen(!v);
+          return !v;
+        });
+        setDevOn(true);
+      }
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
   const [llm, setLlm] = useState<LLMProvider | null>(null);
   const [sessions, setSessions] = useState<SessionRecord[]>(() => loadSessions());
   const orchRef = useRef<Orchestrator | null>(null);
@@ -93,7 +132,7 @@ export function App() {
 
   const startSession = (entry: SessionRecord['entry_point'], episodeId?: string) => {
     if (!llm) return;
-    const s = createSession({ pid: participant.id, condition: params.condition, date, entry_point: entry, llm_provider: llm.kind, model: llm.model });
+    const s = createSession({ pid: participant.id, date, entry_point: entry, llm_provider: llm.kind, model: llm.model, precedent_mode: precedentModeFor(participant.id) });
     s.suggested_episodes = suggestions.map(({ id, score, rank, features, raw, reason }) => ({ id, score, rank, features, raw, reason }));
     const o = new Orchestrator(s, { llm, store, prompts, onChange: (x) => saveSession(JSON.parse(JSON.stringify(x))) });
     orchRef.current = o;
@@ -138,17 +177,41 @@ export function App() {
   );
 
   return (
-    <div className="app">
+    <div className={`app${showActivity ? ' with-activity' : ''}`}>
+      {showActivity && <AgentActivity onClose={() => setShowActivity(false)} />}
+      {devOn && !showActivity && (
+        <button className="aa-toggle" onClick={() => setShowActivity(true)} title="Agent activity (Ctrl+.)">agent activity</button>
+      )}
       <div className="study-bar">
         <span>
-          Study · {participant.id} · condition <strong>{params.condition}</strong>
-          {!params.conditionGiven && <em> (default; set ?condition=routed|switching)</em>}
+          Study · {participant.id}{active ? <> · earlier moment: <strong>{active.session.precedent_mode}</strong></> : null}
         </span>
         <span>
           data: <strong>{dataSource().label}</strong> · agent: <strong>{llm ? (llm.kind === 'live' ? `live · ${llm.model ?? CONFIG.model}` : 'scripted (no LLM)') : '…'}</strong> · prompts {CONFIG.promptVersion}
         </span>
-        <button className="link" onClick={() => exportSessions(participant.id)}>Export sessions (JSON)</button>
+        <span>
+          {!active && <button className="link" onClick={() => setShowPatterns(true)}>Patterns</button>}
+          {' · '}
+          <button className="link" onClick={() => setShowActivity(!showActivity)}>Agent activity</button>
+          {' · '}
+          <button className="link" onClick={() => exportSessions(participant.id)}>Export sessions (JSON)</button>
+        </span>
       </div>
+      {showPatterns && !active && (
+        <PatternsPanel
+          store={store}
+          pid={participant.id}
+          date={date}
+          sessions={sessions}
+          onClose={() => setShowPatterns(false)}
+          onOpenMoment={(d, id) => {
+            setShowPatterns(false);
+            setDate(d);
+            setSelectedId(id);
+            setTab('overview');
+          }}
+        />
+      )}
       <div className="topbar">
         <div className="brand">
           Memory&nbsp;Palace
@@ -164,7 +227,7 @@ export function App() {
       </div>
 
       {active ? (
-        <ReflectSession orch={active} ep={sessEp} episodes={revealable} suggestions={suggestions} signals={signals} onChange={refresh} onClose={closeSession} />
+        <ReflectSession orch={active} ep={sessEp} dayEpisodes={episodes} episodes={revealable} suggestions={suggestions} signals={signals} onChange={refresh} onClose={closeSession} />
       ) : (
         <>
           <DayView

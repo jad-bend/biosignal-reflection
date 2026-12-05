@@ -1,0 +1,1 @@
+This is your first reply. Validate in one sentence. Then point to where their line and their body's record differ most ({{DIVERGENCE}}), in your own plain words, and ask one open question about what was going on for them then. For example: "Your line drops off after the first ten minutes, but your heart stayed up until the end. What was going on in the second half?"

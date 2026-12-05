@@ -1,10 +1,12 @@
 /**
- * The reflection session (flow v3), full screen:
- *   Pick → Sketch (draw how intense it felt) → Reveal (body's record over it)
- *        → Talk (one neutral guide) → Revise (redraw, re-describe) → save
+ * The reflection session, full screen:
+ *   Remember (list what you remember; the agents look over the day while it swirls)
+ *   → Pick (the agent's moment, or another) → Sketch (draw it, then write about it)
+ *   → Reveal (body's record over it) → Talk (one guide) → Revise (redraw, rewrite) → save
  * Nothing about the body is on screen, or in the record, until the sketch is submitted.
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { AgentStep } from '../../core/agentLoop';
 import type { Orchestrator } from '../../core/orchestrator';
 import type { TrustChoice } from '../../core/policy';
 import { CRISIS_RESOURCES } from '../../core/safety';
@@ -16,9 +18,11 @@ import { durationMinutes, toMinutes } from '../../core/types';
 import { durationPhrase, peoplePhrase } from '../../core/phrases';
 import { Dots, Icon } from '../parts';
 import { Chat } from './Chat';
+import { DaySwirl } from './DaySwirl';
 import { CurveChart, Legend, revealSeries, shadeKinds, SketchPad, type Series } from './Curves';
 
 const STEPS: Array<{ key: Step[]; label: string }> = [
+  { key: ['recall'], label: 'Remember' },
   { key: ['pick'], label: 'Pick' },
   { key: ['sketch'], label: 'Sketch' },
   { key: ['reveal'], label: 'Reveal' },
@@ -45,6 +49,71 @@ function Progress({ step }: { step: Step }) {
 /** "10:00–11:30 · 1 h 30 min · with your teacher": tells apart moments with the same title. */
 function momentMeta(ep: Episode): string {
   return [`${ep.start}–${ep.end}`, durationPhrase(durationMinutes(ep)), ep.people.length ? `with ${peoplePhrase(ep.people)}` : ''].filter(Boolean).join(' · ');
+}
+
+// ---------------- Remember ----------------
+
+function RecallStep({ onSubmit }: { onSubmit: (entries: string[], ms: number) => void }) {
+  const [entries, setEntries] = useState<string[]>(['', '', '']);
+  const t0 = useRef(Date.now());
+  const filled = entries.filter((e) => e.trim()).length;
+  return (
+    <form
+      className="step"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit(entries, Date.now() - t0.current);
+      }}
+    >
+      <h1 className="step-title">What happened today?</h1>
+      <p className="lede">Before anything is shown, list the moments you remember, big or small, one per line.</p>
+      <div className="recall-list">
+        {entries.map((v, i) => (
+          <input
+            key={i}
+            value={v}
+            autoFocus={i === 0}
+            placeholder={i === 0 ? 'e.g. Group meeting about the project' : ''}
+            onChange={(e) => setEntries(entries.map((x, j) => (j === i ? e.target.value : x)))}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && i === entries.length - 1 && v.trim()) {
+                e.preventDefault();
+                setEntries([...entries, '']);
+              }
+            }}
+          />
+        ))}
+        <button type="button" className="link quiet" onClick={() => setEntries([...entries, ''])}>+ Another moment</button>
+      </div>
+      <div className="step-actions">
+        <button className="btn primary" type="submit">{filled ? "That's my day →" : 'Continue →'}</button>
+      </div>
+    </form>
+  );
+}
+
+function AgentPick({ orch, episodes, suggestions, onPick }: { orch: Orchestrator; episodes: Episode[]; suggestions: ScoredEpisode[]; onPick: (id: string) => void }) {
+  const [other, setOther] = useState(false);
+  const p = orch.session.pick;
+  const ep = p ? episodes.find((e) => e.id === p.episode_id) : undefined;
+  if (!p || !ep || other) return <PickStep suggestions={suggestions} episodes={episodes} onPick={onPick} />;
+  const m = orch.session.recall_match;
+  return (
+    <section className="step">
+      <h1 className="step-title">A moment to revisit</h1>
+      {m && <p className="lede">You listed {m.entries.length} thing{m.entries.length === 1 ? '' : 's'} from today.</p>}
+      <button className="choice featured" onClick={() => onPick(ep.id)}>
+        <span className="choice-time">{ep.start}</span>
+        <span className="choice-main">
+          <span className="choice-title">{ep.title}</span>
+          <span className="choice-meta">{momentMeta(ep)}</span>
+          <span className="choice-reason">{p.reason}</span>
+        </span>
+        <span className="choice-go" aria-hidden>→</span>
+      </button>
+      <button className="link quiet" onClick={() => setOther(true)}>Choose a different moment</button>
+    </section>
+  );
 }
 
 function PickStep({ suggestions, episodes, onPick }: { suggestions: ScoredEpisode[]; episodes: Episode[]; onPick: (id: string) => void }) {
@@ -102,6 +171,7 @@ function SketchStep({ ep, onSubmit }: { ep: Episode; onSubmit: (e: Parameters<Or
   const clears = useRef(0);
   const t0 = useRef(Date.now());
   const cov = coverage(bins);
+  // Writing is optional and has no minimum: how much people write is part of what we measure.
   const ready = cov >= COVER_MIN && valence !== null;
   return (
     <form
@@ -138,8 +208,8 @@ function SketchStep({ ep, onSubmit }: { ep: Episode; onSubmit: (e: Parameters<Or
         </button>
       </div>
       <label className="field">
-        <span>Anything you want to note? (optional)</span>
-        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="A word or a sentence" />
+        <span>What happened, and how did it feel?</span>
+        <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="In your own words" />
       </label>
       <div className="rate-row single">
         <span className="rate-name">Overall, how did it feel?</span>
@@ -251,7 +321,7 @@ function ReviseStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; o
   const strokes = useRef(0);
   const t0 = useRef(Date.now());
   const cov = coverage(bins);
-  const ready = cov >= COVER_MIN && trust !== null && text.trim().length > 0;
+  const ready = cov >= COVER_MIN && trust !== null;
   const background: Series[] = [
     { key: 'first', curve: first, kind: 'first', label: 'First sketch' },
     ...(s.body_curve ? [{ key: 'body', curve: s.body_curve, kind: 'body' as const, label: "Your body's record" }] : []),
@@ -263,6 +333,7 @@ function ReviseStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; o
         e.preventDefault();
         if (!ready) return;
         orch.submitRevision({ sketch: fillSketch(ep, bins), trust: trust!, description: text, redraws: strokes.current, time_ms: Date.now() - t0.current });
+        void orch.measureAfter().then(onChange);
         onChange();
       }}
     >
@@ -330,6 +401,9 @@ export function CrisisPanel({ onClose }: { onClose: () => void }) {
 export function ReflectSession(props: {
   orch: Orchestrator;
   ep?: Episode;
+  /** every moment of the day (the swirl) */
+  dayEpisodes: Episode[];
+  /** moments that can be reflected on */
   episodes: Episode[];
   suggestions: ScoredEpisode[];
   signals?: DaySignals;
@@ -338,11 +412,28 @@ export function ReflectSession(props: {
 }) {
   const { orch, ep, signals, onChange } = props;
   const s = orch.session;
+  const [notes, setNotes] = useState<string[]>([]);
+  const [working, setWorking] = useState(false);
+  useEffect(() => setNotes([]), [orch]);
+
+  const submitRecall = (entries: string[], ms: number) => {
+    setWorking(true);
+    const onStep = (_who: string, step: AgentStep) => step.note && setNotes((n) => [...n, step.note]);
+    // Even with no model (instant), let the swirl play a moment so the step reads as a step.
+    const minShow = new Promise((r) => setTimeout(r, 2500));
+    void Promise.all([orch.submitFreeRecall(entries, ms, onStep), minShow]).finally(() => {
+      setWorking(false);
+      onChange();
+    });
+    onChange();
+  };
 
   let body: React.ReactNode = null;
   if (s.step === 'crisis') body = <CrisisPanel onClose={props.onClose} />;
+  else if (s.step === 'recall') body = working ? <DaySwirl episodes={props.dayEpisodes} signals={signals} notes={notes} /> : <RecallStep onSubmit={submitRecall} />;
+  else if (s.step === 'pick' && working) body = <DaySwirl episodes={props.dayEpisodes} signals={signals} notes={notes} />;
   else if (s.step === 'pick')
-    body = <PickStep suggestions={props.suggestions} episodes={props.episodes} onPick={(id) => { orch.pickEpisode(id); onChange(); }} />;
+    body = <AgentPick orch={orch} episodes={props.episodes} suggestions={props.suggestions} onPick={(id) => { orch.pickEpisode(id); onChange(); }} />;
   else if (!ep) body = null;
   else if (s.step === 'sketch') body = <SketchStep ep={ep} onSubmit={(e) => { orch.submitSketch(e); onChange(); }} />;
   else if (s.step === 'reveal') body = <RevealStep orch={orch} ep={ep} onChange={onChange} />;
@@ -364,7 +455,7 @@ export function ReflectSession(props: {
     <div className={`session ${s.step === 'chat' ? 'is-chat' : ''}`} role="dialog" aria-label="Reflection">
       <header className="session-top">
         <div className="session-ep">
-          {ep && s.step !== 'pick' ? <><span>{ep.start}</span> {ep.title}</> : <span>Reflect on today</span>}
+          {ep && s.step !== 'pick' && s.step !== 'recall' ? <><span>{ep.start}</span> {ep.title}</> : <span>Reflect on today</span>}
         </div>
         <Progress step={s.step} />
         <button className="btn ghost icon" onClick={props.onClose} aria-label="Close">{Icon.close(16)}</button>

@@ -1,0 +1,1 @@
+If it fits what they just said, bring in the earlier moment now (get_precedent, and show_evidence_card with type precedent): say plainly when it was and what it shares with this one, then ask whether this time was the same or different. Don't tell them which; let them say.

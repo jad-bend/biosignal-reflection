@@ -1,3 +1,4 @@
+import type { Precedent } from '../../core/patterns';
 import { useEffect, useRef, useState } from 'react';
 import { CONFIG } from '../../core/config';
 import type { Orchestrator } from '../../core/orchestrator';
@@ -31,15 +32,15 @@ function GuideLine({ orch }: { orch: Orchestrator }) {
   );
 }
 
-function AgentMessage({ turn, ep, signals, canCorrect, onCorrect }: {
-  turn: TurnLog; ep: Episode; signals?: DaySignals; canCorrect: boolean; onCorrect: (note: string) => void;
+function AgentMessage({ turn, ep, signals, canCorrect, onCorrect, precedent }: {
+  turn: TurnLog; ep: Episode; signals?: DaySignals; canCorrect: boolean; onCorrect: (note: string) => void; precedent?: Precedent | null;
 }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
   return (
     <div className="msg agent">
       {turn.evidence_cards.map((c, i) => (
-        <EvidenceCard key={i} type={c.type} ep={ep} signals={signals} compact />
+        <EvidenceCard key={i} type={c.type} ep={ep} signals={signals} compact precedent={precedent} />
       ))}
       {turn.text && <p className="agent-text">{turn.text}</p>}
       {turn.corrected_by_user ? (
@@ -65,11 +66,6 @@ function AgentMessage({ turn, ep, signals, canCorrect, onCorrect }: {
       )}
     </div>
   );
-}
-
-function Disclosure({ orch }: { orch: Orchestrator }) {
-  useEffect(() => orch.markDisclosureShown(), [orch]);
-  return <p className="disclosure">{orch.disclosureText()}</p>;
 }
 
 export function Chat({ orch, ep, signals, onChange }: { orch: Orchestrator; ep: Episode; signals?: DaySignals; onChange: () => void }) {
@@ -133,6 +129,7 @@ export function Chat({ orch, ep, signals, onChange }: { orch: Orchestrator; ep: 
             <AgentMessage
               key={t.index}
               turn={t}
+              precedent={s.precedent}
               ep={ep}
               signals={signals}
               // Only replies that make a claim about the person's data can be marked as not right.
@@ -160,7 +157,6 @@ export function Chat({ orch, ep, signals, onChange }: { orch: Orchestrator; ep: 
             <button className="link" onClick={() => run(() => orch.agentTurn(lastUser?.text_flags ?? null))}>Try again</button>
           </div>
         )}
-        {s.chat_closed && <Disclosure orch={orch} />}
         <div ref={endRef} />
       </div>
 

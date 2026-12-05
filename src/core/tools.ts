@@ -1,11 +1,16 @@
 /**
- * Tools the agents can call (§5.3). Read-only, and scoped to the session's
- * one episode: asking for any other id returns an error (no cross-episode
- * retrieval, §10).
+ * Tools the guide can call (§5.3). Read-only and scoped to the session's one
+ * episode, with three deliberate windows beyond it (v0.6): the moments just
+ * before and after it (get_moment_context), the one earlier moment the study
+ * condition sets beside it (get_precedent), and the person's patterns
+ * (get_patterns). The only write is record_pattern_name.
  */
+import { accuracyWords } from './accuracy';
 import type { ApiTool } from './llm/types';
 import type { CardType, SessionRecord } from './session';
-import { summarizeSignals } from './signals';
+import { describeShared, fitOf } from './patterns';
+import { momentFacts } from './memorySearch';
+import { sliceSignals, summarizeSignals } from './signals';
 import type { MemoryStore } from './types';
 import { fromMinutes, toMinutes } from './types';
 
@@ -38,7 +43,7 @@ export const TOOL_DEFS: ApiTool[] = [
   },
   {
     name: 'get_solo_recall',
-    description: "The person's sketch of how intense the moment felt (drawn before seeing any data) next to their body's record, both 0 calm to 1 very intense at 12 times across the moment; where the two differ most, in plain words; their optional note; their feeling rating (1 unpleasant to 5 pleasant); and which they said feels more right, their memory or the record.",
+    description: "The person's sketch of how intense the moment felt (drawn before seeing any data) next to their body's record, both 0 calm to 1 very intense at 12 times across the moment; where the two differ most, in plain words; the comparison part by part (shape, most intense point, ending, how long the intense part lasted, and when they were moving, where the heart rate may be from moving); their optional note; their feeling rating (1 unpleasant to 5 pleasant); and which they said feels more right, their memory or the record.",
     strict: true,
     input_schema: {
       type: 'object',
@@ -49,15 +54,60 @@ export const TOOL_DEFS: ApiTool[] = [
   },
   {
     name: 'show_evidence_card',
-    description: 'Show the person a small card in the chat with one piece of evidence and its source: heart_rate or skin_conductance or movement (chart over the episode), checkin (in-the-moment ratings), night_recall (end-of-day ratings). Use it whenever your reply refers to that evidence.',
+    description: 'Show the person a small card in the chat with one piece of evidence and its source: heart_rate or skin_conductance or movement (chart over the episode), checkin (in-the-moment ratings), night_recall (end-of-day ratings), precedent (the earlier moment from get_precedent). Use it whenever your reply refers to that evidence.',
     strict: true,
     input_schema: {
       type: 'object',
       properties: {
-        type: { type: 'string', enum: ['heart_rate', 'skin_conductance', 'movement', 'checkin', 'night_recall'] },
+        type: { type: 'string', enum: ['heart_rate', 'skin_conductance', 'movement', 'checkin', 'night_recall', 'precedent'] },
         episode_id: idParam,
       },
       required: ['type', 'episode_id'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'get_moment_context',
+    description: "What surrounded the moment, to help the person place it: the moments just before and after it that day (time, title, people, place). With at_time (HH:MM inside the moment), also what their body was doing at that minute, relative to their usual. Use it to offer a specific cue when they're stuck: name what they were doing (\"right before you went in…\"), not the clock time, and only after they've said what they remember themselves.",
+    strict: true,
+    input_schema: {
+      type: 'object',
+      properties: { episode_id: idParam, at_time: { type: ['string', 'null'], description: 'HH:MM within the moment, or null.' } },
+      required: ['episode_id', 'at_time'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'get_egocentric_context',
+    description: 'What the person saw and heard during the moment (camera and audio from their glasses), at a time within it. Says so when nothing was recorded. Use one detail as a cue and ask what they remember beyond it; what they see in a recording is not the same as remembering it.',
+    strict: true,
+    input_schema: {
+      type: 'object',
+      properties: { episode_id: idParam, at_time: { type: ['string', 'null'], description: 'HH:MM within the moment, or null for an overview.' } },
+      required: ['episode_id', 'at_time'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'get_precedent',
+    description: 'One earlier moment, from a past day, to set beside this one: same people, place or activity, and how it went then. Use it at most once, after they have described this moment themselves, as a question about whether this time was the same or different. Says so when there is none.',
+    strict: true,
+    input_schema: { type: 'object', properties: { episode_id: idParam }, required: ['episode_id'], additionalProperties: false },
+  },
+  {
+    name: 'get_patterns',
+    description: "The person's patterns from their earlier days (hunches from a few days, tested in code), each with counts and exceptions, and whether this moment fits or breaks it. Offer at most one, near the end, with its exceptions, as a hunch to check.",
+    strict: true,
+    input_schema: { type: 'object', properties: { episode_id: idParam }, required: ['episode_id'], additionalProperties: false },
+  },
+  {
+    name: 'record_pattern_name',
+    description: 'When the person names one of their patterns in their own words, record that name (their words, not yours; never suggest one).',
+    strict: true,
+    input_schema: {
+      type: 'object',
+      properties: { pattern_id: { type: 'string' }, name: { type: 'string', description: "The person's own words." } },
+      required: ['pattern_id', 'name'],
       additionalProperties: false,
     },
   },
@@ -80,6 +130,7 @@ export const CARD_SOURCES: Record<CardType, (device: string) => string> = {
   movement: (d) => `body sensor (${d})`,
   checkin: () => 'in-the-moment check-in',
   night_recall: () => 'end-of-day recall',
+  precedent: () => 'an earlier moment from your days',
 };
 
 export interface ToolResult {
@@ -122,13 +173,25 @@ export function executeTool(
           largest_difference: { from: at(d.largest_divergence.start_sec), to: at(d.largest_divergence.end_sec), drawn: d.largest_divergence.sign === 'above' ? 'more intense than the body' : 'calmer than the body' },
           end_difference: d.end_gap,
         },
+        part_by_part: session.accuracy_before ? accuracyWords(session.accuracy_before, at) : null,
         note: session.sketch_note || null,
+        what_they_wrote_vs_records: session.claims_before?.claims.filter((c) => c.verdict !== 'unverifiable').map((c) => ({ claim: c.text, verdict: c.verdict, record: c.evidence })) ?? null,
         feeling_rating: session.valence_before,
         feels_more_right: session.trust_choice,
         source: "the person's own sketch and note, made before seeing any body data",
       },
       is_error: false,
     };
+  }
+
+  if (name === 'record_pattern_name') {
+    const pid = String(input.pattern_id ?? '');
+    const nm = String(input.name ?? '').trim();
+    if (!session.patterns?.chosen.some((p) => p.id === pid)) return err('Unknown pattern id; use one from get_patterns.');
+    if (!nm) return err('The name is empty.');
+    const turn = session.turns.filter((t) => t.role === 'agent').length + 1;
+    session.pattern_names = [...session.pattern_names.filter((n) => n.pattern_id !== pid), { pattern_id: pid, name: nm, agent_turn: turn, ts: new Date().toISOString() }];
+    return { output: { recorded: true }, is_error: false };
   }
 
   if (input.episode_id !== epId) return err(`Only episode ${epId} is available in this session.`);
@@ -162,11 +225,64 @@ export function executeTool(
       };
     case 'get_signals_summary':
       return { output: summarizeSignals(ep, store.getDaySignals(ep.participantId, ep.date)), is_error: false };
+    case 'get_moment_context': {
+      const day = store.listEpisodes(ep.participantId, ep.date);
+      const i = day.findIndex((e) => e.id === ep.id);
+      const brief = (e: (typeof day)[number] | undefined) => e && { time: `${e.start}–${e.end}`, title: e.title, people: e.people, place: e.place };
+      const out: Record<string, unknown> = { just_before: brief(day[i - 1]) ?? 'nothing recorded', just_after: brief(day[i + 1]) ?? 'nothing recorded' };
+      const at = typeof input.at_time === 'string' ? input.at_time : null;
+      if (at) {
+        if (!/^\d{2}:\d{2}$/.test(at) || toMinutes(at) < toMinutes(ep.start) || toMinutes(at) > toMinutes(ep.end)) return err(`at_time must be HH:MM between ${ep.start} and ${ep.end}.`);
+        const sig = store.getDaySignals(ep.participantId, ep.date);
+        const sl = sig ? sliceSignals(sig, toMinutes(at) - 2, toMinutes(at) + 3) : null;
+        const hr = sl?.hr.filter(Number.isFinite) ?? [];
+        out.body_at_that_time = sig && hr.length
+          ? {
+              time: at,
+              heart_vs_usual: (() => { const z = (hr.reduce((a, b) => a + b, 0) / hr.length - sig.baseline.hr.mean) / (sig.baseline.hr.sd || 1); return z > 2 ? 'well above usual' : z > 1 ? 'above usual' : z < -1 ? 'below usual' : 'around usual'; })(),
+              moving: (() => { const mv = sl!.movement.filter(Number.isFinite); const m = mv.length ? mv.reduce((a, b) => a + b, 0) / mv.length : 0; return m > sig.baseline.movement.mean + 2 * sig.baseline.movement.sd ? 'moving a lot' : 'mostly still'; })(),
+              source: CARD_SOURCES.heart_rate(sig.device),
+            }
+          : 'no body record at that time';
+      }
+      return { output: out, is_error: false };
+    }
+    case 'get_egocentric_context':
+      // Interface for Aria glasses data (Hyung): frames + transcript around at_time. DAPPER has none.
+      return { output: { available: false, note: 'No camera or audio was recorded for this moment.' }, is_error: false };
+    case 'get_precedent': {
+      const p = session.precedent;
+      if (!p) return { output: { available: false, note: 'There is no earlier moment to set beside this one in this session.' }, is_error: false };
+      return {
+        output: {
+          available: true, date: p.moment.date, time: `${p.moment.start}–${p.moment.end}`, title: p.moment.title, people: p.moment.people, place: p.moment.place,
+          shared_with_this_moment: describeShared(p.shared), how_it_went_then: p.relation,
+          their_words_then: p.moment.own_words, source: 'an earlier moment from their days',
+        },
+        is_error: false,
+      };
+    }
+    case 'get_patterns': {
+      const pats = session.patterns?.chosen ?? [];
+      if (!pats.length) return { output: { available: false, note: 'No patterns from earlier days.' }, is_error: false };
+      const m = momentFacts(ep, store);
+      return {
+        output: {
+          note: 'Hunches from a few days, not facts about the person. Offer them as questions, with the exceptions.',
+          patterns: pats.map((p) => ({
+            pattern_id: p.id, statement: p.statement, suggested_name: p.suggested_name ?? null, exceptions: p.stats.counter.length,
+            this_moment: fitOf(m, p), named_by_person: session.pattern_names.find((n) => n.pattern_id === p.id)?.name ?? null,
+          })),
+        },
+        is_error: false,
+      };
+    }
     case 'show_evidence_card': {
       const type = input.type as CardType;
       if (!(type in CARD_SOURCES)) return err('Unknown card type.');
       if (opts.cards && !opts.cards.ok) return err(`${opts.cards.why} The card was not shown; don't refer to it.`);
       const sig = store.getDaySignals(ep.participantId, ep.date);
+      if (type === 'precedent' && !session.precedent) return err('There is no earlier moment in this session, so the card was not shown.');
       if ((type === 'checkin' && !ep.checkin) || (type === 'night_recall' && !ep.nightRecall))
         return err(`No ${type === 'checkin' ? 'check-in' : 'night recall'} exists for this episode, so the card was not shown.`);
       if (['heart_rate', 'skin_conductance', 'movement'].includes(type) && !sig) return err('No body signals for this episode.');

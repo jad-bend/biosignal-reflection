@@ -35,7 +35,7 @@ function send(res: ServerResponse, status: number, body: unknown) {
   res.end(JSON.stringify(body));
 }
 
-const ALLOWED_PURPOSES = new Set(['agent', 'classify', 'tiebreak', 'check']);
+const ALLOWED_PURPOSES = new Set(['agent', 'patterns', 'pick', 'match', 'claims', 'granularity', 'classify', 'check']);
 
 export async function handleApi(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
   const url = new URL(req.url ?? '/', 'http://localhost');

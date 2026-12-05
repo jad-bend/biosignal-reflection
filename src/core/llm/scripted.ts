@@ -59,37 +59,25 @@ function gatherFacts(messages: ApiMessage[]): Facts {
   return facts;
 }
 
-/** Question lines per mode; each may ask for a card and needs some facts to be usable. */
+/** Question lines, alternating what happened and how it felt; each may ask for a card and needs some facts to be usable. */
 type Line = { card?: string; needs?: (f: Facts) => boolean; text: (f: Facts) => string };
 
-const EMOTION: Line[] = [
+const LINES: Line[] = [
+  { text: () => 'Can you walk me through what happened first, step by step?' },
   { text: () => "Going back to the start of it, what's the first thing you remember noticing in your body?" },
   {
     card: 'heart_rate',
     needs: (f) => !!f.signals?.heart_rate,
     text: (f) => `Your heart went up to ${f.signals!.heart_rate!.peak} beats a minute here. Does that match how you remember it?`,
   },
-  { text: () => 'What mattered most to you in that moment: what were you hoping for, or worried about?' },
+  { text: () => 'At the point that felt strongest, what exactly was said or done?' },
   {
     card: 'checkin',
     needs: (f) => !!f.checkin?.available,
     text: (f) => `At the time you checked in as "${f.checkin!.label}". Was it closer to uneasy, rushed, or on edge, or something else?`,
   },
-  { text: () => 'Where did you feel it most, and when did it start to ease?' },
+  { text: () => 'What happened right after that, and when did it start to ease?' },
   { text: () => 'Is there a word for it now that fits better than the one you started with?' },
-];
-
-const REASONING: Line[] = [
-  { text: () => 'Can you walk me through what happened first, step by step?' },
-  { text: () => 'At the point that felt worst, what exactly was said or done?' },
-  {
-    card: 'checkin',
-    needs: (f) => !!f.checkin?.available,
-    text: (f) => `At the time you checked in as "${f.checkin!.label}". How does that sit next to how you remember it now?`,
-  },
-  { text: () => 'What happened right after that?' },
-  { text: () => 'If someone else who was there described it, what might they say happened?' },
-  { text: () => 'What part of the memory feels most accurate to you now?' },
 ];
 
 /**
@@ -123,9 +111,6 @@ export class ScriptedProvider implements LLMProvider {
       const { source: _s, ...flags } = lexicalFlags(text);
       return this.reply([{ type: 'text', text: JSON.stringify(flags) }]);
     }
-    if (req.purpose === 'tiebreak') {
-      return this.reply([{ type: 'text', text: JSON.stringify({ route: 'emotion', justification: 'Scripted tie-break.' }) }]);
-    }
     return this.agent(req.messages);
   }
 
@@ -142,13 +127,12 @@ export class ScriptedProvider implements LLMProvider {
 
   private agent(messages: ApiMessage[]): LLMResponse {
     const facts = gatherFacts(messages);
-    // Current turn = everything after the last system (mode) message.
+    // Current turn = everything after the last system (reply type) message.
     let sysIdx = -1;
     for (let i = messages.length - 1; i >= 0; i--) if (messages[i].role === 'system') { sysIdx = i; break; }
-    const modeText = sysIdx >= 0 ? String(messages[sysIdx].content) : '';
-    const mode = /Current mode: REASONING/.test(modeText) ? 'reasoning' : 'emotion';
-    const plan = /Reply type: (\w+)/.exec(modeText)?.[1] ?? 'OPEN';
-    const turn = Number(/reply (\d+) of/.exec(modeText)?.[1] ?? '1');
+    const turnText = sysIdx >= 0 ? String(messages[sysIdx].content) : '';
+    const plan = /Reply type: (\w+)/.exec(turnText)?.[1] ?? 'OPEN';
+    const turn = Number(/reply (\d+) of/.exec(turnText)?.[1] ?? '1');
     const inTurn = messages.slice(sysIdx + 1);
     const toolsDoneThisTurn = inTurn.some((m) => m.role === 'user');
     const prevUser = sysIdx > 0 ? messages[sysIdx - 1] : undefined;
@@ -157,7 +141,7 @@ export class ScriptedProvider implements LLMProvider {
     const cardsShown = messages.slice(0, sysIdx + 1).flatMap(blocks).filter((b) => b.type === 'tool_result' && String(b.content).includes('"shown":true')).length;
 
     const last = lastUserText(messages) || facts.solo?.note || '';
-    const bank = mode === 'emotion' ? EMOTION : REASONING;
+    const bank = LINES;
     let line: Line | undefined;
     for (let i = (turn - 1) % bank.length, n = 0; n < bank.length; i = (i + 1) % bank.length, n++) {
       const l = bank[i];
@@ -178,9 +162,7 @@ export class ScriptedProvider implements LLMProvider {
 
     if (plan === 'CLOSING') {
       const now = snippet(last, 10);
-      const text = mode === 'emotion'
-        ? `So: talking it through, "${now}". Your first line left some of that out; it was a bigger part of this moment than you drew.`
-        : `So: what happened, in your words, is "${now}". Your first line had it more intense than you describe it now.`;
+      const text = `So: in your words, "${now}". Your first line had this moment a little differently than you describe it now.`;
       return this.reply([{ type: 'text', text }]);
     }
     if (plan === 'FIRST') {

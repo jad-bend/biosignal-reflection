@@ -4,7 +4,7 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { CONFIG } from '../src/core/config';
-import type { LLMProvider, LLMRequest, LLMResponse } from '../src/core/llm/types';
+import { TOOL_AGENT_PURPOSES, type LLMProvider, type LLMRequest, type LLMResponse } from '../src/core/llm/types';
 
 export class AnthropicProvider implements LLMProvider {
   readonly kind = 'live' as const;
@@ -13,7 +13,7 @@ export class AnthropicProvider implements LLMProvider {
   private client = new Anthropic();
 
   async complete(req: LLMRequest): Promise<LLMResponse> {
-    const effort = req.purpose === 'agent' ? CONFIG.agentEffort : CONFIG.classifierEffort;
+    const effort = TOOL_AGENT_PURPOSES.includes(req.purpose) ? CONFIG.agentEffort : CONFIG.classifierEffort;
     const params: Anthropic.Beta.Messages.MessageCreateParamsNonStreaming = {
       model: this.model,
       max_tokens: 16000,

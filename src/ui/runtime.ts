@@ -1,5 +1,6 @@
 /** Browser wiring: prompts, LLM provider, session storage. */
-import { CONFIG, type Condition } from '../core/config';
+import { withActivity } from '../core/activity';
+import { CONFIG } from '../core/config';
 import { ScriptedProvider } from '../core/llm/scripted';
 import { dataSource } from '../core/memoryPalace';
 import type { LLMProvider, LLMRequest, LLMResponse } from '../core/llm/types';
@@ -31,6 +32,10 @@ class HttpProxyProvider implements LLMProvider {
 }
 
 export async function chooseProvider(forced: string | null): Promise<LLMProvider> {
+  return withActivity(await pickProvider(forced));
+}
+
+async function pickProvider(forced: string | null): Promise<LLMProvider> {
   if (forced === 'scripted') return new ScriptedProvider();
   try {
     const r = await fetch('/api/status');
@@ -45,13 +50,14 @@ export async function chooseProvider(forced: string | null): Promise<LLMProvider
 // ---------- URL params ----------
 export function readParams() {
   const q = new URLSearchParams(location.search);
-  const c = q.get('condition');
   return {
     pid: q.get('pid') ?? dataSource().defaultParticipant ?? 'P2026',
-    condition: (c === 'switching' ? 'switching' : 'routed') as Condition,
-    conditionGiven: c === 'routed' || c === 'switching',
     llm: q.get('llm'),
     date: q.get('date'),
+    /** study manipulation override: similar | contrasting | none (default: rotates per participant) */
+    precedent: q.get('precedent'),
+    /** ?dev=1 opens the agent activity viewer */
+    dev: q.get('dev') === '1',
   };
 }
 
