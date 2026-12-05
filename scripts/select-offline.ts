@@ -3,11 +3,14 @@
  *
  *   npm run select                              # demo data, all participants, per day
  *   npm run select -- --input dump.json         # a real dataset in jsonStore.ts format
+ *   npm run select -- --palace                  # the Memory Palace dataset in data/datasets/ (e.g. DAPPER)
+ *   npm run select -- --palace --pid 2026       # ... one participant
  *   npm run select -- --unit week --pid P2026   # rank over a whole week instead of a day
  *   npm run select -- --dump-demo demo.json     # write the demo store as a JSON dump
  *
  * Writes to data/exports/selector-<timestamp>/:
- *   episodes.csv   one row per episode: features, score, rank, and the rank under each baseline
+ *   episodes.csv   one row per suggestible episode (15–120 min, with a body record; same pool as the app):
+ *                  features, score, rank, and the rank under each baseline
  *   picks.json     per unit: selector top-k with reasons, plus each baseline's top-k
  *   config.json    weights, thresholds, version, so results can be reproduced
  */
@@ -16,7 +19,9 @@ import path from 'node:path';
 import { CONFIG } from '../src/core/config';
 import { createDemoStore } from '../src/core/demoData';
 import { createJsonStore, dumpStore, type StoreDump } from '../src/core/jsonStore';
-import { baselineArousalOnly, baselineMostRecent, baselineRandom, scoreEpisodes } from '../src/core/selector';
+import { bundleToDump } from '../src/core/palace';
+import { loadAllParticipants, loadParticipant, palaceConfig } from '../server/palace';
+import { baselineArousalOnly, baselineMostRecent, baselineRandom, isSuggestible, scoreEpisodes } from '../src/core/selector';
 import type { Episode, MemoryStore } from '../src/core/types';
 
 const args = process.argv.slice(2);
@@ -26,7 +31,24 @@ const opt = (name: string) => {
 };
 
 const input = opt('input');
-const store: MemoryStore = input ? createJsonStore(JSON.parse(fs.readFileSync(input, 'utf8')) as StoreDump) : createDemoStore();
+
+/** Memory Palace: every participant (or just --pid), merged into one dump. */
+function palaceDump(pid: string | undefined): StoreDump {
+  const bundles = pid ? [loadParticipant(pid)].filter((b) => b !== null) : loadAllParticipants();
+  if (!bundles.length) throw new Error(`No Memory Palace data at ${palaceConfig().root}${pid ? ` for participant ${pid}` : ''}`);
+  const dumps = bundles.map(bundleToDump);
+  return {
+    participants: dumps[0].participants.filter((p) => !pid || p.id === pid),
+    episodes: dumps.flatMap((d) => d.episodes),
+    signals: dumps.flatMap((d) => d.signals),
+  };
+}
+
+const store: MemoryStore = args.includes('--palace')
+  ? createJsonStore(palaceDump(opt('pid')))
+  : input
+    ? createJsonStore(JSON.parse(fs.readFileSync(input, 'utf8')) as StoreDump)
+    : createDemoStore();
 
 const dumpTo = opt('dump-demo');
 if (dumpTo) {
@@ -45,12 +67,13 @@ type Unit = { pid: string; label: string; episodes: Episode[] };
 const units: Unit[] = [];
 for (const p of store.listParticipants()) {
   if (onlyPid && p.id !== onlyPid) continue;
-  if (unit === 'day') for (const d of p.days) units.push({ pid: p.id, label: d, episodes: store.listEpisodes(p.id, d) });
-  else units.push({ pid: p.id, label: `${p.days[0]}..${p.days.at(-1)}`, episodes: p.days.flatMap((d) => store.listEpisodes(p.id, d)) });
+  const pool = (d: string) => store.listEpisodes(p.id, d).filter((e) => isSuggestible(e, store));
+  if (unit === 'day') for (const d of p.days) units.push({ pid: p.id, label: d, episodes: pool(d) });
+  else units.push({ pid: p.id, label: `${p.days[0]}..${p.days.at(-1)}`, episodes: p.days.flatMap(pool) });
 }
 
 const featureKeys = ['arousal_peak', 'recall_gap', 'negativity', 'duration', 'has_people'] as const;
-const rawKeys = ['hr_peak_z', 'sc_peak_z', 'arousal_mean', 'recall_gap_size', 'negative_score', 'negative_source', 'duration_min', 'n_people', 'source'] as const;
+const rawKeys = ['hr_peak_z', 'sc_peak_z', 'hr_high_z', 'sc_high_z', 'exertion', 'arousal_mean', 'recall_gap_size', 'negative_score', 'negative_source', 'duration_min', 'n_people', 'source'] as const;
 const header = [
   'pid', 'unit', 'episode_id', 'date', 'start', 'end', 'title',
   'rank', 'score', 'in_top_k', ...featureKeys, ...rawKeys.map((x) => `raw_${x}`),

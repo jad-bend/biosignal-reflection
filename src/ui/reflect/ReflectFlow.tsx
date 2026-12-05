@@ -12,7 +12,8 @@ import type { ScoredEpisode } from '../../core/selector';
 import type { Step } from '../../core/session';
 import { binsOf, coverage, fillSketch, N_POINTS } from '../../core/sketch';
 import type { DaySignals, Episode } from '../../core/types';
-import { toMinutes } from '../../core/types';
+import { durationMinutes, toMinutes } from '../../core/types';
+import { durationPhrase, peoplePhrase } from '../../core/phrases';
 import { Dots, Icon } from '../parts';
 import { Chat } from './Chat';
 import { CurveChart, Legend, revealSeries, shadeKinds, SketchPad, type Series } from './Curves';
@@ -41,6 +42,11 @@ function Progress({ step }: { step: Step }) {
   );
 }
 
+/** "10:00–11:30 · 1 h 30 min · with your teacher": tells apart moments with the same title. */
+function momentMeta(ep: Episode): string {
+  return [`${ep.start}–${ep.end}`, durationPhrase(durationMinutes(ep)), ep.people.length ? `with ${peoplePhrase(ep.people)}` : ''].filter(Boolean).join(' · ');
+}
+
 function PickStep({ suggestions, episodes, onPick }: { suggestions: ScoredEpisode[]; episodes: Episode[]; onPick: (id: string) => void }) {
   const [more, setMore] = useState(false);
   const others = episodes
@@ -58,6 +64,7 @@ function PickStep({ suggestions, episodes, onPick }: { suggestions: ScoredEpisod
               <span className="choice-time">{ep.start}</span>
               <span className="choice-main">
                 <span className="choice-title">{ep.title}</span>
+                <span className="choice-meta">{momentMeta(ep)}</span>
                 <span className="choice-reason">{s.reason}</span>
               </span>
               <span className="choice-go" aria-hidden>→</span>
@@ -72,7 +79,10 @@ function PickStep({ suggestions, episodes, onPick }: { suggestions: ScoredEpisod
           {others.map((e) => (
             <button key={e.id} className="choice" onClick={() => onPick(e.id)}>
               <span className="choice-time">{e.start}</span>
-              <span className="choice-main"><span className="choice-title">{e.title}</span></span>
+              <span className="choice-main">
+                <span className="choice-title">{e.title}</span>
+                <span className="choice-meta">{momentMeta(e)}</span>
+              </span>
               <span className="choice-go" aria-hidden>→</span>
             </button>
           ))}

@@ -1,0 +1,30 @@
+[project]
+name = "memory-palace"
+version = "0.1.0"
+description = "Memory palace of episodic memories from wearables, annotated with biosignals"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.9",
+    "bleak>=0.22",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "pandas>=2", "pyarrow>=14"]
+dapper = ["pandas>=2", "openpyxl>=3.1", "pyarrow>=14", "xlrd>=2"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["palace*", "dapper*"]
+
+[tool.setuptools.package-data]
+"palace.devices.ring_sy15b" = ["protocol/*.yaml", "VENDORED.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"

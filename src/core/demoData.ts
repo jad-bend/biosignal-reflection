@@ -235,7 +235,25 @@ function generateSignals(pid: string, date: string, specs: EpisodeSpec[], rng: R
 
 // ---------- store ----------
 const PARTICIPANTS = ['P2026', 'P1013', 'P3051', 'P4120', 'P5207', 'P6118'];
-const WEEK = ['2019-12-02', '2019-12-03', '2019-12-04', '2019-12-05', '2019-12-06'];
+/** Mondays of the demo weeks; each week is Monday–Friday. */
+const MONDAYS = ['2019-11-11', '2019-11-18', '2019-11-25', '2019-12-02'];
+/**
+ * Which weeks each demo participant was "recorded", so the calendar has something to choose.
+ * P2026's week of 2–6 Dec holds the hand-written Friday the tests rely on. Days are seeded
+ * per participant and date, so adding weeks never changes an existing day.
+ */
+const WEEKS_OF: Record<string, string[]> = {
+  P2026: MONDAYS,
+  P1013: ['2019-11-11', '2019-11-18'],
+  P3051: ['2019-11-18', '2019-11-25'],
+  P4120: ['2019-11-25', '2019-12-02'],
+  P5207: ['2019-11-11', '2019-12-02'],
+  P6118: ['2019-11-18', '2019-12-02'],
+};
+const weekdays = (monday: string) =>
+  [0, 1, 2, 3, 4].map((i) => new Date(Date.parse(`${monday}T00:00:00Z`) + i * 86400000).toISOString().slice(0, 10));
+const DAYS_OF: Record<string, string[]> = Object.fromEntries(Object.entries(WEEKS_OF).map(([p, ws]) => [p, ws.flatMap(weekdays)]));
+const hasDay = (pid: string, date: string) => DAYS_OF[pid]?.includes(date) ?? false;
 
 interface DayData {
   episodes: Episode[];
@@ -283,10 +301,10 @@ export function createDemoStore(persist?: MemoryPersistence): MemoryStore {
   };
   return {
     listParticipants(): ParticipantMeta[] {
-      return PARTICIPANTS.map((id) => ({ id, label: `Participant ${id}`, days: WEEK }));
+      return PARTICIPANTS.map((id) => ({ id, label: `Participant ${id}`, days: DAYS_OF[id], hasBody: true }));
     },
     listEpisodes(pid, date) {
-      if (!PARTICIPANTS.includes(pid) || !WEEK.includes(date)) return [];
+      if (!hasDay(pid, date)) return [];
       return day(pid, date).episodes.map(withMemory);
     },
     getEpisode(id) {
@@ -295,7 +313,7 @@ export function createDemoStore(persist?: MemoryPersistence): MemoryStore {
       return this.listEpisodes(m[1], m[2]).find((e) => e.id === id);
     },
     getDaySignals(pid, date) {
-      if (!PARTICIPANTS.includes(pid) || !WEEK.includes(date)) return undefined;
+      if (!hasDay(pid, date)) return undefined;
       return day(pid, date).signals;
     },
     saveUserMemory(id, memory) {

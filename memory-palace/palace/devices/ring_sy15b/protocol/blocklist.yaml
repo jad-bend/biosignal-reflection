@@ -1,0 +1,42 @@
+# Commands the send path must refuse (CLAUDE.md safety rule 3).
+# Source: RW Fit 6.2.4 APK (com.example.blesdk.blering.BleKey, b7/v.java, b7/f0.java), 2026-11-18.
+# All entries are `inferred` (from code, not yet seen in a capture).
+#
+# Matching (ring/protocol.py): opcode = (cmd << 8) | key; group = cmd byte; flag optional.
+# Flags: UPDATE 0x00, READ 0x10, READ_CONTINUE 0x11, CREATE 0x20, DELETE 0x30.
+
+# Never written without per-write approval in chat (rule 2).
+blocked_characteristics:
+  - 0x0BC1   # 0x0BC0 service, not used by the app at all -- unknown
+  - 0xFF01   # PixArt (PXI) OTA channel: app selects OtaPlatform.PXI when only FF00 exists
+  - 0xFF02
+  - 0xFF03
+
+# Any frame with these flags is refused. After a history READ the app sends DELETE for the
+# same key to wipe it from the ring (b7/v.java GET_GET_DEL / GET_DEL_GET_DEL).
+blocked_flags:
+  - 0x30     # DELETE
+
+opcodes:
+  # --- firmware update / file transfer -----------------------------------------------
+  - {name: ota,               opcode: 0x0101, reason: firmware_update, confidence: inferred}
+  - {name: xmodem,            opcode: 0x0102, reason: firmware_update, confidence: inferred}
+  - {name: file_transfer_grp, group: 0x07,    reason: firmware_update, confidence: inferred,
+     note: "0x0701-0x070C watch face, AGPS, font, contacts, UI, upload, language, brand, QR, 3rd-party, ALL_BIN, ALL_BIN_PXI"}
+  # --- power / factory -----------------------------------------------------------------
+  - {name: shut_down,         opcode: 0x0222, reason: power_off,     confidence: inferred}
+  - {name: ring_factory_in,   opcode: 0x0267, reason: factory_reset, confidence: inferred}
+  - {name: factory_test,      opcode: 0x0A0A, reason: factory_reset, confidence: inferred}
+  # --- binding / auth (could unbind or lock the ring out of RW Fit) ----------------------
+  - {name: identity,          opcode: 0x0301, reason: unbind,        confidence: inferred}
+  - {name: request_pair,      opcode: 0x0303, reason: unbind,        confidence: inferred}
+  - {name: password_update,   opcode: 0x0304, flag: 0x00, reason: unbind, confidence: inferred}
+  - {name: password_create,   opcode: 0x0304, flag: 0x20, reason: unbind, confidence: inferred}
+  - {name: device_challenge,  opcode: 0x0305, reason: unbind,        confidence: inferred}
+  # --- erase ---------------------------------------------------------------------------
+  - {name: muslim_count_clear, opcode: 0x026F, reason: erase,        confidence: inferred}
+  - {name: record_file_delete, opcode: 0x0809, reason: erase,        confidence: inferred}
+  - {name: record_format,      opcode: 0x080A, reason: erase,        confidence: inferred}
+  # --- renames the BLE device (not destructive, but changes how we find it) ------------
+  - {name: bt_name,           opcode: 0x0242, reason: other,         confidence: inferred}
+  - {name: ring_bt_name_set,  opcode: 0x0265, flag: 0x00, reason: other, confidence: inferred}

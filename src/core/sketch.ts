@@ -52,6 +52,8 @@ export interface BodyCurve {
 
 const AWAKE = [7 * 60, 23 * 60] as const;
 const SMOOTH = 7;
+/** Below this share of the episode's minutes with a valid heart rate, there is no body record to show. */
+export const MIN_BODY_COVERAGE = 0.5;
 
 function quantile(sorted: number[], q: number) {
   const i = (sorted.length - 1) * q;
@@ -67,12 +69,19 @@ function quantile(sorted: number[], q: number) {
  */
 export function bodyCurve(ep: Episode, sig: DaySignals | undefined): BodyCurve | null {
   if (!sig || !sig.hr.length) return null;
-  const day = sliceSignals(sig, AWAKE[0], AWAKE[1]);
+  const a = toMinutes(ep.start);
+  const dur = durationMinutes(ep);
+  if (dur <= 0) return null;
+  // Real recordings have gaps: the episode needs enough valid minutes of its own.
+  const inEp = sliceSignals(sig, a, a + dur).minutes.length;
+  if (inEp < MIN_BODY_COVERAGE * (dur / sig.stepMinutes)) return null;
+  const day = sliceSignals(sig, Math.min(AWAKE[0], a), Math.max(AWAKE[1], a + dur));
   if (!day.hr.length) return null;
   const usesSkin = sig.sc.length === sig.hr.length && sig.baseline.sc.sd > 0;
   const raw = day.hr.map((h, i) => {
     const zh = (h - sig.baseline.hr.mean) / sig.baseline.hr.sd;
-    return usesSkin ? (zh + (day.sc[i] - sig.baseline.sc.mean) / sig.baseline.sc.sd) / 2 : zh;
+    // A minute without skin conductance counts on heart rate alone.
+    return usesSkin && Number.isFinite(day.sc[i]) ? (zh + (day.sc[i] - sig.baseline.sc.mean) / sig.baseline.sc.sd) / 2 : zh;
   });
   const half = Math.floor(SMOOTH / 2);
   const smooth = raw.map((_, i) => {
@@ -83,14 +92,16 @@ export function bodyCurve(ep: Episode, sig: DaySignals | undefined): BodyCurve |
   const lo = quantile(sorted, 0.02);
   const hi = Math.max(sorted[sorted.length - 1], lo + 1e-6);
   const scale = (z: number) => clamp01((z - lo) / (hi - lo));
+  // Interpolate by time (not by index), so minutes skipped for gaps are bridged correctly.
+  const mins = day.minutes;
   const at = (minute: number) => {
-    const x = (minute - day.minutes[0]) / sig.stepMinutes;
-    const i = Math.max(0, Math.min(smooth.length - 1, Math.floor(x)));
-    const j = Math.min(smooth.length - 1, i + 1);
-    return smooth[i] + (smooth[j] - smooth[i]) * Math.max(0, Math.min(1, x - i));
+    let hiIdx = mins.findIndex((m) => m >= minute);
+    if (hiIdx === -1) return smooth[smooth.length - 1];
+    if (hiIdx === 0) return smooth[0];
+    const loIdx = hiIdx - 1;
+    const f = (minute - mins[loIdx]) / (mins[hiIdx] - mins[loIdx]);
+    return smooth[loIdx] + (smooth[hiIdx] - smooth[loIdx]) * f;
   };
-  const a = toMinutes(ep.start);
-  const dur = durationMinutes(ep);
   const curve: Curve = Array.from({ length: N_POINTS }, (_, i) => [tAt(ep, i), r3(scale(at(a + (i / (N_POINTS - 1)) * dur)))]);
   return { curve, usual: r3(scale(0)), uses_skin: usesSkin, scale: { lo: r3(lo), hi: r3(hi), smoothing_min: SMOOTH } };
 }

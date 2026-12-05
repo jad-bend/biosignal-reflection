@@ -1,6 +1,7 @@
 /** Browser wiring: prompts, LLM provider, session storage. */
 import { CONFIG, type Condition } from '../core/config';
 import { ScriptedProvider } from '../core/llm/scripted';
+import { dataSource } from '../core/memoryPalace';
 import type { LLMProvider, LLMRequest, LLMResponse } from '../core/llm/types';
 import { checkBundle, type PromptBundle } from '../core/prompts';
 import type { SessionRecord } from '../core/session';
@@ -46,7 +47,7 @@ export function readParams() {
   const q = new URLSearchParams(location.search);
   const c = q.get('condition');
   return {
-    pid: q.get('pid') ?? 'P2026',
+    pid: q.get('pid') ?? dataSource().defaultParticipant ?? 'P2026',
     condition: (c === 'switching' ? 'switching' : 'routed') as Condition,
     conditionGiven: c === 'routed' || c === 'switching',
     llm: q.get('llm'),
