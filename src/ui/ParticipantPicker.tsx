@@ -24,6 +24,7 @@ export function weekLabel(monday: string, days?: string[]): string {
   const b = inWeek.at(-1) ?? addDays(monday, 4);
   const sameMonth = a.slice(0, 7) === b.slice(0, 7);
   const year = b.slice(0, 4);
+  if (a === b) return `${fmt(a, { month: 'short', day: 'numeric' })}, ${year}`;
   return sameMonth
     ? `${fmt(a, { month: 'short', day: 'numeric' })}–${fmt(b, { day: 'numeric' })}, ${year}`
     : `${fmt(a, { month: 'short', day: 'numeric' })} – ${fmt(b, { month: 'short', day: 'numeric' })}, ${year}`;

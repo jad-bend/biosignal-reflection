@@ -37,7 +37,7 @@ export interface PalaceEpisode {
   summary?: string;
   summary_synthetic?: boolean;
   category?: string;
-  source?: 'drm' | 'drm_unmatched' | 'esm_only';
+  source?: 'drm' | 'drm_unmatched' | 'esm_only' | 'recorded';
   location?: { name: string; kind?: string } | null;
   people?: Array<{ name: string; relation?: string }>;
   activity?: string | null;
@@ -45,12 +45,15 @@ export interface PalaceEpisode {
   emotion_recalled?: PalaceEmotion | null;
   recall_gap?: (Partial<RecallFlags> & Record<string, unknown>) | null;
   physio?: { exertion?: boolean } | null;
+  video?: { src?: string | null; keyframes?: Array<{ t: number; src: string; caption?: string | null }> } | null;
+  audio?: { src?: string | null; transcript?: Array<{ t: number; speaker: string; text: string }> } | null;
 }
 
 export interface PalaceSignal {
   label: string;
   unit: string;
   source?: string;
+  simulated?: boolean;
   samples: Array<[number, number]>;
 }
 
@@ -72,7 +75,8 @@ export interface PalaceParticipant {
 
 /** What server/palace.ts returns for one participant. */
 export interface PalaceBundle {
-  dataset: { id: string; name: string; device: string };
+  /** key: the id requests use (?ds=), also for media URLs */
+  dataset: { id: string; key?: string; name: string; device: string; signalsSimulated?: boolean };
   participants: PalaceParticipant[];
   participant: string;
   days: PalaceDay[];
@@ -94,7 +98,7 @@ const ACTIVITY: Record<string, string> = {
   'non-academic personal': 'personal time',
 };
 
-const SOURCE: Record<string, EpisodeSource> = { drm: 'recalled+checkin', drm_unmatched: 'recalled-only', esm_only: 'checkin-only' };
+const SOURCE: Record<string, EpisodeSource> = { drm: 'recalled+checkin', drm_unmatched: 'recalled-only', esm_only: 'checkin-only', recorded: 'recorded' };
 /** Memory Palace's finer categories → the reflection app's episode kinds. */
 const KIND: Record<string, EpisodeKind> = {
   work: 'work', learning: 'work', home: 'home', rest: 'home', social: 'social',
@@ -106,7 +110,17 @@ function affect(e: PalaceEmotion | null | undefined): AffectReport | undefined {
   return { label: affectLabel(e.valence, e.arousal), feeling: e.valence, energy: e.arousal, positive: e.pa, negative: e.na };
 }
 
-export function mapEpisode(e: PalaceEpisode, day: PalaceDay, participantId: string): Episode {
+/** "HH:MM:SS" local time for a unix time on this day. */
+function clock(t: number, day: PalaceDay): string {
+  const s = Math.max(0, Math.round(t - day.day_start));
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+}
+
+/** A dataset-relative media path ("media/...") → the URL the local API serves it at; http(s) URLs stay. */
+const mediaUrl = (src: string, datasetKey: string) => (/^https?:/.test(src) ? src : `/api/palace/media/${encodeURIComponent(datasetKey)}/${src}`);
+
+export function mapEpisode(e: PalaceEpisode, day: PalaceDay, participantId: string, datasetKey = 'dapper'): Episode {
   const min = (t: number) => Math.round((t - day.day_start) / 60);
   const source = SOURCE[e.source ?? ''] ?? 'detected';
   const g = e.recall_gap;
@@ -130,6 +144,10 @@ export function mapEpisode(e: PalaceEpisode, day: PalaceDay, participantId: stri
     recallFlags: g
       ? { amplified_negative: !!g.amplified_negative, softened: !!g.softened, amplified_arousal: !!g.amplified_arousal, dampened_arousal: !!g.dampened_arousal }
       : undefined,
+    keyframes: e.video?.keyframes?.length
+      ? e.video.keyframes.map((k) => ({ time: clock(k.t, day), src: mediaUrl(k.src, datasetKey), ...(k.caption ? { caption: k.caption } : {}) }))
+      : undefined,
+    transcript: e.audio?.transcript?.length ? e.audio.transcript.map((l) => ({ time: clock(l.t, day), speaker: l.speaker, text: l.text })) : undefined,
   };
 }
 
@@ -172,7 +190,7 @@ function robust(values: number[], floor: number): { mean: number; sd: number } {
   return { mean: r2(med), sd: r2(Math.max(1.4826 * mad, floor)) };
 }
 
-export function mapSignals(day: PalaceDay, participantId: string, device: string): DaySignals | undefined {
+export function mapSignals(day: PalaceDay, participantId: string, device: string, simulated = false): DaySignals | undefined {
   if (!day.signals.hr?.samples.length) return undefined;
   const hr = fillShortGaps(toGrid(day.signals.hr, day.day_start));
   const hasSc = !!day.signals.eda?.samples.length;
@@ -206,6 +224,7 @@ export function mapSignals(day: PalaceDay, participantId: string, device: string
     arousal,
     baseline,
     device,
+    ...(simulated || day.signals.hr.simulated ? { simulated: true } : {}),
   };
 }
 
@@ -223,11 +242,11 @@ export function bundleToDump(b: PalaceBundle): StoreDump {
     const pid = day.participant_id ?? b.participant;
     for (const e of day.episodes) {
       if (e.end <= e.start) continue;
-      const ep = mapEpisode(e, day, pid);
+      const ep = mapEpisode(e, day, pid, b.dataset.key ?? b.dataset.id);
       if (b.memories[ep.id]) ep.userMemory = b.memories[ep.id];
       episodes.push(ep);
     }
-    const sig = mapSignals(day, pid, b.dataset.device);
+    const sig = mapSignals(day, pid, b.dataset.device, b.dataset.signalsSimulated);
     if (sig) signals.push(sig);
   }
   return { participants, episodes, signals };

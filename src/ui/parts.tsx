@@ -254,7 +254,7 @@ export function EvidenceCard({ type, ep, signals, compact }: { type: CardType; e
         </div>
       )}
       <div className="evidence-foot">
-        <SourceTag>Source: body sensor ({signals.device})</SourceTag>
+        <SourceTag>Source: {signals.simulated ? `${signals.device}, not a body sensor` : `body sensor (${signals.device})`}</SourceTag>
       </div>
     </div>
   );

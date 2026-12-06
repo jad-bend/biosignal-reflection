@@ -25,9 +25,10 @@ export type EpisodeKind = 'work' | 'home' | 'social' | 'leisure' | 'commute' | '
  * recalled+checkin: reported at night AND checked in during the moment.
  * recalled-only:    reported at night only (grey blocks in Memory Palace).
  * checkin-only:     checked in during the moment, not recalled that night (DAPPER esm_only).
+ * recorded:         segmented from a camera/microphone recording, no reports (EgoLife).
  * detected:         found from sensors/calendar, no reports (dashed blocks).
  */
-export type EpisodeSource = 'recalled+checkin' | 'recalled-only' | 'checkin-only' | 'detected';
+export type EpisodeSource = 'recalled+checkin' | 'recalled-only' | 'checkin-only' | 'recorded' | 'detected';
 
 /** Memory Palace's recall flags (remembered vs in the moment), from its data pipeline. */
 export interface RecallFlags {
@@ -72,6 +73,10 @@ export interface Episode {
   nightRecall?: AffectReport;
   /** Memory Palace's recall flags; the chips use these when present. */
   recallFlags?: RecallFlags;
+  /** Frames from a camera recording of the moment, "HH:MM:SS" local time + an image URL. */
+  keyframes?: Array<{ time: string; src: string; caption?: string }>;
+  /** What was said during the moment (English), from a microphone recording. */
+  transcript?: Array<{ time: string; speaker: string; text: string }>;
 }
 
 export interface UserMemory {
@@ -109,6 +114,8 @@ export interface DaySignals {
   };
   /** Where the signal comes from, shown on evidence cards. */
   device: string;
+  /** The signals were simulated (e.g. from video), not measured by a body sensor. */
+  simulated?: boolean;
 }
 
 export interface ParticipantMeta {

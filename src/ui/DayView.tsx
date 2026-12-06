@@ -100,7 +100,7 @@ export function DayView(props: {
 
       <section className="card timeline">
         <div className="timeline-bar">
-          <span className="eyebrow">Timeline · awake hours</span>
+          <span className="eyebrow">Timeline · awake hours{signals?.simulated ? ` · body signals ${signals.device}` : ''}</span>
           <div className="signals-menu" hidden={!s}>
             <button className="btn ghost small" onClick={() => setMenu(!menu)}>
               Signals {Object.values(show).filter(Boolean).length}/4
