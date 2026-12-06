@@ -139,6 +139,7 @@ export function App() {
 
   return (
     <div className="app">
+      {params.debug && (
       <div className="study-bar">
         <span>
           Study · {participant.id} · condition <strong>{params.condition}</strong>
@@ -149,18 +150,21 @@ export function App() {
         </span>
         <button className="link" onClick={() => exportSessions(participant.id)}>Export sessions (JSON)</button>
       </div>
+      )}
       <div className="topbar">
         <div className="brand">
           Memory&nbsp;Palace
         </div>
-        <div className="topbar-right">
-          {!active && <DataSwitch />}
-          {active ? (
-            <span className="muted">{participant.label}</span>
-          ) : (
-            <ParticipantPicker participants={store.listParticipants()} current={participant} date={date} onChoose={openParticipant} />
-          )}
-        </div>
+        {params.debug && (
+          <div className="topbar-right">
+            {!active && <DataSwitch />}
+            {active ? (
+              <span className="muted">{participant.label}</span>
+            ) : (
+              <ParticipantPicker participants={store.listParticipants()} current={participant} date={date} onChoose={openParticipant} />
+            )}
+          </div>
+        )}
       </div>
 
       {active ? (
@@ -176,6 +180,7 @@ export function App() {
             selectedId={selected?.id ?? null}
             sessions={sessions}
             onSelect={onSelect}
+            reflectableCount={revealable.length}
             onReflectToday={suggestions.length ? () => startSession('reflect_today') : undefined}
           />
           {selected && (

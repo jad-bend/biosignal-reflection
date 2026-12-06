@@ -52,6 +52,8 @@ export function readParams() {
     conditionGiven: c === 'routed' || c === 'switching',
     llm: q.get('llm'),
     date: q.get('date'),
+    /** ?debug=1 shows the researcher controls (study bar, data switch, participant picker). Off for participants. */
+    debug: q.has('debug') && q.get('debug') !== '0',
   };
 }
 

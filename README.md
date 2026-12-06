@@ -35,6 +35,7 @@ npm run dev            # http://localhost:5173/?condition=routed  (DAPPER partic
 | `data` | `demo` | Use the demo data even if Memory Palace data is available. The **DAPPER · Demo** switch in the top bar sets this. |
 | `condition` | `routed` (default) / `switching` | Between-subjects condition (§4). Assign per participant. |
 | `date` | e.g. `2019-12-06` | Day to open on (default: the participant's last day). |
+| `debug` | `1` | Show the researcher controls: the study bar (condition, model, prompt version, **Export sessions**), the **DAPPER · Demo** switch and the participant picker. Hidden by default so participants don't see them. |
 | `llm` | `scripted` | Use the scripted guide even if a key is configured. |
 
 ## Conditions
