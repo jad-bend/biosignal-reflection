@@ -150,7 +150,7 @@ export function summarizeSignals(ep: Episode, sig: DaySignals | undefined): Sign
   return {
     episode_id: ep.id,
     available: true,
-    source: `body sensor (${sig.device})`,
+    source: sig.simulated ? `${sig.device} (not a body sensor)` : `body sensor (${sig.device})`,
     window,
     heart_rate: hr,
     skin_conductance: sc,

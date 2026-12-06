@@ -10,13 +10,14 @@
  *   back through the API.
  * - Demo data: used when no Memory Palace dataset is built, when the server isn't
  *   running (static build), or with ?data=demo. Tests use it directly.
+ * - Several Memory Palace datasets (DAPPER, EgoLife, …): ?ds=<key> picks one; the first is the default.
  */
 import { createDemoStore } from './demoData';
 import { createPalaceStore, type PalaceBundle } from './palace';
 import type { MemoryStore, UserMemory } from './types';
 
 let store: MemoryStore | null = null;
-let source: DataSource = { kind: 'demo', label: 'demo data (synthetic)', palaceAvailable: false };
+let source: DataSource = { kind: 'demo', label: 'demo data (synthetic)', palaceAvailable: false, datasets: [] };
 const KEY = 'wisermind.memories.v1';
 const PALACE_KEY = 'biosignal-reflection.palace-memories.v1';
 
@@ -28,15 +29,29 @@ export interface DataSource {
   defaultParticipant?: string;
   /** Memory Palace data can be loaded (so the UI can offer the switch). */
   palaceAvailable: boolean;
+  /** The Memory Palace datasets the local API has (DAPPER, EgoLife, …), for the switch. */
+  datasets: PalaceDatasetInfo[];
+  /** The dataset shown, when kind is 'palace'. */
+  datasetKey?: string;
 }
 
-/** Whether the local API has a Memory Palace dataset. */
-async function palaceStatus(): Promise<boolean> {
+export interface PalaceDatasetInfo {
+  key: string;
+  name: string;
+  short_name: string;
+  sample: boolean;
+  participants: number;
+}
+
+/** The datasets the local API has (empty without a server). */
+async function palaceDatasets(): Promise<PalaceDatasetInfo[]> {
   try {
     const r = await fetch('/api/palace/status');
-    return r.ok && (await r.json()).available === true;
+    if (!r.ok) return [];
+    const s = await r.json();
+    return s.available ? (s.datasets ?? []) : [];
   } catch {
-    return false;
+    return [];
   }
 }
 
@@ -71,15 +86,17 @@ function mirror(): Record<string, UserMemory> {
  * Call once before the app renders. Loads Memory Palace data for `pid` (or the
  * dataset's default participant) if the local API has it; otherwise the demo store.
  */
-export async function initMemoryStore(opts: { pid: string | null; forceDemo?: boolean }): Promise<DataSource> {
+export async function initMemoryStore(opts: { pid: string | null; forceDemo?: boolean; ds?: string | null }): Promise<DataSource> {
   if (store) return source;
-  if (!opts.forceDemo) {
+  const datasets = await palaceDatasets();
+  if (!opts.forceDemo && datasets.length) {
     try {
-      const q = opts.pid ? `?pid=${encodeURIComponent(opts.pid)}` : '';
-      let r = await fetch(`/api/palace/participant${q}`);
+      const ds = opts.ds && datasets.some((d) => d.key === opts.ds) ? opts.ds : datasets[0].key;
+      const q = (pid: string | null) => `?ds=${encodeURIComponent(ds)}${pid ? `&pid=${encodeURIComponent(pid)}` : ''}`;
+      let r = await fetch(`/api/palace/participant${q(opts.pid)}`);
       // A participant outside the study (e.g. no body signals): stay on Memory Palace data, so the
       // app says the id isn't in this dataset rather than silently switching to the demo data.
-      if (r.status === 404 && opts.pid) r = await fetch('/api/palace/participant');
+      if (r.status === 404 && opts.pid) r = await fetch(`/api/palace/participant${q(null)}`);
       if (r.ok) {
         const b = (await r.json()) as PalaceBundle;
         const local = mirror();
@@ -89,10 +106,10 @@ export async function initMemoryStore(opts: { pid: string | null; forceDemo?: bo
           fetch('/api/palace/memories', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ participant: b.participant, episode_id: episodeId, memory }),
+            body: JSON.stringify({ dataset: ds, participant: b.participant, episode_id: episodeId, memory }),
           }).catch(() => {});
         });
-        source = { kind: 'palace', label: b.dataset.name, defaultParticipant: b.participant, palaceAvailable: true };
+        source = { kind: 'palace', label: b.dataset.name, defaultParticipant: b.participant, palaceAvailable: true, datasets, datasetKey: ds };
         return source;
       }
     } catch {
@@ -101,14 +118,14 @@ export async function initMemoryStore(opts: { pid: string | null; forceDemo?: bo
   }
   store = demoStore();
   // An unknown participant id still means the dataset exists, so the switch stays available.
-  source = { kind: 'demo', label: 'demo data (synthetic)', defaultParticipant: 'P2026', palaceAvailable: await palaceStatus() };
+  source = { kind: 'demo', label: 'demo data (synthetic)', defaultParticipant: 'P2026', palaceAvailable: datasets.length > 0, datasets };
   return source;
 }
 
 export function getMemoryStore(): MemoryStore {
   if (!store) {
     store = demoStore();
-    source = { kind: 'demo', label: 'demo data (synthetic)', defaultParticipant: 'P2026', palaceAvailable: false };
+    source = { kind: 'demo', label: 'demo data (synthetic)', defaultParticipant: 'P2026', palaceAvailable: false, datasets: [] };
   }
   return store;
 }

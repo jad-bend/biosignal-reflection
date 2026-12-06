@@ -24,29 +24,39 @@ function openParticipant(pid: string, date: string) {
 }
 
 /**
- * DAPPER ↔ demo data. Reloads into the other dataset; the participant and day are
- * dropped (the two use different ids and weeks), the condition and guide setting kept.
+ * Dataset switch: each Memory Palace dataset (DAPPER, EgoLife, …) and the demo data. Reloads into
+ * the other dataset; the participant and day are dropped (datasets use different ids and weeks),
+ * the condition and guide setting kept.
  */
 function DataSwitch() {
   const src = dataSource();
   if (!src.palaceAvailable) return null;
-  const go = (kind: 'palace' | 'demo') => {
-    if (kind === src.kind) return;
+  const current = src.kind === 'demo' ? 'demo' : src.datasetKey;
+  const go = (key: string) => {
+    if (key === current) return;
     const q = new URLSearchParams(location.search);
     q.delete('pid');
     q.delete('date');
-    if (kind === 'demo') q.set('data', 'demo');
-    else q.delete('data');
+    if (key === 'demo') {
+      q.set('data', 'demo');
+      q.delete('ds');
+    } else {
+      q.delete('data');
+      q.set('ds', key);
+    }
     location.search = q.toString();
   };
+  const options = [
+    ...src.datasets.map((d) => ({ key: d.key, label: d.short_name, title: `${d.name}${d.sample ? ' (committed sample)' : ''}` })),
+    { key: 'demo', label: 'Demo', title: 'Synthetic, DAPPER-shaped demo data' },
+  ];
   return (
     <nav className="day-tabs data-switch" aria-label="Data">
-      <button className={src.kind === 'palace' ? 'on' : ''} aria-pressed={src.kind === 'palace'} onClick={() => go('palace')} title="Real participants from the DAPPER study">
-        DAPPER
-      </button>
-      <button className={src.kind === 'demo' ? 'on' : ''} aria-pressed={src.kind === 'demo'} onClick={() => go('demo')} title="Synthetic, DAPPER-shaped demo data">
-        Demo
-      </button>
+      {options.map((o) => (
+        <button key={o.key} className={o.key === current ? 'on' : ''} aria-pressed={o.key === current} onClick={() => go(o.key)} title={o.title}>
+          {o.label}
+        </button>
+      ))}
     </nav>
   );
 }

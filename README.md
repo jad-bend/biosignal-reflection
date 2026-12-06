@@ -36,6 +36,7 @@ npm run dev            # http://localhost:5173/?condition=routed  (DAPPER partic
 | `condition` | `routed` (default) / `switching` | Between-subjects condition (§4). Assign per participant. |
 | `date` | e.g. `2019-12-06` | Day to open on (default: the participant's last day). |
 | `llm` | `scripted` | Use the scripted guide even if a key is configured. |
+| `ds` | e.g. `dapper`, `egolife` | Which Memory Palace dataset (the top-bar switch sets it). |
 
 ## Conditions
 
@@ -95,6 +96,14 @@ How the app reads it:
 3. `initMemoryStore()` in `src/core/memoryPalace.ts` loads the participant before the app renders. It uses the demo store when there's no dataset or no server.
 
 Rank real episodes offline with `npm run select -- --palace [--pid 2026]`.
+
+**Several datasets.** The server serves every dataset it finds in `data/datasets/` and `data/samples/`, e.g. DAPPER and EgoLife. The top-bar switch moves between them and the demo data (`?ds=<key>`), and keyframes are served from each dataset's `media/` folder. EgoLife moments are **Recorded** moments: no ratings, but the panel shows **What was seen** (keyframes) and **What was said** (transcript). Their body signals are simulated from the video and labelled as such (see [memory-palace/README.md](memory-palace/README.md#egolife)).
+
+**A recorded person reflects** (`scripts/simulate-egolife.ts`): a model plays the wearer, e.g. EgoLife's Jake, with only their own day as memory. They go through the whole flow with the live guide: pick, sketch, reveal, talk, redraw, save. The script writes `data/exports/egolife-sim-<ts>/` (`report.md`, `session.json`, `curves.svg`) and saves the revised memory, so the app shows it under "In your words". It needs a live key.
+
+```bash
+npx tsx scripts/simulate-egolife.ts [--ds egolife] [--pid A1_JAKE] [--condition routed|switching]
+```
 
 **On iOS instead of web:** the flow and the session JSON stay the same. `src/core/sketch.ts` is the part to port (body curve, resampling, divergence, the plain sentence); it is pure and has unit tests to port with it.
 

@@ -9,7 +9,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { computeDiscrepancy } from '../src/core/discrepancy';
 import { ScriptedProvider } from '../src/core/llm/scripted';
 import { Orchestrator } from '../src/core/orchestrator';
-import { bundleToDump, createPalaceStore, fillShortGaps, type PalaceBundle, type PalaceDay, type PalaceEpisode } from '../src/core/palace';
+import { bundleToDump, createPalaceStore, fillShortGaps, mapEpisode, type PalaceBundle, type PalaceDay, type PalaceEpisode } from '../src/core/palace';
 import { isSuggestible, scoreEpisodes, suggestEpisodes } from '../src/core/selector';
 import { peoplePhrase } from '../src/core/phrases';
 import { weekLabel } from '../src/ui/ParticipantPicker';
@@ -309,5 +309,29 @@ describe('committed DAPPER sample (data/samples/dapper-sample)', () => {
       for (const d of b.days)
         for (const e of st.listEpisodes(pid, d.date)) expect(JSON.stringify(summarizeSignals(e, st.getDaySignals(pid, d.date)))).not.toMatch(/NaN|Infinity/);
     }
+  });
+});
+
+describe('recorded episodes (EgoLife format)', () => {
+  const day0 = 1740931200; // 2025-03-03 00:00 at UTC+8
+  const recorded: PalaceEpisode = {
+    id: 'A1_JAKE_DAY1_e01', start: day0 + 11 * 3600, end: day0 + 11 * 3600 + 1800, title: 'Planning meeting · Living room',
+    summary: 'Morning meeting at the dining table.', summary_synthetic: true, category: 'work', source: 'recorded',
+    location: { name: 'Living room' }, people: [{ name: 'Lucia' }],
+    video: { src: null, keyframes: [{ t: day0 + 11 * 3600 + 65, src: 'media/A1_JAKE/DAY1/A1_JAKE_DAY1_e01_0.jpg', caption: null }] },
+    audio: { src: null, transcript: [{ t: day0 + 11 * 3600 + 5, speaker: 'Jake', text: 'Okay, then we need a stopwatch.' }] },
+  };
+  const day: PalaceDay = { date: '2025-03-03', day_start: day0, tz_offset_min: 480, episodes: [recorded], signals: {} };
+
+  it('keeps keyframes (served by the local API) and what was said, as a recorded moment', () => {
+    const e = mapEpisode(recorded, day, 'A1_JAKE', 'egolife');
+    expect([e.source, e.kind, e.start, e.end]).toEqual(['recorded', 'work', '11:00', '11:30']);
+    expect(e.keyframes).toEqual([{ time: '11:01:05', src: '/api/palace/media/egolife/media/A1_JAKE/DAY1/A1_JAKE_DAY1_e01_0.jpg' }]);
+    expect(e.transcript).toEqual([{ time: '11:00:05', speaker: 'Jake', text: 'Okay, then we need a stopwatch.' }]);
+    expect(e.checkin).toBeUndefined();
+  });
+
+  it('labels a one-day week without a range', () => {
+    expect(weekLabel('2025-03-03', ['2025-03-03'])).toBe('Mar 3, 2025');
   });
 });

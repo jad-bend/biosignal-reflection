@@ -1,9 +1,10 @@
 /**
  * Memory Palace data, served by the local API (mounted from server/api.ts).
  *
- *   GET  /api/palace/status                → { available, dataset, name, participants, default_participant }
- *   GET  /api/palace/participant?pid=<id>  → PalaceBundle: one participant's days (+ their saved memories)
- *   POST /api/palace/memories              → { participant, episode_id, memory }: "Save to Memory Palace"
+ *   GET  /api/palace/status[?ds=<id>]                → { available, dataset, name, participants, default_participant, datasets }
+ *   GET  /api/palace/participant?ds=<id>&pid=<id>    → PalaceBundle: one participant's days (+ their saved memories)
+ *   GET  /api/palace/media/<ds>/media/...            → keyframes (and clips) the day files refer to
+ *   POST /api/palace/memories                        → { dataset, participant, episode_id, memory }: "Save to Memory Palace"
  *
  * Reads the dataset files written by the memory-palace add-on (memory-palace/docs/DATA_FORMAT.md):
  *   <data>/datasets/<dataset>/manifest.json
@@ -30,24 +31,28 @@ const EPISODE_ID = /^[\w.-]{1,128}$/;
 /** The participant the demo data was modelled on; used when the URL names none. */
 const PREFERRED_DEFAULT = '2026';
 
-export function palaceConfig() {
+/** The dataset used when a request names none: PALACE_DATASET, or "dapper". */
+const defaultDataset = () => process.env.PALACE_DATASET ?? 'dapper';
+
+/**
+ * Where a dataset lives. The full build (data/datasets/<id>, gitignored) wins over a committed
+ * sample (data/samples/<id>-sample). `key` is the id used in requests.
+ */
+export function palaceConfig(ds: string = defaultDataset()) {
   const dataDir = path.resolve(process.env.PALACE_DATA_DIR ?? path.join(process.cwd(), 'data'));
-  const dataset = process.env.PALACE_DATASET ?? 'dapper';
-  // The full dataset (built locally, gitignored) wins; otherwise the committed sample.
-  const candidates = [
-    path.join(dataDir, 'datasets', dataset),
-    path.join(dataDir, 'samples', `${dataset}-sample`),
-    path.join(dataDir, 'samples', dataset),
-  ];
+  const candidates = [path.join(dataDir, 'datasets', ds), path.join(dataDir, 'samples', `${ds}-sample`), path.join(dataDir, 'samples', ds)];
   const root = candidates.find((c) => fs.existsSync(path.join(c, 'manifest.json'))) ?? candidates[0];
   const folder = path.basename(root);
-  return { dataDir, dataset, root, sample: root !== candidates[0], memories: path.join(dataDir, 'user-memories', folder) };
+  return { dataDir, dataset: ds, key: ds, root, sample: root !== candidates[0], memories: path.join(dataDir, 'user-memories', folder) };
 }
 
 interface Manifest {
   id?: string;
   name?: string;
+  short_name?: string;
   devices?: Array<{ kind: string }>;
+  device_label?: string;
+  signals_simulated?: boolean;
   participants?: PalaceParticipant[];
 }
 
@@ -74,14 +79,40 @@ function readMemories(file: string): Record<string, UserMemory> {
   }
 }
 
+/** Where the signals come from, as the evidence cards and the guide say it. */
 const deviceName = (m: Manifest) => {
+  if (m.device_label) return m.device_label;
   const kind = m.devices?.[0]?.kind;
   return kind === 'watch' ? 'wristband' : kind ?? 'wearable';
 };
 
+/** A short name for the dataset switch: "DAPPER", "EgoLife". */
+const shortName = (m: Manifest, key: string) => m.short_name ?? (m.name ?? key).replace(/\s*\(.*\)\s*$/, '').replace(/\s+sample$/i, '');
+
+/** Every dataset with a manifest, one entry per key (a full build hides its sample). */
+export function listDatasets(): Array<{ key: string; name: string; short_name: string; sample: boolean; participants: number; default_participant: string | null }> {
+  const dataDir = palaceConfig().dataDir;
+  const keys = new Set<string>();
+  for (const [sub, strip] of [['datasets', false], ['samples', true]] as const) {
+    const dir = path.join(dataDir, sub);
+    if (!fs.existsSync(dir)) continue;
+    for (const name of fs.readdirSync(dir))
+      if (ID.test(name) && fs.existsSync(path.join(dir, name, 'manifest.json'))) keys.add(strip ? name.replace(/-sample$/, '') : name);
+  }
+  const out = [];
+  for (const key of [...keys].sort((a, b) => (a === defaultDataset() ? -1 : b === defaultDataset() ? 1 : a.localeCompare(b)))) {
+    const cfg = palaceConfig(key);
+    const m = readManifest(cfg.root);
+    const ids = m?.participants?.map((p) => p.id) ?? [];
+    if (!m || !ids.length) continue;
+    out.push({ key, name: m.name ?? key, short_name: shortName(m, key), sample: cfg.sample, participants: ids.length, default_participant: ids.includes(PREFERRED_DEFAULT) ? PREFERRED_DEFAULT : ids[0] });
+  }
+  return out;
+}
+
 /** One participant's days as a PalaceBundle, or null if the dataset or participant isn't there. */
-export function loadParticipant(pid: string | null): PalaceBundle | null {
-  const cfg = palaceConfig();
+export function loadParticipant(pid: string | null, ds: string = defaultDataset()): PalaceBundle | null {
+  const cfg = palaceConfig(ds);
   const m = readManifest(cfg.root);
   if (!m?.participants?.length) return null;
   const id = pid ?? (m.participants.some((p) => p.id === PREFERRED_DEFAULT) ? PREFERRED_DEFAULT : m.participants[0].id);
@@ -97,7 +128,7 @@ export function loadParticipant(pid: string | null): PalaceBundle | null {
     }
   }
   return {
-    dataset: { id: m.id ?? cfg.dataset, name: m.name ?? cfg.dataset, device: deviceName(m) },
+    dataset: { id: m.id ?? cfg.dataset, key: cfg.key, name: m.name ?? cfg.dataset, device: deviceName(m), signalsSimulated: !!m.signals_simulated },
     participants: m.participants.map((x) => ({ id: x.id, has_physio: x.has_physio, days: x.days.map((d) => ({ date: d.date, label: d.label })) })),
     participant: p.id,
     days,
@@ -105,11 +136,13 @@ export function loadParticipant(pid: string | null): PalaceBundle | null {
   };
 }
 
-/** Every participant (for offline scripts). */
-export function loadAllParticipants(): PalaceBundle[] {
-  const m = readManifest(palaceConfig().root);
-  return (m?.participants ?? []).map((p) => loadParticipant(p.id)).filter((b): b is PalaceBundle => b !== null);
+/** Every participant of a dataset (for offline scripts). */
+export function loadAllParticipants(ds: string = defaultDataset()): PalaceBundle[] {
+  const m = readManifest(palaceConfig(ds).root);
+  return (m?.participants ?? []).map((p) => loadParticipant(p.id, ds)).filter((b): b is PalaceBundle => b !== null);
 }
+
+const MEDIA_TYPES: Record<string, string> = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.m4a': 'audio/mp4' };
 
 async function readJson(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
@@ -125,18 +158,22 @@ function send(res: ServerResponse, status: number, body: unknown) {
 
 export async function handlePalace(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
   if (!url.pathname.startsWith('/api/palace/')) return false;
-  const cfg = palaceConfig();
+  const ds = url.searchParams.get('ds') ?? defaultDataset();
+  if (!ID.test(ds)) return send(res, 400, { error: 'Bad dataset id' }), true;
+  const cfg = palaceConfig(ds);
 
   if (url.pathname === '/api/palace/status' && req.method === 'GET') {
     const m = readManifest(cfg.root);
     const ids = m?.participants?.map((p) => p.id) ?? [];
+    const datasets = listDatasets();
     send(res, 200, {
-      available: ids.length > 0,
+      available: datasets.length > 0,
       sample: cfg.sample,
-      dataset: m?.id ?? cfg.dataset,
+      dataset: cfg.key,
       name: m?.name ?? null,
       participants: ids.length,
       default_participant: ids.includes(PREFERRED_DEFAULT) ? PREFERRED_DEFAULT : ids[0] ?? null,
+      datasets,
     });
     return true;
   }
@@ -144,19 +181,35 @@ export async function handlePalace(req: IncomingMessage, res: ServerResponse, ur
   if (url.pathname === '/api/palace/participant' && req.method === 'GET') {
     const pid = url.searchParams.get('pid');
     if (pid !== null && !ID.test(pid)) return send(res, 400, { error: 'Bad participant id' }), true;
-    const b = loadParticipant(pid);
-    if (!b) return send(res, 404, { error: pid ? `No participant ${pid} in ${cfg.dataset}` : `No Memory Palace dataset at ${cfg.root}` }), true;
+    const b = loadParticipant(pid, ds);
+    if (!b) return send(res, 404, { error: pid ? `No participant ${pid} in ${ds}` : `No Memory Palace dataset ${ds}` }), true;
     send(res, 200, b);
     return true;
   }
 
+  // GET /api/palace/media/<dataset>/media/...: keyframes and clips a day file refers to.
+  const media = /^\/api\/palace\/media\/([A-Za-z0-9_-]{1,64})\/(media\/.+)$/.exec(url.pathname);
+  if (media && req.method === 'GET') {
+    const root = palaceConfig(media[1]).root;
+    const file = path.resolve(root, decodeURIComponent(media[2]));
+    const type = MEDIA_TYPES[path.extname(file).toLowerCase()];
+    if (!type || !file.startsWith(path.resolve(root, 'media') + path.sep) || !fs.existsSync(file)) return send(res, 404, { error: 'Not found' }), true;
+    res.statusCode = 200;
+    res.setHeader('Content-Type', type);
+    res.setHeader('Cache-Control', 'max-age=3600');
+    fs.createReadStream(file).pipe(res);
+    return true;
+  }
+
   if (url.pathname === '/api/palace/memories' && req.method === 'POST') {
-    const body = (await readJson(req)) as { participant?: string; episode_id?: string; memory?: UserMemory };
+    const body = (await readJson(req)) as { dataset?: string; participant?: string; episode_id?: string; memory?: UserMemory };
     const { participant, episode_id, memory } = body;
-    if (!participant || !ID.test(participant) || !episode_id || !EPISODE_ID.test(episode_id) || !memory || typeof memory.description !== 'string')
+    const target = body.dataset ?? ds;
+    if (!ID.test(target) || !participant || !ID.test(participant) || !episode_id || !EPISODE_ID.test(episode_id) || !memory || typeof memory.description !== 'string')
       return send(res, 400, { error: 'Bad memory' }), true;
-    fs.mkdirSync(cfg.memories, { recursive: true });
-    const file = path.join(cfg.memories, `${participant}.json`);
+    const dir = palaceConfig(target).memories;
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, `${participant}.json`);
     const all = readMemories(file);
     all[episode_id] = memory;
     fs.writeFileSync(file, JSON.stringify(all, null, 2));
