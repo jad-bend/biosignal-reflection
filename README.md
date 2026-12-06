@@ -36,7 +36,8 @@ npm run dev            # http://localhost:5173/?condition=routed  (DAPPER partic
 | `condition` | `routed` (default) / `switching` | Between-subjects condition (§4). Assign per participant. |
 | `date` | e.g. `2019-12-06` | Day to open on (default: the participant's last day). |
 | `llm` | `scripted` | Use the scripted guide even if a key is configured. |
-| `ds` | e.g. `dapper`, `egolife` | Which Memory Palace dataset (the top-bar switch sets it). |
+| `ds` | e.g. `dapper`, `egolife`, `study` | Which Memory Palace dataset (the top-bar switch sets it). |
+| `view` | `researcher` | Field-study researcher view: processed moments and session plans (defaults to `ds=study`). Not for participants. |
 
 ## Conditions
 
@@ -98,6 +99,8 @@ How the app reads it:
 Rank real episodes offline with `npm run select -- --palace [--pid 2026]`.
 
 **Several datasets.** The server serves every dataset it finds in `data/datasets/` and `data/samples/`, e.g. DAPPER and EgoLife. The top-bar switch moves between them and the demo data (`?ds=<key>`), and keyframes are served from each dataset's `media/` folder. EgoLife moments are **Recorded** moments: no ratings, but the panel shows **What was seen** (keyframes) and **What was said** (transcript). Their body signals are simulated from the video and labelled as such (see [memory-palace/README.md](memory-palace/README.md#egolife)).
+
+**Field study** (`?view=researcher`, defaults to the `study` dataset): for each participant, check the moments processing produced (from their own Aria glasses and Samsung watch, see [memory-palace/docs/STUDY.md](memory-palace/docs/STUDY.md)), then build the session plan: 4 moments, 2 per recording day, one **system** and one **control** per day, conditions alternating in order, the first one counterbalanced across participants. Swap moments that won't work, then lock it. Plans are saved to `data/study/plans/<dataset>/<pid>.json` (gitignored) with every change logged; `src/core/studyPlan.ts` builds them and the session flow reads them.
 
 **A recorded person reflects** (`scripts/simulate-egolife.ts`): a model plays the wearer, e.g. EgoLife's Jake, with only their own day as memory. They go through the whole flow with the live guide: pick, sketch, reveal, talk, redraw, save. The script writes `data/exports/egolife-sim-<ts>/` (`report.md`, `session.json`, `curves.svg`) and saves the revised memory, so the app shows it under "In your words". It needs a live key.
 

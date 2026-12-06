@@ -8,6 +8,7 @@ This folder handles the data side of Biosignal Reflection. It turns raw recordin
 | `palace/` | Data service (`python -m palace`, port 8770): REST over the datasets, plus the SY15-B ring (live heart rate over WebSocket, recorded to `data/recordings/ring/`) |
 | `tools/build_dapper.py` | Runs the whole DAPPER pipeline |
 | `egolife/`, `tools/build_egolife.py` | EgoLife: one person-day of egocentric video → episodes (with keyframes and what was said) and simulated body signals → `data/datasets/egolife/` |
+| `study/`, `tools/build_study.py`, `tools/pull_aria.py` | Field study: a participant's Aria Gen 1 recordings and Samsung watch export → episodes (local models: faster-whisper, Ollama), keyframes, transcripts and real watch signals → `data/datasets/study/`. Runbook: [docs/STUDY.md](docs/STUDY.md) |
 | `tests/` | pytest: pipeline units, dataset store and API, ring adapter (against ring-re's fake ring) |
 
 The reflection app reads `data/datasets/<dataset>/` directly (`server/palace.ts`) and maps it with `src/core/palace.ts`. So `npm run dev` is all it needs, and the Python service only has to run for the ring.
@@ -92,6 +93,10 @@ The one-line descriptions are generated from place, people, activity and time on
 ```
 
 It prints a size report (raw vs site data vs low-res video) and writes it to `data/egolife/interim/report_<person>_<day>.json`. Raw files, interim files and the export are all gitignored. In the app, choose **EgoLife** in the top bar.
+
+### Field study (Aria glasses + Samsung watch)
+
+Processing a participant's own devices, locally, for the day-3 reflection session: see [docs/STUDY.md](docs/STUDY.md) (runbook) and [docs/WATCH_FORMAT.md](docs/WATCH_FORMAT.md) (what the watch app writes). In the app, `?view=researcher` reviews the processed moments and builds each participant's session plan.
 
 ## Ring notes
 

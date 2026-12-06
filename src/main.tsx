@@ -4,13 +4,15 @@ import { initMemoryStore } from './core/memoryPalace';
 import './ui/styles.css';
 
 // Load the participant's Memory Palace data (or the demo data) before the app reads the store.
+// ?view=researcher opens the field-study researcher view instead of the participant's day view.
 const q = new URLSearchParams(location.search);
-initMemoryStore({ pid: q.get('pid'), forceDemo: q.get('data') === 'demo', ds: q.get('ds') })
-  .then(() => import('./ui/App'))
-  .then(({ App }) =>
+const researcher = q.get('view') === 'researcher';
+initMemoryStore({ pid: q.get('pid'), forceDemo: q.get('data') === 'demo', ds: q.get('ds') ?? (researcher ? 'study' : null) })
+  .then(() => (researcher ? import('./ui/ResearcherView').then((m) => m.ResearcherView) : import('./ui/App').then((m) => m.App)))
+  .then((Root) =>
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
-        <App />
+        <Root />
       </StrictMode>,
     ),
   );
