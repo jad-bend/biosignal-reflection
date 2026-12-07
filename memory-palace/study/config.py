@@ -20,7 +20,7 @@ INTERIM = DATA / "study" / "interim"
 EXPORT = Path(os.environ.get("STUDY_EXPORT_DIR") or DATA / "datasets" / "study")
 
 # Glasses: what is kept of each recording (the raw .vrs can be archived or deleted afterwards)
-VIDEO = {"size": 360, "fps": 5, "crf": 30, "audio_kbps": 32}  # 360 px square, rotated upright
+VIDEO = {"size": 360, "fps": 5, "crf": 30, "audio_kbps": 48}  # 360 px square, rotated upright
 AUDIO_RATE = 16000  # mono WAV for speech-to-text
 MOTION_IMU_STEP = 10  # read every 10th IMU sample (1 kHz -> 100 Hz) for head motion
 

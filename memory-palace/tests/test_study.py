@@ -70,3 +70,50 @@ def test_blocks_group_by_type_and_place_and_one_odd_block_is_smoothed():
     labels = [lab(0, "meal", "Kitchen"), lab(1, "meal", "the kitchen"), lab(2, "home", "kitchen"), lab(3, "meal", "kitchen"),
               lab(4, "errand", "Supermarket"), lab(6, "errand", "supermarket")]  # block 5 unlabelled: takes block 4's
     assert segment.group(labels, 7) == [(0, 4), (4, 7)]
+
+
+class _FakeMic:
+    """Stands in for projectaria-tools' provider: 2-channel int32 audio far below full scale, with offsets per mic."""
+
+    def __init__(self, records):
+        self.records = records
+
+    def get_audio_configuration(self, sid):
+        return type("Cfg", (), {"sample_rate": 1000, "num_channels": 2})()
+
+    def get_num_data(self, sid):
+        return len(self.records)
+
+    def get_audio_data_by_index(self, sid, i):
+        t, data = self.records[i]
+        return type("A", (), {"data": data})(), type("R", (), {"capture_timestamps_ns": [t]})()
+
+
+def test_aria_audio_loses_mic_offsets_and_is_brought_to_a_usable_level():
+    from study import aria
+
+    rng = np.random.default_rng(0)
+    records = []
+    for k in range(40):  # 40 records of 0.1 s at 1 kHz: a tone at about -60 dBFS plus offsets of 400k and -2M
+        tone = (2_000_000 * np.sin(np.arange(100) / 3 + k)).astype(np.int64)
+        both = np.stack([tone + 400_000, tone - 2_000_000 + rng.integers(-50, 50, 100)], 1).reshape(-1)
+        records.append((k * 100_000_000, both.astype(np.int32).tolist()))
+    out, rate, gain_db = aria._audio(_FakeMic(records), {"mic": 1}, 0, 4_000_000_000)
+    assert rate == 1000 and len(out) == 4000
+    assert abs(float(out.mean())) < 0.03  # offsets gone (left in, the mean would be about -0.12)
+    assert 0.25 < float(np.abs(out).max()) <= 0.99 and gain_db > 40  # was about -60 dBFS, now near -10
+
+
+def test_aria_companion_json_gives_the_start_and_orders_recordings(tmp_path, monkeypatch):
+    from study import aria
+
+    monkeypatch.setattr(C, "RAW", tmp_path)
+    d = tmp_path / "P01" / "aria"
+    d.mkdir(parents=True)
+    for name, start in (("b.vrs", 200), ("a.vrs", 300), ("c.vrs", 100)):
+        (d / name).write_bytes(b"x")
+        (d / f"{name}.json").write_text(f'{{"start_time": {start}, "recording_profile": "profile29"}}', encoding="utf-8")
+    assert aria.companion(d / "a.vrs")["recording_profile"] == "profile29"
+    assert [f.name for f in aria.recordings("P01")] == ["c.vrs", "b.vrs", "a.vrs"]
+    (d / "c.vrs.json").write_text("not json", encoding="utf-8")
+    assert aria.companion(d / "c.vrs") == {}

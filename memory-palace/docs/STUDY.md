@@ -35,24 +35,48 @@ All of `data/study/` and `data/datasets/` is gitignored: participant data is nev
    `STUDY_LLM_MODEL=qwen3.5:9b` (and/or `STUDY_VLM_MODEL`).
 3. **Speech-to-text model**: faster-whisper downloads `large-v3-turbo` (~1.6 GB) on the first run.
 4. **adb** (Android platform-tools) to copy recordings off the glasses. MTP works too (below).
+   - Windows: the Android SDK's copy (`%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`) is found automatically.
+   - Plug the glasses in with a USB-C **data** cable and check `adb devices -l` lists `model:Aria`.
+     The first time, USB debugging has to be allowed for this computer.
 
 ## Per participant
 
-**Day 0 (onboarding):**
-- Set the glasses' recording profile; a lighter profile records longer and smaller.
-- Meta's sample recording (profile8: RGB at 5 fps, plus eye, SLAM and 7 microphones) is about **20 GB per hour**.
+**Day 0 (before handing out the glasses):**
+- **Empty the glasses.** They hold about 105 GB. Recordings from earlier studies stay on them until deleted,
+  and a full glasses cannot record. Copy anything still needed elsewhere first, then:
+  ```bash
+  .venv/python tools/pull_aria.py --list     # what is there, and free space
+  .venv/python tools/pull_aria.py --wipe     # deletes every recording (asks first)
+  ```
+- **Set the recording profile.** It decides what is recorded and how long the storage lasts. Measured:
+
+  | Profile | What it records | Size | 105 GB lasts |
+  |---|---|---|---|
+  | profile29 | RGB photo (2880 px) every 10 s, 2 microphones, GPS. No IMU, eye or SLAM cameras | ~2.4 GB/h | ~44 h |
+  | profile8 | RGB video at 5–10 fps, 7 microphones, IMU, eye and SLAM cameras | ~20 GB/h | ~5 h |
+
+  The pipeline works with both. profile29 gives one frame per 10 s (plenty for one description per 30 s
+  and the keyframes) but no head motion, so without the watch the movement lane is empty.
+- **Write down when the participant gets the glasses** (date and time). Copying selects recordings by start time.
 
 **Day 3 (devices back):**
 
 1. **Copy the glasses' recordings**, with the glasses plugged in by USB:
    ```bash
-   .venv/python tools/pull_aria.py --pid P01 --list            # what's on the glasses
-   .venv/python tools/pull_aria.py --pid P01                   # copy, verified by size
-   .venv/python tools/pull_aria.py --pid P01 --delete-after    # …and clear the glasses once all copies verify
+   .venv/python tools/pull_aria.py --list --since "2026-12-08 08:00"                 # what's there from that time on
+   .venv/python tools/pull_aria.py --pid P01 --since "2026-12-08 08:00"              # copy, verified by size
+   .venv/python tools/pull_aria.py --pid P01 --since "2026-12-08 08:00" --delete-after   # …and clear them once verified
    ```
-   Or copy by MTP:
-   - Windows shows the glasses as a drive called "Aria": copy `Internal Storage/recording/*` into `data/study/raw/P01/aria/`.
-   - `pull_aria.py` is untested with real glasses, so check its first run by hand.
+   - `--since` (and `--until`) is in this computer's local time. It is required, so recordings from other studies are left out.
+   - Each recording is `<uuid>.vrs` plus `<uuid>.vrs.json` (start, end, profile, data quality); both are copied.
+   - The listing flags **empty** recordings (stopped at once, about 46 KB) and ones whose size differs from their `.vrs.json`.
+     Empty ones are skipped in processing.
+   - Copying runs at about **27 MB/s**: 1 GB in ~40 s, a full 105 GB in ~65 min. To copy to another drive, set
+     `STUDY_RAW_DIR` (e.g. `STUDY_RAW_DIR=D:/study-raw`).
+   - Rerunning only copies what is missing. Copies are checked by size, and each run is logged in `pull_log.json`.
+
+   Or copy by MTP: Windows shows the glasses under This PC. Copy `Internal shared storage/recording/*.vrs`
+   and `*.vrs.json` into `data/study/raw/P01/aria/`.
 2. **Copy the watch export** into `data/study/raw/P01/watch/` ([WATCH_FORMAT.md](WATCH_FORMAT.md)).
 3. **Process:**
    ```bash
@@ -78,14 +102,20 @@ Per recording, `data/study/interim/<pid>/rec/<id>/`:
 
 | File | What it holds |
 |---|---|
-| `video.mp4` | Upright 360p at 5 fps, with mono audio. About 1% of the .vrs: 342 MB → 2.8 MB for the 1-minute sample. |
-| `motion.json` | Head motion per second, from the IMU |
+| `video.mp4` | Upright 360p at up to 5 fps (1 fps for profile29's photos), with mono audio. About 1% of the .vrs: 342 MB → 2.8 MB for the 1-minute profile8 sample, 175 MB → 2 MB for 4.5 min of profile29. |
+| `motion.json` | Head motion per second, from the IMU (empty for profiles without it) |
 | `asr.json` | Speech, with an English translation when the speech isn't English |
 | `captions.json` | One frame description per 30 s |
 | `episodes.json` | The episodes |
-| `meta.json` | Clock and device |
+| `meta.json` | Clock, device, profile and firmware, and the gain applied to the audio |
+| `audio.wav` | The audio for speech-to-text, 16 kHz mono (~115 MB/h). `--drop-wav` deletes it after speech-to-text, but a later `--redo speech` then works from the video's compressed audio and finds much less (37 words instead of 316 on a 24-min test recording). |
 
-`audio.wav` is deleted after speech-to-text unless `--keep-wav` is given, since `video.mp4` has the same audio.
+The video's audio track is evened out in loudness (quiet speech next to handling noise) for listening.
+
+The glasses' microphone samples sit far below full scale (RMS about -55 to -65 dBFS) with a large constant
+offset per microphone. The conversion removes the offsets and raises the level so the loudest moments are near
+-10 dBFS, so quiet speech is not lost when the audio is rounded to 16 bits. The gain is in `meta.json`: +6.5 to
++37 dB on the recordings tried, lower when a recording has loud handling noise.
 
 The site's dataset is in `data/datasets/study/`:
 - days, keyframes and transcripts;

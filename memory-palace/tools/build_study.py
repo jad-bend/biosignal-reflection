@@ -12,7 +12,8 @@ Steps, each cached in data/study/interim/<pid>/ so a re-run only does what is mi
 A report with timings and sizes goes to data/study/interim/<pid>/report.json.
 
 Recordings that are already converted (interim/<pid>/rec/<id>/meta.json) are processed even when their
-.vrs is gone, so the raw files can be archived once step 1 is done.
+.vrs is gone, so the raw files can be archived once step 1 is done. Recordings with nothing in them (no
+RGB frames) are skipped, and one that fails to convert is listed in the report without stopping the rest.
 """
 
 from __future__ import annotations
@@ -42,7 +43,9 @@ def main() -> None:
     ap.add_argument("--until", choices=["convert", "speech", "frames", "episodes", "export"], default="export")
     ap.add_argument("--redo", choices=["convert", "speech", "frames", "episodes"], action="append", default=[],
                     help="discard that step's cache first (repeatable)")
-    ap.add_argument("--keep-wav", action="store_true", help="keep each recording's audio.wav after speech-to-text (video.mp4 has the same audio)")
+    ap.add_argument("--drop-wav", action="store_true",
+                    help="delete each recording's audio.wav after speech-to-text (~115 MB/h); a later --redo speech then "
+                         "uses the video's compressed audio and finds much less speech")
     a = ap.parse_args()
     dirs = C.participant_dirs(a.pid)
     recs_dir = dirs["interim"] / "rec"
@@ -58,8 +61,15 @@ def main() -> None:
     for f in vrs:
         out = recs_dir / f.stem
         print(f"1 convert {f.name} ({f.stat().st_size / 1e9:.2f} GB)", flush=True)
-        aria.convert(f, out, force="convert" in a.redo)
-        report["recordings"][f.stem] = {"vrs_bytes": f.stat().st_size}
+        try:
+            aria.convert(f, out, force="convert" in a.redo)
+            report["recordings"][f.stem] = {"vrs_bytes": f.stat().st_size}
+        except aria.EmptyRecording as e:  # e.g. a recording stopped right after it started
+            print(f"          skipped: {e}", flush=True)
+            report["recordings"][f.stem] = {"vrs_bytes": f.stat().st_size, "skipped": str(e)}
+        except Exception as e:  # a damaged file must not stop the others; listed in the report for a look
+            print(f"          FAILED: {type(e).__name__}: {e}", flush=True)
+            report["recordings"][f.stem] = {"vrs_bytes": f.stat().st_size, "failed": f"{type(e).__name__}: {e}"}
     report["steps"]["convert"] = round(time.time() - t, 1)
     recs = sorted((d for d in recs_dir.glob("*") if (d / "meta.json").exists()),
                   key=lambda d: json.loads((d / "meta.json").read_text(encoding="utf-8"))["start_unix"]) if recs_dir.exists() else []
@@ -77,7 +87,7 @@ def main() -> None:
             print(f"2 speech   {d.name} ({metas[d]['duration_s'] / 60:.0f} min)", flush=True)
             r = asr.run(d)
             print(f"           {len(r['segments'])} segments, language {r['language']}", flush=True)
-            if not a.keep_wav:
+            if a.drop_wav:
                 (d / "audio.wav").unlink(missing_ok=True)
         asr.release()
         for d in recs:
