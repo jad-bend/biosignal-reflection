@@ -118,6 +118,13 @@ export interface SessionRecord {
   precedent: Precedent | null;
   /** does the moment fit or break each pattern shown? ('breaks' moments are the key test) */
   pattern_fit: Array<{ pattern_id: string; fit: Fit }> | null;
+  /**
+   * Pilot: one reflection run covers several moments, one session each. `index` is 1-based,
+   * `planned` the number the person chose at the start, `exclude` the moments already chosen
+   * earlier in the run. Remember (free recall) happens once, in the run's first session; later
+   * sessions carry its list and patterns over.
+   */
+  run?: { id: string; index: number; planned: number; exclude: string[] };
   /** names the person gave patterns, in their own words (recorded by the guide) */
   pattern_names: Array<{ pattern_id: string; name: string; agent_turn: number; ts: string }>;
   /** claim check and detail score on the blurb (before the reveal) and on the rewrite */
@@ -186,6 +193,7 @@ export function createSession(args: {
   llm_provider: SessionRecord['llm_provider'];
   model?: string;
   precedent_mode?: PrecedentMode;
+  run?: SessionRecord['run'];
 }): SessionRecord {
   const now = new Date().toISOString();
   return {
@@ -204,6 +212,7 @@ export function createSession(args: {
     precedent_mode: args.precedent_mode ?? 'none',
     precedent: null,
     pattern_fit: null,
+    ...(args.run ? { run: args.run } : {}),
     pattern_names: [],
     claims_before: null,
     claims_after: null,

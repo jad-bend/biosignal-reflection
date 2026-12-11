@@ -409,6 +409,10 @@ export function ReflectSession(props: {
   signals?: DaySignals;
   onChange: () => void;
   onClose: () => void;
+  /** pilot run: what to offer once this moment is saved (next moment, recall another, finish) */
+  doneActions?: React.ReactNode;
+  /** header text before a moment is chosen (default "Reflect on today") */
+  label?: string;
 }) {
   const { orch, ep, signals, onChange } = props;
   const s = orch.session;
@@ -447,7 +451,7 @@ export function ReflectSession(props: {
         <h1 className="step-title">Saved to Memory Palace</h1>
         {s.description_after && <blockquote>{s.description_after}</blockquote>}
         <p className="lede">Your words and your line are now with this moment.</p>
-        <div className="step-actions center"><button className="btn primary" onClick={props.onClose}>Back to your day</button></div>
+        {props.doneActions ?? <div className="step-actions center"><button className="btn primary" onClick={props.onClose}>Back to your day</button></div>}
       </section>
     );
 
@@ -455,7 +459,7 @@ export function ReflectSession(props: {
     <div className={`session ${s.step === 'chat' ? 'is-chat' : ''}`} role="dialog" aria-label="Reflection">
       <header className="session-top">
         <div className="session-ep">
-          {ep && s.step !== 'pick' && s.step !== 'recall' ? <><span>{ep.start}</span> {ep.title}</> : <span>Reflect on today</span>}
+          {ep && s.step !== 'pick' && s.step !== 'recall' ? <><span>{ep.start}</span> {ep.title}</> : <span>{props.label ?? 'Reflect on today'}</span>}
         </div>
         <Progress step={s.step} />
         <button className="btn ghost icon" onClick={props.onClose} aria-label="Close">{Icon.close(16)}</button>

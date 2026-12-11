@@ -83,7 +83,8 @@ export function bodyCurve(ep: Episode, sig: DaySignals | undefined): BodyCurve |
     // A minute without skin conductance counts on heart rate alone.
     return usesSkin && Number.isFinite(day.sc[i]) ? (zh + (day.sc[i] - sig.baseline.sc.mean) / sig.baseline.sc.sd) / 2 : zh;
   });
-  const half = Math.floor(SMOOTH / 2);
+  const smoothMin = sig.smoothMinutes ?? SMOOTH;
+  const half = Math.floor(smoothMin / 2);
   const smooth = raw.map((_, i) => {
     const w = raw.slice(Math.max(0, i - half), i + half + 1);
     return w.reduce((a, b) => a + b, 0) / w.length;
@@ -103,7 +104,7 @@ export function bodyCurve(ep: Episode, sig: DaySignals | undefined): BodyCurve |
     return smooth[loIdx] + (smooth[hiIdx] - smooth[loIdx]) * f;
   };
   const curve: Curve = Array.from({ length: N_POINTS }, (_, i) => [tAt(ep, i), r3(scale(at(a + (i / (N_POINTS - 1)) * dur)))]);
-  return { curve, usual: r3(scale(0)), uses_skin: usesSkin, scale: { lo: r3(lo), hi: r3(hi), smoothing_min: SMOOTH } };
+  return { curve, usual: r3(scale(0)), uses_skin: usesSkin, scale: { lo: r3(lo), hi: r3(hi), smoothing_min: smoothMin } };
 }
 
 // ---------------- divergence ----------------

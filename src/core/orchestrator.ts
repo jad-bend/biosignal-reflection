@@ -134,9 +134,32 @@ export class Orchestrator {
     emitActivity({ who: 'measure', kind: 'measure', title: 'recall match', detail: `${match.remembered.length} moments remembered, ${match.missed.length} missed, ${match.unrecorded.length} entries with no record (by ${match.by})`, output: match });
     emitActivity({ who: 'pattern agent', kind: 'step', title: 'patterns chosen', detail: `${patterns.chosen.length} chosen by ${patterns.by}${patterns.error ? ` (fallback: ${patterns.error})` : ''}: ${patterns.chosen.map((p) => p.suggested_name || p.statement).join(' · ') || 'none'}`, output: patterns.chosen });
     this.changed();
+    await this.runPick((x) => onStep?.('pick', x));
+  }
+
+  /**
+   * Pilot: the next moment of a reflection run. Remember happened in the run's first session,
+   * so its list, match and patterns are carried over; the pick agent then chooses again,
+   * leaving out the moments already chosen in this run (session.run.exclude).
+   */
+  async pickNext(previous: SessionRecord, onStep?: (who: 'patterns' | 'pick', step: AgentStep) => void): Promise<void> {
+    const s = this.session;
+    s.free_recall = previous.free_recall;
+    s.recall_match = previous.recall_match;
+    s.patterns = previous.patterns;
+    s.step = 'pick';
+    this.busy = true;
+    this.changed();
+    await this.runPick((x) => onStep?.('pick', x));
+  }
+
+  private async runPick(onStep?: (step: AgentStep) => void) {
+    const s = this.session;
+    const { llm, prompts, store } = this.deps;
     const pick = await pickMoment({
-      llm, prompts, store, index: this.index, date: s.date, match, patterns: patterns.chosen, precedentMode: s.precedent_mode,
-      onStep: (x) => onStep?.('pick', x),
+      llm, prompts, store, index: this.index, date: s.date, match: s.recall_match, patterns: s.patterns?.chosen ?? [], precedentMode: s.precedent_mode,
+      exclude: s.run?.exclude ?? [], profile: store.getProfile?.(s.pid),
+      onStep,
     });
     s.pick = pick;
     if (pick) emitActivity({ who: 'pick agent', kind: 'step', title: 'moment picked', detail: `${pick.episode_id} by ${pick.by}: “${pick.reason}”${pick.rule_pick !== pick.episode_id ? ` (rule would pick ${pick.rule_pick})` : ''}`, output: { why: pick.why, fit: pick.fit, pattern_id: pick.pattern_id } });

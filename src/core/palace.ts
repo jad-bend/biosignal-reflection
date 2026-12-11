@@ -17,15 +17,16 @@
 import type { StoreDump } from './jsonStore';
 import { createJsonStore } from './jsonStore';
 import { affectLabel } from './discrepancy';
-import type { AffectReport, DaySignals, Episode, EpisodeKind, EpisodeSource, MemoryStore, ParticipantMeta, RecallFlags, UserMemory } from './types';
+import type { AffectReport, DaySignals, Episode, EpisodeKind, EpisodeSource, FilmInfo, MemoryStore, ParticipantMeta, ParticipantProfile, RecallFlags, UserMemory } from './types';
 import { fromMinutes } from './types';
 
 // ---------- Memory Palace format (the fields used here) ----------
 export interface PalaceEmotion {
   valence: number;
   arousal: number;
-  pa: number;
-  na: number;
+  /** positive / negative affect; absent when only valence and arousal were rated (pilot) */
+  pa?: number | null;
+  na?: number | null;
   panas?: Record<string, number>;
 }
 
@@ -47,6 +48,10 @@ export interface PalaceEpisode {
   physio?: { exertion?: boolean } | null;
   video?: { src?: string | null; keyframes?: Array<{ t: number; src: string; caption?: string | null }> } | null;
   audio?: { src?: string | null; transcript?: Array<{ t: number; speaker: string; text: string }> } | null;
+  /** memory hierarchy: 'container' (a whole film) holds 'event' moments */
+  level?: 'container' | 'event';
+  parent?: string | null;
+  film?: FilmInfo | null;
 }
 
 export interface PalaceSignal {
@@ -73,10 +78,19 @@ export interface PalaceParticipant {
   days: Array<{ date: string; label?: string }>;
 }
 
+/** A dataset's own settings for the reflection (manifest `reflect`). */
+export interface PalaceReflectSettings {
+  min_minutes?: number;
+  max_minutes?: number;
+  smoothing_min?: number;
+}
+
 /** What server/palace.ts returns for one participant. */
 export interface PalaceBundle {
   /** key: the id requests use (?ds=), also for media URLs */
-  dataset: { id: string; key?: string; name: string; device: string; signalsSimulated?: boolean };
+  dataset: { id: string; key?: string; name: string; device: string; signalsSimulated?: boolean; reflect?: PalaceReflectSettings };
+  /** researcher-entered profile (profiles/<participant>.json) */
+  profile?: ParticipantProfile | null;
   participants: PalaceParticipant[];
   participant: string;
   days: PalaceDay[];
@@ -107,7 +121,10 @@ const KIND: Record<string, EpisodeKind> = {
 
 function affect(e: PalaceEmotion | null | undefined): AffectReport | undefined {
   if (!e) return undefined;
-  return { label: affectLabel(e.valence, e.arousal), feeling: e.valence, energy: e.arousal, positive: e.pa, negative: e.na };
+  return {
+    label: affectLabel(e.valence, e.arousal), feeling: e.valence, energy: e.arousal,
+    ...(e.pa != null ? { positive: e.pa } : {}), ...(e.na != null ? { negative: e.na } : {}),
+  };
 }
 
 /** "HH:MM:SS" local time for a unix time on this day. */
@@ -148,6 +165,9 @@ export function mapEpisode(e: PalaceEpisode, day: PalaceDay, participantId: stri
       ? e.video.keyframes.map((k) => ({ time: clock(k.t, day), src: mediaUrl(k.src, datasetKey), ...(k.caption ? { caption: k.caption } : {}) }))
       : undefined,
     transcript: e.audio?.transcript?.length ? e.audio.transcript.map((l) => ({ time: clock(l.t, day), speaker: l.speaker, text: l.text })) : undefined,
+    ...(e.level ? { level: e.level } : {}),
+    ...(e.parent ? { parentId: e.parent } : {}),
+    ...(e.film ? { film: e.film } : {}),
   };
 }
 
@@ -190,7 +210,7 @@ function robust(values: number[], floor: number): { mean: number; sd: number } {
   return { mean: r2(med), sd: r2(Math.max(1.4826 * mad, floor)) };
 }
 
-export function mapSignals(day: PalaceDay, participantId: string, device: string, simulated = false): DaySignals | undefined {
+export function mapSignals(day: PalaceDay, participantId: string, device: string, simulated = false, smoothMinutes?: number): DaySignals | undefined {
   if (!day.signals.hr?.samples.length) return undefined;
   const hr = fillShortGaps(toGrid(day.signals.hr, day.day_start));
   const hasSc = !!day.signals.eda?.samples.length;
@@ -225,6 +245,7 @@ export function mapSignals(day: PalaceDay, participantId: string, device: string
     baseline,
     device,
     ...(simulated || day.signals.hr.simulated ? { simulated: true } : {}),
+    ...(smoothMinutes ? { smoothMinutes } : {}),
   };
 }
 
@@ -246,7 +267,7 @@ export function bundleToDump(b: PalaceBundle): StoreDump {
       if (b.memories[ep.id]) ep.userMemory = b.memories[ep.id];
       episodes.push(ep);
     }
-    const sig = mapSignals(day, pid, b.dataset.device, b.dataset.signalsSimulated);
+    const sig = mapSignals(day, pid, b.dataset.device, b.dataset.signalsSimulated, b.dataset.reflect?.smoothing_min);
     if (sig) signals.push(sig);
   }
   return { participants, episodes, signals };
@@ -255,8 +276,11 @@ export function bundleToDump(b: PalaceBundle): StoreDump {
 /** A MemoryStore over Memory Palace data; `persist` stores "Save to Memory Palace". */
 export function createPalaceStore(b: PalaceBundle, persist?: (episodeId: string, memory: UserMemory) => void): MemoryStore {
   const inner = createJsonStore(bundleToDump(b));
+  const r = b.dataset.reflect;
   return {
     ...inner,
+    ...(r?.min_minutes != null && r?.max_minutes != null ? { limits: { minMinutes: r.min_minutes, maxMinutes: r.max_minutes } } : {}),
+    getProfile: (pid) => (pid === b.participant && b.profile ? b.profile : undefined),
     saveUserMemory(id, memory) {
       inner.saveUserMemory(id, memory);
       persist?.(id, memory);

@@ -1,0 +1,1 @@
+They seem to be having trouble bringing more of it back. Validate that first (not remembering everything is normal). Then, if it fits, offer one cue, and only this kind: {{RUNG}} One cue, as a question they can say no to.

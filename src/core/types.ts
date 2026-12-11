@@ -13,10 +13,10 @@ export interface AffectReport {
   feeling: number;
   /** 1 = calm … 5 = excited */
   energy: number;
-  /** 1–5, may be fractional (mean of items), shown as "2.8 / 5" */
-  positive: number;
+  /** 1–5, may be fractional (mean of items), shown as "2.8 / 5". Absent when only valence and arousal were rated. */
+  positive?: number;
   /** 1–5, may be fractional */
-  negative: number;
+  negative?: number;
 }
 
 export type EpisodeKind = 'work' | 'home' | 'social' | 'leisure' | 'commute' | 'recalled';
@@ -77,6 +77,39 @@ export interface Episode {
   keyframes?: Array<{ time: string; src: string; caption?: string }>;
   /** What was said during the moment (English), from a microphone recording. */
   transcript?: Array<{ time: string; speaker: string; text: string }>;
+  /**
+   * Memory hierarchy (pilot: day → film → event). 'container' moments (a whole film) hold
+   * 'event' moments and are never reflected on themselves. Absent = an ordinary moment.
+   */
+  level?: 'container' | 'event';
+  /** The container this moment belongs to (e.g. the film), when it has one. */
+  parentId?: string;
+  /** The film this moment is from (pilot). */
+  film?: FilmInfo;
+}
+
+export interface FilmInfo {
+  title: string;
+  year?: number;
+  /** 'public-domain' (1930s films, screen shown) or 'movienet' (screen masked) */
+  source?: string;
+  /** the film's own frames are masked out of the screen recording */
+  masked?: boolean;
+}
+
+/** What the researchers entered about a participant, for choosing moments (pilot). */
+export interface ParticipantProfile {
+  /** free text, e.g. personality notes from the intake */
+  summary?: string;
+  /** named scores, e.g. Big Five from a questionnaire */
+  traits?: Record<string, number | string>;
+  [k: string]: unknown;
+}
+
+/** Which moments can be reflected on, when a dataset sets its own limits (pilot film events are short). */
+export interface ReflectLimits {
+  minMinutes: number;
+  maxMinutes: number;
 }
 
 export interface UserMemory {
@@ -116,6 +149,8 @@ export interface DaySignals {
   device: string;
   /** The signals were simulated (e.g. from video), not measured by a body sensor. */
   simulated?: boolean;
+  /** Smoothing of the body curve in minutes (default 7; short film events need less). */
+  smoothMinutes?: number;
 }
 
 export interface ParticipantMeta {
@@ -138,6 +173,10 @@ export interface MemoryStore {
   getDaySignals(participantId: string, date: string): DaySignals | undefined;
   /** "Save to Memory Palace": the person's own words and sketch for one episode. */
   saveUserMemory(episodeId: string, memory: UserMemory): void;
+  /** The dataset's own limits on which moments can be reflected on (else CONFIG.selector). */
+  limits?: ReflectLimits;
+  /** Researcher-entered profile of the participant, if any. */
+  getProfile?(participantId: string): ParticipantProfile | undefined;
 }
 
 export function toMinutes(hhmm: string): number {

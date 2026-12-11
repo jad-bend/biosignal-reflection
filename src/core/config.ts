@@ -4,7 +4,22 @@
  */
 export const CONFIG = {
   /** Folder under prompts/ that is loaded. Freeze before the study (§5.4). */
-  promptVersion: 'v0.6',
+  promptVersion: 'v0.7',
+
+  /**
+   * Pilot (movie-watching days). The site opens on a participant-ID screen and looks the ID up
+   * in the first of these datasets the server has: the real pilot data, else the synthetic one
+   * (memory-palace/tools/make_pilot_demo.py). ?ds= still opens any other dataset.
+   */
+  pilot: {
+    datasets: ['pilot', 'pilot-demo'],
+    /** most moments a person can plan for one reflection */
+    maxPlanned: 4,
+    /** planned count preselected on the "how many" screen */
+    defaultPlanned: 2,
+    /** from this moment on, each finished moment asks "Recall another one?" */
+    askAnotherFrom: 2,
+  },
 
   /** One model for every LLM call (agent turns, language check, turn check). */
   model: 'claude-opus-5-5',

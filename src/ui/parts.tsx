@@ -103,12 +103,16 @@ export function ScaleRows({ s }: { s: Scales | AffectReport }) {
           <span className="scale-end">{SCALE_LABELS[k][2]}</span>
         </div>
       ))}
-      {(['positive', 'negative'] as const).map((k) => (
-        <div className="scale-row" key={k}>
-          <span className="scale-name">{SCALE_LABELS[k][0]}</span>
-          <strong>{Number.isInteger(s[k]) ? s[k] : s[k].toFixed(1)} / 5</strong>
-        </div>
-      ))}
+      {(['positive', 'negative'] as const).map((k) => {
+        const v = s[k];
+        if (v === undefined) return null; // only valence and arousal were rated
+        return (
+          <div className="scale-row" key={k}>
+            <span className="scale-name">{SCALE_LABELS[k][0]}</span>
+            <strong>{Number.isInteger(v) ? v : v.toFixed(1)} / 5</strong>
+          </div>
+        );
+      })}
     </div>
   );
 }

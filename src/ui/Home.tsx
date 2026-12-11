@@ -1,0 +1,44 @@
+/**
+ * Pilot home: after the participant ID, the person chooses to reflect on today or to look at
+ * their timeline. Reflecting goes straight into the run (ReflectRun) and ends on the timeline.
+ */
+import type { Episode } from '../core/types';
+
+const dayName = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+export function Home(props: { pid: string; date: string; episodes: Episode[]; canReflect: boolean; onReflect: () => void; onTimeline: () => void }) {
+  const films = props.episodes.filter((e) => e.level === 'container');
+  return (
+    <main className="landing">
+      <div className="landing-card wide">
+        <p className="eyebrow">Participant {props.pid}</p>
+        <h1 className="step-title">{dayName(props.date)}</h1>
+        {films.length > 0 && (
+          <p className="lede">
+            Today you watched {films.map((f) => f.film?.title ?? f.title).join(' and ')}.
+          </p>
+        )}
+        <div className="home-choices">
+          <button className="choice featured no-time" onClick={props.onReflect} disabled={!props.canReflect}>
+            <span className="choice-main">
+              <span className="choice-title">Reflect on today</span>
+              <span className="choice-meta">
+                {props.canReflect
+                  ? 'Revisit a few moments from the films: draw how they felt, then talk them through.'
+                  : 'No moment from today can be revisited yet.'}
+              </span>
+            </span>
+            <span className="choice-go" aria-hidden>→</span>
+          </button>
+          <button className="choice no-time" onClick={props.onTimeline}>
+            <span className="choice-main">
+              <span className="choice-title">See your timeline</span>
+              <span className="choice-meta">Your days, the films and what your body recorded.</span>
+            </span>
+            <span className="choice-go" aria-hidden>→</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  );
+}

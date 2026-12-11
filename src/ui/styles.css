@@ -607,3 +607,23 @@ figcaption { font-size: 13px; font-weight: 500;  color: var(--muted); margin-bot
 .aa-json pre { margin: 2px 0 8px; padding: 8px; background: #171915; border-radius: 6px; max-height: 280px; overflow: auto; white-space: pre-wrap; word-break: break-word; color: #cfd8c4; font-size: 11px; }
 .aa-toggle { position: fixed; left: 14px; bottom: 14px; z-index: 60; background: #1f211c; color: #e6e4dc; border: 0; border-radius: 999px; padding: 6px 12px; font: 11.5px ui-monospace, Menlo, monospace; cursor: pointer; opacity: 0.55; }
 .aa-toggle:hover { opacity: 1; }
+
+/* ---------- pilot: participant ID, home, how many moments ---------- */
+button.brand { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; font-size: 17px; color: var(--ink); cursor: pointer; }
+.landing { min-height: calc(100vh - 140px); display: grid; place-items: center; padding: 48px 24px; }
+.landing-card { width: min(440px, 100%); display: grid; gap: 18px; animation: rise .35s ease-out; }
+.landing-card.wide { width: min(620px, 100%); }
+.landing-card input { font: inherit; font-size: 18px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); letter-spacing: 0.04em; }
+.landing-card input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.form-error { margin: -4px 0 0; color: var(--terracotta); font-size: 15px; }
+.home-choices { display: grid; border-top: 1px solid var(--line); margin-top: 8px; }
+.choice.no-time { grid-template-columns: 1fr auto; }
+.choice:disabled { cursor: not-allowed; opacity: 0.55; }
+.count-choices { display: flex; gap: 10px; }
+.count-choice { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); font: inherit; font-size: 20px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.count-choice.on { background: var(--moss); border-color: var(--moss); color: #fff; }
+.count-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ask-another { font-size: 22px; margin: 8px 0 0; text-align: center; }
+.step.done .muted { text-align: center; }
+.home-choices .choice, .home-choices .choice.featured { padding: 20px 16px; border-width: 0 0 1px; }
+.step.done .step-actions { gap: 12px; }

@@ -180,13 +180,19 @@ export function scoreEpisodes(store: MemoryStore, episodes: Episode[], style = C
 
 /** The reveal can show this moment: enough of it has a body record (same rule as bodyCurve). */
 export function canReveal(ep: Episode, store: MemoryStore): boolean {
+  if (ep.level === 'container') return false; // a whole film: its events are reflected on, not the film
   return bodyCurve(ep, store.getDaySignals(ep.participantId, ep.date)) !== null;
 }
 
-/** A moment that may be suggested: CONFIG.selector.minMinutes..maxMinutes long, and revealable. */
+/**
+ * A moment that may be suggested: not a container (a whole film), minMinutes..maxMinutes long
+ * (the dataset's limits, else CONFIG.selector), and revealable.
+ */
 export function isSuggestible(ep: Episode, store: MemoryStore): boolean {
+  if (ep.level === 'container') return false;
   const d = durationMinutes(ep);
-  return d >= CONFIG.selector.minMinutes && d <= CONFIG.selector.maxMinutes && canReveal(ep, store);
+  const { minMinutes, maxMinutes } = store.limits ?? CONFIG.selector;
+  return d >= minMinutes && d <= maxMinutes && canReveal(ep, store);
 }
 
 /** The suggestions: suggestible moments only, ranked. May be fewer than k (or none) on a sparse day. */

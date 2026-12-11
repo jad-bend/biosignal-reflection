@@ -36,8 +36,8 @@ export function computeDiscrepancy(
   const diff = {
     feeling: round(remembered.feeling - moment.feeling),
     energy: round(remembered.energy - moment.energy),
-    positive: round(remembered.positive - moment.positive),
-    negative: round(remembered.negative - moment.negative),
+    positive: round((remembered.positive ?? 0) - (moment.positive ?? 0)),
+    negative: round((remembered.negative ?? 0) - (moment.negative ?? 0)),
   };
   const f = flags ?? {
     amplified_negative: diff.feeling <= -THRESHOLD,
@@ -63,8 +63,8 @@ export function recallGapSize(moment?: AffectReport, remembered?: AffectReport):
   const d =
     Math.abs(remembered.feeling - moment.feeling) +
     Math.abs(remembered.energy - moment.energy) +
-    Math.abs(remembered.positive - moment.positive) +
-    Math.abs(remembered.negative - moment.negative);
+    Math.abs((remembered.positive ?? 0) - (moment.positive ?? 0)) +
+    Math.abs((remembered.negative ?? 0) - (moment.negative ?? 0));
   return Math.min(1, d / 8); // 8 = two full points on each of four scales
 }
 

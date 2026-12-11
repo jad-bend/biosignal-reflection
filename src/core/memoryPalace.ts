@@ -12,6 +12,7 @@
  *   running (static build), or with ?data=demo. Tests use it directly.
  * - Several Memory Palace datasets (DAPPER, EgoLife, …): ?ds=<key> picks one; the first is the default.
  */
+import { CONFIG } from './config';
 import { createDemoStore } from './demoData';
 import { createPalaceStore, type PalaceBundle } from './palace';
 import type { MemoryStore, UserMemory } from './types';
@@ -33,6 +34,24 @@ export interface DataSource {
   datasets: PalaceDatasetInfo[];
   /** The dataset shown, when kind is 'palace'. */
   datasetKey?: string;
+  /** strict loading: the participant id asked for isn't in the dataset (nothing was loaded) */
+  missingParticipant?: string;
+}
+
+/** The pilot dataset the server has (real pilot data first, then the synthetic one), else null. */
+export function pilotDataset(datasets: PalaceDatasetInfo[]): string | null {
+  return CONFIG.pilot.datasets.find((k) => datasets.some((d) => d.key === k)) ?? null;
+}
+
+/** The participant id as stored, if it is in the dataset (the pilot's ID screen; case-insensitive), else null. */
+export async function findParticipant(ds: string, pid: string): Promise<string | null> {
+  try {
+    const r = await fetch(`/api/palace/exists?ds=${encodeURIComponent(ds)}&pid=${encodeURIComponent(pid.trim())}`);
+    const j = r.ok ? await r.json() : null;
+    return j?.exists ? String(j.id) : null;
+  } catch {
+    return null;
+  }
 }
 
 export interface PalaceDatasetInfo {
@@ -44,7 +63,7 @@ export interface PalaceDatasetInfo {
 }
 
 /** The datasets the local API has (empty without a server). */
-async function palaceDatasets(): Promise<PalaceDatasetInfo[]> {
+export async function palaceDatasets(): Promise<PalaceDatasetInfo[]> {
   try {
     const r = await fetch('/api/palace/status');
     if (!r.ok) return [];
@@ -86,14 +105,17 @@ function mirror(): Record<string, UserMemory> {
  * Call once before the app renders. Loads Memory Palace data for `pid` (or the
  * dataset's default participant) if the local API has it; otherwise the demo store.
  */
-export async function initMemoryStore(opts: { pid: string | null; forceDemo?: boolean; ds?: string | null }): Promise<DataSource> {
+export async function initMemoryStore(opts: { pid: string | null; forceDemo?: boolean; ds?: string | null; strict?: boolean }): Promise<DataSource> {
   if (store) return source;
   const datasets = await palaceDatasets();
   if (!opts.forceDemo && datasets.length) {
     try {
-      const ds = opts.ds && datasets.some((d) => d.key === opts.ds) ? opts.ds : datasets[0].key;
+      const ds = opts.ds && datasets.some((d) => d.key === opts.ds) ? opts.ds : pilotDataset(datasets) ?? datasets[0].key;
       const q = (pid: string | null) => `?ds=${encodeURIComponent(ds)}${pid ? `&pid=${encodeURIComponent(pid)}` : ''}`;
       let r = await fetch(`/api/palace/participant${q(opts.pid)}`);
+      // Strict (the pilot): an unknown id loads nothing, so nobody is shown someone else's day.
+      if (r.status === 404 && opts.pid && opts.strict)
+        return { kind: 'palace', label: ds, palaceAvailable: true, datasets, datasetKey: ds, missingParticipant: opts.pid };
       // A participant outside the study (e.g. no body signals): stay on Memory Palace data, so the
       // app says the id isn't in this dataset rather than silently switching to the demo data.
       if (r.status === 404 && opts.pid) r = await fetch(`/api/palace/participant${q(null)}`);

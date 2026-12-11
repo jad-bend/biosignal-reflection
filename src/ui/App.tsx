@@ -11,7 +11,9 @@ import { EpisodeDrawer, type DrawerTab, PastReflections } from './EpisodeDrawer'
 import { ParticipantPicker } from './ParticipantPicker';
 import type { PrecedentMode } from '../core/patterns';
 import { PatternsPanel } from './PatternsPanel';
+import { Home } from './Home';
 import { ReflectSession } from './reflect/ReflectFlow';
+import { ReflectRun } from './reflect/ReflectRun';
 import { chooseProvider, exportSessions, loadPrompts, loadSessions, readParams, saveSession } from './runtime';
 
 const store = getMemoryStore();
@@ -82,6 +84,8 @@ export function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tab, setTab] = useState<DrawerTab>('overview');
   const [showPatterns, setShowPatterns] = useState(false);
+  /** pilot: home (reflect or timeline) → reflection run → timeline. The timeline is not shown during a run. */
+  const [mode, setMode] = useState<'home' | 'reflect' | 'timeline'>('home');
   const [showActivity, setShowActivityState] = useState(() => params.dev || activityOpenSaved());
   // the floating toggle shows once the viewer has been used (or with ?dev=1), never for a fresh participant browser
   const [devOn, setDevOn] = useState(() => params.dev || localStorage.getItem('agentActivity.open') !== null);
@@ -224,9 +228,9 @@ export function App() {
         />
       )}
       <div className="topbar">
-        <div className="brand">
+        <button className="brand" onClick={() => !active && mode === 'timeline' && setMode('home')} title={mode === 'timeline' ? 'Home' : undefined}>
           Memory&nbsp;Palace
-        </div>
+        </button>
         {params.debug && (
           <div className="topbar-right">
             {!active && <DataSwitch />}
@@ -239,7 +243,32 @@ export function App() {
         )}
       </div>
 
-      {active ? (
+      {mode === 'home' && !active ? (
+        <Home
+          pid={participant.id}
+          date={date}
+          episodes={episodes}
+          canReflect={!!llm && suggestions.length > 0}
+          onReflect={() => setMode('reflect')}
+          onTimeline={() => setMode('timeline')}
+        />
+      ) : mode === 'reflect' && llm ? (
+        <ReflectRun
+          store={store}
+          llm={llm}
+          prompts={prompts}
+          pid={participant.id}
+          date={date}
+          dayEpisodes={episodes}
+          signals={signals}
+          precedentMode={() => precedentModeFor(participant.id)}
+          onSaved={refresh}
+          onFinish={() => {
+            setMode('timeline');
+            refresh();
+          }}
+        />
+      ) : active ? (
         <ReflectSession orch={active} ep={sessEp} dayEpisodes={episodes} episodes={revealable} suggestions={suggestions} signals={signals} onChange={refresh} onClose={closeSession} />
       ) : (
         <>
@@ -253,7 +282,7 @@ export function App() {
             sessions={sessions}
             onSelect={onSelect}
             reflectableCount={revealable.length}
-            onReflectToday={suggestions.length ? () => startSession('reflect_today') : undefined}
+            onReflectToday={suggestions.length && llm ? () => setMode('reflect') : undefined}
           />
           {selected && (
             <EpisodeDrawer

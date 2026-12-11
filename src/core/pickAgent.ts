@@ -15,7 +15,7 @@ import { describeShared, findPrecedent, fitOf, patternsFor, type Fit, type Patte
 import type { PromptBundle } from './prompts';
 import type { RecallMatch } from './recallMatch';
 import { isSuggestible, scoreEpisodes } from './selector';
-import type { Episode, MemoryStore } from './types';
+import type { Episode, MemoryStore, ParticipantProfile } from './types';
 
 export interface PickResult {
   episode_id: string;
@@ -45,7 +45,7 @@ export const BEFORE_SKETCH_FORBIDDEN = /\d|\b(heart|pulse|body|rated|rating|chec
 export const PICK_TOOLS: ApiTool[] = [
   {
     name: 'get_day',
-    description: "Every moment of the day: time, title, people, place, whether the person listed it in what they remember, whether it can be reflected on (long enough and with a body record), in-the-moment and end-of-day ratings, body level, and a simple score from code.",
+    description: "Every moment of the day: time, title, what happened (summary), the film it is from (if any), people, place, whether the person listed it in what they remember, whether it can be reflected on (long enough and with a body record, and not already chosen earlier in this reflection), in-the-moment and end-of-day ratings, body level, and a simple score from code.",
     input_schema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
@@ -76,8 +76,8 @@ export const PICK_TOOLS: ApiTool[] = [
 ];
 
 /** The rule: the selector's score, plus weight for moments left off the list and moments that touch a pattern (breaking it most). */
-export function rulePick(store: MemoryStore, episodes: Episode[], index: MemoryIndex, match: RecallMatch | null, patterns: Pattern[]) {
-  const ok = episodes.filter((e) => isSuggestible(e, store));
+export function rulePick(store: MemoryStore, episodes: Episode[], index: MemoryIndex, match: RecallMatch | null, patterns: Pattern[], exclude: string[] = []) {
+  const ok = episodes.filter((e) => isSuggestible(e, store) && !exclude.includes(e.id));
   const scored = scoreEpisodes(store, ok);
   const ranked = scored
     .map((s) => {
@@ -101,11 +101,16 @@ export async function pickMoment(args: {
   match: RecallMatch | null;
   patterns: Pattern[];
   precedentMode: PrecedentMode;
+  /** moments already chosen earlier in this reflection run (pilot) */
+  exclude?: string[];
+  /** researcher-entered profile of the person (pilot) */
+  profile?: ParticipantProfile;
   onStep?: (s: AgentStep) => void;
 }): Promise<PickResult | null> {
   const { store, index, match, patterns } = args;
+  const exclude = args.exclude ?? [];
   const episodes = store.listEpisodes(index.participantId, args.date);
-  const ranked = rulePick(store, episodes, index, match, patterns);
+  const ranked = rulePick(store, episodes, index, match, patterns, exclude);
   if (!ranked.length) return null;
   const okIds = new Set(ranked.map((r) => r.s.id));
   const finish = (id: string, reason: string, why: string, patternId: string | null, by: PickResult['by'], steps: AgentStep[], model: string | null, error?: string): PickResult => {
@@ -137,7 +142,12 @@ export async function pickMoment(args: {
       llm: args.llm,
       purpose: 'pick',
       system: args.prompts.pick.trim(),
-      user: JSON.stringify({ date: args.date, what_they_listed: match?.entries.map((e) => e.text) ?? [] }),
+      user: JSON.stringify({
+        date: args.date,
+        what_they_listed: match?.entries.map((e) => e.text) ?? [],
+        about_them: args.profile ?? null,
+        already_chosen_this_reflection: exclude.map((id) => episodes.find((e) => e.id === id)?.title ?? id),
+      }),
       tools: PICK_TOOLS,
       finishTool: 'choose_moment',
       onStep: args.onStep,
@@ -146,12 +156,19 @@ export async function pickMoment(args: {
         if (name === 'get_day')
           return {
             note: 'Gathering every moment of your day',
-            output: episodes.map((e) => ({
-              ...compactMoment(index.get(e.id)!),
-              listed_by_them: match ? match.remembered.includes(e.id) : null,
-              can_reflect_on: okIds.has(e.id),
-              score: sel.get(e.id)?.score ?? null,
-            })),
+            output: episodes.map((e) => {
+              const m = index.get(e.id);
+              if (!m) return { id: e.id, time: `${e.start}–${e.end}`, title: e.title, whole_film: true, can_reflect_on: false };
+              return {
+                ...compactMoment(m),
+                ...(e.description ? { summary: e.description } : {}),
+                ...(e.film ? { film: e.film.title } : {}),
+                ...(exclude.includes(e.id) ? { already_chosen: true } : {}),
+                listed_by_them: match ? match.remembered.includes(e.id) : null,
+                can_reflect_on: okIds.has(e.id),
+                score: sel.get(e.id)?.score ?? null,
+              };
+            }),
           };
         if (name === 'get_patterns')
           return { note: 'Remembering your earlier days', output: patterns.map((p) => ({ id: p.id, statement: p.statement, exceptions: p.stats.counter.length })) };

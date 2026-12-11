@@ -23,8 +23,8 @@
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
-import type { PalaceBundle, PalaceDay, PalaceParticipant } from '../src/core/palace';
-import type { UserMemory } from '../src/core/types';
+import type { PalaceBundle, PalaceDay, PalaceParticipant, PalaceReflectSettings } from '../src/core/palace';
+import type { ParticipantProfile, UserMemory } from '../src/core/types';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const EPISODE_ID = /^[\w.-]{1,128}$/;
@@ -54,6 +54,8 @@ interface Manifest {
   device_label?: string;
   signals_simulated?: boolean;
   participants?: PalaceParticipant[];
+  /** the dataset's own reflection settings (pilot: short film events) */
+  reflect?: PalaceReflectSettings;
 }
 
 function readManifest(root: string): Manifest | null {
@@ -128,12 +130,22 @@ export function loadParticipant(pid: string | null, ds: string = defaultDataset(
     }
   }
   return {
-    dataset: { id: m.id ?? cfg.dataset, key: cfg.key, name: m.name ?? cfg.dataset, device: deviceName(m), signalsSimulated: !!m.signals_simulated },
+    dataset: { id: m.id ?? cfg.dataset, key: cfg.key, name: m.name ?? cfg.dataset, device: deviceName(m), signalsSimulated: !!m.signals_simulated, ...(m.reflect ? { reflect: m.reflect } : {}) },
+    profile: readProfile(cfg.root, p.id),
     participants: m.participants.map((x) => ({ id: x.id, has_physio: x.has_physio, days: x.days.map((d) => ({ date: d.date, label: d.label })) })),
     participant: p.id,
     days,
     memories: readMemories(path.join(cfg.memories, `${p.id}.json`)),
   };
+}
+
+/** Researcher-entered profile: <dataset>/profiles/<participant>.json, or null. */
+function readProfile(root: string, pid: string): ParticipantProfile | null {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(root, 'profiles', `${pid}.json`), 'utf8'));
+  } catch {
+    return null;
+  }
 }
 
 /** Every participant of a dataset (for offline scripts). */
@@ -178,6 +190,14 @@ export async function handlePalace(req: IncomingMessage, res: ServerResponse, ur
     return true;
   }
 
+  // The pilot's ID screen: does this participant exist? Case-insensitive; answers with the id as
+  // stored. No list of ids is ever sent.
+  if (url.pathname === '/api/palace/exists' && req.method === 'GET') {
+    const pid = (url.searchParams.get('pid') ?? '').trim();
+    const hit = ID.test(pid) ? readManifest(cfg.root)?.participants?.find((p) => p.id.toLowerCase() === pid.toLowerCase()) : undefined;
+    send(res, 200, hit ? { exists: true, id: hit.id } : { exists: false });
+    return true;
+  }
   if (url.pathname === '/api/palace/participant' && req.method === 'GET') {
     const pid = url.searchParams.get('pid');
     if (pid !== null && !ID.test(pid)) return send(res, 400, { error: 'Bad participant id' }), true;

@@ -3,16 +3,25 @@ import { createRoot } from 'react-dom/client';
 import { initMemoryStore } from './core/memoryPalace';
 import './ui/styles.css';
 
-// Load the participant's Memory Palace data (or the demo data) before the app reads the store.
-// ?view=researcher opens the field-study researcher view instead of the participant's day view.
+// Pilot: with no ?pid the site opens on the participant-ID screen (ui/Entry). With ?pid it loads
+// that participant's Memory Palace data strictly: an unknown id goes back to the ID screen instead
+// of showing anyone else's day. ?view=researcher opens the researcher view; ?data=demo the demo data.
 const q = new URLSearchParams(location.search);
 const researcher = q.get('view') === 'researcher';
-initMemoryStore({ pid: q.get('pid'), forceDemo: q.get('data') === 'demo', ds: q.get('ds') ?? (researcher ? 'study' : null) })
-  .then(() => (researcher ? import('./ui/ResearcherView').then((m) => m.ResearcherView) : import('./ui/App').then((m) => m.App)))
-  .then((Root) =>
-    createRoot(document.getElementById('root')!).render(
-      <StrictMode>
-        <Root />
-      </StrictMode>,
-    ),
-  );
+const forceDemo = q.get('data') === 'demo';
+const root = createRoot(document.getElementById('root')!);
+const render = (el: React.ReactNode) => root.render(<StrictMode>{el}</StrictMode>);
+
+if (!researcher && !forceDemo && !q.get('pid')) {
+  import('./ui/Entry').then(({ Entry }) => render(<Entry />));
+} else {
+  initMemoryStore({ pid: q.get('pid'), forceDemo, ds: q.get('ds') ?? (researcher ? 'study' : null), strict: !researcher })
+    .then(async (src) => {
+      if (src.missingParticipant) {
+        const { Entry } = await import('./ui/Entry');
+        return render(<Entry error={`We couldn't find “${src.missingParticipant}”. Check the ID you were given, or ask the researcher.`} />);
+      }
+      const Root = researcher ? (await import('./ui/ResearcherView')).ResearcherView : (await import('./ui/App')).App;
+      render(<Root />);
+    });
+}

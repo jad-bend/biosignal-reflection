@@ -15,6 +15,25 @@ The study measures two things: recall **accuracy** (the person's drawing of a mo
 
 The app runs on **Memory Palace data**: real DAPPER participants, prepared by the data add-on in [memory-palace/](memory-palace/) (see [Memory Palace data](#memory-palace-data)). A fresh clone runs on a committed **sample of 3 DAPPER participants** (`data/samples/dapper-sample/`). The full dataset (87 participants) is built locally. With `?data=demo` it uses the synthetic, DAPPER-shaped demo data instead.
 
+## Pilot (movie-watching days)
+
+The site is set up for the pilot. Participants watch two films a day wearing a Galaxy Watch; the
+recordings (screen and device audio from Zoom, webcam, watch, in-the-moment emotion labels) are processed
+into film → event moments ([memory-palace/docs/DATA_FORMAT.md](memory-palace/docs/DATA_FORMAT.md#pilot-movie-watching-days)).
+
+1. **Participant ID.** The site opens on an ID screen (no `?pid`). The ID is looked up, case-insensitive, in
+   the `pilot` dataset (or `pilot-demo` if there is no real one); an unknown ID is refused.
+2. **Reflect or timeline.** Reflecting skips the timeline until the reflection is over.
+3. **How many moments** (1–4). Then: Remember (once) → the pick agent chooses an event from today's films,
+   using the researcher-entered profile (`profiles/<pid>.json`) → sketch → reveal → talk → revise. After the
+   first moment it moves on; from the second on it asks **"Recall another one?"**, so people can stop early
+   or go past their plan. Each moment is its own session, linked by `run` (`id`, `index`, `planned`, `exclude`).
+4. The run ends on the timeline.
+
+Try it on synthetic data: `python memory-palace/tools/make_pilot_demo.py`, then `npm run dev` and enter
+`P01`, `P02` or `P03` (add `?llm=scripted` to avoid model calls). Settings are under `pilot` in
+`src/core/config.ts`; the pilot prompts are `prompts/v0.7` (v0.6 with a film-aware pick prompt).
+
 ## Run it
 
 ```bash

@@ -110,7 +110,8 @@ export function buildMemoryIndex(store: MemoryStore, participantId: string): Mem
   const meta = store.listParticipants().find((p) => p.id === participantId);
   const days = meta?.days ?? [];
   const all: MomentFacts[] = [];
-  for (const d of days) for (const e of store.listEpisodes(participantId, d)) all.push(momentFacts(e, store));
+  // Containers (a whole film) are not moments of their own; their events are.
+  for (const d of days) for (const e of store.listEpisodes(participantId, d)) if (e.level !== 'container') all.push(momentFacts(e, store));
   all.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   const byId = new Map(all.map((m) => [m.id, m]));
 
