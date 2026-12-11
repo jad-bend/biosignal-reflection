@@ -687,3 +687,11 @@ button.brand { background: none; border: 0; padding: 0; font: inherit; font-weig
 .status-steps li.failed { color: var(--terracotta); }
 .status-warnings { margin: 0; padding: 10px 14px 10px 30px; background: #fff8e6; border: 1px solid #f1e0b0; border-radius: var(--radius-sm); font-size: 13.5px; display: grid; gap: 4px; }
 .status-done { margin: 0; font-size: 15px; }
+
+/* researcher pages: study days and profiles */
+.researcher-nav { font-size: 14px; }
+.researcher-nav a { color: var(--muted); text-decoration: none; }
+.researcher-nav a:hover { color: var(--ink); text-decoration: underline; }
+.survey-person dl, .profile-card dl { grid-template-columns: 150px 1fr; }
+.survey-person { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.survey-person .chip, .profile-card .chip { margin-right: 6px; }

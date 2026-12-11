@@ -1,0 +1,343 @@
+"""The baseline survey (a Qualtrics export, .csv) -> one profile per participant, used across all their sessions.
+
+What is read from each response (everything else, such as the film-specific questions, is ignored):
+    personality         TIPI (Gosling et al. 2003, 1-7) or BFI-10 (Rammstedt & John 2007, 1-5), 10 items
+    emotion regulation  ERQ (Gross & John 2003, 1-7), 10 items: cognitive reappraisal and expressive suppression
+    immersion           IRI Fantasy subscale (Davis 1980, 0-4), 7 items
+    life context        three open questions: what takes up their headspace, what they care about most, and topics
+                        they would rather not reflect on (these become the pick agent's topics to avoid)
+
+Columns are found by the wording of each item in Qualtrics' second header row (the question text), so the export's
+own column IDs (Q12_3 ...) do not matter. If a survey words an item differently, a column map fixes it:
+    {"pid": "Q1", "tipi_1": "Q5_1", ..., "erq_10": "Q7_10", "iri_fs_1": "Q9_1", "headspace": "Q11", ...}
+Answers can be exported as numbers or as choice text. Numbers coded one step off the published scale (Qualtrics
+codes the IRI's A to E as 1 to 5) are shifted back, with a note.
+
+The profile goes to <data>/datasets/pilot/profiles/<pid>.json under "baseline" (and flat scores under "traits"),
+next to the researcher's own notes ("summary"), which are kept. The pick agent reads the whole file.
+
+    python -m pilot.survey <export.csv> [--columns map.json] [--write]
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import config as C
+
+profiles_dir = lambda: C.EXPORT / "profiles"  # noqa: E731
+
+# item patterns: every regex must match the column's normalized text (lowercase, letters and digits only)
+INSTRUMENTS = {
+    "tipi": {
+        "name": "TIPI", "part": "personality", "scale": (1, 7),
+        "items": [
+            ("extraverted enthusiastic",), ("critical quarrelsome",), ("dependable self disciplined",),
+            ("anxious easily upset",), ("open to new experiences complex",), ("reserved quiet",), ("sympathetic warm",),
+            (r"disorgani[sz]ed careless",), ("calm emotionally stable",), ("conventional uncreative",),
+        ],
+        # trait: [(item number, reversed)]
+        "scores": {
+            "extraversion": [(1, False), (6, True)], "agreeableness": [(2, True), (7, False)],
+            "conscientiousness": [(3, False), (8, True)], "emotional_stability": [(4, True), (9, False)],
+            "openness": [(5, False), (10, True)],
+        },
+    },
+    "bfi10": {
+        "name": "BFI-10", "part": "personality", "scale": (1, 5),
+        "items": [
+            (r"\bis reserved\b",), ("is generally trusting",), ("tends to be lazy",), ("is relaxed handles stress well",),
+            ("has few artistic interests",), ("is outgoing sociable",), ("tends to find fault with others",),
+            ("does a thorough job",), ("gets nervous easily",), ("has an active imagination",),
+        ],
+        "scores": {
+            "extraversion": [(1, True), (6, False)], "agreeableness": [(2, False), (7, True)],
+            "conscientiousness": [(3, True), (8, False)], "neuroticism": [(4, True), (9, False)],
+            "openness": [(5, True), (10, False)],
+        },
+    },
+    "erq": {
+        "name": "ERQ", "part": "emotion_regulation", "scale": (1, 7),
+        "items": [
+            ("more positive emotion", r"change what i a?m thinking about"), ("keep my emotions to myself",),
+            ("less negative emotion", r"change what i a?m thinking about"), ("feeling positive emotions", "careful not to express"),
+            ("stressful situation", "stay calm"), ("control my emotions by not expressing",),
+            ("more positive emotion", r"change the way i a?m thinking"), ("changing the way i think about the situation",),
+            ("feeling negative emotions", "make sure not to express"), ("less negative emotion", r"change the way i a?m thinking"),
+        ],
+        "scores": {
+            "reappraisal": [(1, False), (3, False), (5, False), (7, False), (8, False), (10, False)],
+            "suppression": [(2, False), (4, False), (6, False), (9, False)],
+        },
+    },
+    "iri_fs": {
+        "name": "IRI Fantasy subscale", "part": "immersion", "scale": (0, 4),
+        "items": [  # IRI items 1, 5, 7, 12, 16, 23, 26
+            (r"daydream and fantasi[sz]e",), ("involved with the feelings of the characters in a novel",),
+            ("objective when i watch a movie or play",), ("extremely involved in a good book or movie is somewhat rare",),
+            ("felt as though i were one of the characters",), ("put myself in the place of a leading character",),
+            ("imagine how i would feel if the events in the story were happening to me",),
+        ],
+        "scores": {"fantasy": [(1, False), (2, False), (3, True), (4, True), (5, False), (6, False), (7, False)]},
+    },
+}
+OPEN = {
+    "headspace": (r"headspace|on your mind",),
+    "cares_about": (r"care about most|care most about|matters most to you",),
+    "rather_not_reflect_on": (r"rather not (reflect|talk|think)|topics? (you d |you would |to )?avoid|off limits",),
+}
+PID = (r"^(pid|participant ?id|participant_id|participantid|prolific_pid)$", r"\bparticipant id\b")
+NONE_ANSWER = re.compile(r"^(no|none|nothing|n a|na|not really|no thanks|nope)$")
+LABELS = {  # choice text -> value, by the number of points on the scale
+    7: {"disagree strongly": 1, "strongly disagree": 1, "disagree moderately": 2, "moderately disagree": 2, "disagree": 2,
+        "disagree a little": 3, "somewhat disagree": 3, "slightly disagree": 3, "neither agree nor disagree": 4, "neutral": 4,
+        "agree a little": 5, "somewhat agree": 5, "slightly agree": 5, "agree moderately": 6, "moderately agree": 6, "agree": 6,
+        "agree strongly": 7, "strongly agree": 7},
+    5: {"disagree strongly": 1, "strongly disagree": 1, "disagree a little": 2, "somewhat disagree": 2, "disagree": 2,
+        "neither agree nor disagree": 3, "neutral": 3, "agree a little": 4, "somewhat agree": 4, "agree": 4,
+        "agree strongly": 5, "strongly agree": 5, "does not describe me well": 1, "describes me very well": 5},
+}
+
+
+def norm(s: str) -> str:
+    s = s.lower().replace("’", "'").replace("‘", "'")
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", s)).strip()
+
+
+def read_export(path: Path) -> tuple[list[str], list[str], list[list[str]]]:
+    """(column IDs, question texts, response rows). Handles Qualtrics' 3 header rows (IDs, texts, ImportId JSON),
+    the older 2-row form, and a plain one-row CSV."""
+    text = path.read_bytes().decode("utf-8-sig", errors="replace")
+    rows = [r for r in csv.reader(io.StringIO(text)) if any(c.strip() for c in r)]
+    if not rows:
+        raise ValueError("the file is empty")
+    ids = [c.strip() for c in rows[0]]
+    body = rows[1:]
+    texts = ids
+    if body and any(norm(c) in ("start date", "response id", "recorded date") for c in body[0]):
+        texts, body = [c.strip() for c in body[0]], body[1:]
+    if body and any('"importid"' in c.lower().replace(" ", "") for c in body[0]):
+        body = body[1:]
+    width = len(ids)
+    return ids, texts, [(r + [""] * width)[:width] for r in body]
+
+
+def find_columns(ids: list[str], texts: list[str], given: dict[str, str] | None = None) -> tuple[dict[str, int], list[str]]:
+    """{key: column index} for pid, every item (tipi_1 ... iri_fs_7) and the open questions, and the problems."""
+    given = given or {}
+    problems: list[str] = []
+    label = [norm(f"{i} {t}" if t != i else i) for i, t in zip(ids, texts)]
+    found: dict[str, int] = {}
+    for key, col in given.items():
+        if col in ids:
+            found[key] = ids.index(col)
+        else:
+            problems.append(f"The column map names {col} for {key}, but the export has no such column")
+
+    def match(key: str, pats: tuple[str, ...], on: list[str] | None = None) -> None:
+        if key in found:
+            return
+        hits = [j for j, s in enumerate(on or label) if all(re.search(p, s) for p in pats)]
+        if len(hits) > 1:
+            problems.append(f"{key}: several columns match ({', '.join(ids[j] for j in hits)}); name one in a column map")
+        elif hits:
+            found[key] = hits[0]
+
+    match("pid", (PID[0],), [norm(i) for i in ids])
+    match("pid", (PID[1],))
+    for inst, spec in INSTRUMENTS.items():
+        for n, pats in enumerate(spec["items"], 1):
+            match(f"{inst}_{n}", pats)
+    for key, pats in OPEN.items():
+        match(key, pats)
+    seen: dict[int, str] = {}
+    for key, j in found.items():
+        if j in seen:
+            problems.append(f"Column {ids[j]} matches both {seen[j]} and {key}; name the right one in a column map")
+        seen[j] = key
+    return found, problems
+
+
+def _value(cell: str, lo: int, hi: int) -> float | str | None:
+    """A number as coded in the export, or the choice text mapped onto the published scale, or the text (unread)."""
+    s = cell.strip()
+    if not s:
+        return None
+    try:
+        return float(s)
+    except ValueError:
+        pass
+    t = norm(s)
+    m = re.match(r"^(\d+)\b", t)
+    if m:
+        return float(m.group(1))
+    m = re.match(r"^([a-e])\b", t)
+    if m and hi - lo == 4:
+        return float(lo + "abcde".index(m.group(1)))
+    v = LABELS.get(hi - lo + 1, {}).get(t)
+    return float(v - 1 + lo) if v is not None else s
+
+
+def _coding_shift(values: list[float], lo: int, hi: int) -> int:
+    """0 if the numbers sit on the published scale; -1 or +1 if they are coded one step off (1-5 for 0-4)."""
+    if not values or all(lo <= v <= hi for v in values):
+        return 0
+    for d in (1, -1):
+        if all(lo + d <= v <= hi + d for v in values):
+            return -d
+    return 0
+
+
+def _mean(xs: list[float]) -> float:
+    return round(sum(xs) / len(xs), 2)
+
+
+def score(row: list[str], cols: dict[str, int], shifts: dict[str, int]) -> tuple[dict, dict, list[str]]:
+    """(baseline, flat traits, problems) for one response."""
+    base: dict = {}
+    traits: dict = {}
+    problems: list[str] = []
+    items: dict = {}
+    for inst, spec in INSTRUMENTS.items():
+        keys = [f"{inst}_{n}" for n in range(1, len(spec["items"]) + 1)]
+        if not any(k in cols for k in keys):
+            continue
+        lo, hi = spec["scale"]
+        vals: list[float | None] = []
+        for k in keys:
+            v = _value(row[cols[k]], lo, hi) if k in cols else None
+            if isinstance(v, float) and row[cols[k]].strip().replace(".", "", 1).isdigit():
+                v += shifts.get(inst, 0)
+            if isinstance(v, str):
+                problems.append(f"{spec['name']} item {keys.index(k) + 1}: could not read the answer {v!r}")
+                v = None
+            elif v is not None and not lo <= v <= hi:
+                problems.append(f"{spec['name']} item {keys.index(k) + 1}: {v:g} is outside the scale {lo} to {hi}")
+                v = None
+            vals.append(v)
+        items[spec["name"]] = vals
+        part = {"instrument": spec["name"], "scale": f"{lo} to {hi}"}
+        for trait, keyed in spec["scores"].items():
+            got = [(hi + lo - vals[n - 1]) if rev else vals[n - 1] for n, rev in keyed if vals[n - 1] is not None]
+            missing = len(keyed) - len(got)
+            if missing and missing * 2 >= len(keyed):
+                problems.append(f"{spec['name']} {trait.replace('_', ' ')}: {missing} of {len(keyed)} items unanswered, not scored")
+                part[trait] = None
+                continue
+            if missing:
+                problems.append(f"{spec['name']} {trait.replace('_', ' ')}: scored from {len(got)} of {len(keyed)} items")
+            part[trait] = traits[trait] = _mean(got)
+        if spec["part"] in base:
+            problems.append(f"Both {base[spec['part']]['instrument']} and {spec['name']} were answered; {spec['name']} is used")
+        base[spec["part"]] = part
+    for part, inst in (("personality", "TIPI or BFI-10"), ("emotion_regulation", "ERQ"), ("immersion", "IRI Fantasy subscale")):
+        if part not in base:
+            problems.append(f"No {inst} answers found")
+    life = {k: row[cols[k]].strip() for k in OPEN if k in cols}
+    if life:
+        base["life_context"] = life
+    avoid = life.get("rather_not_reflect_on", "")
+    base["avoid_topics"] = [] if not avoid or NONE_ANSWER.match(norm(avoid)) else [
+        t.strip(" .") for t in re.split(r"[;\n,]", avoid) if t.strip(" .")]
+    for k in OPEN:
+        if k not in cols:
+            problems.append(f"No answer column found for the open question {k.replace('_', ' ')}")
+    base["items"] = items
+    return base, traits, problems
+
+
+def read(path: Path, columns: dict[str, str] | None = None) -> dict:
+    """Everything the export holds, by participant (the newest response of each), with the problems found."""
+    ids, texts, rows = read_export(path)
+    cols, problems = find_columns(ids, texts, columns)
+    meta = {norm(i).replace(" ", ""): j for j, i in enumerate(ids)}
+    used = set(cols.values())
+    out = {"file": path.name, "responses": len(rows), "participants": [], "skipped": [], "problems": problems,
+           "columns": {k: ids[j] for k, j in sorted(cols.items())},
+           "ignored_columns": [ids[j] for j in range(len(ids)) if j not in used and norm(ids[j]).replace(" ", "") not in
+                               {"startdate", "enddate", "status", "ipaddress", "progress", "durationinseconds", "finished",
+                                "recordeddate", "responseid", "recipientlastname", "recipientfirstname", "recipientemail",
+                                "externalreference", "locationlatitude", "locationlongitude", "distributionchannel", "userlanguage"}]}
+    if "pid" not in cols:
+        problems.append("No participant ID column found (name it pid, or give a column map)")
+        return out
+    shifts = {}
+    for inst, spec in INSTRUMENTS.items():
+        lo, hi = spec["scale"]
+        nums = [float(r[j]) for k, j in cols.items() if k.startswith(f"{inst}_") for r in rows
+                if re.fullmatch(r"\d+(\.\d+)?", r[j].strip())]
+        shifts[inst] = _coding_shift(nums, lo, hi)
+        if shifts[inst]:
+            problems.append(f"{spec['name']} answers were coded {lo - shifts[inst]} to {hi - shifts[inst]}; read as {lo} to {hi}")
+    get = lambda r, k: r[meta[k]].strip() if k in meta else ""  # noqa: E731
+    by_pid: dict[str, list[tuple[str, str, list[str]]]] = {}
+    for r in rows:
+        pid = r[cols["pid"]].strip()
+        rid = get(r, "responseid") or "?"
+        if get(r, "status").lower() in ("1", "survey preview"):
+            out["skipped"].append(f"{rid}: a survey preview")
+            continue
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", pid):
+            out["skipped"].append(f"{rid}: no usable participant ID ({pid!r})")
+            continue
+        by_pid.setdefault(pid, []).append((get(r, "recordeddate") or get(r, "enddate"), rid, r))
+    latest = {}
+    for pid, rs in by_pid.items():
+        rs.sort(key=lambda x: x[0])  # Qualtrics dates sort as text (YYYY-MM-DD HH:MM:SS)
+        out["skipped"] += [f"{rid}: an older response of {pid}" for _, rid, _ in rs[:-1]]
+        latest[pid] = (rs[-1][0], rs[-1][2])
+    known = {p.stem.lower(): p.stem for p in profiles_dir().glob("*.json")}
+    for pid, (when, r) in sorted(latest.items()):
+        base, traits, probs = score(r, cols, shifts)
+        if get(r, "finished").lower() in ("0", "false"):
+            probs.insert(0, f"The response is unfinished ({get(r, 'progress') or '?'}% done)")
+        name = known.get(pid.lower(), pid)
+        if name != pid:
+            probs.insert(0, f"Written to the existing profile {name} (the survey says {pid})")
+        base["source"] = {"file": path.name, "response_id": get(r, "responseid") or None, "recorded": when or None}
+        out["participants"].append({"pid": name, "existing": pid.lower() in known, "baseline": base, "traits": traits, "problems": probs})
+    return out
+
+
+def write(result: dict) -> list[str]:
+    """Each participant's baseline into their profile, keeping what else is there (the researcher's summary)."""
+    profiles = profiles_dir()
+    profiles.mkdir(parents=True, exist_ok=True)
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    done = []
+    for p in result["participants"]:
+        f = profiles / f"{p['pid']}.json"
+        old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        base = {**p["baseline"], "imported_at": now}
+        f.write_text(json.dumps({**old, "baseline": base, "traits": p["traits"], "updated_at": now}, indent=2, ensure_ascii=False),
+                     encoding="utf-8")
+        done.append(p["pid"])
+    return done
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("csv", type=Path)
+    ap.add_argument("--columns", type=Path, help="JSON column map, for items worded differently")
+    ap.add_argument("--write", action="store_true", help="write the profiles (otherwise only show what was read)")
+    a = ap.parse_args(argv)
+    try:
+        cols = json.loads(a.columns.read_text(encoding="utf-8")) if a.columns else None
+        res = read(a.csv, cols)
+        if a.write:
+            res["written"] = write(res)
+    except (OSError, ValueError, csv.Error) as e:
+        res = {"error": str(e)}
+    sys.stdout.reconfigure(encoding="utf-8")
+    print(json.dumps(res, indent=1, ensure_ascii=False))
+    return 1 if "error" in res else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

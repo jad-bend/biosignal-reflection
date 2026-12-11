@@ -13,10 +13,19 @@
  *   DELETE /api/pilot/file?pid&date&kind&name          → remove a file uploaded by mistake
  *   POST   /api/pilot/process                          → { pid, date }: start memory-palace/tools/process_pilot_day.py
  *
+ * Profiles, across all of a participant's sessions (?view=profiles):
+ *   GET    /api/pilot/profiles                         → every participant's profile, and whether they have study days
+ *   POST   /api/pilot/survey?name                      body = the baseline survey's Qualtrics export (.csv) → what
+ *                                                        memory-palace/pilot/survey.py reads from it, and its id
+ *   POST   /api/pilot/survey/save                      → { id }: write those participants' profiles
+ *   POST   /api/pilot/profile                          → { pid, summary }: the researcher's own notes on a participant
+ *
  * Kinds: viewing1..viewing4 (each film's viewing export: the .zip, or its files one by one), zoom (the Zoom recording)
  * and webcam (optional). Files go to <data>/pilot/raw/<pid>/<date>/<kind>/<name> (a ".part" file until complete); processing state is
  * <data>/pilot/interim/<pid>/<date>/status.json, written by the Python side. The participant profile goes to
- * <data>/datasets/pilot/profiles/<pid>.json, where the pick agent reads it. All of <data> is gitignored.
+ * <data>/datasets/pilot/profiles/<pid>.json, where the pick agent reads it: the researcher's notes ("summary") and the
+ * baseline survey's scores ("baseline", "traits"). Survey exports are kept in <data>/pilot/surveys/; a column map for
+ * items worded differently can go in <data>/pilot/survey_columns.json. All of <data> is gitignored.
  * Uploads come in chunks, so a large recording survives a dropped connection or a reload: the page asks how much
  * arrived and continues from there.
  */
@@ -45,6 +54,12 @@ const rawDir = (pid: string, date: string) => path.join(dataDir(), 'pilot', 'raw
 const interimDir = (pid: string, date: string) => path.join(dataDir(), 'pilot', 'interim', pid, date);
 const profileFile = (pid: string) => path.join(dataDir(), 'datasets', 'pilot', 'profiles', `${pid}.json`);
 /** A participant's Zoom layout (pilot/zoom.py --save-layout), if their setup needs fixed boxes. */
+const surveyDir = () => path.join(dataDir(), 'pilot', 'surveys');
+const SURVEY = /^\d{8}-\d{6}_[\w .()+,-]{1,200}\.csv$/i;
+const surveyArgs = (file: string, write = false) => {
+  const map = path.join(dataDir(), 'pilot', 'survey_columns.json');
+  return ['-m', 'pilot.survey', file, ...(fs.existsSync(map) ? ['--columns', map] : []), ...(write ? ['--write'] : [])];
+};
 const layoutFile = (pid: string) => path.join(dataDir(), 'pilot', 'layouts', `${pid}.json`);
 const repoRoot = () => process.cwd();
 
@@ -60,6 +75,17 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
   for await (const c of req) chunks.push(c as Buffer);
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+}
+
+async function readRaw(req: IncomingMessage, limit: number): Promise<Buffer | null> {
+  const chunks: Buffer[] = [];
+  let n = 0;
+  for await (const c of req) {
+    n += (c as Buffer).length;
+    if (n > limit) return null;
+    chunks.push(c as Buffer);
+  }
+  return Buffer.concat(chunks);
 }
 
 function send(res: ServerResponse, status: number, body: unknown) {
@@ -350,6 +376,53 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
       fs.writeFileSync(path.join(interimDir(p, d), 'status.json'), JSON.stringify({ state: 'failed', error: `Could not start Python (${python()}): ${e.message}`, steps: [] }));
     });
     send(res, 200, { started: true });
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/profiles' && req.method === 'GET') {
+    const dir = path.dirname(profileFile('x'));
+    const raw = path.join(dataDir(), 'pilot', 'raw');
+    const ids = new Set([...(fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.json')).map((x) => x.slice(0, -5)) : []),
+      ...(fs.existsSync(raw) ? fs.readdirSync(raw) : [])].filter((x) => ID.test(x)));
+    const surveys = fs.existsSync(surveyDir()) ? fs.readdirSync(surveyDir()).filter((x) => SURVEY.test(x)).sort() : [];
+    send(res, 200, {
+      profiles: [...ids].sort().map((p) => ({
+        pid: p,
+        profile: readJsonFile(profileFile(p)),
+        days: fs.existsSync(path.join(raw, p)) ? fs.readdirSync(path.join(raw, p)).filter((d) => DATE.test(d)).length : 0,
+      })),
+      last_survey: surveys.at(-1) ?? null,
+    });
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/survey' && req.method === 'POST') {
+    const name = path.basename(q.get('name') ?? '').replace(/[^\w .()+,-]/g, '_');
+    if (!/\.csv$/i.test(name) || name.length > 200) return send(res, 400, { error: 'Choose the .csv from Qualtrics (Data & Analysis → Export data → CSV)' }), true;
+    const body = await readRaw(req, 20 << 20);
+    if (!body) return send(res, 413, { error: 'That file is over 20 MB: is it the survey export?' }), true;
+    const id = `${new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15)}_${name}`;
+    fs.mkdirSync(surveyDir(), { recursive: true });
+    fs.writeFileSync(path.join(surveyDir(), id), body);
+    send(res, 200, { id, ...(await runPython(surveyArgs(path.join(surveyDir(), id)), 60_000)) });
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/survey/save' && req.method === 'POST') {
+    const { id } = (await readBody(req)) as { id?: string };
+    if (!id || !SURVEY.test(id) || !fs.existsSync(path.join(surveyDir(), id))) return send(res, 400, { error: 'Upload the survey export first' }), true;
+    send(res, 200, await runPython(surveyArgs(path.join(surveyDir(), id), true), 60_000));
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/profile' && req.method === 'POST') {
+    const body = (await readBody(req)) as { pid?: string; summary?: string };
+    const p = body.pid ?? '';
+    if (!ID.test(p) || typeof body.summary !== 'string') return send(res, 400, { error: 'bad participant or notes' }), true;
+    const old = readJsonFile<Record<string, unknown>>(profileFile(p)) ?? {};
+    fs.mkdirSync(path.dirname(profileFile(p)), { recursive: true });
+    fs.writeFileSync(profileFile(p), JSON.stringify({ ...old, summary: body.summary.trim(), updated_at: new Date().toISOString() }, null, 2));
+    send(res, 200, { ok: true });
     return true;
   }
 

@@ -169,6 +169,9 @@ events are much shorter than everyday moments: `{ "min_minutes": 4, "max_minutes
 (defaults otherwise: 15–120 min, 7 min, 07:00 to 23:00). `awake_hours` are the hours whose heart rate sets the
 participant's usual level; the pilot counts the whole day, since films are often watched late.
 
-`profiles/<participant>.json`: what the researchers entered about the participant (free-form JSON, e.g.
-`{ "summary": "...", "traits": { "extraversion": 3.5 } }`). The pick agent reads it when choosing moments;
-the participant never sees it.
+`profiles/<participant>.json`: what the researchers know about the participant, used in all their sessions:
+`summary` (their own notes) and, from the baseline survey (`pilot/survey.py`, docs/PILOT.md), `baseline`
+(`personality`, `emotion_regulation`, `immersion`, each with its instrument and scale; `life_context`;
+`avoid_topics`; the item answers; the source response) with the scores flat in `traits`, e.g.
+`{ "summary": "...", "baseline": {...}, "traits": { "extraversion": 3.5, "suppression": 4.25, "fantasy": 2.1 } }`.
+The pick agent reads it when choosing moments; the participant never sees it.

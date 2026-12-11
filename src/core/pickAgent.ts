@@ -17,6 +17,20 @@ import type { RecallMatch } from './recallMatch';
 import { isSuggestible, scoreEpisodes } from './selector';
 import type { Episode, MemoryStore, ParticipantProfile } from './types';
 
+const AVOID_STOP = new Set(['about', 'that', 'this', 'with', 'what', 'have', 'from', 'they', 'them', 'their', 'really', 'things', 'stuff',
+  'anything', 'something', 'much', 'very', 'rather', 'reflect', 'talk', 'topic', 'topics', 'would', 'just', 'like', 'some', 'more', 'most',
+  'lately', 'right', 'none', 'nothing', 'last', 'first', 'other', 'myself', 'everything']);
+
+/** Whether a moment's title, summary or film touches one of the topics the person would rather not reflect on (from
+ * the baseline survey), by shared words of 4+ letters. Coarse on purpose: only the rule fallback relies on it; the
+ * agent judges the topics itself. */
+export function touchesAvoided(e: Pick<Episode, 'title' | 'description'> & { film?: { title?: string } }, topics: string[] | undefined): boolean {
+  const words = new Set((topics ?? []).flatMap((t) => t.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !AVOID_STOP.has(w)));
+  if (!words.size) return false;
+  const text = `${e.title} ${e.description ?? ''} ${e.film?.title ?? ''}`.toLowerCase();
+  return [...words].some((w) => new RegExp(`\\b${w}\\b`).test(text));
+}
+
 export interface PickResult {
   episode_id: string;
   /** shown to the person: a teaser, no data before the sketch */
@@ -124,8 +138,9 @@ export async function pickMoment(args: {
       steps, model, error,
     };
   };
+  const avoid = (args.profile?.baseline as { avoid_topics?: string[] } | undefined)?.avoid_topics;
   const byRule = (error?: string, steps: AgentStep[] = [], model: string | null = null) => {
-    const top = ranked[0];
+    const top = ranked.find((r) => !touchesAvoided(episodes.find((e) => e.id === r.s.id) ?? { title: '', description: '' }, avoid)) ?? ranked[0];
     const why = [top.missed ? 'not on their list' : 'on their list', top.fit ? `${top.fit.f} pattern ${top.fit.p.id}` : 'no pattern applies', `selector score ${top.s.score}`].join('; ');
     const reason = top.missed
       ? "This one wasn't on your list, but it might be worth a second look."

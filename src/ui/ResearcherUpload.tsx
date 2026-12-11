@@ -128,6 +128,7 @@ export function ResearcherUpload() {
   const [pid, setPid] = useState(q.get('pid') ?? '');
   const [date, setDate] = useState(q.get('date') ?? today());
   const [profile, setProfile] = useState('');
+  const [baseline, setBaseline] = useState<{ imported_at?: string } | null>(null);
   const [films, setFilms] = useState<Film[]>([emptyFilm()]);
   const [recOpts, setRecOpts] = useState<Record<string, RecOpts>>({});
   const [server, setServer] = useState<Record<Kind, ServerFile[]>>(noFiles());
@@ -168,13 +169,14 @@ export function ResearcherUpload() {
     const key = `${pid}/${date}`;
     const t = setTimeout(async () => {
       try {
-        const d = await api<{ form: Record<string, unknown> | null; files: Record<Kind, ServerFile[]>; status: Status | null; profile: { summary?: string } | null }>(
+        const d = await api<{ form: Record<string, unknown> | null; files: Record<Kind, ServerFile[]>; status: Status | null; profile: { summary?: string; baseline?: { imported_at?: string } } | null }>(
           `/api/pilot/day?${qs({ pid, date })}`);
         setServer({ ...noFiles(), ...d.files });
         setStatus(d.status);
         if (loaded.current !== key) {
           loaded.current = key;
           setProfile(d.profile?.summary ?? '');
+          setBaseline(d.profile?.baseline ?? null);
           const f = d.form as { films?: Film[]; recordings?: Record<string, RecOpts> } | null;
           const n = Math.max(f?.films?.length ?? 0, ...[1, 2, 3, 4].map((k) => (d.files[`viewing${k}` as Kind]?.length ? k : 0)), 1);
           setFilms(Array.from({ length: n }, (_, k) => ({ ...emptyFilm(), ...(f?.films?.[k] ?? {}) })));
@@ -343,7 +345,10 @@ export function ResearcherUpload() {
     <div className="app">
       <div className="topbar">
         <div className="brand">Memory&nbsp;Palace</div>
-        <span className="muted">Researcher · study days</span>
+        <nav className="topbar-right researcher-nav">
+          <span className="muted" aria-current="page">Study days</span>
+          <a href="?view=profiles">Profiles</a>
+        </nav>
       </div>
       <main className="upload-page">
         <h1 className="step-title">Add a study day</h1>
@@ -383,7 +388,10 @@ export function ResearcherUpload() {
             <span>About this participant</span>
             <textarea rows={3} value={profile} onChange={(e) => setProfile(e.target.value)}
               placeholder="Personality and anything that helps choose moments, e.g. reserved, tends to downplay strong feelings; dislikes horror." />
-            <small className="muted">The agent reads this when choosing moments to revisit. The participant never sees it.</small>
+            <small className="muted">
+              The agent reads this when choosing moments to revisit, with {baseline ? <>the baseline survey (saved {baseline.imported_at?.slice(0, 10)})</> : 'the baseline survey once it is uploaded'}
+              {' '}on the <a href="?view=profiles">profiles page</a>. The participant never sees it.
+            </small>
           </label>
         </section>
 

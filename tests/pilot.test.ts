@@ -7,7 +7,7 @@ import { ScriptedProvider } from '../src/core/llm/scripted';
 import { buildMemoryIndex } from '../src/core/memorySearch';
 import { Orchestrator } from '../src/core/orchestrator';
 import { createPalaceStore, type PalaceBundle, type PalaceDay, type PalaceEpisode } from '../src/core/palace';
-import { rulePick } from '../src/core/pickAgent';
+import { pickMoment, rulePick, touchesAvoided } from '../src/core/pickAgent';
 import { canReveal, isSuggestible } from '../src/core/selector';
 import { createSession } from '../src/core/session';
 import { bodyCurve } from '../src/core/sketch';
@@ -85,6 +85,21 @@ describe('pilot reflection run', () => {
     const ranked = rulePick(store, store.listEpisodes('P01', '2026-12-07'), index, null, [], ['f1-e2']);
     expect(ranked.map((r) => r.s.id)).not.toContain('f1-e2');
     expect(ranked).toHaveLength(3);
+  });
+
+  it('the rule fallback leaves out moments that touch a topic from the survey to avoid', async () => {
+    const pick = async (avoid?: string[]) => {
+      const store = createPalaceStore({ ...bundle, profile: { summary: '', baseline: { avoid_topics: avoid ?? [] } } });
+      return (await pickMoment({ llm: new ScriptedProvider(), prompts, store, index: buildMemoryIndex(store, 'P01'), date: '2026-12-07', match: null,
+        patterns: [], precedentMode: 'none', profile: store.getProfile?.('P01') }))!.episode_id;
+    };
+    const first = await pick();
+    const title = bundle.days[0].episodes.find((e) => e.id === first)!.title.split(' · ')[0];
+    const other = await pick([`the ${title.toLowerCase()} kind of thing`, 'None of that']);
+    expect(other).not.toBe(first);
+    expect(touchesAvoided({ title: 'Storm · The Harbour Light', description: '' }, ['storms at sea'])).toBe(false); // whole words only
+    expect(touchesAvoided({ title: 'Storm · The Harbour Light', description: '' }, ['a storm'])).toBe(true);
+    expect(touchesAvoided({ title: 'Storm', description: '' }, ['nothing really'])).toBe(false);
   });
 
   it('remembers once, then picks a different moment for each next session', async () => {

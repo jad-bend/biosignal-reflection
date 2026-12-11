@@ -25,7 +25,8 @@ into film → event moments ([memory-palace/docs/DATA_FORMAT.md](memory-palace/d
    the `pilot` dataset (or `pilot-demo` if there is no real one); an unknown ID is refused.
 2. **Reflect or timeline.** Reflecting skips the timeline until the reflection is over.
 3. **How many moments** (1–4). Then: Remember (once) → the pick agent chooses an event from today's films,
-   using the researcher-entered profile (`profiles/<pid>.json`) → sketch → reveal → talk → revise. After the
+   using the participant's profile (`profiles/<pid>.json`: the baseline survey and the researchers' notes, set on
+   `?view=profiles`) → sketch → reveal → talk → revise. After the
    first moment it moves on; from the second on it asks **"Recall another one?"**, so people can stop early
    or go past their plan. Each moment is its own session, linked by `run` (`id`, `index`, `planned`, `exclude`).
 4. The run ends on the timeline.

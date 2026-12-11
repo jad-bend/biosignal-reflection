@@ -345,3 +345,84 @@ def test_zooms_timestamp_and_the_participants_thumbnail_are_found(tmp_path):
     # a participant's layout file fixes the boxes
     fixed = Z.check(src, tmp_path / "cut2", 2026, TZ, layout_file=tmp_path / "layout.json")
     assert fixed["layout_source"] == "layout file layout.json" and fixed["tile"] == doc["tile"] and fixed["stamp"] == doc["stamp"]
+
+
+# ---------------------------------------------------------------- baseline survey (pilot/survey.py)
+
+def _survey(tmp_path, name="survey.csv", **kw):
+    import csv as _csv
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("make_dummy_survey", Path(__file__).parents[1] / "tools" / "make_dummy_survey.py")
+    mk = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mk)
+    f = tmp_path / name
+    with f.open("w", newline="", encoding="utf-8-sig") as fh:
+        _csv.writer(fh).writerows(mk.build(["JAD", "P02", "P03"], **kw))
+    return f
+
+
+def test_a_qualtrics_export_becomes_scored_profiles(tmp_path, monkeypatch):
+    from pilot import survey as S
+    monkeypatch.setattr(C, "EXPORT", tmp_path / "datasets" / "pilot")
+    res = S.read(_survey(tmp_path))
+    assert res["responses"] == 5 and [p["pid"] for p in res["participants"]] == ["JAD", "P02", "P03"]
+    assert any("preview" in s for s in res["skipped"]) and any("older response of JAD" in s for s in res["skipped"])
+    assert res["ignored_columns"] == ["Q8", "Q9", "Q10"]  # the film questions
+    assert res["problems"] == ["IRI Fantasy subscale answers were coded 1 to 5; read as 0 to 4"]
+    jad = res["participants"][0]
+    assert jad["problems"] == []
+    b = jad["baseline"]
+    tipi, erq, iri = b["items"]["TIPI"], b["items"]["ERQ"], b["items"]["IRI Fantasy subscale"]
+    assert b["personality"]["extraversion"] == pytest.approx((tipi[0] + 8 - tipi[5]) / 2, abs=0.01)
+    assert b["personality"]["emotional_stability"] == pytest.approx((8 - tipi[3] + tipi[8]) / 2, abs=0.01)
+    assert b["emotion_regulation"]["suppression"] == pytest.approx((erq[1] + erq[3] + erq[5] + erq[8]) / 4, abs=0.01)
+    assert b["immersion"]["fantasy"] == pytest.approx((iri[0] + iri[1] + 4 - iri[2] + 4 - iri[3] + iri[4] + iri[5] + iri[6]) / 7, abs=0.01)
+    assert all(0 <= x <= 4 for x in iri)
+    assert b["avoid_topics"] == ["My grandfather's illness"]
+    assert res["participants"][1]["baseline"]["avoid_topics"] == []  # "None"
+    assert res["participants"][2]["baseline"]["avoid_topics"] == ["work stress", "my last relationship"]
+    assert set(jad["traits"]) == {"extraversion", "agreeableness", "conscientiousness", "emotional_stability", "openness",
+                                  "reappraisal", "suppression", "fantasy"}
+
+    # the same answers exported as choice text read the same
+    text = S.read(_survey(tmp_path, "text.csv", text=True))
+    assert [p["baseline"]["items"] for p in text["participants"]] == [p["baseline"]["items"] for p in res["participants"]]
+    assert text["problems"] == []
+
+    # BFI-10 instead of TIPI, with its own keys
+    bfi = S.read(_survey(tmp_path, "bfi.csv", bfi=True))["participants"][0]["baseline"]
+    it = bfi["items"]["BFI-10"]
+    assert bfi["personality"]["instrument"] == "BFI-10"
+    assert bfi["personality"]["neuroticism"] == pytest.approx((6 - it[3] + it[8]) / 2, abs=0.01)
+    assert bfi["personality"]["openness"] == pytest.approx((6 - it[4] + it[9]) / 2, abs=0.01)
+
+
+def test_survey_profiles_keep_the_researchers_notes_and_match_existing_ids(tmp_path, monkeypatch):
+    from pilot import survey as S
+    monkeypatch.setattr(C, "EXPORT", tmp_path / "datasets" / "pilot")
+    prof = C.EXPORT / "profiles"
+    prof.mkdir(parents=True)
+    (prof / "p02.json").write_text(json.dumps({"summary": "quiet, dislikes horror"}), encoding="utf-8")
+    res = S.read(_survey(tmp_path))
+    p02 = next(p for p in res["participants"] if p["pid"] == "p02")
+    assert p02["existing"] and "existing profile p02" in p02["problems"][0]
+    assert S.write(res) == ["JAD", "p02", "P03"]
+    doc = json.loads((prof / "p02.json").read_text(encoding="utf-8"))
+    assert doc["summary"] == "quiet, dislikes horror" and doc["baseline"]["personality"]["instrument"] == "TIPI"
+    assert doc["traits"]["suppression"] == doc["baseline"]["emotion_regulation"]["suppression"]
+    assert sorted(x.name for x in prof.iterdir()) == ["JAD.json", "P03.json", "p02.json"]
+
+
+def test_survey_items_worded_differently_can_be_named_in_a_column_map(tmp_path, monkeypatch):
+    from pilot import survey as S
+    monkeypatch.setattr(C, "EXPORT", tmp_path / "datasets" / "pilot")
+    f = tmp_path / "plain.csv"
+    f.write_text("ResponseId,Participant,A1,A2,Feel\nR_1,JAD,5,3,Exams\n", encoding="utf-8")
+    res = S.read(f)
+    assert "No participant ID column found" in res["problems"][-1] and res["participants"] == []
+    res = S.read(f, {"pid": "Participant", "tipi_1": "A1", "tipi_6": "A2", "headspace": "Feel"})
+    p = res["participants"][0]
+    assert p["baseline"]["personality"]["extraversion"] == 5.0  # (5 + 8 - 3) / 2
+    assert p["baseline"]["personality"]["openness"] is None
+    assert p["baseline"]["life_context"] == {"headspace": "Exams"}
+    assert any("No ERQ answers" in x for x in p["problems"]) and any("openness: 2 of 2 items unanswered" in x for x in p["problems"])

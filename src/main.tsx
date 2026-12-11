@@ -6,14 +6,17 @@ import './ui/styles.css';
 // Pilot: with no ?pid the site opens on the participant-ID screen (ui/Entry). With ?pid it loads
 // that participant's Memory Palace data strictly: an unknown id goes back to the ID screen instead
 // of showing anyone else's day. ?view=researcher opens the researcher page (upload and process a
-// study day); ?data=demo the demo data.
+// study day), ?view=profiles the participant profiles (the baseline survey); ?data=demo the demo data.
 const q = new URLSearchParams(location.search);
 const researcher = q.get('view') === 'researcher';
+const profiles = q.get('view') === 'profiles';
 const forceDemo = q.get('data') === 'demo';
 const root = createRoot(document.getElementById('root')!);
 const render = (el: React.ReactNode) => root.render(<StrictMode>{el}</StrictMode>);
 
-if (researcher) {
+if (profiles) {
+  import('./ui/ResearcherProfiles').then(({ ResearcherProfiles }) => render(<ResearcherProfiles />));
+} else if (researcher) {
   import('./ui/ResearcherUpload').then(({ ResearcherUpload }) => render(<ResearcherUpload />));
 } else if (!forceDemo && !q.get('pid')) {
   import('./ui/Entry').then(({ Entry }) => render(<Entry />));

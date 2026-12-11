@@ -57,6 +57,39 @@ python -m pilot.zoom check their_test.mp4 --out check/ --save-layout ../data/pil
 
 A layout file is used for that participant's recordings of the same size, and the page says so.
 
+## Participant profiles (the baseline survey)
+
+Each participant has one profile, used in all their sessions: `data/datasets/pilot/profiles/<pid>.json`. The pick
+agent reads all of it when it chooses a moment; the participant never sees it. It holds the researcher's own notes
+(`summary`) and the baseline survey, uploaded once on `?view=profiles` (linked from the study-day page) as the
+Qualtrics export: Data & Analysis → Export data → CSV, with numbers or choice text.
+
+```bash
+python -m pilot.survey export.csv            # what it reads, as JSON (nothing written)
+python -m pilot.survey export.csv --write    # write the profiles; --columns map.json for items worded differently
+python tools/make_dummy_survey.py dummy.csv  # a made-up export to try it on (--text, --bfi)
+```
+
+| Part | Survey | Stored as |
+| --- | --- | --- |
+| Personality | TIPI (1 to 7) or BFI-10 (1 to 5), 10 items | the five traits, each the mean of its two items (reverse-keyed items flipped) |
+| Emotion regulation | ERQ (1 to 7), 10 items | `reappraisal` (6 items) and `suppression` (4 items), means |
+| Immersion | IRI Fantasy subscale (0 to 4), 7 items | `fantasy`, the mean (items 7 and 12 reversed) |
+| Life context | three open questions | `headspace`, `cares_about`, `rather_not_reflect_on`, and `avoid_topics` split from the last |
+
+Columns are found by each item's wording in the export's question-text row, so Qualtrics' own column IDs do not
+matter, and everything else in the export (the film questions, metadata) is ignored. The participant ID is the
+column named `pid` (or "Participant ID"). A participant's newest response is used; survey previews are skipped;
+answers coded one step off the published scale (Qualtrics codes the IRI's A to E as 1 to 5) are shifted back, with
+a note. An ID that matches an existing profile in another case is written to that profile. If items are worded
+differently, put a column map in `data/pilot/survey_columns.json` (the page uses it too):
+`{"pid": "Q1", "tipi_1": "Q5_1", ..., "erq_1": "Q7_1", ..., "iri_fs_1": "Q9_1", ..., "headspace": "Q11"}`.
+
+The pick agent is told how to use it (`prompts/v0.7/pick.md`): never a moment that touches an avoided topic; for a
+high suppression score, prefer a moment where calm ratings and a body response disagree; for high immersion,
+scenes about a character's feelings; and scenes that touch what is on their mind. If the agent is off or fails, the
+rule fallback skips moments whose title or summary shares a word with an avoided topic.
+
 ## One-time setup (the computer that runs the site)
 
 1. `npm install` in the repo, and the OpenAI key in `.env.local` at the repo root (`OPENAI_API_KEY=...`).
@@ -104,6 +137,8 @@ sensor per hour ([WATCH_FORMAT.md](WATCH_FORMAT.md)). It has no USB data connect
   the screen off. While the watch charges it is off the wrist, and those hours are dropped.
 
 ## After each study day
+
+Before a participant's first study day, upload the baseline survey on `?view=profiles` (see above).
 
 1. `npm run dev`, then open `http://localhost:5173/?view=researcher`.
 2. **Film 1: choose its viewing export (.zip),** or switch to *Separate files* and choose its files together
