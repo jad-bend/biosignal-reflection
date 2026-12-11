@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Film Clock</title>
+    <style>
+      body { margin: 0; width: 340px; font: 13px/1.45 system-ui, sans-serif; color: #1c1c1c; background: #fafafa; }
+      main { padding: 14px 16px 16px; }
+      h1 { font-size: 15px; margin: 0 0 10px; }
+      label { display: block; margin: 8px 0 3px; font-weight: 600; }
+      input, select { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; border: 1px solid #c8c8c8; border-radius: 6px; background: #fff; }
+      .row { display: flex; gap: 8px; align-items: center; }
+      .row input { width: 70px; }
+      .hint { color: #666; font-size: 12px; margin-top: 3px; }
+      button { font: 600 13px system-ui, sans-serif; padding: 8px 12px; border-radius: 7px; border: 1px solid #bbb; background: #fff; cursor: pointer; }
+      button.primary { background: #1f6f46; border-color: #1f6f46; color: #fff; }
+      button.danger { background: #fff; border-color: #c0392b; color: #c0392b; }
+      button:disabled { opacity: .5; cursor: default; }
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .status div { margin: 2px 0; }
+      .ok { color: #1f7a45; } .warn { color: #a8650a; } .bad { color: #b3261e; }
+      .err { color: #b3261e; margin-top: 8px; }
+      .box { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
+      code { font-size: 11px; word-break: break-all; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Film Clock</h1>
+
+      <section id="setup" hidden>
+        <label for="pid">Participant ID</label>
+        <input id="pid" placeholder="e.g. P01" autocomplete="off" />
+        <div class="hint">The same ID as in Biosignal Live.</div>
+
+        <label for="film">Film</label>
+        <select id="film"></select>
+        <input id="title" placeholder="Film title" style="margin-top:6px" hidden />
+
+        <label for="every">Ask “How do you feel?” every</label>
+        <div class="row"><input id="every" type="number" min="0" max="60" step="1" value="5" /> minutes of film</div>
+        <div class="hint">0 = never ask on a schedule. Q still marks a moment and asks about it.</div>
+
+        <div class="actions"><button id="start" class="primary">Start session</button></div>
+      </section>
+
+      <section id="running" hidden>
+        <div class="status" id="status"></div>
+        <div class="box" id="rest" hidden></div>
+        <div class="actions">
+          <button id="baseline">5-minute rest first</button>
+          <button id="end" class="danger">The film is over</button>
+        </div>
+        <div class="hint" style="margin-top:10px">Then go to the film’s tab, full screen is fine, and press play. The questions appear over the film. On the film: <b>Q</b> marks a moment, <b>X</b> skips a question, <b>T</b> shows the timing.</div>
+      </section>
+
+      <section id="ended" hidden>
+        <div id="endedText"></div>
+        <div class="actions">
+          <button id="export" class="primary">Export the data</button>
+          <button id="another">New session</button>
+        </div>
+        <div class="box" id="exported" hidden></div>
+      </section>
+
+      <div class="err" id="err" hidden></div>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -5,6 +5,8 @@
  *   POST /api/sessions      → writes data/sessions/<session_id>.json
  *   GET  /api/sessions      → all saved sessions (for export)
  *   /api/palace/*           → Memory Palace data (server/palace.ts)
+ *   /api/stream/*           → films watched in any browser tab, from the Film Clock extension (server/stream.ts)
+ *   POST /api/export        → one viewing + its Biosignal Live recording, aligned and zipped (server/export.ts)
  */
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -15,8 +17,10 @@ import type { LLMRequest } from '../src/core/llm/types';
 import OpenAI from 'openai';
 import type { LLMProvider } from '../src/core/llm/types';
 import { liveBackend, llmMode, loadLocalEnv } from './env';
+import { handleExport } from './export';
 import { handlePalace } from './palace';
 import { createLiveProvider } from './providers';
+import { handleStream } from './stream';
 
 loadLocalEnv();
 const SESSIONS_DIR = path.join(process.cwd(), 'data', 'sessions');
@@ -43,6 +47,8 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse): Prom
 
   try {
     if (await handlePalace(req, res, url)) return true;
+    if (await handleStream(req, res, url)) return true;
+    if (await handleExport(req, res, url)) return true;
 
     if (url.pathname === '/api/status' && req.method === 'GET') {
       const live = llmMode() === 'live';
