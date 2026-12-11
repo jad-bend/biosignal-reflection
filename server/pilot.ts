@@ -5,6 +5,8 @@
  *   GET    /api/pilot/day?pid&date                     → { form, files, status, profile } for one study day
  *   POST   /api/pilot/day                              → { form, profile }: save what the researcher entered
  *   GET    /api/pilot/viewing?pid&date&n               → what film n's uploaded viewing export holds (pilot/viewing.py)
+ *   GET    /api/pilot/movienet?pid&date&n&id           → what film n's MovieNet data holds (uploaded, or else found by
+ *                                                        its IMDb ID in the local MovieNet copy; pilot/movienet.py)
  *   GET    /api/pilot/zoom?pid&date&name&tz            → what pilot/zoom.py finds in an uploaded Zoom recording: its
  *                                                        layout, Zoom's timestamp and when it started
  *   GET    /api/pilot/zoom/preview?pid&date&name       → that check's preview.jpg (the boxes drawn on one frame)
@@ -45,7 +47,18 @@ const KINDS: Record<string, RegExp> = {
   viewing2: /\.(zip|json|jsonl|csv)$/i,
   viewing3: /\.(zip|json|jsonl|csv)$/i,
   viewing4: /\.(zip|json|jsonl|csv)$/i,
+  // a public-domain film's own video
+  film1: /\.(mp4|mov|m4v|mkv|webm|avi)$/i,
+  film2: /\.(mp4|mov|m4v|mkv|webm|avi)$/i,
+  film3: /\.(mp4|mov|m4v|mkv|webm|avi)$/i,
+  film4: /\.(mp4|mov|m4v|mkv|webm|avi)$/i,
+  // a copyrighted film's MovieNet data: meta, annotation, subtitles, video info, or a .zip of them
+  movienet1: /\.(json|srt|zip)$/i,
+  movienet2: /\.(json|srt|zip)$/i,
+  movienet3: /\.(json|srt|zip)$/i,
+  movienet4: /\.(json|srt|zip)$/i,
 };
+const IMDB = /^tt\d{6,10}$/;
 const ZIP = /\.zip$/i;
 const running = new Map<string, ChildProcess>();
 
@@ -142,6 +155,8 @@ interface Film {
   year?: string;
   source: 'public-domain' | 'movienet';
   movienet_id?: string;
+  /** film file / MovieNet time = position in the film watched + offset_s */
+  offset_s?: number | string;
   notes?: string;
 }
 
@@ -186,6 +201,17 @@ async function inspectZoom(pid: string, date: string, name: string, tz: number):
   return runPython(args, 300_000);
 }
 
+/** What film n's MovieNet data holds: the files uploaded for it, or else the local MovieNet copy's files for its ID. */
+function inspectMovienet(pid: string, date: string, n: number, id: string): Promise<Record<string, unknown>> {
+  const dir = path.join(rawDir(pid, date), `movienet${n}`);
+  const args = ['-m', 'pilot.movienet', 'inspect'];
+  if (fs.existsSync(dir) && fs.readdirSync(dir).some((f) => !f.endsWith('.part'))) {
+    args.push(dir, '--unzip-to', path.join(interimDir(pid, date), 'movienet', String(n)));
+  }
+  if (id) args.push('--id', id);
+  return runPython(args, 120_000);
+}
+
 function validForm(f: unknown, pid: string, date: string): string | null {
   const x = f as { films?: Film[]; tz_offset_min?: number; recordings?: Record<string, { start?: string; sound?: string }> };
   if (!x || typeof x !== 'object') return 'form missing';
@@ -195,6 +221,9 @@ function validForm(f: unknown, pid: string, date: string): string | null {
   for (const [i, film] of x.films.entries()) {
     if (film.source !== 'public-domain' && film.source !== 'movienet') return `Film ${i + 1}: choose the kind of film`;
     if (!viewingSource(pid, date, i + 1)) return `Film ${i + 1}: upload its viewing export (the .zip, or at least watcher_log.json) first`;
+    if (film.movienet_id && !IMDB.test(film.movienet_id)) return `Film ${i + 1}: the MovieNet ID is the film's IMDb ID, like tt0120338`;
+    const off = film.offset_s === undefined || film.offset_s === '' ? 0 : Number(film.offset_s);
+    if (!Number.isFinite(off) || Math.abs(off) > 4 * 3600) return `Film ${i + 1}: the time offset is a number of seconds`;
   }
   for (const [k, v] of Object.entries(x.recordings ?? {})) {
     if (!/^(zoom|webcam)\//.test(k) || (v.start && !clock.test(v.start))) return `recording start time for ${k}: HH:MM:SS`;
@@ -241,6 +270,14 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
     const n = Number(q.get('n'));
     if (!dayOk() || !Number.isInteger(n) || n < 1 || n > 4) return send(res, 400, { error: 'bad pid, date or film' }), true;
     send(res, 200, { viewing: await inspectViewing(pid, date, n) });
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/movienet' && req.method === 'GET') {
+    const n = Number(q.get('n'));
+    const id = q.get('id') ?? '';
+    if (!dayOk() || !Number.isInteger(n) || n < 1 || n > 4 || (id && !IMDB.test(id))) return send(res, 400, { error: 'bad pid, date, film or IMDb ID' }), true;
+    send(res, 200, { movienet: await inspectMovienet(pid, date, n, id) });
     return true;
   }
 

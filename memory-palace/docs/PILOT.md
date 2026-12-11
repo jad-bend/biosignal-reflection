@@ -147,11 +147,23 @@ Before a participant's first study day, upload the baseline survey on `?view=pro
    server read: the film and site, when it played (first play to stop), its pauses and skips, the ratings and
    marks, the minutes of heart rate and the sync flashes, with anything that looks wrong. **+ Add another film**
    for each further film (up to 4), each with its own export.
-3. Per film: the title (filled in from the page the film played on; correct it if needed), year, and kind.
-   **Copyrighted**, the default, means nothing of the shared screen is kept and no frame of the film goes to
-   OpenAI or the app, so a short synopsis in Notes helps the agent. **Public domain** films are
-   described from the screen recording and shown as keyframes. Add a few lines about the participant
-   (personality, likes and dislikes): the pick agent reads them, the participant never does.
+3. Per film: the title (filled in from the page the film played on; correct it if needed), year, and kind, then
+   what processing should know about the film itself. Add a few lines about the participant (personality, likes
+   and dislikes): the pick agent reads them, the participant never does.
+   - **Copyrighted** (the default; the study picks these from MovieNet): nothing of the shared screen is kept and
+     no frame of the film goes to OpenAI or the app. Choose its **MovieNet data** (several files at once, or a
+     .zip): the meta file (title, cast and characters), the annotation file (the synopsis, scene by scene, with
+     who is in it), the subtitles (.srt) and, optionally, the video info (frame rate, for scene tags). MovieNet
+     names the meta and annotation files the same (`tt0120338.json`), so the page names each by what it holds
+     and ticks it off a checklist. It then shows what it read (title, synopsis, characters, subtitle lines) and
+     fills in the MovieNet ID. If the computer has a copy of MovieNet (`data/movienet/`, or the folder in
+     `MOVIENET_DIR`), the ID alone is enough. Without MovieNet data, a short synopsis in Notes helps the agent.
+   - **Public domain**: choose the **film video** (the mp4). Its picture and sound are read at the positions the
+     participant watched, for frame descriptions, dialogue and keyframes. Without it, frames come from the shared
+     screen in the Zoom recording, at lower quality.
+   - **Time offset**, only if the copy watched starts at a different point from the video or MovieNet's copy (an
+     intro, another cut): video or MovieNet time = position watched + offset, in seconds. Processing warns when
+     the lengths differ by more than a few minutes.
 4. **Recordings:** the Zoom recording (mp4), and a webcam recording if there is one. Each uploads as soon as it
    is chosen. The Zoom recording is then checked (about 10 s): when it started by Zoom's timestamp, whether the
    participant's thumbnail was found, and a preview frame with the boxes that are cut out (yellow: timestamp,
@@ -185,11 +197,12 @@ Before a participant's first study day, upload the baseline survey on `?view=pro
 | Heart rate and movement | From the exports' Biosignal Live recordings (and the on-watch logger's files, if any), as 10 s means over the day; readings off the wrist are dropped | `pilot/watch.py` |
 | Ratings while watching | Every rating and mark, on its own scale (1 to 7 in the watcher), mapped onto the app's 1–5 | `pilot/process.py` `ratings` |
 | Cut out Zoom's timestamp, face and voice | One pass over each Zoom recording writes `stamp.mp4` (the timestamp, grey), `face.mp4` (the participant's thumbnail, name blacked out) and `voice.mp3` (mono 16 kHz). Nothing else of the shared screen is kept | `pilot/zoom.py` `cut` |
-| Film frames (public-domain films only) | Finds where the film plays on the shared screen (the area that keeps changing), for its descriptions and keyframes. Skipped for copyrighted films | `pilot/media.py` `film_region` |
-| Speech to text | Each recording's sound (Zoom's from its cut-out `voice.mp3`), from 2 min before each film to 2 min after. Only the audible parts are sent, and lines over silence, repeated lines and stock phrases ("thanks for watching") are dropped, because speech-to-text invents them. Participant lines that match the film's sound at the same moment are the speakers, not the participant | `pilot/process.py` `speech` |
-| Describe frames | One screen frame per 20 s for public-domain films (never for MovieNet films), one webcam frame per 30 s (visible expression only), or, without a webcam recording, one frame per 30 s of the cut-out `face.mp4` | `pilot/process.py` `describe_frames` |
-| Find emotional events | Per film, the model reads 30 s lines of the viewing (clock time since they pressed play, and where the film was, since pauses and skips separate the two) with the player's pauses and skips, screen, dialogue, speech, face, heart rate, ratings and marks, and picks 3–8 moments of 4–15 min that were emotional for this participant. Events are kept in clock time (what the heart rate needs), with the film position as `film_position`. Each gets a title, a factual summary (no body data, which the participant only sees at the reveal) and, for the researchers, the evidence (`processing_note`) | `pilot/process.py` `find_events` |
-| Write the day | `data/datasets/pilot/days/<pid>/<date>.json`, keyframes, the manifest | `pilot/process.py` `export` |
+| The film itself | Which stretches of the film played when (pauses end a stretch, skips start a new one). A public-domain film's uploaded video is probed; a copyrighted film's MovieNet data (uploaded, or found by its ID in the local copy) becomes a film card: title, cast with characters, synopsis paragraphs with who is in them, subtitles and scene tags, in seconds of MovieNet's copy | `pilot/film.py`, `pilot/movienet.py`, `pilot/process.py` `film_sources` |
+| Film on the shared screen (public-domain films without their video only) | Finds where the film plays on the shared screen (the area that keeps changing), for its descriptions and keyframes. Skipped for copyrighted films and for films whose video was uploaded | `pilot/media.py` `film_region` |
+| Speech to text | Each recording's sound (Zoom's from its cut-out `voice.mp3`), from 2 min before each film to 2 min after. Only the audible parts are sent, and lines over silence, repeated lines and stock phrases ("thanks for watching") are dropped, because speech-to-text invents them. Participant lines that match the film's sound at the same moment are the speakers, not the participant. A public-domain film's own sound is transcribed at the positions that played; a copyrighted film's dialogue is MovieNet's subtitles, placed on the clock the same way | `pilot/process.py` `speech` |
+| Describe frames | One film frame per 20 s for public-domain films, from their own video at the positions that played, or else from the shared screen (never for MovieNet films), one webcam frame per 30 s (visible expression only), or, without a webcam recording, one frame per 30 s of the cut-out `face.mp4` | `pilot/process.py` `describe_frames` |
+| Find emotional events | Per film, the model reads 30 s lines of the viewing (clock time since they pressed play, and where the film was, since pauses and skips separate the two) with the player's pauses and skips, screen, dialogue, MovieNet's synopsis (STORY lines, with the characters; and the film's genres, director, cast and overview), speech, face, heart rate, ratings and marks, and picks 3–8 moments of 4–15 min that were emotional for this participant. Events are kept in clock time (what the heart rate needs), with the film position as `film_position`. Each gets a title, a factual summary (no body data, which the participant only sees at the reveal) and, for the researchers, the evidence (`processing_note`) | `pilot/process.py` `find_events` |
+| Write the day | `data/datasets/pilot/days/<pid>/<date>.json`, keyframes (public-domain films: from their video, or else the shared screen), the manifest. Events of MovieNet films get `film_scene`: the synopsis paragraphs and characters of the scenes that played | `pilot/process.py` `export` |
 
 Status, warnings and token use: `data/pilot/interim/<pid>/<date>/status.json`; the full log is `log.txt` next to it.
 To process by hand: `python tools/process_pilot_day.py --pid P01 --date 2026-12-11` (add `PILOT_FAKE_OPENAI=1`
@@ -200,6 +213,10 @@ body relative to their usual level that day. Processing warns when a day has les
 the day counts towards that level (manifest `reflect.awake_hours` `[0, 24]`), since films are often watched late.
 
 ## Known limits
+
+- MovieNet aligns its synopsis to the film for only some of its films, and its copy may be a different cut from
+  the one watched. Check the synopsis count on the upload page, and set the time offset if processing warns that
+  the lengths differ.
 
 - The timestamp and thumbnail are found automatically. Check the preview on the upload page the first time a
   researcher's setup is used, and fix the boxes with a layout file if needed (see "The static scripts").

@@ -3,17 +3,21 @@
  * viewing export (the .zip saved after the session, or its files one by one: watcher log, Film Clock, ratings and the
  * Biosignal Live recording), which fills in the participant, the day and the film; then the Zoom recording, which is
  * checked right away (pilot/zoom.py: where its timestamp and the participant's thumbnail are, and when it started),
- * and, if there is one, a webcam recording. The server processes the day (memory-palace/tools/process_pilot_day.py) into
+ * and, if there is one, a webcam recording. Each film also gets what processing knows about the film itself: a
+ * public-domain film's own video, or a copyrighted film's MovieNet data (its synopsis, cast and subtitles; uploaded, or
+ * found by its IMDb ID in the local MovieNet copy). The server processes the day (memory-palace/tools/process_pilot_day.py) into
  * the pilot dataset, where the participant's reflection picks its moments. Not for participants: it lists every
  * participant's days. Server side: server/pilot.ts.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 type MediaKind = 'zoom' | 'webcam';
-type Kind = MediaKind | `viewing${1 | 2 | 3 | 4}`;
+type N = 1 | 2 | 3 | 4;
+type Kind = MediaKind | `viewing${N}` | `film${N}` | `movienet${N}`;
 type Source = 'public-domain' | 'movienet';
 type Sound = 'mixed' | 'participant' | 'film';
-interface Film { title: string; year: string; source: Source; movienet_id: string; notes: string }
+/** offset_s: film file / MovieNet time = position in the film watched + offset (a different cut or an intro) */
+interface Film { title: string; year: string; source: Source; movienet_id: string; offset_s: string; notes: string }
 interface ServerFile { name: string; size: number; complete: boolean }
 interface Step { id: string; label: string; state: 'pending' | 'running' | 'done' | 'skipped' | 'failed'; detail: string }
 interface Status {
@@ -38,6 +42,13 @@ interface Zoom {
   file?: string; size?: [number, number] | null; duration_s?: number; audio?: boolean; tz_offset_min?: number;
   tile?: number[] | null; name_box?: number[] | null; stamp?: number[] | null; layout_source?: string;
   reads?: unknown[]; start?: number | null; start_note?: string; problems?: string[];
+}
+/** pilot/movienet.py summary() */
+interface Movienet {
+  error?: string;
+  found?: boolean; source?: string; imdb_id?: string | null; title?: string | null; year?: number | null; runtime_min?: number | null;
+  genres?: string[]; cast?: number; characters?: string[]; story?: number; story_minutes?: number; subtitles?: number; scenes?: number;
+  files?: Record<string, string>; problems?: string[];
 }
 type ViewMode = 'zip' | 'files';
 interface Overview { participants: Array<{ id: string; days: Array<{ date: string; films: string[]; state: Status['state'] | null; events: number | null }> }> }
@@ -64,13 +75,39 @@ const VIEW_FILES: Array<[string, string, boolean]> = [
   ['session.json', 'the time zone', false],
   ['ratings.csv', 'ratings asked in Biosignal Live', false],
 ];
+/** MovieNet's files for one film, named here by what they hold (MovieNet names several of them after the IMDb ID). */
+const MOVIENET_FILES: Array<[string, string, boolean]> = [
+  ['meta.json', 'title, cast and the characters they play', true],
+  ['annotation.json', 'the synopsis, scene by scene, with who is in it', true],
+  ['subtitle.srt', 'the dialogue, timed', false],
+  ['video_info.json', 'frame rate, for the scene tags', false],
+];
 const SOUNDS: Array<[Sound, string]> = [['participant', "participant's voice"], ['mixed', 'film and voice'], ['film', 'film only']];
-const emptyFilm = (): Film => ({ title: '', year: '', source: 'movienet', movienet_id: '', notes: '' });
+const emptyFilm = (): Film => ({ title: '', year: '', source: 'movienet', movienet_id: '', offset_s: '', notes: '' });
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const mb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
 const qs = (o: Record<string, string | number>) => new URLSearchParams(Object.entries(o).map(([k, v]) => [k, String(v)])).toString();
 const vkind = (i: number) => `viewing${i + 1}` as Kind;
-const noFiles = (): Record<Kind, ServerFile[]> => ({ zoom: [], webcam: [], viewing1: [], viewing2: [], viewing3: [], viewing4: [] });
+const fkind = (i: number) => `film${i + 1}` as Kind;
+const mkind = (i: number) => `movienet${i + 1}` as Kind;
+const noFiles = (): Record<Kind, ServerFile[]> => Object.fromEntries(
+  ['zoom', 'webcam', ...[1, 2, 3, 4].flatMap((n) => [`viewing${n}`, `film${n}`, `movienet${n}`])].map((k) => [k, []])) as unknown as Record<Kind, ServerFile[]>;
+const IMDB = /^tt\d{6,10}$/;
+
+/** The name a MovieNet file is uploaded under, from what it holds (as pilot/movienet.py classify() reads it). */
+async function movienetName(file: File): Promise<string> {
+  if (/\.srt$/i.test(file.name)) return 'subtitle.srt';
+  if (!/\.json$/i.test(file.name) || file.size > 50e6) return file.name;
+  try {
+    const d = JSON.parse((await file.text()).replace(/^\uFEFF/, '')) as Record<string, unknown>;
+    if (['story', 'scene', 'cinematic_style'].some((k) => k in d)) return 'annotation.json';
+    if ('title' in d && ['cast', 'genres', 'overview', 'director'].some((k) => k in d)) return 'meta.json';
+    if ('fps' in d || Object.values(d).slice(0, 50).some((v) => !!v && typeof v === 'object' && 'fps' in v)) return 'video_info.json';
+  } catch {
+    /* not JSON: keep its name */
+  }
+  return file.name;
+}
 const isZip = (n: string) => /\.zip$/i.test(n);
 const isVideo = (n: string) => /\.(mp4|mov|m4v|mkv|webm|avi)$/i.test(n);
 
@@ -137,6 +174,8 @@ export function ResearcherUpload() {
   const [viewMode, setViewMode] = useState<Record<number, ViewMode>>({});
   const [mediaUp, setMediaUp] = useState<Partial<Record<MediaKind, Pending>>>({});
   const [zooms, setZooms] = useState<Record<string, Zoom | 'checking'>>({});
+  const [filmUp, setFilmUp] = useState<Record<string, Pending>>({}); // by kind (film1, movienet2, ...)
+  const [movienets, setMovienets] = useState<Record<number, Movienet | 'checking'>>({});
   const [status, setStatus] = useState<Status | null>(null);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [busy, setBusy] = useState<'' | 'uploading' | 'starting'>('');
@@ -155,6 +194,15 @@ export function ResearcherUpload() {
     setZooms((z) => ({ ...z, [name]: 'checking' }));
     const r = await api<{ zoom: Zoom }>(`/api/pilot/zoom?${qs({ pid: p, date: d, name, tz })}`).catch((e) => ({ zoom: { error: (e as Error).message } }));
     setZooms((z) => ({ ...z, [name]: r.zoom }));
+  }, []);
+
+  /** What film i's MovieNet data holds: the files uploaded for it, or else the local MovieNet copy's files for its ID. */
+  const checkMovienet = useCallback(async (p: string, d: string, i: number, id: string) => {
+    setMovienets((m) => ({ ...m, [i]: 'checking' }));
+    const r = await api<{ movienet: Movienet }>(`/api/pilot/movienet?${qs({ pid: p, date: d, n: i + 1, id: IMDB.test(id) ? id : '' })}`)
+      .catch((e) => ({ movienet: { error: (e as Error).message } as Movienet }));
+    setMovienets((m) => ({ ...m, [i]: r.movienet }));
+    return r.movienet;
   }, []);
 
   const loadViewing = useCallback(async (p: string, d: string, i: number) => {
@@ -183,6 +231,13 @@ export function ResearcherUpload() {
           setRecOpts(f?.recordings ?? {});
           setViewings([]);
           setZooms({});
+          setMovienets({});
+          for (let k = 0; k < n; k++) {
+            const film = f?.films?.[k];
+            if ((film?.source ?? 'movienet') === 'movienet' && (d.files[mkind(k)]?.length || IMDB.test(film?.movienet_id ?? ''))) {
+              void checkMovienet(pid, date, k, film?.movienet_id ?? '');
+            }
+          }
           setViewMode(Object.fromEntries(Array.from({ length: n }, (_, k) => [k, (d.files[vkind(k)] ?? []).some((x) => !isZip(x.name)) ? 'files' : 'zip'])));
           const vs = await Promise.all(Array.from({ length: n }, (_, k) => (d.files[vkind(k)]?.length ? loadViewing(pid, date, k) : Promise.resolve(null))));
           for (const z of d.files.zoom ?? []) if (z.complete && isVideo(z.name)) void checkZoom(pid, date, z.name, tzNow(vs, date));
@@ -192,7 +247,7 @@ export function ResearcherUpload() {
       }
     }, 300);
     return () => clearTimeout(t);
-  }, [pid, date, dayOk, loadViewing, checkZoom, tzNow]);
+  }, [pid, date, dayOk, loadViewing, checkZoom, checkMovienet, tzNow]);
 
   // follow processing
   useEffect(() => {
@@ -218,8 +273,8 @@ export function ResearcherUpload() {
     setZooms((z) => { const { [name]: _, ...rest } = z; return rest; });
   };
 
-  async function upload(p: string, d: string, kind: Kind, file: File, progress: (n: number) => void) {
-    const base = { pid: p, date: d, kind, name: file.name, size: file.size };
+  async function upload(p: string, d: string, kind: Kind, file: File, progress: (n: number) => void, name = file.name) {
+    const base = { pid: p, date: d, kind, name, size: file.size };
     let { received } = await api<{ received: number }>(`/api/pilot/upload?${qs(base)}`);
     progress(received);
     let failures = 0;
@@ -301,12 +356,47 @@ export function ResearcherUpload() {
     }
   }
 
+  /** A public-domain film's video, or a copyrighted film's MovieNet files (named by what they hold), for film i. */
+  async function chooseFilmFiles(i: number, kind: Kind, list: File[]) {
+    if (!list.length) return;
+    setError('');
+    if (!dayOk) return setError('Upload the viewing export first (or enter the participant and day).');
+    const movienet = kind === mkind(i);
+    const named = await Promise.all(list.map(async (file) => ({ file, name: movienet ? await movienetName(file) : file.name })));
+    const unknown = named.filter((x) => movienet && x.name === x.file.name && !isZip(x.name));
+    if (unknown.length) setError(`Not MovieNet files, so not uploaded: ${unknown.map((x) => x.file.name).join(', ')}.`);
+    try {
+      for (const { file, name } of named.filter((x) => !unknown.includes(x))) {
+        if (!movienet) for (const old of server[kind]) if (old.name !== name) await api(`/api/pilot/file?${qs({ pid, date, kind, name: old.name })}`, { method: 'DELETE' });
+        setFilmUp((u) => ({ ...u, [kind]: { file, received: 0 } }));
+        await upload(pid, date, kind, file, (n) => setFilmUp((u) => ({ ...u, [kind]: { file, received: n } })), name);
+      }
+      await refreshFiles(pid, date);
+      if (movienet) {
+        const m = await checkMovienet(pid, date, i, films[i].movienet_id);
+        if (m.found) {
+          setFilm(i, {
+            ...(m.imdb_id && !films[i].movienet_id ? { movienet_id: m.imdb_id } : {}),
+            ...(m.title && !films[i].title ? { title: m.title } : {}),
+            ...(m.year && !films[i].year ? { year: String(m.year) } : {}),
+          });
+        }
+      }
+    } catch (e) {
+      setError(`${(e as Error).message}. Choose the file again to resume.`);
+    } finally {
+      setFilmUp((u) => { const { [kind]: _, ...rest } = u; return rest; });
+    }
+  }
+
   const problems = (): string | null => {
     if (!ID.test(pid)) return 'Enter the participant ID (letters, digits, - and _).';
     for (const [i] of films.entries()) {
       const v = viewings[i];
       if (!server[vkind(i)].length || !v) return `Film ${i + 1}: upload its viewing export (the .zip, or its files).`;
       if (v.error) return `Film ${i + 1}: ${v.error}`;
+      if (films[i].movienet_id && !IMDB.test(films[i].movienet_id)) return `Film ${i + 1}: the MovieNet ID is the film's IMDb ID, like tt0120338.`;
+      if (films[i].offset_s && !Number.isFinite(Number(films[i].offset_s))) return `Film ${i + 1}: the time offset is a number of seconds.`;
     }
     return null;
   };
@@ -322,7 +412,10 @@ export function ResearcherUpload() {
       await api('/api/pilot/day', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ form: { participant: pid, date, tz_offset_min: tz, films, recordings }, profile: { summary: profile } }),
+        body: JSON.stringify({
+          form: { participant: pid, date, tz_offset_min: tz, films: films.map((f) => ({ ...f, offset_s: f.offset_s ? Number(f.offset_s) : 0 })), recordings },
+          profile: { summary: profile },
+        }),
       });
       setBusy('starting');
       await api('/api/pilot/process', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pid, date }) });
@@ -338,7 +431,7 @@ export function ResearcherUpload() {
   }
 
   const running = status?.state === 'running';
-  const uploading = Object.keys(viewingUp).length > 0 || Object.values(mediaUp).some(Boolean);
+  const uploading = Object.keys(viewingUp).length > 0 || Object.keys(filmUp).length > 0 || Object.values(mediaUp).some(Boolean);
   const lastFilmEmpty = films.length > 1 && !server[vkind(films.length - 1)].length && !viewingUp[films.length - 1];
 
   return (
@@ -352,7 +445,7 @@ export function ResearcherUpload() {
       </div>
       <main className="upload-page">
         <h1 className="step-title">Add a study day</h1>
-        <p className="lede">One participant, one day, one viewing export per film, and the Zoom recording. Everything uploads to this computer. Processing cuts out only what the study uses (Zoom's timestamp, the participant's thumbnail and the sound), then sends the speech, face frames and the viewing to the OpenAI API.</p>
+        <p className="lede">One participant, one day, one viewing export per film (with the film's own video if it is public domain, or its MovieNet data if not), and the Zoom recording. Everything uploads to this computer. Processing cuts out only what the study uses (Zoom's timestamp, the participant's thumbnail and the sound), then sends the speech, face frames and the viewing to the OpenAI API.</p>
 
         {overview && overview.participants.length > 0 && (
           <section className="upload-section">
@@ -463,18 +556,18 @@ export function ResearcherUpload() {
               </div>
               <small className="muted">
                 {f.source === 'movienet'
-                  ? 'Nothing of the shared screen is kept: no frames of the film go to OpenAI or the app.'
-                  : 'Frames of the film area are also described by OpenAI and shown to the participant as keyframes.'}
+                  ? "Nothing of the shared screen is kept: no frames of the film go to OpenAI or the app. MovieNet's synopsis and subtitles stand in for the picture and the dialogue."
+                  : 'Frames of the film are described by OpenAI and shown to the participant as keyframes.'}
               </small>
-              <div className="upload-row">
-                {f.source === 'movienet' && (
-                  <label className="field"><span>MovieNet ID (if any)</span><input value={f.movienet_id} onChange={(e) => setFilm(i, { movienet_id: e.target.value.trim() })} placeholder="tt0000000" /></label>
-                )}
-              </div>
+              <FilmSource i={i} f={f} have={server[f.source === 'movienet' ? mkind(i) : fkind(i)]} up={filmUp[f.source === 'movienet' ? mkind(i) : fkind(i)]}
+                m={movienets[i]} disabled={running || !!busy} setFilm={(patch) => setFilm(i, patch)}
+                choose={(list) => void chooseFilmFiles(i, f.source === 'movienet' ? mkind(i) : fkind(i), list)}
+                remove={(name) => removeServer(f.source === 'movienet' ? mkind(i) : fkind(i), name).then(() => { if (f.source === 'movienet') void checkMovienet(pid, date, i, f.movienet_id); })}
+                lookUp={() => void checkMovienet(pid, date, i, f.movienet_id)} />
               <label className="field">
                 <span>Notes (optional)</span>
                 <textarea rows={2} value={f.notes} onChange={(e) => setFilm(i, { notes: e.target.value })}
-                  placeholder={f.source === 'movienet' ? 'A short synopsis helps: the agent cannot see masked films.' : 'Anything that happened during the session.'} />
+                  placeholder={f.source === 'movienet' ? 'Anything that happened during the session. Without MovieNet data, a short synopsis helps.' : 'Anything that happened during the session.'} />
               </label>
             </section>
           );
@@ -538,6 +631,118 @@ export function ResearcherUpload() {
 
         {status && <StatusPanel status={status} pid={pid} />}
       </main>
+    </div>
+  );
+}
+
+/** What processing knows about film i itself: a public-domain film's own video, or a copyrighted film's MovieNet data. */
+function FilmSource({ i, f, have, up, m, disabled, setFilm, choose, remove, lookUp }: {
+  i: number; f: Film; have: ServerFile[]; up?: Pending; m?: Movienet | 'checking'; disabled: boolean;
+  setFilm: (patch: Partial<Film>) => void; choose: (list: File[]) => void; remove: (name: string) => void; lookUp: () => void;
+}) {
+  const pd = f.source === 'public-domain';
+  const files = (
+    <ul className="upload-files">
+      {have.filter((x) => x.name !== up?.file.name).map((x) => (
+        <li key={x.name}>
+          <span className={x.complete ? 'ok' : 'partial'}>{x.complete ? '✓' : '…'}</span>
+          <span className="name">{x.name}</span>
+          <span className="muted">{mb(x.size)}{x.complete ? '' : ' (incomplete: choose it again to resume)'}</span>
+          <button type="button" className="btn ghost small" disabled={disabled} onClick={() => remove(x.name)}>Remove</button>
+        </li>
+      ))}
+      {up && (
+        <li>
+          <progress max={up.file.size} value={up.received} />
+          <span className="name">{up.file.name}</span>
+          <span className="muted">uploading, {mb(up.received)} of {mb(up.file.size)}</span>
+        </li>
+      )}
+    </ul>
+  );
+  const offset = (
+    <label className="field narrow" title="Film file / MovieNet time = position in the film watched + this">
+      <span>Time offset (s)</span>
+      <input value={f.offset_s} inputMode="decimal" placeholder="0" onChange={(e) => setFilm({ offset_s: e.target.value.replace(/[^\d.-]/g, '') })} />
+    </label>
+  );
+  if (pd) {
+    return (
+      <div className="upload-group">
+        <div className="upload-group-head">
+          <div>
+            <strong>Film video</strong>
+            <div className="muted small-text">The film's own mp4. Its picture and sound are read at the positions the participant watched. Without it, frames come from the shared screen in the Zoom recording, at lower quality.</div>
+          </div>
+          <label className={`btn small ${have.length ? '' : 'primary'}`}>
+            {have.length ? 'Replace' : 'Choose video'}
+            <input type="file" hidden accept="video/*,.mkv" disabled={!!up || disabled} onChange={(e) => { choose([...(e.target.files ?? [])]); e.target.value = ''; }} />
+          </label>
+        </div>
+        {files}
+        {have.length > 0 && <div className="upload-row">{offset}<small className="muted">Only if this copy starts at a different point from the one watched (an intro, another cut).</small></div>}
+      </div>
+    );
+  }
+  const info = m && m !== 'checking' ? m : null;
+  const notes = [...(info?.error ? [info.error] : []), ...(info?.problems ?? [])];
+  return (
+    <div className="upload-group">
+      <div className="upload-group-head">
+        <div>
+          <strong>MovieNet data</strong>
+          <div className="muted small-text">
+            The film's files from MovieNet (choose several at once, or a .zip of them). They are named here by what they hold.
+            If this computer has a MovieNet copy (MOVIENET_DIR), the ID alone is enough.
+          </div>
+        </div>
+        <label className={`btn small ${have.length ? '' : 'primary'}`}>
+          Choose files
+          <input type="file" hidden multiple accept=".json,.srt,.zip,application/json,application/zip" disabled={!!up || disabled}
+            onChange={(e) => { choose([...(e.target.files ?? [])]); e.target.value = ''; }} />
+        </label>
+      </div>
+      <ul className="file-checklist">
+        {MOVIENET_FILES.map(([name, what, needed]) => {
+          const got = have.some((x) => x.name === name) || !!info?.files?.[name.split('.')[0]];
+          return (
+            <li key={name} className={got ? 'got' : needed ? 'needed' : ''}>
+              <span className="ok">{got ? '✓' : needed ? '•' : '○'}</span>
+              <code>{name}</code>
+              <span className="muted">{what}{!got && (needed ? ' (needed)' : ' (optional)')}</span>
+            </li>
+          );
+        })}
+      </ul>
+      {files}
+      <div className="upload-row">
+        <label className="field">
+          <span>MovieNet ID</span>
+          <input value={f.movienet_id} placeholder="tt0000000" spellCheck={false}
+            onChange={(e) => setFilm({ movienet_id: e.target.value.trim() })} onBlur={() => { if (!have.length && IMDB.test(f.movienet_id)) lookUp(); }} />
+        </label>
+        {offset}
+      </div>
+      {m === 'checking' && <p className="muted small-text">Reading the MovieNet data…</p>}
+      {info?.found && (
+        <div className="viewing-facts">
+          <div className="viewing-title">
+            <span className="ok">✓</span> <strong>{info.title || 'Untitled'}</strong>{info.year ? ` (${info.year})` : ''}
+            <span className="muted"> · {info.imdb_id}{info.runtime_min ? `, ${info.runtime_min} min` : ''} · {info.source}</span>
+          </div>
+          <dl>
+            <dt>Synopsis</dt>
+            <dd>{info.story ? `${info.story} paragraphs covering ${info.story_minutes} min` : <span className="muted">none: the annotation file is missing</span>}</dd>
+            <dt>Characters</dt>
+            <dd>{info.characters?.length ? `${info.characters.join(', ')}${(info.cast ?? 0) > info.characters.length ? ` and ${(info.cast ?? 0) - info.characters.length} more in the cast` : ''}` : <span className="muted">none: the meta file is missing</span>}</dd>
+            <dt>Subtitles</dt>
+            <dd>{info.subtitles ? `${info.subtitles} lines` : <span className="muted">none: the dialogue then comes from the Zoom sound only</span>}{info.scenes ? <span className="muted"> · {info.scenes} scene tags</span> : null}</dd>
+          </dl>
+          {notes.length > 0 && <ul className="status-warnings">{notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+        </div>
+      )}
+      {info && !info.found && notes.length > 0 && <ul className="status-warnings">{notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+      {!m && !have.length && <small className="muted">Film {i + 1} without MovieNet data: its events rely on the participant's reactions and your notes.</small>}
     </div>
   );
 }

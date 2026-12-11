@@ -152,9 +152,12 @@ researchers upload, see [PILOT.md](PILOT.md); synthetic stand-in `pilot-demo` fr
 | `emotion_momentary` | event | the labels taken while watching: `{ "valence": 1..5, "arousal": 1..5 }` (`pa`/`na` may be left out) |
 | `audio.transcript` | event | what the participant said, from a recording of the participant alone (a webcam), speaker `"You"` |
 | `film_position` | event | where the film was at the event's start and end, in seconds: `{ "start_s", "end_s" }` (the event's `start`/`end` are clock time; pauses and skips separate the two) |
-| `video.keyframes` | event | frames of the film from the screen recording, cropped to the film; public-domain films only |
+| `video.keyframes` | event | frames of the film, from its own video if it was uploaded, or else from the screen recording, cropped to the film; public-domain films only |
 | `processing_note` | event | for researchers: the evidence the event was emotional for this participant (ratings, heart rate, face, words). Not shown in the app |
-| `film.movienet_id` | both | the MovieNet id, when the researcher entered it |
+| `film.movienet_id` | both | the MovieNet (IMDb) id, entered by the researcher or read from the MovieNet files |
+| `film.genres`, `film.director`, `film.characters` | both | copyrighted films with MovieNet data: from MovieNet's meta file; `characters` is `[{ "name", "actor" }]` |
+| `film.video_file`, `film.offset_s` | both | the public-domain film's own video, if uploaded; the time offset set on the upload page (video or MovieNet time = film position + offset) |
+| `film_scene` | event | copyrighted films with MovieNet data: `{ "story": [paragraphs], "characters": [names], "source": "movienet" }`, MovieNet's synopsis of the scenes that played during the event |
 | `film.host`, `film.duration_s`, `film.viewing_id` | both | from the viewing export: the site the film played on, its full length, the export's id |
 
 The processed day (`memory-palace/tools/process_pilot_day.py`) also carries `labels` (every rating, on 1–5,

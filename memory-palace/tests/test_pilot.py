@@ -426,3 +426,96 @@ def test_survey_items_worded_differently_can_be_named_in_a_column_map(tmp_path, 
     assert p["baseline"]["personality"]["openness"] is None
     assert p["baseline"]["life_context"] == {"headspace": "Exams"}
     assert any("No ERQ answers" in x for x in p["problems"]) and any("openness: 2 of 2 items unanswered" in x for x in p["problems"])
+
+
+# ------------------------------------------------------------------ the film itself: its own video, or MovieNet
+
+def _movienet(folder: Path, imdb_id: str = "tt0000001") -> Path:
+    """MovieNet's files for one film, named as MovieNet names them (meta and annotation both after the IMDb ID)."""
+    (folder / "meta").mkdir(parents=True, exist_ok=True)
+    (folder / "annotation").mkdir(parents=True, exist_ok=True)
+    (folder / "meta" / f"{imdb_id}.json").write_text(json.dumps({
+        "imdb_id": imdb_id, "title": "Night Train North (2008)", "genres": ["Thriller"], "director": [{"id": "nm1", "name": "A. Director"}],
+        "cast": [{"id": "nm10", "name": "Ann Actor", "character": "Mara"}, {"id": "nm11", "name": "Bo Actor", "character": "The conductor"}],
+        "overview": "A woman searches a night train for her missing brother.", "version": [{"runtime": "98 min", "description": ""}]}), encoding="utf-8")
+    (folder / "annotation" / f"{imdb_id}.json").write_text(json.dumps({
+        "imdb_id": imdb_id, "cast": [{"shot_idx": 0, "pid": "nm10"}, {"shot_idx": 5, "pid": "nm10"}, {"shot_idx": 5, "pid": "nm11"}],
+        "scene": [{"frame": [0, 4800], "place_tag": "train", "action_tag": "walk"}],
+        "story": [{"shot": [0, 2], "duration": [0, 200], "description": "Mara boards the train and finds her brother's empty seat."},
+                  {"shot": [3, 6], "duration": [200, 460], "description": "The conductor denies her brother was ever on board."}]}), encoding="utf-8")
+    (folder / f"{imdb_id}.srt").write_text("1\n00:01:00,000 --> 00:01:03,000\nWhere is he?\n\n2\n00:04:10,500 --> 00:04:13,000\n"
+                                            "<i>Nobody by that name.</i>\n", encoding="utf-8")
+    (folder / "video_info.json").write_text(json.dumps({imdb_id: {"fps": 24.0}}), encoding="utf-8")
+    return folder
+
+
+def test_movienet_files_are_recognised_by_what_they_hold_and_read_into_a_film_card(tmp_path):
+    from pilot import movienet as MN
+    src = _movienet(tmp_path / "mn")
+    with zipfile.ZipFile(tmp_path / "upload.zip", "w") as z:
+        for p in src.rglob("*"):
+            if p.is_file():
+                z.write(p, p.relative_to(src))
+    files = MN.gather([tmp_path / "upload.zip"], tmp_path / "unzipped")
+    assert set(files) == {"meta", "annotation", "subtitle", "video_info"}
+    assert MN.find_local(src, "tt0000001").keys() == files.keys() and MN.find_local(src, "tt9999999") == {"video_info": src / "video_info.json"}
+    c = MN.card(files)
+    assert (c["title"], c["year"], c["runtime_min"], c["problems"]) == ("Night Train North", 2008, 98, [])
+    assert [x["characters"] for x in c["story"]] == [["Mara"], ["Mara", "The conductor"]]
+    assert [x["text"] for x in c["subtitles"]] == ["Where is he?", "Nobody by that name."]  # from the .srt, tags removed
+    assert c["scenes"] == [{"start_s": 0.0, "end_s": 200.0, "place": "train", "action": "walk"}]  # frames at 24 fps
+    got = MN.at(c, 190, 230)
+    assert len(got["story"]) == 2 and [x["text"] for x in got["subtitles"]] == []
+    assert MN.at(c, 190, 230, offset_s=60)["subtitles"][0]["text"] == "Nobody by that name."  # MovieNet's copy runs 60 s later
+
+
+def test_film_positions_follow_pauses_and_skips():
+    from pilot import film as F
+    clock = [(t, 10 + t, True) for t in range(0, 60)] + [(t, 70, False) for t in range(60, 90)] + [(t, 900 + t - 90, True) for t in range(90, 120)]
+    segs = F.play_segments(clock, 0, 120)
+    assert segs == [(0, 60, 10), (90, 120, 900)]
+    assert F.position_ranges(segs, 50, 100) == [(60, 70), (900, 910)]
+    placed = F.to_clock(segs, [{"start_s": 20, "end_s": 22, "text": "a"}, {"start_s": 905, "end_s": 907, "text": "b"},
+                               {"start_s": 500, "end_s": 501, "text": "never played"}])
+    assert [(x["t0"], x["text"]) for x in placed] == [(10, "a"), (95, "b")]
+
+
+def test_a_public_domain_films_own_video_and_a_copyrighted_films_movienet_data_are_used(pilot_day, tmp_path, monkeypatch):
+    pid, date, _ = pilot_day
+    raw = C.RAW / pid / date
+    (raw / "film1").mkdir()
+    # film 1's own video: positions 10 to 1300 s play during the viewing (it skips to 15:00)
+    _ffmpeg("-f", "lavfi", "-i", "testsrc=s=160x90:r=2:d=1300", "-f", "lavfi", "-i", "sine=f=300:d=1300",
+            "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", "-shortest", str(raw / "film1" / "harbour_light.mp4"))
+    # film 2's MovieNet data is not uploaded: it is found by its ID in the local MovieNet copy
+    monkeypatch.setattr(C, "MOVIENET_DIR", _movienet(tmp_path / "movienet_copy"))
+    form = json.loads((raw / "day.json").read_text(encoding="utf-8"))
+    form["films"][1]["title"] = ""  # taken from MovieNet
+    (raw / "day.json").write_text(json.dumps(form), encoding="utf-8")
+    assert P.run(pid, date) == 0
+    status = json.loads((C.INTERIM / pid / date / "status.json").read_text(encoding="utf-8"))
+    steps = {s["id"]: s for s in status["steps"]}
+    assert steps["screen"]["state"] == "skipped" and "own video" in steps["screen"]["detail"]  # nothing taken from the shared screen
+    assert "harbour_light.mp4" in steps["check"]["detail"] and "MovieNet tt0000001" in steps["check"]["detail"]
+    assert "from MovieNet's subtitles" in steps["speech"]["detail"]
+    interim = C.INTERIM / pid / date
+    assert not (interim / "screen").exists() or not list((interim / "screen").glob("region_*"))
+    assert len(list((interim / "frames" / "film").glob("1_*/frames.json"))) == 2  # one per stretch played (before and after the skip)
+    assert list((interim / "speech").glob("film1_*.json"))
+    doc = json.loads((C.EXPORT / "days" / pid / f"{date}.json").read_text(encoding="utf-8"))
+    films = [e for e in doc["episodes"] if e["level"] == "container"]
+    events = [e for e in doc["episodes"] if e["level"] == "event"]
+    assert films[0]["film"]["video_file"] == "harbour_light.mp4"
+    assert films[1]["title"] == "Night Train North" and films[1]["film"]["genres"] == ["Thriller"]
+    assert films[1]["film"]["characters"][0] == {"name": "Mara", "actor": "Ann Actor"}
+    pd = [e for e in events if e["parent"] == films[0]["id"]]
+    mn = [e for e in events if e["parent"] == films[1]["id"]]
+    assert all(e["video"]["keyframes"] for e in pd) and all((C.EXPORT / k["src"]).exists() for e in pd for k in e["video"]["keyframes"])
+    assert mn and not any("video" in e for e in mn)  # still no frames of the copyrighted film
+    assert any(e.get("film_scene", {}).get("characters") for e in mn)
+    assert "Mara boards the train and finds her brother's empty seat." in mn[0]["film_scene"]["story"]
+    # the events prompt saw the synopsis as STORY lines, each paragraph once
+    lines = P.film_lines(next(f for f in P.read_viewings(form, pid, raw, interim, P.Status(tmp_path / "s.json")) if f["index"] == 2),
+                         {"film": [], "you": [], "heard": []}, {"screen": [], "face": []}, {}, [])
+    story = [x for x in lines if "STORY" in x]
+    assert len(story) == 2 and "(characters: Mara, The conductor)" in story[1]

@@ -56,6 +56,7 @@ KEYFRAME_WIDTH = 480
 # Tuned on each researcher's own setup; a participant's layout file (LAYOUTS/<pid>.json, written by
 # `python -m pilot.zoom check <recording> --save-layout <file>`) fixes the boxes instead of finding them.
 LAYOUTS = DATA / "pilot" / "layouts"
+MOVIENET_DIR = Path(os.environ.get("MOVIENET_DIR") or DATA / "movienet")  # a local copy of MovieNet, if any (pilot/movienet.py)
 ZOOM = {
     "stamp_search": [0.75, 0.9, 0.25, 0.1],  # where Zoom's timestamp is looked for: x, y, w, h as fractions of the frame
     "stamp_bright": 150,  # the timestamp's digits are at least this bright (0-255 grey)

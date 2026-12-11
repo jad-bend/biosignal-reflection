@@ -13,10 +13,12 @@ only redoes what changed (new files, other times, other models).
   3 labels   the ratings given while watching, on the app's 1-5
   4 cut      Zoom's timestamp, the participant's thumbnail (name blacked out) and the sound cut out of each Zoom
              recording (pilot/zoom.py); nothing else of the shared screen is kept
-  5 screen   public-domain films only: where the film plays on the shared screen, for its frames and keyframes
-  6 speech   speech-to-text (OpenAI): the participant, the film's sound, or both mixed (as set per recording)
-  7 frames   descriptions (OpenAI): what is on screen (public-domain films only) and the participant's face (a webcam
-             recording, or else their video in the Zoom recording)
+  5 screen   public-domain films without their own video uploaded: where the film plays on the shared screen, for
+             its frames and keyframes
+  6 speech   speech-to-text (OpenAI): the participant, the film's sound, or both mixed (as set per recording), and a
+             public-domain film's own sound; a copyrighted film's dialogue comes from MovieNet's subtitles instead
+  7 frames   descriptions (OpenAI): what is on screen (public-domain films only: their own video, or else the shared
+             screen) and the participant's face (a webcam recording, or else their video in the Zoom recording)
   8 events   the film's emotional events for this participant (OpenAI)
   9 export   the day file, keyframes, manifest
 """
@@ -39,7 +41,9 @@ from pathlib import Path
 import numpy as np
 
 from . import config as C
+from . import film as F
 from . import media as M
+from . import movienet as MN
 from . import openai_api as AI
 from . import viewing as V
 from . import watch as W
@@ -194,11 +198,67 @@ def read_viewings(form: dict, pid: str, raw: Path, interim: Path, st: Status) ->
         if v["pid"] and v["pid"].lower() != pid.lower():
             st.warn(f"Film {i} ({name}) was recorded for participant {v['pid']}, not {pid}")
         V.write_streams(v, interim / "viewings" / f"{i}_streams")  # the export as data streams, for the researchers
-        films.append({**f, "title": (f.get("title") or "").strip() or v["title"] or f"Film {i}", "index": i,
-                      "start_unix": v["start"], "end_unix": v["end"], "masked": f.get("source") != "public-domain", "viewing": v})
+        film = {**f, "title": (f.get("title") or "").strip() or v["title"] or f"Film {i}", "index": i,
+                "start_unix": v["start"], "end_unix": v["end"], "masked": f.get("source") != "public-domain", "viewing": v}
+        film_sources(film, (f.get("title") or "").strip(), raw, interim, st)
+        films.append(film)
     if not films:
         raise ValueError("No films entered")
     return films
+
+
+def film_sources(f: dict, entered_title: str, raw: Path, interim: Path, st: Status) -> None:
+    """What processing knows about the film itself: f["segments"] (when which part of it played), and either
+    f["film_file"] (a public-domain film's own video, uploaded) or f["movienet"] (a copyrighted film's MovieNet card,
+    uploaded or found in the local MovieNet copy by its ID). f["offset_s"]: film file / MovieNet time = position + offset."""
+    i, v = f["index"], f["viewing"]
+    try:
+        f["offset_s"] = float(f.get("offset_s") or 0)
+    except (TypeError, ValueError):
+        f["offset_s"] = 0.0
+    f["segments"] = F.play_segments(v["clock"], f["start_unix"], f["end_unix"])
+    f["film_file"] = f["movienet"] = None
+    if not f["masked"]:
+        d = raw / f"film{i}"
+        vids = sorted((p for p in d.glob("*") if p.suffix.lower() in M.VIDEO_EXT), key=lambda p: p.stat().st_mtime) if d.exists() else []
+        if not vids:
+            st.warn(f"Film {i} is public domain but its video was not uploaded: its frames come from the shared screen in the Zoom recording")
+            return
+        p = vids[-1]
+        stat = p.stat()
+        key = _key(p.name, stat.st_size, int(stat.st_mtime))
+        info = _cached_call(interim / "probe" / f"film{i}_{p.name}.json", key, lambda: M.probe(p))
+        f["film_file"] = {"path": p, "name": p.name, "key": key, **info}
+        if not info.get("video"):
+            st.warn(f"Film {i}: {p.name} has no picture")
+        if v.get("duration_s") and abs(info["duration_s"] - v["duration_s"]) > 120:
+            st.warn(f"Film {i}: {p.name} runs {mmss(info['duration_s'])} but the film watched {mmss(v['duration_s'])}: "
+                    "a different version? Set the time offset on the upload page if frames do not line up")
+        return
+    mid = (f.get("movienet_id") or "").strip()
+    d = raw / f"movienet{i}"
+    files = MN.gather([d], interim / "movienet" / str(i)) if d.exists() else {}
+    source = "uploaded"
+    if not files and mid:
+        files, source = MN.find_local(C.MOVIENET_DIR, mid), f"local MovieNet copy ({C.MOVIENET_DIR})"
+    if not files:
+        st.warn(f"Film {i}: no MovieNet data" + (f" (none uploaded, and {mid} is not in {C.MOVIENET_DIR})" if mid else " (none uploaded, and no MovieNet ID)")
+                + ": its events rely on the participant's reactions and the researcher's notes")
+        return
+    c = MN.card(files)
+    for p in c["problems"]:
+        st.warn(f"Film {i} (MovieNet): {p}")
+    if mid and c["imdb_id"] and c["imdb_id"] != mid:
+        st.warn(f"Film {i}: the MovieNet files are for {c['imdb_id']}, not the ID entered ({mid})")
+    if c["runtime_min"] and v.get("duration_s") and abs(c["runtime_min"] * 60 - v["duration_s"]) > 180:
+        st.warn(f"Film {i}: MovieNet's copy runs {c['runtime_min']} min but the one watched {round(v['duration_s'] / 60)} min: "
+                "a different version? Set the time offset on the upload page if the story does not line up")
+    f["movienet"], f["movienet_source"] = c, source
+    f["movienet_id"] = mid or c["imdb_id"]
+    if not entered_title and c["title"]:
+        f["title"] = c["title"]
+    if not f.get("year") and c["year"]:
+        f["year"] = str(c["year"])
 
 
 def check(form: dict, films: list[dict], raw: Path, interim: Path, st: Status) -> dict:
@@ -360,14 +420,14 @@ def cut_zoom(recs: dict, interim: Path, st: Status) -> int:
 
 def screen(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
     """{(recording name, film index): [x, y, w, h]} where a public-domain film plays on the shared screen, for its
-    frames and keyframes. Nothing is taken from the screen for copyrighted films."""
+    frames and keyframes when its own video was not uploaded. Nothing is taken from the screen for copyrighted films."""
     regions = {}
     for r in recs["zoom"]:
         if not r["video"]:
             continue
         for f in films:
             span = overlap(r, f["start_unix"], f["end_unix"])
-            if f["masked"] or not span:
+            if f["masked"] or f["film_file"] or not span:
                 continue
             key = _key(r["name"], r["duration_s"], r["start"], span)
             cache = interim / "screen" / f"region_{r['name']}_{f['index']}.json"
@@ -387,7 +447,7 @@ def speech(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
     (set on the upload page): the participant only (Zoom's local recording, which leaves out the computer's sound, or a
     webcam), the film only, or both mixed. A participant line that matches the film's sound at the same moment is
     the speakers, not them; a mixed line that matches it is the film."""
-    jobs = []
+    jobs = []  # (where from, audio file, from second, seconds, unix time of that second, what the sound holds, cache name, key)
     for kind in C.KINDS:
         for r in recs[kind]:
             if not r["transcribe"]:
@@ -397,15 +457,25 @@ def speech(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
                 if not span:
                     continue
                 for a in np.arange(span[0], span[1], C.AUDIO_CHUNK_S):
-                    jobs.append((kind, r, f, float(a), float(min(C.AUDIO_CHUNK_S, span[1] - a))))
+                    a, dur = float(a), float(min(C.AUDIO_CHUNK_S, span[1] - a))
+                    jobs.append((kind, Path(r.get("voice") or r["path"]), a, dur, r["start"] + a, r["sound"], f"{kind}_{r['name']}_{int(a)}",
+                                 _key(r["name"], r["duration_s"], r["start"], a, dur)))
+    for f in films:  # a public-domain film's own sound, at the positions that played: its dialogue
+        ff = f["film_file"]
+        if not ff or not ff.get("audio"):
+            continue
+        for a, b, p in f["segments"]:
+            for k in np.arange(0, b - a, C.AUDIO_CHUNK_S):
+                at, dur = max(0.0, p + f["offset_s"] + float(k)), float(min(C.AUDIO_CHUNK_S, b - a - k))
+                jobs.append((f"film{f['index']}", ff["path"], at, dur, a + float(k), "film", f"film{f['index']}_{int(at)}_{int(dur)}", _key(ff["key"], at, dur)))
     done = [0]
 
     def run(job):
-        kind, r, f, a, dur = job
-        key = _key(r["name"], r["duration_s"], r["start"], a, dur, C.ASR_MODEL, C.ASR_LANGUAGE, C.SPEECH_ABOVE_FLOOR_DB, "voiced-2", AI.FAKE)
-        cache = interim / "speech" / f"{kind}_{r['name']}_{int(a)}.json"
-        mp3 = interim / "speech" / f"{kind}_{r['name']}_{int(a)}.mp3"
-        x = M.pcm(mp3) if M.extract_audio(Path(r.get("voice") or r["path"]), a, dur, mp3) else np.array([], dtype=np.float32)
+        _, src, a, dur, unix0, sound, name, base = job
+        key = _key(base, C.ASR_MODEL, C.ASR_LANGUAGE, C.SPEECH_ABOVE_FLOOR_DB, "voiced-2", AI.FAKE)
+        cache = interim / "speech" / f"{name}.json"
+        mp3 = interim / "speech" / f"{name}.mp3"
+        x = M.pcm(mp3) if M.extract_audio(src, a, dur, mp3) else np.array([], dtype=np.float32)
         mp3.unlink(missing_ok=True)
         db = M.levels(x)
         segs = _cached(cache, key)
@@ -414,18 +484,19 @@ def speech(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
         segs = clean_speech(segs, db)
         done[0] += 1
         st.step("speech", "running", f"{done[0]} of {len(jobs)} audio chunks")
-        return r["sound"], [{"t0": r["start"] + a + s["t0"], "t1": r["start"] + a + s["t1"], "text": s["text"]} for s in segs]
+        return sound, [{"t0": unix0 + s["t0"], "t1": unix0 + s["t1"], "text": s["text"]} for s in segs]
 
     with ThreadPoolExecutor(C.WORKERS) as ex:
         results = list(ex.map(run, jobs))
     by = {k: sorted((s for snd, segs in results if snd == k for s in segs), key=lambda s: s["t0"]) for k in ("participant", "film", "mixed")}
-    film = by["film"]
+    subs = [x for f in films if f["movienet"] for x in F.to_clock(f["segments"], f["movienet"]["subtitles"], f["offset_s"])]
+    film = sorted(by["film"] + subs, key=lambda s: s["t0"])  # MovieNet's subtitles are the film's dialogue too
     you = [s for s in by["participant"] if not _from_film(s, film)]
     heard = [s for s in by["mixed"] if not _from_film(s, film + you)]  # already counted as the film or the participant
-    room_mic = any(r["sound"] == "participant" and kind != "zoom" for kind, r, *_ in jobs)  # Zoom leaves out the computer's sound
+    room_mic = any(sound == "participant" and where != "zoom" for where, _, _, _, _, sound, _, _ in jobs)  # Zoom leaves out the computer's sound
     if by["participant"] and not film and room_mic:
         st.warn("No recording of the film's sound alone to compare with: the webcam's lines may include the film's dialogue")
-    return {"you": you, "film": film, "heard": heard, "removed_as_film": len(by["participant"]) - len(you)}
+    return {"you": you, "film": film, "heard": heard, "removed_as_film": len(by["participant"]) - len(you), "subtitles": len(subs)}
 
 
 def transcribe_voiced(x: np.ndarray, db: np.ndarray, wav: Path, st: Status) -> list[dict]:
@@ -508,8 +579,8 @@ def describe_frames(films: list[dict], recs: dict, regions: dict, interim: Path,
                                  ("face", faces, C.FACE_EVERY_S)):
         for r, src in sources:
             for f in films:
-                if what == "screen" and f["masked"]:
-                    continue  # the film's frames are not used for MovieNet films
+                if what == "screen" and (f["masked"] or f["film_file"]):
+                    continue  # no frames of copyrighted films; a public-domain film's own video is read below
                 span = overlap(r, f["start_unix"], f["end_unix"])
                 if not span:
                     continue
@@ -523,6 +594,20 @@ def describe_frames(films: list[dict], recs: dict, regions: dict, interim: Path,
                 for i in range(0, len(shots), C.FRAMES_PER_CALL):
                     part = shots[i:i + C.FRAMES_PER_CALL]
                     batches.append((what, d / f"desc_{i:05d}.json", _key(key, i), part))
+    for f in films:  # a public-domain film's own video, at the positions that played
+        ff = f["film_file"]
+        if not ff or not ff.get("video"):
+            continue
+        for k, (a, b, p) in enumerate(f["segments"]):
+            d = interim / "frames" / "film" / f"{f['index']}_{k:03d}"
+            at = max(0.0, p + f["offset_s"])
+            key = _key(ff["key"], a, b, at, C.SCREEN_EVERY_S, C.FRAME_WIDTH, C.VLM_MODEL, AI.FAKE)
+            if _cached(d / "frames.json", key) is None:
+                shots = M.frames(ff["path"], at, b - a, C.SCREEN_EVERY_S, d, C.FRAME_WIDTH)
+                _store(d / "frames.json", key, [[a + (t - at), q.name] for t, q in shots])
+            shots = [(t, d / n) for t, n in _cached(d / "frames.json", key)]
+            for j in range(0, len(shots), C.FRAMES_PER_CALL):
+                batches.append(("screen", d / f"desc_{j:05d}.json", _key(key, j), shots[j:j + C.FRAMES_PER_CALL]))
     done = [0]
 
     def run(b):
@@ -555,7 +640,8 @@ moments: they draw how intense a moment felt, compare it with their heart rate, 
 
 You get the viewing in 30-second lines. Each starts with "[m:ss" from when they pressed play, then where the film was then
 ("film h:mm:ss"); the two differ when they paused or skipped. Then whatever was recorded in those 30 seconds:
-PLAYER pauses, skips and resumes | SCREEN what was on screen | FILM the film's dialogue | YOU what the participant said |
+PLAYER pauses, skips and resumes | SCREEN what was on screen | FILM the film's dialogue | STORY what happens in the film
+then, from a synopsis, with the characters in it | YOU what the participant said |
 HEARD speech in a recording that mixes the film and the participant | FACE their visible expression |
 HR their heart rate (bpm, and the difference from their median during this film) | RATED their answer when asked how they felt |
 MARKED a moment they marked themselves while watching, with how they felt (valence: 1 unpleasant to 5 pleasant;
@@ -576,6 +662,9 @@ Also film_summary: one or two factual sentences about the film's story as watche
 {masked}"""
 MASKED_NOTE = """The film's picture was not recorded for this film (copyright), so there are no SCREEN lines: rely on the dialogue,
 the researcher's notes and the participant's reactions. Where you cannot tell what was on screen, describe what was heard."""
+MOVIENET_NOTE = """The film's picture was not recorded for this film (copyright), so there are no SCREEN lines. Its FILM lines are the
+film's subtitles and its STORY lines a synopsis of the scene playing then (both from the MovieNet dataset, placed where the
+participant was in the film): use them for what happened, and name characters as the synopsis does."""
 EVENTS_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["film_summary", "events"], "properties": {
     "film_summary": {"type": "string"},
     "events": {"type": "array", "items": {"type": "object", "additionalProperties": False,
@@ -590,6 +679,7 @@ def film_lines(f: dict, sp: dict, fr: dict, signals: dict, labs: list[dict]) -> 
     hr = [(t, v) for t, v in signals.get("hr", {}).get("samples", []) if t0 <= t < t1]
     med = float(np.median([v for _, v in hr])) if hr else None
     lines = []
+    card, told = f.get("movienet"), set()  # each synopsis paragraph once, where it starts to play
     for w in np.arange(t0, t1, C.WINDOW_S):
         w1 = w + C.WINDOW_S
         inside = lambda xs, key="t": [x for x in xs if w <= x[key] < w1]  # noqa: E731
@@ -600,6 +690,13 @@ def film_lines(f: dict, sp: dict, fr: dict, signals: dict, labs: list[dict]) -> 
             parts.append("SCREEN " + " / ".join(x["text"] for x in s)[:220])
         if s := inside(sp["film"], "t0"):
             parts.append("FILM " + " ".join(x["text"] for x in s)[:220])
+        if card:
+            got = [MN.at(card, p0, p1, f["offset_s"]) for p0, p1 in F.position_ranges(f["segments"], w, w1)]
+            new = [x for g in got for x in g["story"] if x not in told]
+            told.update(new)
+            if new:
+                who = sorted({n for g in got for n in g["characters"]})
+                parts.append("STORY " + " ".join(new)[:500] + (f" (characters: {', '.join(who[:8])})" if who else ""))
         if s := inside(sp["you"], "t0"):
             parts.append("YOU " + " ".join(x["text"] for x in s)[:200])
         if s := inside(sp.get("heard", []), "t0"):
@@ -637,10 +734,15 @@ def find_events(f: dict, lines: list[str], interim: Path, st: Status) -> dict:
     head = [f"Film: {f['title']}" + (f" ({f['year']})" if f.get("year") else "") + (f", watched on {v['host']}" if v.get("host") else "")
             + f"; the viewing lasted {mmss(length)}" + (f" of a {mmss(v['duration_s'])} film" if v.get("duration_s") else "") + ".",
             f"Researcher's notes: {f['notes']}" if f.get("notes") else ""]
+    if c := f.get("movienet"):
+        cast = ", ".join(f"{x['character']} ({x['name']})" if x.get("character") else x["name"] for x in c["cast"][:12] if x.get("name"))
+        head += [x for x in (("Genres: " + ", ".join(c["genres"])) if c["genres"] else "",
+                             ("Directed by " + ", ".join(c["director"])) if c["director"] else "",
+                             f"Cast: {cast}" if cast else "", f"Overview: {c['overview']}" if c["overview"] else "") if x]
     head = [x for x in head if x]
     user = "\n".join([*head, "", *lines] if lines else [*head, "", "(nothing was recorded during the film)"])
     system = EVENTS_PROMPT.format(lo=C.EVENTS_PER_FILM[0], hi=C.EVENTS_PER_FILM[1], min_m=C.EVENT_MIN_S // 60, max_m=C.EVENT_MAX_S // 60,
-                                  masked=MASKED_NOTE if f["masked"] else "")
+                                  masked=(MOVIENET_NOTE if f.get("movienet") else MASKED_NOTE) if f["masked"] else "")
     key = _key(system, user, C.LLM_MODEL, AI.FAKE)
     cache = interim / f"events_{f['index']}.json"
     got = _cached(cache, key)
@@ -694,6 +796,13 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
         for k, val in (("movienet_id", f.get("movienet_id")), ("host", v.get("host")), ("duration_s", v.get("duration_s")), ("viewing_id", v.get("viewing_id"))):
             if val:
                 film[k] = val
+        if f["offset_s"]:
+            film["offset_s"] = f["offset_s"]
+        if c := f.get("movienet"):
+            film.update({k: c[k] for k in ("genres", "director") if c[k]})
+            film["characters"] = [{"name": x["character"], "actor": x["name"]} for x in c["cast"] if x.get("character")][:20]
+        elif f["film_file"]:
+            film["video_file"] = f["film_file"]["name"]
         res = found[f["index"]]
         episodes.append({"id": fid, "start": int(f["start_unix"]), "end": int(f["end_unix"]), "title": f["title"],
                          "summary": res["film_summary"] or f"Watched {f['title']}.", "summary_synthetic": True, "category": "leisure",
@@ -708,6 +817,11 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
             a_pos, b_pos = V.film_position(v["clock"], s)[0], V.film_position(v["clock"], t)[0]
             if a_pos is not None and b_pos is not None:
                 ep["film_position"] = {"start_s": round(a_pos, 1), "end_s": round(b_pos, 1)}
+            if c := f.get("movienet"):  # what MovieNet says about the scenes that played during the event
+                got = [MN.at(c, p0, p1, f["offset_s"]) for p0, p1 in F.position_ranges(f["segments"], s, t)]
+                story = list(dict.fromkeys(x for g in got for x in g["story"]))
+                if story:
+                    ep["film_scene"] = {"story": story, "characters": sorted({n for g in got for n in g["characters"]}), "source": "movienet"}
             rated = [x for x in labs if s <= x["t"] < t]
             if rated:
                 ep["emotion_momentary"] = {k: round(float(np.mean([x[k] for x in rated])), 2) for k in ("valence", "arousal")}
@@ -725,7 +839,8 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
            "labels": [{"t": x["t"], "valence": x["valence"], "arousal": x["arousal"], "source": x["source"]} for x in labs],
            "annotations": [], "processed_at": _now(),
            "processing": {"models": {"events": C.LLM_MODEL, "frames": C.VLM_MODEL, "speech": C.ASR_MODEL}, "fake": AI.FAKE,
-                          "viewings": [{"film": f["index"], "viewing_id": f["viewing"]["viewing_id"], "start": f["start_unix"], "end": f["end_unix"]} for f in films],
+                          "viewings": [{"film": f["index"], "viewing_id": f["viewing"]["viewing_id"], "start": f["start_unix"], "end": f["end_unix"],
+                                        "film_source": film_source(f)} for f in films],
                           "recordings": {k: [{"name": r["name"], "start": r["start"], "start_source": r["start_source"], "sound": r["sound"],
                                               "duration_s": r["duration_s"], **({"participant_tile": r["tile"]} if r.get("tile") else {}),
                                               **({"cut": {k: bool(r.get(k)) for k in ("face", "voice")}} if r.get("zoom") else {})} for r in v] for k, v in recs.items() if v}}}
@@ -736,16 +851,32 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
 
 
 def keyframes(pid: str, date: str, eid: str, recs: dict, regions: dict, f: dict, s: float, t: float) -> list[dict]:
+    """Public-domain films only: frames from the film's own video at the positions that played, or else from the shared screen."""
     out = []
+    ff = f["film_file"] if f["film_file"] and f["film_file"].get("video") else None
     for k in range(C.KEYFRAMES_PER_EVENT):
         u = s + (t - s) * (k + 0.5) / C.KEYFRAMES_PER_EVENT
+        rel = f"media/{pid}/{date}/{eid}_{k}.jpg"
+        if ff:
+            pos, _ = V.film_position(f["viewing"]["clock"], u)
+            if pos is not None and M.frame_at(ff["path"], max(0.0, pos + f["offset_s"]), C.EXPORT / rel, C.KEYFRAME_WIDTH):
+                out.append({"t": int(u), "src": rel, "caption": None})
+            continue
         r = next((r for r in recs["zoom"] if r["video"] and r["start"] <= u < r["start"] + r["duration_s"]), None)
         if not r:
             continue
-        rel = f"media/{pid}/{date}/{eid}_{k}.jpg"
         if M.frame_at(r["path"], u - r["start"], C.EXPORT / rel, C.KEYFRAME_WIDTH, regions.get((r["name"], f["index"]))):
             out.append({"t": int(u), "src": rel, "caption": None})
     return out
+
+
+def film_source(f: dict) -> str:
+    """Where processing learnt about the film itself, in words."""
+    if f["film_file"]:
+        return f"its own video ({f['film_file']['name']})"
+    if f.get("movienet"):
+        return f"MovieNet {f.get('movienet_id') or ''} ({f.get('movienet_source')})".replace("  ", " ")
+    return "the shared screen" if not f["masked"] else "nothing (no MovieNet data)"
 
 
 def update_manifest(pid: str, tz: int) -> None:
@@ -805,7 +936,8 @@ def run(pid: str, date: str) -> int:
             if day != date:
                 st.warn(f"Film {f['index']} was watched on {day}, not on this study day ({date})")
         recs = check(form, films, raw, interim, st)
-        st.step("check", "done", f"{n_(len(films), 'film')} (" + "; ".join(f"{f['title']}, {_clock(f['start_unix'], tz)}–{_clock(f['end_unix'], tz)}" for f in films)
+        st.step("check", "done", f"{n_(len(films), 'film')} (" + "; ".join(f"{f['title']}, {_clock(f['start_unix'], tz)}–{_clock(f['end_unix'], tz)}, "
+                                                                     f"from {film_source(f)}" for f in films)
                 + f"); {n_(len(recs['zoom']), 'Zoom file')}, {n_(len(recs['webcam']), 'webcam file')}")
 
         st.step("watch")
@@ -828,14 +960,17 @@ def run(pid: str, date: str) -> int:
 
         st.step("screen")
         regions = screen(films, recs, interim, st)
-        pd = [f for f in films if not f["masked"]]
+        pd = [f for f in films if not f["masked"] and not f["film_file"]]
         st.step("screen", "done" if pd and recs["zoom"] else "skipped",
                 f"film found on screen for {n_(len(regions), 'film')}" if pd and recs["zoom"]
-                else "no public-domain film: nothing is taken from the shared screen" if recs["zoom"] else "no Zoom recording")
+                else "no Zoom recording" if not recs["zoom"]
+                else "every public-domain film has its own video: nothing is taken from the shared screen" if any(not f["masked"] for f in films)
+                else "no public-domain film: nothing is taken from the shared screen")
 
         st.step("speech")
         sp = speech(films, recs, interim, st)
         st.step("speech", "done", f"{n_(len(sp['you']), 'line')} from the participant, {len(sp['film'])} from the film, {len(sp['heard'])} mixed"
+                + (f" ({sp['subtitles']} of the film's from MovieNet's subtitles)" if sp["subtitles"] else "")
                 + (f" ({n_(sp['removed_as_film'], 'line')} turned out to be the film's sound)" if sp["removed_as_film"] else ""))
 
         st.step("frames")
