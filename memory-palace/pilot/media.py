@@ -1,5 +1,6 @@
-"""ffmpeg work on the uploaded recordings: what a file holds, when it started, audio for speech-to-text,
-frames for descriptions and keyframes, and where on the screen the film plays (to crop or mask it)."""
+"""ffmpeg work on the uploaded recordings: what a file holds, when it started, audio for speech-to-text, frames for
+descriptions and keyframes, where on the screen a public-domain film plays, Biosignal Live's sync flashes, and the
+parts of a Zoom recording (its timestamp and the participant's thumbnail; pilot/zoom.py cuts them out)."""
 
 from __future__ import annotations
 
@@ -171,33 +172,6 @@ def film_region(src: Path, size: list[int], t0: float, dur: float) -> list[int] 
     return [bx0, by0, w, h] if w > 16 and h > 16 else None
 
 
-def mask(src: Path, out: Path, boxes: list[tuple[float, float, list[int]]]) -> None:
-    """A copy of a screen recording with each [x, y, w, h] blacked out between its two times (seconds in the file)."""
-    out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_suffix(".part.mp4")
-    vf = ",".join(f"drawbox=x={b[0]}:y={b[1]}:w={b[2]}:h={b[3]}:color=black:t=fill:enable='between(t,{a:.2f},{z:.2f})'"
-                  for a, z, b in boxes)
-    r = _run(["-y", "-v", "error", "-i", str(src), "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "28",
-              "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(tmp)])
-    if r.returncode != 0:
-        tmp.unlink(missing_ok=True)
-        raise RuntimeError(f"masking {src.name} failed: {r.stderr.decode('utf-8', 'replace')[-300:]}")
-    tmp.replace(out)
-
-
-def crop_video(src: Path, out: Path, box: list[int]) -> None:
-    """The [x, y, w, h] part of a video as its own file, with the sound."""
-    out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_suffix(".part.mp4")
-    x, y, w, h = box
-    r = _run(["-y", "-v", "error", "-i", str(src), "-vf", f"crop={w // 2 * 2}:{h // 2 * 2}:{x}:{y}", "-c:v", "libx264",
-              "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(tmp)])
-    if r.returncode != 0:
-        tmp.unlink(missing_ok=True)
-        raise RuntimeError(f"cutting out part of {src.name} failed: {r.stderr.decode('utf-8', 'replace')[-300:]}")
-    tmp.replace(out)
-
-
 def find_flashes(src: Path, t0: float, dur: float, fps: int = 10) -> list[float]:
     """Moments (seconds into the file) where part of the screen turns white for under ~1.5 s and goes back: Biosignal
     Live's sync flash (its window turns white for 0.4 s when a recording starts and stops), and anything else like it."""
@@ -261,22 +235,23 @@ def zoom_tile(src: Path, size: list[int], dur: float, samples: int = 6) -> list[
     """Where Zoom put the video of the person speaking when it records it next to the shared screen: a 16:9 thumbnail
     at the top right, above a black strip. [x, y, w, h] in the recording's pixels, or None for any other layout."""
     W, H = size
+    black, aspect = C.ZOOM["strip_black"], C.ZOOM["tile_aspect"]
     fr = np.stack([g[0] for t in np.linspace(dur * 0.1, dur * 0.9, samples)
                    if len(g := _grey(src, float(t), 0, [0, 0, W, H]))]) if dur > 1 else np.zeros((0, H, W))
     if len(fr) < 2:
         return None
     mx = fr.max(axis=0)
-    edge = mx[: int(H * 0.9), W - 3:].max(axis=1) > 24  # the right edge, above Zoom's timestamp
+    edge = mx[: int(H * 0.9), W - 3:].max(axis=1) > black  # the right edge, above Zoom's timestamp
     if not edge[0:max(2, H // 50)].any():
         return None
     y0 = int(np.argmax(edge))
     y1 = y0 + int(np.argmin(edge[y0:])) if not edge[y0:].all() else len(edge)
     h = y1 - y0
-    w = int(round(h * 16 / 9))
+    w = int(round(h * aspect))
     if h < H * 0.04 or w > W * 0.35:
         return None
     # below the thumbnail, Zoom's strip stays black in every frame
-    if mx[y1 + max(4, H // 100): int(H * 0.9), W - w + 2:].max(initial=0) > 24:
+    if mx[y1 + max(4, H // 100): int(H * 0.9), W - w + 2:].max(initial=0) > black:
         return None
     return [W - w, y0, w, h]
 
@@ -286,21 +261,33 @@ def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
     return list(zip(np.where(d == 1)[0], np.where(d == -1)[0]))
 
 
-def read_stamp(src: Path, size: list[int], t0: float, dur: float, year: int, fps: int = 25) -> list[tuple[float, str]]:
-    """Zoom's timestamp in the bottom right corner of a recording ("Add a timestamp to the recording"), read without OCR:
-    the shapes of the digits are learned from the stamp itself, as its seconds count up through 0 to 9 and its year is
-    known. [(seconds into the file when the stamp turned to it, "YYYY-MM-DD HH:MM:SS")] for each change seen in
-    [t0, t0 + dur), which must be at least 11 s; [] if there is no such stamp."""
+def read_stamp(src: Path, size: list[int], t0: float, dur: float, year: int, fps: int = 25,
+               box: list[int] | None = None) -> list[tuple[float, str]]:
+    """Zoom's timestamp ("Add a timestamp to the recording"), read without OCR: the shapes of the digits are learned
+    from the stamp itself, as its seconds count up through 0 to 9 and its year is known. [(seconds into the file when
+    the stamp turned to it, "YYYY-MM-DD HH:MM:SS")] for each change seen in [t0, t0 + dur), which must be at least
+    11 s; [] if there is no such stamp. It is looked for in box ([x, y, w, h]; default: config ZOOM stamp_search)."""
+    return stamp(src, size, t0, dur, year, fps, box)["reads"]
+
+
+def stamp(src: Path, size: list[int], t0: float, dur: float, year: int, fps: int = 25,
+          box: list[int] | None = None) -> dict:
+    """read_stamp(), and where the stamp is: {"reads": [...], "area": [x, y, w, h] around it (with a margin), or None}."""
     W, H = size
-    box = [W - W // 4, H - H // 10, W // 4, H // 10]
+    if box is None:
+        fx, fy, fw, fh = C.ZOOM["stamp_search"]
+        box = [int(W * fx), int(H * fy), W - int(W * fx), H - int(H * fy)]
+        box[2], box[3] = min(box[2], int(W * fw) + 1), min(box[3], int(H * fh) + 1)
+    none = {"reads": [], "area": None}
+    bright = C.ZOOM["stamp_bright"]
     f = _grey(src, t0, dur, box, fps).astype(np.float32)
     if len(f) < fps * 11:
-        return []
-    lit = f >= 150
+        return none
+    lit = f >= bright
     union = lit.any(axis=0)
     runs = _runs(union.any(axis=0))
     if not runs:
-        return []
+        return none
     a, b = runs[-1]  # the seconds (both digits, as all ten digits pass through the last one)
     rows = np.where(union[:, a:b].any(axis=1))[0]
     y0, y1 = int(rows[0]), int(rows[-1]) + 1
@@ -309,10 +296,10 @@ def read_stamp(src: Path, size: list[int], t0: float, dur: float, year: int, fps
     # when the stamp ticks: the seconds change
     d = np.abs(np.diff(band[:, :, a:b], axis=0)).mean(axis=(1, 2))
     if d.max(initial=0) < 5:
-        return []
+        return none
     strong = np.where(d > d.max() * 0.3)[0] + 1
     if len(strong) < 5:
-        return []
+        return none
     # it ticks once a second: put the ticks on that grid (some digit changes move few pixels), each at the nearest change
     ang = 2 * np.pi * (strong % fps) / fps
     phase = int(round(np.angle(np.exp(1j * ang).mean()) / (2 * np.pi) * fps)) % fps
@@ -321,7 +308,7 @@ def read_stamp(src: Path, size: list[int], t0: float, dur: float, year: int, fps
         lo, hi = max(1, g - 2), min(len(d), g + 3)
         ticks.append(lo + int(np.argmax(d[lo - 1:hi - 1])))
     if len(ticks) < 10:
-        return []
+        return none
 
     def glyph(img: np.ndarray, a: int, b: int) -> np.ndarray:
         """A character centred in a cell of fixed width, so the same digit matches in any position."""
@@ -334,13 +321,13 @@ def read_stamp(src: Path, size: list[int], t0: float, dur: float, year: int, fps
     digits = [i for i in range(18) if i not in (4, 7, 12, 15)]
     # each second's picture (averaged over the frames between ticks), cut into its 18 characters:
     # "YYYY-MM-DD HH:MM:SS" without the space
-    secs, pics = [], []
+    secs, pics, span = [], [], []
     for k, i in enumerate(ticks):
         j = ticks[k + 1] if k + 1 < len(ticks) else i + fps
         if abs(j - i - fps) > 3 or j > len(band):
             continue
         mean = band[i + 1: j - 1].mean(axis=0)
-        on = mean >= 150
+        on = mean >= bright
         cut = []
         for a, b in _runs(on.any(axis=0)):
             if b - a > hh * 1.2:  # two digits that touch: split at the faintest column between them
@@ -359,9 +346,10 @@ def read_stamp(src: Path, size: list[int], t0: float, dur: float, year: int, fps
                 and gaps.index(max(gaps)) == 9):                                   # the space
             continue
         secs.append(i)
+        span.append((cut[0][0], cut[-1][1]))
         pics.append([glyph(mean, *cut[n]) for n in digits])
     if len(secs) < 10:
-        return []
+        return none
 
     def same(x: np.ndarray, y: np.ndarray) -> float:
         best = -1.0
@@ -376,16 +364,23 @@ def read_stamp(src: Path, size: list[int], t0: float, dur: float, year: int, fps
     # (d0 + n[k]) % 10 for one unknown d0, which the year settles. Every character is read as its nearest template.
     n = [round((x - secs[0]) / fps) for x in secs]
     if len({k % 10 for k in n}) < 10:
-        return []
+        return none
     nearest = [[max(range(len(pics)), key=lambda k: same(g, pics[k][13])) for g in row] for row in pics]
     yd = [int(ch) for ch in str(year)]
     score = [sum((d0 + n[row[i]]) % 10 == yd[i] for row in nearest for i in range(4)) for d0 in range(10)]
     d0 = int(np.argmax(score))
     if score[d0] < 0.75 * 4 * len(pics) or sorted(score)[-2] > 0.5 * score[d0]:
-        return []
+        return none
     out = []
     for x, row in zip(secs, nearest):
         v = "".join(str((d0 + n[k]) % 10) for k in row)
         if v[:4] == str(year):  # else this second was cut wrongly (a mouse pointer over the stamp, say)
             out.append((round(t0 + x / fps, 3), f"{v[0:4]}-{v[4:6]}-{v[6:8]} {v[8:10]}:{v[10:12]}:{v[12:14]}"))
-    return out
+    if not out:
+        return none
+    # the stamp's place in the frame, with a margin of half its height
+    m = hh // 2 + 2
+    x0, x1 = box[0] + min(x for x, _ in span) - m, box[0] + max(x for _, x in span) + m
+    y0f, y1f = box[1] + y0 - m, box[1] + y1 + m
+    x0, y0f, x1, y1f = max(0, x0), max(0, y0f), min(W, x1), min(H, y1f)
+    return {"reads": out, "area": [int(x0), int(y0f), int(x1 - x0) // 2 * 2, int(y1f - y0f) // 2 * 2]}

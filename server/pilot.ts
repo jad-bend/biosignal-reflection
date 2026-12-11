@@ -5,13 +5,16 @@
  *   GET    /api/pilot/day?pid&date                     → { form, files, status, profile } for one study day
  *   POST   /api/pilot/day                              → { form, profile }: save what the researcher entered
  *   GET    /api/pilot/viewing?pid&date&n               → what film n's uploaded viewing export holds (pilot/viewing.py)
+ *   GET    /api/pilot/zoom?pid&date&name&tz            → what pilot/zoom.py finds in an uploaded Zoom recording: its
+ *                                                        layout, Zoom's timestamp and when it started
+ *   GET    /api/pilot/zoom/preview?pid&date&name       → that check's preview.jpg (the boxes drawn on one frame)
  *   GET    /api/pilot/upload?pid&date&kind&name&size   → { received }: how much of a file is already here (resume)
  *   POST   /api/pilot/upload?pid&date&kind&name&size&offset   body = the next chunk → { received }
  *   DELETE /api/pilot/file?pid&date&kind&name          → remove a file uploaded by mistake
  *   POST   /api/pilot/process                          → { pid, date }: start memory-palace/tools/process_pilot_day.py
  *
- * Kinds: viewing1..viewing4 (each film's viewing export, .zip), zoom (the Zoom recording and its sound-only file) and
- * webcam (optional). Files go to <data>/pilot/raw/<pid>/<date>/<kind>/<name> (a ".part" file until complete); processing state is
+ * Kinds: viewing1..viewing4 (each film's viewing export: the .zip, or its files one by one), zoom (the Zoom recording)
+ * and webcam (optional). Files go to <data>/pilot/raw/<pid>/<date>/<kind>/<name> (a ".part" file until complete); processing state is
  * <data>/pilot/interim/<pid>/<date>/status.json, written by the Python side. The participant profile goes to
  * <data>/datasets/pilot/profiles/<pid>.json, where the pick agent reads it. All of <data> is gitignored.
  * Uploads come in chunks, so a large recording survives a dropped connection or a reload: the page asks how much
@@ -29,17 +32,20 @@ const NAME = /^[\w .()+,-]{1,200}$/;
 const KINDS: Record<string, RegExp> = {
   zoom: /\.(mp4|mov|m4v|mkv|webm|avi|m4a|mp3|wav|aac|ogg|opus|flac)$/i,
   webcam: /\.(mp4|mov|m4v|mkv|webm|avi|m4a|mp3|wav|aac|ogg|opus|flac)$/i,
-  viewing1: /\.zip$/i,
-  viewing2: /\.zip$/i,
-  viewing3: /\.zip$/i,
-  viewing4: /\.zip$/i,
+  viewing1: /\.(zip|json|jsonl|csv)$/i,
+  viewing2: /\.(zip|json|jsonl|csv)$/i,
+  viewing3: /\.(zip|json|jsonl|csv)$/i,
+  viewing4: /\.(zip|json|jsonl|csv)$/i,
 };
+const ZIP = /\.zip$/i;
 const running = new Map<string, ChildProcess>();
 
 const dataDir = () => palaceConfig().dataDir;
 const rawDir = (pid: string, date: string) => path.join(dataDir(), 'pilot', 'raw', pid, date);
 const interimDir = (pid: string, date: string) => path.join(dataDir(), 'pilot', 'interim', pid, date);
 const profileFile = (pid: string) => path.join(dataDir(), 'datasets', 'pilot', 'profiles', `${pid}.json`);
+/** A participant's Zoom layout (pilot/zoom.py --save-layout), if their setup needs fixed boxes. */
+const layoutFile = (pid: string) => path.join(dataDir(), 'pilot', 'layouts', `${pid}.json`);
 const repoRoot = () => process.cwd();
 
 function readJsonFile<T>(file: string): T | null {
@@ -113,21 +119,45 @@ interface Film {
   notes?: string;
 }
 
-/** The summary of film n's viewing export (the newest .zip uploaded for it), or null if there is none. */
-function inspectViewing(pid: string, date: string, n: number): Promise<Record<string, unknown> | null> {
-  const dir = path.join(rawDir(pid, date), `viewing${n}`);
-  const zip = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.zip$/i.test(f)).sort().pop() : undefined;
-  if (!zip) return Promise.resolve(null);
+function runPython(args: string[], timeout: number): Promise<Record<string, unknown>> {
   return new Promise((resolve) => {
-    execFile(python(), ['-m', 'pilot.viewing', path.join(dir, zip)], { cwd: path.join(repoRoot(), 'memory-palace'), timeout: 60_000, windowsHide: true },
-      (err, stdout, stderr) => {
-        try {
-          resolve({ file: zip, ...JSON.parse(stdout) });
-        } catch {
-          resolve({ file: zip, error: `Could not read it: ${(stderr || err?.message || '').trim().split(/\r?\n/).pop()}` });
-        }
-      });
+    execFile(python(), args, { cwd: path.join(repoRoot(), 'memory-palace'), timeout, windowsHide: true, maxBuffer: 8 << 20 }, (err, stdout, stderr) => {
+      try {
+        resolve(JSON.parse(stdout));
+      } catch {
+        resolve({ error: `Could not read it: ${(stderr || err?.message || '').trim().split(/\r?\n/).pop()}` });
+      }
+    });
   });
+}
+
+/** Film n's viewing export as uploaded: the newest .zip, or else its files one by one (watcher_log.json at least). */
+function viewingSource(pid: string, date: string, n: number): { path: string; file: string } | null {
+  const dir = path.join(rawDir(pid, date), `viewing${n}`);
+  const names = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => !f.endsWith('.part')).sort() : [];
+  const zip = names.filter((f) => ZIP.test(f)).pop();
+  if (zip) return { path: path.join(dir, zip), file: zip };
+  return names.includes('watcher_log.json') ? { path: dir, file: 'separate files' } : null;
+}
+
+/** The summary of film n's viewing export, or null if there is none yet. */
+async function inspectViewing(pid: string, date: string, n: number): Promise<Record<string, unknown> | null> {
+  const src = viewingSource(pid, date, n);
+  return src ? { file: src.file, ...(await runPython(['-m', 'pilot.viewing', src.path], 60_000)) } : null;
+}
+
+/** pilot/zoom.py's check of an uploaded Zoom recording, reused while the recording and the time zone stay the same. */
+async function inspectZoom(pid: string, date: string, name: string, tz: number): Promise<Record<string, unknown>> {
+  const src = path.join(rawDir(pid, date), 'zoom', name);
+  if (!fs.existsSync(src)) return { error: 'not uploaded yet' };
+  const out = path.join(interimDir(pid, date), 'zoom', path.parse(name).name);
+  const done = readJsonFile<Record<string, unknown>>(path.join(out, 'zoom.json'));
+  const fresh = done && fs.statSync(path.join(out, 'zoom.json')).mtimeMs > fs.statSync(src).mtimeMs && done.tz_offset_min === tz
+    && done.file === name && !fs.existsSync(layoutFile(pid));
+  if (fresh) return done;
+  const args = ['-m', 'pilot.zoom', 'check', src, '--out', out, '--year', date.slice(0, 4), '--tz', String(tz)];
+  if (fs.existsSync(layoutFile(pid))) args.push('--layout', layoutFile(pid));
+  return runPython(args, 300_000);
 }
 
 function validForm(f: unknown, pid: string, date: string): string | null {
@@ -138,7 +168,7 @@ function validForm(f: unknown, pid: string, date: string): string | null {
   const clock = /^\d{1,2}:\d\d(:\d\d)?$/;
   for (const [i, film] of x.films.entries()) {
     if (film.source !== 'public-domain' && film.source !== 'movienet') return `Film ${i + 1}: choose the kind of film`;
-    if (!fs.existsSync(path.join(rawDir(pid, date), `viewing${i + 1}`))) return `Film ${i + 1}: upload its viewing export (.zip) first`;
+    if (!viewingSource(pid, date, i + 1)) return `Film ${i + 1}: upload its viewing export (the .zip, or at least watcher_log.json) first`;
   }
   for (const [k, v] of Object.entries(x.recordings ?? {})) {
     if (!/^(zoom|webcam)\//.test(k) || (v.start && !clock.test(v.start))) return `recording start time for ${k}: HH:MM:SS`;
@@ -185,6 +215,28 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
     const n = Number(q.get('n'));
     if (!dayOk() || !Number.isInteger(n) || n < 1 || n > 4) return send(res, 400, { error: 'bad pid, date or film' }), true;
     send(res, 200, { viewing: await inspectViewing(pid, date, n) });
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/zoom' && req.method === 'GET') {
+    const name = q.get('name') ?? '';
+    const tz = Number(q.get('tz'));
+    if (!dayOk() || !NAME.test(name) || name.startsWith('.') || !Number.isInteger(tz) || Math.abs(tz) > 900) {
+      return send(res, 400, { error: 'bad pid, date, file or time zone' }), true;
+    }
+    send(res, 200, { zoom: await inspectZoom(pid, date, name, tz) });
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/zoom/preview' && req.method === 'GET') {
+    const name = q.get('name') ?? '';
+    if (!dayOk() || !NAME.test(name) || name.startsWith('.')) return send(res, 400, { error: 'bad pid, date or file' }), true;
+    const file = path.join(interimDir(pid, date), 'zoom', path.parse(name).name, 'preview.jpg');
+    if (!fs.existsSync(file)) return send(res, 404, { error: 'no preview yet' }), true;
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Cache-Control', 'no-store');
+    fs.createReadStream(file).pipe(res);
     return true;
   }
 
@@ -253,8 +305,10 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
       }
       if (got === total) {
         fs.renameSync(part, final);
-        // one export per film: a new one replaces the last
-        if (kind.startsWith('viewing')) for (const old of fs.readdirSync(dir)) if (old !== name) fs.rmSync(path.join(dir, old), { force: true });
+        // one export per film: a new .zip replaces everything before it, and separate files replace a .zip
+        if (kind.startsWith('viewing')) {
+          for (const old of fs.readdirSync(dir)) if (old !== name && (ZIP.test(name) || ZIP.test(old))) fs.rmSync(path.join(dir, old), { force: true });
+        }
       }
       return send(res, 200, { received: got }), true;
     }

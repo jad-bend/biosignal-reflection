@@ -7,6 +7,7 @@ import gzip
 import json
 import subprocess
 import zipfile
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
@@ -18,6 +19,7 @@ from pilot import openai_api as AI
 from pilot import process as P
 from pilot import viewing as V
 from pilot import watch as W
+from pilot import zoom as Z
 
 TZ = -300  # US Eastern, winter
 
@@ -76,6 +78,25 @@ def test_a_viewing_export_is_read_with_its_pauses_skips_ratings_and_flashes(tmp_
     assert not (tmp_path / "out" / "__MACOSX").exists()
 
 
+def test_a_viewing_export_can_come_as_separate_files(tmp_path):
+    t0 = P.local_unix("2026-12-11", "14:00", TZ)
+    z = _viewing_zip(tmp_path / "v.zip", "P09", "harbour", rec=(t0, t0 + 600), play=t0 + 60, stop=t0 + 540,
+                     pause=(t0 + 120, t0 + 150), seek_to=900, ratings=[(t0 + 100, "mark", 7, 7), (t0 + 200, "asked", 4, 1)])
+    flat = tmp_path / "flat"  # only the files that matter, uploaded one by one (no aligned/ files, no folders)
+    flat.mkdir()
+    with zipfile.ZipFile(z) as zz:
+        for n in zz.namelist():
+            if not n.startswith("__") and n.split("/")[-1] in V.USED:
+                (flat / n.split("/")[-1]).write_bytes(zz.read(n))
+    a, b = V.load(V.extract(z, tmp_path / "x")), V.load(flat)
+    assert V.summary(a) == V.summary(b) and b["tz_offset_min"] == TZ  # the time zone from Biosignal Live's events.csv
+    rows = V.write_streams(a, tmp_path / "sa")
+    assert V.write_streams(b, tmp_path / "sb") == rows and rows["ratings.csv"] == 2 and rows["heart_rate.csv"] == 600
+    for f in (tmp_path / "sa").iterdir():
+        assert f.read_text(encoding="utf-8") == (tmp_path / "sb" / f.name).read_text(encoding="utf-8"), f.name
+    assert (tmp_path / "sa" / "ratings.csv").read_text(encoding="utf-8").splitlines()[1].endswith(",mark,7.0,7.0,7,5.0,5.0")
+
+
 def test_recording_start_from_zoom_and_obs_file_names():
     assert M.start_from_name("GMT20261211-190312_Recording_1920x1080.mp4", TZ) == datetime(2026, 12, 11, 19, 3, 12, tzinfo=timezone.utc).timestamp()
     assert M.start_from_name("2026-12-11 14-03-12.mkv", TZ) == P.local_unix("2026-12-11", "14:03:12", TZ)
@@ -129,7 +150,9 @@ def _viewing_zip(path, pid, label, rec, play, stop, pause=None, seek_to=None, ra
     events.append({"wall_ms": ms(stop), "film_s": pos, "type": "stop", "detail": ""})
     log = {"version": 1, "viewing_id": f"{pid}_{label}", "pid": pid, "film": {"title": label, "file_name": "", "file_size": 0, "duration_s": 3600},
            "settings": {"label_every_min": 5, "label_scale": 7, "mode": "tab"}, "clock": clock, "events": events,
-           "labels": [], "marks": [], "syncs": [], "finished": True, "baseline": None}
+           "labels": [{"shown_wall_ms": ms(t) - 1000, "answered_wall_ms": ms(t), "valence": v, "arousal": a} for t, src, v, a in ratings if src != "mark"],
+           "marks": [{"wall_ms": ms(t), "valence": v, "arousal": a} for t, src, v, a in ratings if src == "mark"],
+           "syncs": [], "finished": True, "baseline": None}
     fc = "".join(json.dumps({"source": f"{host}/film", "wall": c[0], "t": c[1], "paused": not c[2], "duration": 3600, "title": title, "host": host}) + "\n"
                  for c in clock)
     hr = "t,t_watch,bpm,status\n" + "".join(f"{ms(t)},{ms(t) - 290},{70 + 10 * np.sin(t / 60):.1f},3\n" for t in range(int(rec[0]), int(rec[1])))
@@ -221,7 +244,9 @@ def test_a_whole_day_is_processed_into_film_events(pilot_day):
     # where the film plays, and the masked copy of the Zoom recording
     region = json.loads((C.INTERIM / pid / date / "screen" / "region_zoom_recording.mp4_1.json").read_text())["value"]
     assert abs(region[0] - 80) <= 8 and abs(region[1] - 45) <= 8 and abs(region[2] - 160) <= 12 and abs(region[3] - 90) <= 12
-    assert (C.INTERIM / pid / date / "masked" / "zoom_recording_masked.mp4").exists()
+    # only the Zoom recording's sound is cut out (no timestamp or thumbnail in it); nothing of the screen is kept
+    zoom = json.loads((C.INTERIM / pid / date / "zoom" / "zoom_recording" / "zoom.json").read_text(encoding="utf-8"))
+    assert zoom["parts"] == {"stamp": None, "face": None, "voice": "voice.mp3"} and not (C.INTERIM / pid / date / "masked").exists()
     assert any("own voice" in w for w in status["warnings"])  # no webcam: nothing is shown to them as their own words
     manifest = json.loads((C.EXPORT / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["participants"][0]["id"] == pid and manifest["participants"][0]["has_physio"] and manifest["reflect"]["awake_hours"] == [0, 24]
@@ -287,8 +312,8 @@ def test_zooms_timestamp_and_the_participants_thumbnail_are_found(tmp_path):
     script.write_text(graph, encoding="utf-8")
     src = tmp_path / "zoom.mp4"
     _ffmpeg("-f", "lavfi", "-i", "testsrc2=s=864x540:r=25:d=40", "-f", "lavfi", "-i", "color=black:s=960x540:r=25:d=40",
-            "-f", "lavfi", "-i", "mandelbrot=s=96x54:r=25", "-/filter_complex", str(script), "-t", "40",
-            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(src))
+            "-f", "lavfi", "-i", "mandelbrot=s=96x54:r=25", "-f", "lavfi", "-i", "sine=f=300:d=40", "-/filter_complex", str(script),
+            "-t", "40", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", str(src))
     info = M.probe(src)
     assert M.zoom_tile(src, info["video"], info["duration_s"]) == [864, 0, 96, 54]
     reads = M.read_stamp(src, info["video"], 1.0, 16, 2026) + M.read_stamp(src, info["video"], 15.0, 16, 2026)
@@ -300,3 +325,23 @@ def test_zooms_timestamp_and_the_participants_thumbnail_are_found(tmp_path):
     plain = tmp_path / "plain.mp4"
     _ffmpeg("-f", "lavfi", "-i", "testsrc2=s=960x540:r=25:d=15", "-c:v", "libx264", "-preset", "ultrafast", str(plain))
     assert M.read_stamp(plain, [960, 540], 1.0, 13, 2026) == [] and M.zoom_tile(plain, [960, 540], 15) is None
+    assert len(Z.check(plain, tmp_path / "plain", 2026, TZ)["problems"]) == 3  # no timestamp, no thumbnail, no sound
+
+    # pilot/zoom.py: the layout and the start, then the three parts cut out in one pass
+    doc = Z.check(src, tmp_path / "cut", 2026, TZ, save_layout=tmp_path / "layout.json")
+    assert doc["tile"] == [864, 0, 96, 54] and doc["name_box"] == [0, 44, 48, 10] and abs(doc["start"] - start) < 0.1
+    sx, sy, sw, sh = doc["stamp"]
+    assert 700 <= sx and 486 <= sy and sx + sw <= 960 and sy + sh <= 540 and doc["problems"] == []
+    assert (tmp_path / "cut" / "preview.jpg").exists()
+    parts = Z.cut(src, tmp_path / "cut", doc)
+    assert M.probe(Path(parts["face"]))["video"] == [96, 54] and M.probe(Path(parts["stamp"]))["video"] == [sw, sh]
+    voice = M.probe(Path(parts["voice"]))
+    assert voice["audio"] and not voice["video"] and abs(voice["duration_s"] - 40) < 0.5
+    # the strip alone still reads, and the face has the name's corner blacked out
+    again = M.read_stamp(Path(parts["stamp"]), [sw, sh], 1.0, 16, 2026, box=[0, 0, sw, sh])
+    assert [v for _, v in again[:3]] == [v for _, v in reads[:3]]
+    face = M._grey(Path(parts["face"]), 5, 0, [0, 0, 96, 54])[0]
+    assert face[46:, :46].max() < 20 and face[:40].std() > 10
+    # a participant's layout file fixes the boxes
+    fixed = Z.check(src, tmp_path / "cut2", 2026, TZ, layout_file=tmp_path / "layout.json")
+    assert fixed["layout_source"] == "layout file layout.json" and fixed["tile"] == doc["tile"] and fixed["stamp"] == doc["stamp"]

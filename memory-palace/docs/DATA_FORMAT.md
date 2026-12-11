@@ -148,7 +148,7 @@ researchers upload, see [PILOT.md](PILOT.md); synthetic stand-in `pilot-demo` fr
 |---|---|---|
 | `level` | episode | `"container"` for a whole film, `"event"` for an emotional event inside it. Containers show on the timeline but are never reflected on; only events are. |
 | `parent` | event | the film's episode id |
-| `film` | both | `{ "title", "year", "source": "public-domain" \| "movienet", "masked": bool }`; `masked` = the film's frames are masked out of the screen recording |
+| `film` | both | `{ "title", "year", "source": "public-domain" \| "movienet", "masked": bool }`; `masked` = a copyrighted film: no frame of it is kept or sent (nothing of the shared screen is) |
 | `emotion_momentary` | event | the labels taken while watching: `{ "valence": 1..5, "arousal": 1..5 }` (`pa`/`na` may be left out) |
 | `audio.transcript` | event | what the participant said, from a recording of the participant alone (a webcam), speaker `"You"` |
 | `film_position` | event | where the film was at the event's start and end, in seconds: `{ "start_s", "end_s" }` (the event's `start`/`end` are clock time; pauses and skips separate the two) |

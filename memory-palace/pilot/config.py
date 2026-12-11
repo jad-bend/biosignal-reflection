@@ -2,9 +2,11 @@
 researcher page (?view=researcher) and processed by tools/process_pilot_day.py.
 
     <data>/pilot/raw/<pid>/<date>/day.json          what the researcher entered (films, recordings)
-    <data>/pilot/raw/<pid>/<date>/viewing<n>/*.zip   film n's viewing export (pilot/viewing.py): watcher log, Film Clock,
-                                                     ratings, Biosignal Live recording (heart rate, movement, sync flashes)
-    <data>/pilot/raw/<pid>/<date>/zoom/...           Zoom recording(s): the screen (mp4) and its sound (mp4, or m4a/mp3)
+    <data>/pilot/raw/<pid>/<date>/viewing<n>/        film n's viewing export (pilot/viewing.py), the .zip or its files: watcher
+                                                     log, Film Clock, ratings, Biosignal Live recording (heart rate, movement)
+    <data>/pilot/raw/<pid>/<date>/zoom/...           the Zoom recording (mp4); pilot/zoom.py cuts out its timestamp, the
+                                                     participant's thumbnail and the sound
+    <data>/pilot/layouts/<pid>.json                  optional: fixed Zoom boxes for one participant's setup (pilot/zoom.py)
     <data>/pilot/raw/<pid>/<date>/webcam/...         webcam recording(s), if any: face + the participant's speech
     <data>/pilot/raw/<pid>/<date>/watch/*.csv        optional: Galaxy Watch logger files (docs/WATCH_FORMAT.md)
     <data>/pilot/interim/<pid>/<date>/               cached steps, status.json, report.json, log.txt
@@ -49,6 +51,21 @@ FRAMES_PER_CALL = 8
 FRAME_WIDTH = 512
 KEYFRAMES_PER_EVENT = 3
 KEYFRAME_WIDTH = 480
+
+# Zoom recording (pilot/zoom.py): only Zoom's timestamp, the participant's thumbnail and the sound are cut out of it.
+# Tuned on each researcher's own setup; a participant's layout file (LAYOUTS/<pid>.json, written by
+# `python -m pilot.zoom check <recording> --save-layout <file>`) fixes the boxes instead of finding them.
+LAYOUTS = DATA / "pilot" / "layouts"
+ZOOM = {
+    "stamp_search": [0.75, 0.9, 0.25, 0.1],  # where Zoom's timestamp is looked for: x, y, w, h as fractions of the frame
+    "stamp_bright": 150,  # the timestamp's digits are at least this bright (0-255 grey)
+    "stamp_window_s": 16,  # seconds of the stamp read near the start and near the end (at least 11: all ten digits pass)
+    "strip_black": 24,  # Zoom's strip beside the shared screen is darker than this (0-255 grey)
+    "tile_aspect": 16 / 9,  # Zoom's thumbnail
+    "name_box": [0, 0.82, 0.5, 0.18],  # where Zoom writes the name in the thumbnail (fractions of it), blacked out
+    "face_crf": 20,  # quality of the cut-out thumbnail video (x264; lower is better and bigger)
+    "voice_kbps": 32,  # the cut-out sound: mono 16 kHz mp3, what speech-to-text needs
+}
 
 # Events
 WINDOW_S = 30  # the event agent reads the film in 30 s lines

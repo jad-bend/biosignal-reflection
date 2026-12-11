@@ -1,8 +1,9 @@
 /**
  * Researcher page (?view=researcher): add one participant's study day. For each film the researcher uploads its
- * viewing export (the .zip saved after the session: watcher log, Film Clock, ratings and the Biosignal Live recording),
- * which fills in the participant, the day and the film; then the Zoom recording (and its sound-only file) and, if
- * there is one, a webcam recording. The server processes the day (memory-palace/tools/process_pilot_day.py) into
+ * viewing export (the .zip saved after the session, or its files one by one: watcher log, Film Clock, ratings and the
+ * Biosignal Live recording), which fills in the participant, the day and the film; then the Zoom recording, which is
+ * checked right away (pilot/zoom.py: where its timestamp and the participant's thumbnail are, and when it started),
+ * and, if there is one, a webcam recording. The server processes the day (memory-palace/tools/process_pilot_day.py) into
  * the pilot dataset, where the participant's reflection picks its moments. Not for participants: it lists every
  * participant's days. Server side: server/pilot.ts.
  */
@@ -31,6 +32,14 @@ interface Viewing {
   start?: number; end?: number; tz_offset_min?: number | null; problems?: string[];
   played_s?: number; pauses?: number; seeks?: number; ratings?: number; marks?: number; hr_rows?: number; recordings?: number; flashes?: number;
 }
+/** pilot/zoom.py check() */
+interface Zoom {
+  error?: string;
+  file?: string; size?: [number, number] | null; duration_s?: number; audio?: boolean; tz_offset_min?: number;
+  tile?: number[] | null; name_box?: number[] | null; stamp?: number[] | null; layout_source?: string;
+  reads?: unknown[]; start?: number | null; start_note?: string; problems?: string[];
+}
+type ViewMode = 'zip' | 'files';
 interface Overview { participants: Array<{ id: string; days: Array<{ date: string; films: string[]; state: Status['state'] | null; events: number | null }> }> }
 interface Pending { file: File; received: number }
 interface RecOpts { start?: string; sound?: Sound }
@@ -38,10 +47,22 @@ interface RecOpts { start?: string; sound?: Sound }
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CHUNK = 8 * 1024 * 1024;
 const MAX_FILMS = 4;
-const MEDIA: Array<{ kind: MediaKind; label: string; hint: string; sound: Sound }> = [
-  { kind: 'zoom', label: 'Zoom recording', sound: 'participant',
-    hint: "The recording of the shared screen (mp4) and Zoom's sound-only file (m4a or mp3). Its start comes from Biosignal Live's white sync flash if that window is on the shared screen, or else from Zoom's timestamp (\"Add a timestamp to the recording\"). With \"Place video next to the shared screen\" on, the participant's video is cut out of it. Zoom records the voices in the call, and the film's sound only if \"Share sound\" was on." },
-  { kind: 'webcam', label: 'Webcam recording (optional)', sound: 'participant', hint: "The participant's face and voice, if recorded separately." },
+const MEDIA: Array<{ kind: MediaKind; label: string; hint: string; sound: Sound; accept: string; multiple: boolean }> = [
+  { kind: 'zoom', label: 'Zoom recording', sound: 'participant', accept: 'video/*,.mkv', multiple: false,
+    hint: "The mp4 from Zoom's local recording. Only three parts of it are cut out and used: Zoom's timestamp (to sync it), the participant's thumbnail (their name blacked out) and the sound. It is checked as soon as it uploads." },
+  { kind: 'webcam', label: 'Webcam recording (optional)', sound: 'participant', accept: 'video/*,audio/*,.mkv,.m4a', multiple: true,
+    hint: "The participant's face and voice, if recorded separately: it replaces Zoom's small thumbnail for face descriptions." },
+];
+/** The files of a viewing export that processing uses, when they come one by one: [name, what for, needed]. */
+const VIEW_FILES: Array<[string, string, boolean]> = [
+  ['watcher_log.json', 'when the film played, paused and skipped; the ratings', true],
+  ['hr.csv', "Biosignal Live's heart rate", true],
+  ['film_clock.jsonl', "the film's title and site", false],
+  ['accel.csv', 'movement', false],
+  ['wrist.csv', 'on or off the wrist', false],
+  ['events.csv', 'the time zone and sync flashes', false],
+  ['session.json', 'the time zone', false],
+  ['ratings.csv', 'ratings asked in Biosignal Live', false],
 ];
 const SOUNDS: Array<[Sound, string]> = [['participant', "participant's voice"], ['mixed', 'film and voice'], ['film', 'film only']];
 const emptyFilm = (): Film => ({ title: '', year: '', source: 'movienet', movienet_id: '', notes: '' });
@@ -50,7 +71,8 @@ const mb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)} GB` : n >= 1e6 ? 
 const qs = (o: Record<string, string | number>) => new URLSearchParams(Object.entries(o).map(([k, v]) => [k, String(v)])).toString();
 const vkind = (i: number) => `viewing${i + 1}` as Kind;
 const noFiles = (): Record<Kind, ServerFile[]> => ({ zoom: [], webcam: [], viewing1: [], viewing2: [], viewing3: [], viewing4: [] });
-const noPending = (): Record<MediaKind, Pending[]> => ({ zoom: [], webcam: [] });
+const isZip = (n: string) => /\.zip$/i.test(n);
+const isVideo = (n: string) => /\.(mp4|mov|m4v|mkv|webm|avi)$/i.test(n);
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init);
@@ -84,11 +106,11 @@ async function zipText(file: File, want: (name: string) => boolean): Promise<str
   return new Response(stream).text();
 }
 
-/** The participant and local day of a viewing export, from its watcher log and its local times. */
-async function peekViewing(file: File): Promise<{ pid?: string; date?: string }> {
+/** The participant and local day of a viewing export, from its watcher log and a CSV with local times
+ * (aligned/film_events.csv or Biosignal Live's events.csv: the local time is the second column). */
+function peekFrom(logText: string | null, csv: string | null): { pid?: string; date?: string } {
   try {
-    const log = JSON.parse((await zipText(file, (n) => n.endsWith('watcher_log.json'))) ?? '{}') as { pid?: string; events?: Array<{ wall_ms: number }> };
-    const csv = await zipText(file, (n) => n.endsWith('aligned/film_events.csv'));
+    const log = JSON.parse(logText ?? '{}') as { pid?: string; events?: Array<{ wall_ms: number }> };
     const local = csv?.split(/\r?\n/)[1]?.split(',')[1]; // "2026-12-10 22:27:46.223"
     const date = local?.slice(0, 10) ?? (log.events?.[0] ? new Date(log.events[0].wall_ms - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) : undefined);
     return { pid: log.pid, date: date && /^\d{4}-\d\d-\d\d$/.test(date) ? date : undefined };
@@ -96,6 +118,10 @@ async function peekViewing(file: File): Promise<{ pid?: string; date?: string }>
     return {};
   }
 }
+const peekZip = async (file: File) => peekFrom(await zipText(file, (n) => n.endsWith('watcher_log.json')),
+  (await zipText(file, (n) => n.endsWith('aligned/film_events.csv'))) ?? (await zipText(file, (n) => /biosignal-live\/[^/]+\/events\.csv$/.test(n))));
+const peekFiles = async (files: File[]) => peekFrom((await files.find((x) => x.name === 'watcher_log.json')?.text()) ?? null,
+  (await files.find((x) => x.name === 'events.csv')?.text()) ?? null);
 
 export function ResearcherUpload() {
   const q = new URLSearchParams(location.search);
@@ -107,7 +133,9 @@ export function ResearcherUpload() {
   const [server, setServer] = useState<Record<Kind, ServerFile[]>>(noFiles());
   const [viewings, setViewings] = useState<Array<Viewing | null>>([]);
   const [viewingUp, setViewingUp] = useState<Record<number, Pending>>({});
-  const [pending, setPending] = useState<Record<MediaKind, Pending[]>>(noPending());
+  const [viewMode, setViewMode] = useState<Record<number, ViewMode>>({});
+  const [mediaUp, setMediaUp] = useState<Partial<Record<MediaKind, Pending>>>({});
+  const [zooms, setZooms] = useState<Record<string, Zoom | 'checking'>>({});
   const [status, setStatus] = useState<Status | null>(null);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [busy, setBusy] = useState<'' | 'uploading' | 'starting'>('');
@@ -117,6 +145,16 @@ export function ResearcherUpload() {
   const dayOk = ID.test(pid) && /^\d{4}-\d\d-\d\d$/.test(date);
   const refreshOverview = useCallback(() => api<Overview>('/api/pilot/overview').then(setOverview).catch(() => {}), []);
   useEffect(() => void refreshOverview(), [refreshOverview]);
+
+  const tzNow = useCallback((vs: Array<Viewing | null>, d: string) =>
+    vs.find((v) => v?.tz_offset_min != null)?.tz_offset_min ?? -new Date(`${d}T12:00:00`).getTimezoneOffset(), []);
+
+  /** pilot/zoom.py's check of an uploaded Zoom recording (about 10 s the first time; the server keeps it). */
+  const checkZoom = useCallback(async (p: string, d: string, name: string, tz: number) => {
+    setZooms((z) => ({ ...z, [name]: 'checking' }));
+    const r = await api<{ zoom: Zoom }>(`/api/pilot/zoom?${qs({ pid: p, date: d, name, tz })}`).catch((e) => ({ zoom: { error: (e as Error).message } }));
+    setZooms((z) => ({ ...z, [name]: r.zoom }));
+  }, []);
 
   const loadViewing = useCallback(async (p: string, d: string, i: number) => {
     const r = await api<{ viewing: Viewing | null }>(`/api/pilot/viewing?${qs({ pid: p, date: d, n: i + 1 })}`).catch(() => ({ viewing: null }));
@@ -141,16 +179,18 @@ export function ResearcherUpload() {
           const n = Math.max(f?.films?.length ?? 0, ...[1, 2, 3, 4].map((k) => (d.files[`viewing${k}` as Kind]?.length ? k : 0)), 1);
           setFilms(Array.from({ length: n }, (_, k) => ({ ...emptyFilm(), ...(f?.films?.[k] ?? {}) })));
           setRecOpts(f?.recordings ?? {});
-          setPending(noPending());
           setViewings([]);
-          for (let k = 0; k < n; k++) if (d.files[vkind(k)]?.length) void loadViewing(pid, date, k);
+          setZooms({});
+          setViewMode(Object.fromEntries(Array.from({ length: n }, (_, k) => [k, (d.files[vkind(k)] ?? []).some((x) => !isZip(x.name)) ? 'files' : 'zip'])));
+          const vs = await Promise.all(Array.from({ length: n }, (_, k) => (d.files[vkind(k)]?.length ? loadViewing(pid, date, k) : Promise.resolve(null))));
+          for (const z of d.files.zoom ?? []) if (z.complete && isVideo(z.name)) void checkZoom(pid, date, z.name, tzNow(vs, date));
         }
       } catch (e) {
         setError(String((e as Error).message));
       }
     }, 300);
     return () => clearTimeout(t);
-  }, [pid, date, dayOk, loadViewing]);
+  }, [pid, date, dayOk, loadViewing, checkZoom, tzNow]);
 
   // follow processing
   useEffect(() => {
@@ -165,16 +205,15 @@ export function ResearcherUpload() {
 
   const setFilm = (i: number, patch: Partial<Film>) => setFilms((fs) => fs.map((f, k) => (k === i ? { ...f, ...patch } : f)));
   const setOpt = (k: string, patch: RecOpts) => setRecOpts((o) => ({ ...o, [k]: { ...o[k], ...patch } }));
-  const addFiles = (kind: MediaKind, list: FileList | null) => {
-    if (!list) return;
-    const add = [...list].map((file) => ({ file, received: 0 }));
-    setPending((p) => ({ ...p, [kind]: [...p[kind].filter((x) => !add.some((a) => a.file.name === x.file.name)), ...add] }));
+  const refreshFiles = async (p: string, d: string) => {
+    const dd = await api<{ files: Record<Kind, ServerFile[]> }>(`/api/pilot/day?${qs({ pid: p, date: d })}`);
+    setServer({ ...noFiles(), ...dd.files });
   };
-  const dropPending = (kind: MediaKind, name: string) => setPending((p) => ({ ...p, [kind]: p[kind].filter((x) => x.file.name !== name) }));
   const removeServer = async (kind: Kind, name: string) => {
     if (!confirm(`Remove ${name} from this day? The uploaded file is deleted.`)) return;
     await api(`/api/pilot/file?${qs({ pid, date, kind, name })}`, { method: 'DELETE' }).catch((e) => setError(e.message));
     setServer((s) => ({ ...s, [kind]: s[kind].filter((f) => f.name !== name) }));
+    setZooms((z) => { const { [name]: _, ...rest } = z; return rest; });
   };
 
   async function upload(p: string, d: string, kind: Kind, file: File, progress: (n: number) => void) {
@@ -196,29 +235,44 @@ export function ResearcherUpload() {
     }
   }
 
-  /** A viewing export is read here for the participant and day, then uploaded right away and summarised by the server. */
-  async function chooseViewing(i: number, file: File | undefined) {
-    if (!file) return;
-    setError('');
-    const peek = await peekViewing(file);
+  /** The participant and day a new viewing export belongs to: what the page says, else what the export says. */
+  function adoptDay(i: number, peek: { pid?: string; date?: string }): { p: string; d: string } | null {
     let p = pid;
     let d = date;
     const nothingYet = !films.some((_, k) => k !== i && server[vkind(k)].length) && !server.zoom.length && !server.webcam.length;
     if (!p && peek.pid && ID.test(peek.pid)) p = peek.pid;
     if (peek.date && peek.date !== d && nothingYet) d = peek.date;
-    if (!ID.test(p)) return setError('Enter the participant ID first (the export does not name one).');
+    if (!ID.test(p)) {
+      setError('Enter the participant ID first (the export does not name one).');
+      return null;
+    }
     if (p !== pid || d !== date) {
       loaded.current = `${p}/${d}`; // keep what is typed on the page
       setPid(p);
       setDate(d);
     }
+    return { p, d };
+  }
+
+  /** A viewing export (one .zip, or its files one by one) is read here for the participant and day, then uploaded
+   * right away and summarised by the server. */
+  async function chooseViewing(i: number, list: File[]) {
+    setError('');
+    const zip = list.find((x) => isZip(x.name));
+    const files = zip ? [zip] : list.filter((x) => VIEW_FILES.some(([n]) => n === x.name));
+    const ignored = zip ? [] : list.filter((x) => !files.includes(x)).map((x) => x.name);
+    if (!files.length) return setError(`Film ${i + 1}: none of these files are used (${ignored.join(', ')}).`);
+    const at = adoptDay(i, zip ? await peekZip(zip) : await peekFiles(files));
+    if (!at) return;
     try {
-      setViewingUp((u) => ({ ...u, [i]: { file, received: 0 } }));
-      await upload(p, d, vkind(i), file, (n) => setViewingUp((u) => ({ ...u, [i]: { file, received: n } })));
-      const v = await loadViewing(p, d, i);
+      for (const file of files) {
+        setViewingUp((u) => ({ ...u, [i]: { file, received: 0 } }));
+        await upload(at.p, at.d, vkind(i), file, (n) => setViewingUp((u) => ({ ...u, [i]: { file, received: n } })));
+      }
+      const v = await loadViewing(at.p, at.d, i);
       if (v?.title && !films[i].title) setFilm(i, { title: v.title });
-      const dd = await api<{ files: Record<Kind, ServerFile[]> }>(`/api/pilot/day?${qs({ pid: p, date: d })}`);
-      setServer({ ...noFiles(), ...dd.files });
+      await refreshFiles(at.p, at.d);
+      if (ignored.length) setError(`Not used, so not uploaded: ${ignored.join(', ')}.`);
     } catch (e) {
       setError(`${(e as Error).message}. Choose the file again to resume.`);
     } finally {
@@ -226,11 +280,30 @@ export function ResearcherUpload() {
     }
   }
 
+  /** A recording uploads as soon as it is chosen; a Zoom video is then checked. */
+  async function chooseMedia(kind: MediaKind, list: File[]) {
+    if (!list.length) return;
+    setError('');
+    if (!dayOk) return setError('Upload the viewing export first (or enter the participant and day).');
+    try {
+      for (const file of list) {
+        setMediaUp((u) => ({ ...u, [kind]: { file, received: 0 } }));
+        await upload(pid, date, kind, file, (n) => setMediaUp((u) => ({ ...u, [kind]: { file, received: n } })));
+        await refreshFiles(pid, date);
+        if (kind === 'zoom' && isVideo(file.name)) void checkZoom(pid, date, file.name, tzNow(viewings, date));
+      }
+    } catch (e) {
+      setError(`${(e as Error).message}. Choose the file again to resume.`);
+    } finally {
+      setMediaUp((u) => ({ ...u, [kind]: undefined }));
+    }
+  }
+
   const problems = (): string | null => {
     if (!ID.test(pid)) return 'Enter the participant ID (letters, digits, - and _).';
     for (const [i] of films.entries()) {
       const v = viewings[i];
-      if (!server[vkind(i)].length || !v) return `Film ${i + 1}: upload its viewing export (.zip).`;
+      if (!server[vkind(i)].length || !v) return `Film ${i + 1}: upload its viewing export (the .zip, or its files).`;
       if (v.error) return `Film ${i + 1}: ${v.error}`;
     }
     return null;
@@ -240,7 +313,7 @@ export function ResearcherUpload() {
     const p = problems();
     setError(p ?? '');
     if (p) return;
-    const tz = viewings.find((v) => v?.tz_offset_min != null)?.tz_offset_min ?? -new Date(`${date}T12:00:00`).getTimezoneOffset();
+    const tz = tzNow(viewings, date);
     const recordings = Object.fromEntries(Object.entries(recOpts).filter(([, v]) => v.start || v.sound));
     try {
       setBusy('uploading');
@@ -249,27 +322,21 @@ export function ResearcherUpload() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ form: { participant: pid, date, tz_offset_min: tz, films, recordings }, profile: { summary: profile } }),
       });
-      for (const g of MEDIA) {
-        for (const x of pending[g.kind]) {
-          await upload(pid, date, g.kind, x.file, (n) => setPending((s) => ({ ...s, [g.kind]: s[g.kind].map((y) => (y.file === x.file ? { ...y, received: n } : y)) })));
-        }
-      }
       setBusy('starting');
       await api('/api/pilot/process', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pid, date }) });
       const d = await api<{ files: Record<Kind, ServerFile[]>; status: Status | null }>(`/api/pilot/day?${qs({ pid, date })}`);
       setServer({ ...noFiles(), ...d.files });
-      setPending(noPending());
       setStatus(d.status ?? { state: 'running', steps: [] });
       refreshOverview();
     } catch (e) {
-      setError(`${(e as Error).message}. Uploads resume where they stopped: press the button again.`);
+      setError((e as Error).message);
     } finally {
       setBusy('');
     }
   }
 
   const running = status?.state === 'running';
-  const anyPending = MEDIA.some((g) => pending[g.kind].length);
+  const uploading = Object.keys(viewingUp).length > 0 || Object.values(mediaUp).some(Boolean);
   const lastFilmEmpty = films.length > 1 && !server[vkind(films.length - 1)].length && !viewingUp[films.length - 1];
 
   return (
@@ -280,7 +347,7 @@ export function ResearcherUpload() {
       </div>
       <main className="upload-page">
         <h1 className="step-title">Add a study day</h1>
-        <p className="lede">One participant, one day, one viewing export per film, and the Zoom recording. Everything uploads to this computer; processing then uses the OpenAI API for speech, frames and events.</p>
+        <p className="lede">One participant, one day, one viewing export per film, and the Zoom recording. Everything uploads to this computer. Processing cuts out only what the study uses (Zoom's timestamp, the participant's thumbnail and the sound), then sends the speech, face frames and the viewing to the OpenAI API.</p>
 
         {overview && overview.participants.length > 0 && (
           <section className="upload-section">
@@ -323,7 +390,9 @@ export function ResearcherUpload() {
         {films.map((f, i) => {
           const v = viewings[i];
           const up = viewingUp[i];
-          const file = server[vkind(i)][0];
+          const have = server[vkind(i)];
+          const mode = viewMode[i] ?? 'zip';
+          const zip = have.find((x) => isZip(x.name));
           return (
             <section className="upload-section" key={i}>
               <h2 className="section-label">Film {i + 1}</h2>
@@ -331,14 +400,39 @@ export function ResearcherUpload() {
                 <div className="upload-group-head">
                   <div>
                     <strong>Viewing export</strong>
-                    <div className="muted small-text">The .zip saved after this film: watcher log, Film Clock, ratings and the Biosignal Live recording.</div>
+                    <div className="muted small-text">
+                      {mode === 'zip'
+                        ? 'The .zip the Film Clock extension saved after this film: watcher log, Film Clock, ratings and the Biosignal Live recording.'
+                        : 'The files that matter, one by one (choose several at once). Uploading them replaces a .zip.'}
+                    </div>
                   </div>
-                  <label className={`btn small ${file ? '' : 'primary'}`}>
-                    {file ? 'Replace' : 'Choose .zip'}
-                    <input type="file" accept=".zip,application/zip" hidden disabled={!!up || running}
-                      onChange={(e) => { void chooseViewing(i, e.target.files?.[0]); e.target.value = ''; }} />
+                  <label className={`btn small ${have.length ? '' : 'primary'}`}>
+                    {mode === 'zip' ? (zip ? 'Replace' : 'Choose .zip') : 'Choose files'}
+                    <input type="file" hidden multiple={mode === 'files'} disabled={!!up || running}
+                      accept={mode === 'zip' ? '.zip,application/zip' : '.json,.jsonl,.csv'}
+                      onChange={(e) => { void chooseViewing(i, [...(e.target.files ?? [])]); e.target.value = ''; }} />
                   </label>
                 </div>
+                <div className="seg-choice small" role="radiogroup" aria-label={`Film ${i + 1} export as`}>
+                  {([['zip', 'One .zip'], ['files', 'Separate files']] as const).map(([val, label]) => (
+                    <button type="button" key={val} role="radio" aria-checked={mode === val} className={mode === val ? 'on' : ''}
+                      onClick={() => setViewMode((m) => ({ ...m, [i]: val }))}>{label}</button>
+                  ))}
+                </div>
+                {mode === 'files' && (
+                  <ul className="file-checklist">
+                    {VIEW_FILES.map(([name, what, needed]) => {
+                      const got = have.find((x) => x.name === name);
+                      return (
+                        <li key={name} className={got ? 'got' : needed ? 'needed' : ''}>
+                          <span className="ok">{got ? '✓' : needed ? '•' : '○'}</span>
+                          <code>{name}</code>
+                          <span className="muted">{what}{!got && (needed ? ' (needed)' : ' (optional)')}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
                 {up && (
                   <ul className="upload-files"><li>
                     <progress max={up.file.size} value={up.received} />
@@ -346,21 +440,23 @@ export function ResearcherUpload() {
                     <span className="muted">{up.received < up.file.size ? `uploading, ${mb(up.received)} of ${mb(up.file.size)}` : 'reading it…'}</span>
                   </li></ul>
                 )}
-                {!up && file && <ViewingFacts v={v} file={file} pid={pid} date={date} />}
+                {!up && have.length > 0 && (zip || mode === 'files' || v) && (
+                  <ViewingFacts v={v} file={zip ?? { name: 'separate files', size: have.reduce((n, x) => n + x.size, 0), complete: true }} pid={pid} date={date} />
+                )}
               </div>
               <div className="upload-row">
                 <label className="field grow"><span>Title</span><input value={f.title} placeholder={v?.title || 'from the export'} onChange={(e) => setFilm(i, { title: e.target.value })} /></label>
                 <label className="field narrow"><span>Year</span><input value={f.year} onChange={(e) => setFilm(i, { year: e.target.value.replace(/\D/g, '').slice(0, 4) })} inputMode="numeric" /></label>
               </div>
               <div className="seg-choice" role="radiogroup" aria-label={`Film ${i + 1} kind`}>
-                {([['movienet', 'Copyrighted (masked)'], ['public-domain', 'Public domain']] as const).map(([val, label]) => (
+                {([['movienet', 'Copyrighted'], ['public-domain', 'Public domain']] as const).map(([val, label]) => (
                   <button type="button" key={val} role="radio" aria-checked={f.source === val} className={f.source === val ? 'on' : ''} onClick={() => setFilm(i, { source: val })}>{label}</button>
                 ))}
               </div>
               <small className="muted">
                 {f.source === 'movienet'
-                  ? 'The film is blacked out in a copy of the Zoom recording, and no frames of it go to OpenAI or the app.'
-                  : 'Frames of the film are described by OpenAI and shown to the participant as keyframes.'}
+                  ? 'Nothing of the shared screen is kept: no frames of the film go to OpenAI or the app.'
+                  : 'Frames of the film area are also described by OpenAI and shown to the participant as keyframes.'}
               </small>
               <div className="upload-row">
                 {f.source === 'movienet' && (
@@ -382,48 +478,53 @@ export function ResearcherUpload() {
 
         <section className="upload-section">
           <h2 className="section-label">Recordings</h2>
-          {MEDIA.map((g) => (
-            <div className="upload-group" key={g.kind}>
-              <div className="upload-group-head">
-                <div>
-                  <strong>{g.label}</strong>
-                  <div className="muted small-text">{g.hint}</div>
+          {MEDIA.map((g) => {
+            const up = mediaUp[g.kind];
+            return (
+              <div className="upload-group" key={g.kind}>
+                <div className="upload-group-head">
+                  <div>
+                    <strong>{g.label}</strong>
+                    <div className="muted small-text">{g.hint}</div>
+                  </div>
+                  <label className={`btn small ${g.kind === 'zoom' && !server.zoom.length ? 'primary' : ''}`}>
+                    {g.multiple ? 'Choose files' : server[g.kind].length ? 'Add another' : 'Choose file'}
+                    <input type="file" multiple={g.multiple} accept={g.accept} hidden disabled={!!up || running}
+                      onChange={(e) => { void chooseMedia(g.kind, [...(e.target.files ?? [])]); e.target.value = ''; }} />
+                  </label>
                 </div>
-                <label className="btn small">
-                  Choose files
-                  <input type="file" multiple accept="video/*,audio/*,.mkv,.m4a" hidden onChange={(e) => { addFiles(g.kind, e.target.files); e.target.value = ''; }} />
-                </label>
+                <ul className="upload-files">
+                  {server[g.kind].filter((x) => x.name !== up?.file.name).map((x) => (
+                    <li key={x.name}>
+                      <span className={x.complete ? 'ok' : 'partial'}>{x.complete ? '✓' : '…'}</span>
+                      <span className="name">{x.name}</span>
+                      <span className="muted">{mb(x.size)}{x.complete ? '' : ' (incomplete: choose it again to resume)'}</span>
+                      <RecOptions k={`${g.kind}/${x.name}`} opts={recOpts} setOpt={setOpt} dflt={g.sound} />
+                      <button type="button" className="btn ghost small" disabled={running || !!busy} onClick={() => removeServer(g.kind, x.name)}>Remove</button>
+                    </li>
+                  ))}
+                  {up && (
+                    <li>
+                      <progress max={up.file.size} value={up.received} />
+                      <span className="name">{up.file.name}</span>
+                      <span className="muted">uploading, {mb(up.received)} of {mb(up.file.size)}</span>
+                    </li>
+                  )}
+                </ul>
+                {g.kind === 'zoom' && server.zoom.filter((x) => x.complete && isVideo(x.name) && zooms[x.name]).map((x) => (
+                  <ZoomFacts key={x.name} z={zooms[x.name]} name={x.name} pid={pid} date={date} viewings={viewings} />
+                ))}
               </div>
-              <ul className="upload-files">
-                {server[g.kind].filter((s) => !pending[g.kind].some((p) => p.file.name === s.name)).map((s) => (
-                  <li key={`s-${s.name}`}>
-                    <span className={s.complete ? 'ok' : 'partial'}>{s.complete ? '✓' : '…'}</span>
-                    <span className="name">{s.name}</span>
-                    <span className="muted">{mb(s.size)}{s.complete ? '' : ' (incomplete: choose it again to resume)'}</span>
-                    <RecOptions k={`${g.kind}/${s.name}`} opts={recOpts} setOpt={setOpt} dflt={g.sound} />
-                    <button type="button" className="btn ghost small" disabled={running || !!busy} onClick={() => removeServer(g.kind, s.name)}>Remove</button>
-                  </li>
-                ))}
-                {pending[g.kind].map((p) => (
-                  <li key={`p-${p.file.name}`}>
-                    <progress max={p.file.size} value={p.received} />
-                    <span className="name">{p.file.name}</span>
-                    <span className="muted">{p.received ? `${mb(p.received)} of ` : ''}{mb(p.file.size)}</span>
-                    <RecOptions k={`${g.kind}/${p.file.name}`} opts={recOpts} setOpt={setOpt} dflt={g.sound} />
-                    <button type="button" className="btn ghost small" disabled={!!busy} onClick={() => dropPending(g.kind, p.file.name)}>Remove</button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <p className="note">Enter a recording's start only if processing reports that the sync flash was not found and the time it fell back on is wrong.</p>
+            );
+          })}
+          <p className="note">Enter a recording's start only if processing reports that Zoom's timestamp was not found and the time it fell back on is wrong.</p>
         </section>
 
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="step-actions">
-          <button type="button" className="btn primary" disabled={!dayOk || !!busy || running || Object.keys(viewingUp).length > 0} onClick={submit}>
-            {busy === 'uploading' ? 'Uploading…' : busy === 'starting' ? 'Starting…' : running ? 'Processing…'
-              : anyPending ? 'Upload and process' : status ? 'Save and process again' : 'Save and process'}
+          <button type="button" className="btn primary" disabled={!dayOk || !!busy || running || uploading} onClick={submit}>
+            {busy === 'uploading' ? 'Saving…' : busy === 'starting' ? 'Starting…' : running ? 'Processing…'
+              : uploading ? 'Uploading…' : status ? 'Save and process again' : 'Save and process'}
           </button>
         </div>
 
@@ -466,6 +567,43 @@ function ViewingFacts({ v, file, pid, date }: { v: Viewing | null; file: ServerF
         if (v.recordings && hrMin < 30) notes.push(`Only ${hrMin} min of heart rate in this export: the participant needs 30 min on the day to reflect on it.`);
         return notes.length ? <ul className="status-warnings">{notes.map((n) => <li key={n}>{n}</li>)}</ul> : null;
       })()}
+    </div>
+  );
+}
+
+/** What pilot/zoom.py found in an uploaded Zoom recording, with the boxes drawn on one frame. */
+function ZoomFacts({ z, name, pid, date, viewings }: { z: Zoom | 'checking'; name: string; pid: string; date: string; viewings: Array<Viewing | null> }) {
+  if (z === 'checking') return <p className="muted small-text">Checking {name}: finding Zoom's timestamp and the participant's video (about 10 s)…</p>;
+  if (z.error) return <p className="form-error">{name}: {z.error}</p>;
+  const tz = z.tz_offset_min ?? 0;
+  const notes = [...(z.problems ?? [])];
+  if (z.start != null && z.duration_s) {
+    const end = z.start + z.duration_s;
+    const films = viewings.filter((v): v is Viewing => !!v?.start && !!v.end);
+    if (films.length && !films.some((v) => z.start! < v.end! && end > v.start!)) {
+      notes.push(`It ran ${clockAt(z.start, tz)} to ${clockAt(end, tz)}, which does not overlap any film: check the recording computer's clock and time zone.`);
+    }
+  }
+  const [w, h] = z.tile ? z.tile.slice(2) : [0, 0];
+  return (
+    <div className="viewing-facts zoom-facts">
+      <dl>
+        <dt>Started</dt>
+        <dd>{z.start != null ? <>{clockAt(z.start, tz)}, {z.duration_s ? dur(z.duration_s) : ''} long <span className="muted">· from Zoom's timestamp ({z.start_note})</span></> : <span className="muted">not found: {z.start_note}</span>}</dd>
+        <dt>Participant</dt>
+        <dd>{z.tile ? <>their thumbnail, {w}×{h} pixels, name blacked out</> : <span className="muted">no thumbnail beside the shared screen</span>}</dd>
+        <dt>Sound</dt>
+        <dd>{z.audio ? 'cut out as mono speech audio' : <span className="muted">none</span>}{z.layout_source && z.layout_source !== 'found' ? <span className="muted"> · boxes from the {z.layout_source}</span> : null}</dd>
+      </dl>
+      {notes.length > 0 && <ul className="status-warnings">{notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+      {z.size && (
+        <figure className="zoom-preview">
+          <a href={`/api/pilot/zoom/preview?${qs({ pid, date, name })}`} target="_blank" rel="noreferrer">
+            <img src={`/api/pilot/zoom/preview?${qs({ pid, date, name, v: z.start ?? 0 })}`} alt={`One frame of ${name} with the parts that are cut out marked`} />
+          </a>
+          <figcaption className="muted">Yellow: Zoom's timestamp. Green: the participant's thumbnail. Red: their name, blacked out. Nothing else of the screen is kept.</figcaption>
+        </figure>
+      )}
     </div>
   );
 }

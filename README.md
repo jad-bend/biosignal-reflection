@@ -30,14 +30,15 @@ into film → event moments ([memory-palace/docs/DATA_FORMAT.md](memory-palace/d
    or go past their plan. Each moment is its own session, linked by `run` (`id`, `index`, `planned`, `exclude`).
 4. The run ends on the timeline.
 
-**Adding a study day** (researchers): open `?view=researcher` and choose each film's viewing export (.zip); the
-page fills in the participant, the day and the film from it and shows what it holds. Set each film's kind
-(copyrighted films are masked), add a few lines about the participant, choose the Zoom recording and its
-sound-only file, and press **Upload and process**. Uploads resume after a dropped connection. The server then
-runs `memory-palace/tools/process_pilot_day.py`: the Zoom recording's start from Biosignal Live's sync flashes,
-heart rate and ratings locally, speech-to-text, frame descriptions and the film's emotional events with the OpenAI key in
-`.env.local`, and MovieNet films masked in a copy of the screen recording. The page shows each step and its
-warnings; the participant can reflect on the day once it is done. Runbook: [memory-palace/docs/PILOT.md](memory-palace/docs/PILOT.md)
+**Adding a study day** (researchers): open `?view=researcher` and choose each film's viewing export (the .zip, or
+its files one by one); the page fills in the participant, the day and the film from it and shows what it holds.
+Set each film's kind, add a few lines about the participant, and choose the Zoom recording (mp4): it is checked
+right away, with a preview of the parts that are cut out of it. Uploads resume after a dropped connection.
+**Save and process** runs `memory-palace/tools/process_pilot_day.py`. Static scripts (no AI) turn the exports into
+data streams and cut out of the Zoom recording only Zoom's timestamp (to sync it), the participant's thumbnail
+(name blacked out) and the sound; nothing else of the shared screen is kept. OpenAI, with the key in `.env.local`,
+then gets the voice for speech-to-text, face frames and the viewing to find the film's emotional events. The page
+shows each step and its warnings; the participant can reflect on the day once it is done. Runbook: [memory-palace/docs/PILOT.md](memory-palace/docs/PILOT.md)
 (server side: `server/pilot.ts`, page: `src/ui/ResearcherUpload.tsx`).
 
 Try it on synthetic data: `python memory-palace/tools/make_pilot_demo.py`, then `npm run dev` and enter
