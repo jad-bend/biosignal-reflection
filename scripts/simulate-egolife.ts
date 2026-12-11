@@ -4,7 +4,7 @@
  * pick a suggested moment → sketch how intense it felt → see the body's record → talk → redraw → save.
  *
  *   npx tsx scripts/simulate-egolife.ts                          # EgoLife A1_JAKE, first day
- *   npx tsx scripts/simulate-egolife.ts --ds egolife --pid A1_JAKE --date 2025-03-03 --condition switching
+ *   npx tsx scripts/simulate-egolife.ts --ds egolife --pid A1_JAKE --date 2025-03-03
  *
  * Needs a live key (OPENAI_API_KEY or ANTHROPIC_API_KEY; environment or .env.local). The wearer and the
  * guide use the same configured model, with separate instructions. The wearer never sees body data
@@ -15,7 +15,6 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Condition } from '../src/core/config';
 import { textOf, type LLMProvider } from '../src/core/llm/types';
 import { Orchestrator } from '../src/core/orchestrator';
 import { createPalaceStore } from '../src/core/palace';
@@ -35,7 +34,6 @@ const args = process.argv.slice(2);
 const opt = (n: string) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : undefined);
 const ds = opt('ds') ?? 'egolife';
 const pid = opt('pid') ?? 'A1_JAKE';
-const condition = (opt('condition') ?? 'routed') as Condition;
 
 loadLocalEnv();
 if (llmMode() !== 'live') {
@@ -108,7 +106,7 @@ const transcriptOf = (e: Episode, n = 90) =>
 
 // ---------------- the session ----------------
 async function main() {
-  const session = createSession({ pid, condition, date, entry_point: 'reflect_today', llm_provider: guide.kind, model: guide.model });
+  const session = createSession({ pid, date, entry_point: 'reflect_today', llm_provider: guide.kind, model: guide.model });
   session.suggested_episodes = suggestions.map(({ id, score, rank, features, raw, reason }) => ({ id, score, rank, features, raw, reason }));
   const orch = new Orchestrator(session, { llm: guide, store, prompts });
   const log: string[] = [];
@@ -155,7 +153,6 @@ async function main() {
     await orch.userMessage(r.reply);
     usage.guide_calls++;
   }
-  orch.markDisclosureShown();
   orch.finishChat();
 
   // Revise
@@ -178,7 +175,7 @@ async function main() {
   const md = [
     `# ${name} reflects on ${ep.title}`,
     '',
-    `Dataset **${bundle!.dataset.name}**, participant ${pid}, ${date} (${condition}). Guide and wearer: ${guide.model}. Body record: ${bundle!.dataset.device}.`,
+    `Dataset **${bundle!.dataset.name}**, participant ${pid}, ${date}. Guide and wearer: ${guide.model}. Body record: ${bundle!.dataset.device}.`,
     '',
     '## Pick',
     ...suggestions.map((s, i) => `${i + 1}. ${s.start} ${s.title}: *${s.reason}*${s.id === ep.id ? ' **← chosen**' : ''}`),
@@ -197,12 +194,11 @@ async function main() {
     '',
     `> ${session.divergence_plain}`,
     '',
-    `Divergence: mean signed gap ${d0.mean_signed_gap} (negative = drawn calmer), mean |gap| ${d0.mean_abs_gap}. Route: **${session.routing?.mode ?? '?'}** (${session.routing?.reason ?? ''}).`,
+    `Divergence: mean signed gap ${d0.mean_signed_gap} (negative = drawn calmer), mean |gap| ${d0.mean_abs_gap}.`,
     `Which feels more right: **${trust.trust}**. "${trust.thought}"`,
     '',
     '## Talk',
-    ...session.turns.filter((t) => t.role !== 'system').map((t) => `**${t.role === 'agent' ? `Guide${t.mode ? ` (${t.mode})` : ''}` : name}:** ${t.text}\n`),
-    `*${orch.disclosureText()}*`,
+    ...session.turns.filter((t) => t.role !== 'system').map((t) => `**${t.role === 'agent' ? 'Guide' : name}:** ${t.text}\n`),
     '',
     '## Revise',
     `New line: ${coarse(after)} · which feels more right now: **${rev.trust}**`,

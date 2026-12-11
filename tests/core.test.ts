@@ -4,7 +4,7 @@ import { createDemoStore } from '../src/core/demoData';
 import { ScriptedProvider } from '../src/core/llm/scripted';
 import type { LLMProvider } from '../src/core/llm/types';
 import { Orchestrator } from '../src/core/orchestrator';
-import { computeFeatures, decideRoute, lexicalFlags, nextSwitchingMode, type RouteDecision, type TrustChoice } from '../src/core/policy';
+import { computeFeatures, lexicalFlags, type TrustChoice } from '../src/core/policy';
 import { agentSystemPrompt } from '../src/core/prompts';
 import { detectCrisis } from '../src/core/safety';
 import { scoreEpisodes } from '../src/core/selector';
@@ -19,8 +19,8 @@ const prompts = loadPromptsFromDisk();
 const scripted = new ScriptedProvider();
 const FRI = 'P2026-2019-12-06';
 
-function newOrch(episode: string, condition: 'routed' | 'switching' = 'routed', llm: LLMProvider = scripted) {
-  const s = createSession({ pid: 'P2026', condition, date: '2019-12-06', entry_point: 'episode_tab', llm_provider: llm.kind });
+function newOrch(episode: string, llm: LLMProvider = scripted) {
+  const s = createSession({ pid: 'P2026', date: '2019-12-06', entry_point: 'episode_tab', llm_provider: llm.kind });
   const o = new Orchestrator(s, { llm, store, prompts });
   o.pickEpisode(episode);
   return o;
@@ -113,39 +113,15 @@ describe('sketch vs body', () => {
   });
 });
 
-describe('router (flow v3: sketch gap)', () => {
+describe('reveal features (v0.6: logged, no routing)', () => {
   const ep5 = store.getEpisode(`${FRI}-e5`)!;
   const body = bodyCurve(ep5, store.getDaySignals('P2026', '2019-12-06'))!;
-  const div = (bins: Array<number | null>) => divergence(fillSketch(ep5, bins), body.curve);
-  const ctx = { note: '', divergence_plain: null, checkin: ep5.checkin!, signals: null };
-
-  it('routes a sketch drawn calmer than the body to feelings, by rule', async () => {
-    const r = await decideRoute(scripted, prompts, computeFeatures(div(early()), 3, ep5.checkin!, 'memory', null), ctx);
-    expect(r).toMatchObject({ agent: 'emotion', decided_by: 'rule' });
-  });
-
-  it('routes a sketch drawn more intense than the body to what happened, by rule', async () => {
-    const r = await decideRoute(scripted, prompts, computeFeatures({ ...div(flat(1)), mean_signed_gap: 0.3 }, 2, ep5.checkin!, 'memory', null), ctx);
-    expect(r).toMatchObject({ agent: 'reasoning', decided_by: 'rule' });
-  });
-
-  it('sends ties to the tie-breaker and logs why', async () => {
-    const f = computeFeatures(div(body.curve.map(([, v]) => v)), 4, ep5.checkin!, 'unsure', lexicalFlags('a total disaster'));
-    f.mean_signed_gap = -0.15; // calmer sketch AND catastrophizing note
-    const r = await decideRoute(scripted, prompts, f, ctx);
-    expect(r.decided_by).toBe('scripted');
-    expect(r.signals.at(-1)).toMatch(/both directions/);
-  });
-});
-
-describe('switching policy (condition B)', () => {
-  const route: RouteDecision = { agent: 'emotion', reason: '', decided_by: 'rule', signals: ['x'] };
-  it('starts from the route, switches on language, carries otherwise', () => {
-    expect(nextSwitchingMode(null, route, null).mode).toBe('emotion');
-    expect(nextSwitchingMode('emotion', route, lexicalFlags('It was the worst, a complete disaster')).mode).toBe('reasoning');
-    expect(nextSwitchingMode('reasoning', route, lexicalFlags('whatever, it was fine')).mode).toBe('emotion');
-    const carry = nextSwitchingMode('reasoning', route, lexicalFlags('We talked about the plan.'));
-    expect(carry).toMatchObject({ mode: 'reasoning', decided_by: 'carry' });
+  it('records the sketch gap, the feeling vs the check-in, the trust choice and the note flags', () => {
+    const f = computeFeatures(divergence(fillSketch(ep5, early()), body.curve), 4, ep5.checkin!, 'unsure', lexicalFlags('a total disaster'));
+    expect(f.mean_signed_gap).toBeLessThan(0); // drawn calmer than the body
+    expect(f.valence_gap).toBe(4 - ep5.checkin!.feeling);
+    expect(f.trust_choice).toBe('unsure');
+    expect(f.text_flags?.catastrophizing).toBe(true);
   });
 });
 
@@ -160,7 +136,7 @@ describe('tools', () => {
 });
 
 describe('orchestrator (flow v3)', () => {
-  it('keeps the body out of the record until the sketch is in, then reveals and routes', async () => {
+  it('keeps the body out of the record until the sketch is in, then reveals and opens the chat', async () => {
     const o = newOrch(`${FRI}-e5`);
     expect(o.session.step).toBe('sketch');
     expect(o.session.evidence).toBeNull();
@@ -172,8 +148,8 @@ describe('orchestrator (flow v3)', () => {
     expect(o.session.divergence_plain).toMatch(/^You drew/);
     expect(o.session.description_before).toBe('it went fine');
     await o.submitTrust('record', 4000);
-    expect(o.session.route?.agent).toBe('emotion');
-    expect(o.session.routing).toMatchObject({ mode: 'feelings' });
+    expect(o.session.reveal_features).toMatchObject({ trust_choice: 'record', valence_before: 4 });
+    expect(o.session.reveal_features!.mean_signed_gap).toBeLessThan(0);
     expect(o.session.step).toBe('chat');
     expect(o.session.interaction).toMatchObject({ sketch_redraws: 1, time_on_sketch_ms: 9000, time_on_reveal_ms: 4000 });
   });
@@ -196,7 +172,7 @@ describe('orchestrator (flow v3)', () => {
   });
 
   it('keeps the API transcript append-only across turns and corrections', async () => {
-    const o = await toChat(newOrch(`${FRI}-e6`, 'switching'), flat(1), 'A disaster');
+    const o = await toChat(newOrch(`${FRI}-e6`), flat(1), 'A disaster');
     await o.agentTurn();
     const snap = JSON.stringify(o.session.api_transcript);
     await o.userMessage('I lost my place on a slide.');
@@ -210,7 +186,7 @@ describe('orchestrator (flow v3)', () => {
   it('rolls back a failed turn so the transcript stays valid', async () => {
     let fail = false;
     const flaky: LLMProvider = { kind: 'scripted', complete: (r) => (fail && r.purpose === 'agent' ? Promise.reject(new Error('boom')) : scripted.complete(r)) };
-    const o = await toChat(newOrch(`${FRI}-e5`, 'routed', flaky));
+    const o = await toChat(newOrch(`${FRI}-e5`, flaky));
     await o.agentTurn();
     const len = o.session.api_transcript.length;
     fail = true;
@@ -222,7 +198,7 @@ describe('orchestrator (flow v3)', () => {
 
   it('runs the whole flow and saves the revised sketch and description to the episode', async () => {
     const local = createDemoStore();
-    const s = createSession({ pid: 'P2026', condition: 'switching', date: '2019-12-06', entry_point: 'episode_tab', llm_provider: 'scripted' });
+    const s = createSession({ pid: 'P2026', date: '2019-12-06', entry_point: 'episode_tab', llm_provider: 'scripted' });
     const o = new Orchestrator(s, { llm: scripted, store: local, prompts });
     o.pickEpisode(`${FRI}-e5`);
     const ep = local.getEpisode(`${FRI}-e5`)!;
@@ -231,8 +207,6 @@ describe('orchestrator (flow v3)', () => {
     await o.agentTurn();
     while (!s.chat_closed) await o.userMessage('The waiting was the worst part.');
     expect(s.turns.filter((t) => t.role === 'agent')).toHaveLength(6);
-    expect(o.disclosureText()).toBe("Tonight's guide moved between how it felt and what happened, because your sketch and your body's record differed.");
-    o.markDisclosureShown();
     o.finishChat();
     expect(s.step).toBe('revise');
     expect(s.description_before).toBe(ep.description); // no note → the generated text
@@ -249,8 +223,11 @@ describe('orchestrator (flow v3)', () => {
     expect(saved.description).toBe(ep.description); // generated text kept
     expect(missingSpecFields(s)).toEqual([]);
     const fields = JSON.parse(JSON.stringify(s));
-    for (const k of ['sketch_before', 'sketch_after', 'body_curve', 'divergence_before', 'divergence_after', 'routing']) expect(fields[k]).not.toBeNull();
-    expect(fields.disclosure_shown).toBe(true);
+    for (const k of ['sketch_before', 'sketch_after', 'body_curve', 'divergence_before', 'divergence_after', 'reveal_features']) expect(fields[k]).not.toBeNull();
+    for (const k of ['condition', 'route', 'routing', 'disclosure_shown']) expect(k in fields).toBe(false);
+    // One guide: no mode on any turn, and the system prompt has no mode sections.
+    expect(s.turns.some((t) => 'mode' in t)).toBe(false);
+    expect(s.api_transcript.some((m) => typeof m.content === 'string' && /mode/i.test(m.content))).toBe(false);
   });
 });
 
@@ -268,7 +245,7 @@ describe('prompts & safety', () => {
 
 describe('turn rules (v0.4 + v0.5)', () => {
   it('plans validation only after distress, after two questions in a row, and a closing reply last', async () => {
-    const o = await toChat(newOrch(`${FRI}-e5`, 'routed'));
+    const o = await toChat(newOrch(`${FRI}-e5`));
     await o.agentTurn();
     await o.userMessage("Honestly I feel like death and I'm gonna stammer");
     const afterDistress = o.session.turns.at(-1)!;
@@ -287,7 +264,7 @@ describe('turn rules (v0.4 + v0.5)', () => {
   });
 
   it('"Ready to remember it again" asks for the closing reply first, then moves on', async () => {
-    const o = await toChat(newOrch(`${FRI}-e5`, 'switching'));
+    const o = await toChat(newOrch(`${FRI}-e5`));
     await o.agentTurn();
     await o.requestClose();
     const last = o.session.turns.at(-1)!;
@@ -299,7 +276,7 @@ describe('turn rules (v0.4 + v0.5)', () => {
   });
 
   it('limits evidence cards to two per session and none on reflection-only turns', async () => {
-    const o = await toChat(newOrch(`${FRI}-e5`, 'routed'));
+    const o = await toChat(newOrch(`${FRI}-e5`));
     expect(cardsAllowed(o.session, 'distress').ok).toBe(false);
     expect(cardsAllowed(o.session, 'first').ok).toBe(true);
     o.session.turns.push({ index: 0, role: 'agent', text: 'x', tool_calls: [], correction: false, ts: '', evidence_cards: [

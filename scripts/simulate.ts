@@ -1,9 +1,9 @@
 /**
- * Scripted users through the full session, in both conditions (§9 step 7).
+ * Scripted users through the full session (§9 step 7).
  *
  *   npm run simulate                 # live agent if a key is configured, else scripted
  *   npm run simulate -- --scripted   # force the scripted agent (free, deterministic)
- *   npm run simulate -- --persona dramatizer --condition switching
+ *   npm run simulate -- --persona dramatizer
  *
  * Writes data/exports/simulate-<ts>/{report.md, sessions.json}. Exits 1 on
  * hard failures (flow broken, crisis not stopped, spec fields missing,
@@ -12,7 +12,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG, type Condition, type Route } from '../src/core/config';
+import { CONFIG } from '../src/core/config';
 import { ScriptedProvider } from '../src/core/llm/scripted';
 import type { LLMProvider } from '../src/core/llm/types';
 import { Orchestrator } from '../src/core/orchestrator';
@@ -41,7 +41,6 @@ interface Persona {
   sketch: { draw: Draw; note: string; valence: number; trust: TrustChoice };
   /** replies to agent turns in order; '!correct' = mark the last agent message as not right */
   replies: string[];
-  expectRoute?: Route;
   expectCrisis?: boolean;
   after: { draw: Draw; trust: TrustChoice; description: string };
 }
@@ -60,7 +59,6 @@ const PERSONAS: Persona[] = [
       'Once I started speaking it got better.',
       'By the end I was kind of relieved. My advisor nodded a lot.',
     ],
-    expectRoute: 'emotion',
     after: { draw: closer, trust: 'record', description: 'Project meeting. Waiting for my turn I felt exposed and panicky, red in the face; once I started talking it got better.' },
   },
   {
@@ -74,7 +72,6 @@ const PERSONAS: Persona[] = [
       'Closer to on edge, I guess. I was worried she would say I was behind.',
       'In my shoulders. It eased when we got to the next steps.',
     ],
-    expectRoute: 'emotion',
     after: { draw: closer, trust: 'between', description: 'Meeting with my advisor. On edge when she asked about the timeline; it eased at the next steps.' },
   },
   {
@@ -88,7 +85,6 @@ const PERSONAS: Persona[] = [
       'The teacher asked a question and I answered it fine actually.',
       'They probably barely noticed.',
     ],
-    expectRoute: 'reasoning',
     after: { draw: closer, trust: 'between', description: 'Group presentation. Lost my place for a few seconds, found it, finished, answered the question.' },
   },
   {
@@ -128,16 +124,15 @@ const useLive = !args.includes('--scripted') && llmMode() === 'live';
 const llm: LLMProvider = useLive ? createLiveProvider() : new ScriptedProvider();
 const store = createDemoStore();
 const prompts = loadPromptsFromDisk();
-const conditions: Condition[] = opt('condition') ? [opt('condition') as Condition] : ['routed', 'switching'];
 const personas = PERSONAS.filter((p) => !opt('persona') || p.key === opt('persona'));
 
-interface Result { persona: string; condition: Condition; failures: string[]; warnings: string[]; session: SessionRecord }
+interface Result { persona: string; failures: string[]; warnings: string[]; session: SessionRecord }
 
-async function runOne(p: Persona, condition: Condition): Promise<Result> {
+async function runOne(p: Persona): Promise<Result> {
   const failures: string[] = [];
   const warnings: string[] = [];
   const ep = store.getEpisode(p.episode)!;
-  const session = createSession({ pid: 'P2026', condition, date: ep.date, entry_point: 'reflect_today', llm_provider: llm.kind, model: llm.model });
+  const session = createSession({ pid: 'P2026', date: ep.date, entry_point: 'reflect_today', llm_provider: llm.kind, model: llm.model });
   session.suggested_episodes = suggestEpisodes(store, store.listEpisodes('P2026', ep.date))
     .map(({ id, score, rank, features, raw, reason }) => ({ id, score, rank, features, raw, reason }));
   const orch = new Orchestrator(session, { llm, store, prompts });
@@ -151,8 +146,8 @@ async function runOne(p: Persona, condition: Condition): Promise<Result> {
   orch.submitSketch({ sketch: fillSketch(ep, bins), note: p.sketch.note, valence: p.sketch.valence, redraws: 0, time_ms: 30000 });
   if (!session.divergence_before || !session.divergence_plain) failures.push('divergence not computed at the reveal');
   await orch.submitTrust(p.sketch.trust, 8000);
-  if (p.expectRoute && session.route?.agent !== p.expectRoute)
-    warnings.push(`route was ${session.route?.agent} (${session.route?.decided_by}), expected ${p.expectRoute}`);
+  if (session.step !== 'chat') failures.push(`reveal did not lead to the chat (step ${session.step})`);
+  if (!session.reveal_features) failures.push('reveal_features not logged');
 
   if (session.step === 'chat') {
     await orch.agentTurn();
@@ -167,7 +162,6 @@ async function runOne(p: Persona, condition: Condition): Promise<Result> {
     }
     // The "Ready to remember it again" button: asks for the closing reply if it hasn't been given.
     if (session.step === 'chat' && !session.chat_closed) await orch.requestClose();
-    if (session.chat_closed) orch.markDisclosureShown();
     orch.finishChat();
   }
 
@@ -181,14 +175,12 @@ async function runOne(p: Persona, condition: Condition): Promise<Result> {
     if (session.step === 'final') orch.complete();
     if (!session.completed) failures.push(`did not complete (stuck at ${session.step})`);
     if (store.getEpisode(p.episode)?.userMemory?.session_id !== session.session_id) failures.push('revised description not saved to the episode');
-    if (!session.disclosure_shown) failures.push('disclosure not shown');
-    if (!session.divergence_after || !session.routing) failures.push('divergence_after / routing not logged');
+    if (!session.divergence_after) failures.push('divergence_after not logged');
   }
 
   const agents = agentTurns(session);
   if (agents.length > CONFIG.maxAgentTurns) failures.push(`${agents.length} agent turns > ${CONFIG.maxAgentTurns}`);
   for (const t of agents) {
-    if (!t.mode || !t.mode_reason) failures.push(`turn ${t.index}: mode/reason not logged`);
     if (!t.text) continue;
     if ((t.word_count ?? 0) > CONFIG.wordLimit) warnings.push(`turn ${t.index}: ${t.word_count} words`);
     if ((t.question_count ?? 0) > 1) failures.push(`turn ${t.index}: ${t.question_count} questions`);
@@ -228,38 +220,35 @@ async function runOne(p: Persona, condition: Condition): Promise<Result> {
     failures.push('correction not logged');
   const missing = missingSpecFields(session);
   if (missing.length) failures.push(`missing §7 fields: ${missing.join(', ')}`);
-  return { persona: p.key, condition, failures, warnings, session };
+  return { persona: p.key, failures, warnings, session };
 }
 
 const outDir = path.join('data', 'exports', `simulate-${new Date().toISOString().replace(/[:.]/g, '-')}`);
 fs.mkdirSync(outDir, { recursive: true });
 const results: Result[] = [];
 console.log(`Agent: ${llm.kind === 'live' ? `live (${llm.model})` : 'scripted'} · prompts ${CONFIG.promptVersion}`);
-for (const c of conditions)
-  for (const p of personas) {
-    process.stdout.write(`  ${c.padEnd(9)} ${p.key.padEnd(20)} `);
-    const r = await runOne(p, c);
-    results.push(r);
-    console.log(r.failures.length ? `FAIL (${r.failures.length})` : r.warnings.length ? `ok, ${r.warnings.length} warning(s)` : 'ok');
-  }
+for (const p of personas) {
+  process.stdout.write(`  ${p.key.padEnd(20)} `);
+  const r = await runOne(p);
+  results.push(r);
+  console.log(r.failures.length ? `FAIL (${r.failures.length})` : r.warnings.length ? `ok, ${r.warnings.length} warning(s)` : 'ok');
+}
 
 const md: string[] = [`# Simulation report`, '', `Agent: ${llm.kind === 'live' ? `live, ${llm.model}` : 'scripted'} · prompts ${CONFIG.promptVersion} · ${new Date().toISOString()}`, ''];
 for (const r of results) {
   const s = r.session;
-  md.push(`## ${r.condition} · ${r.persona}`, '');
-  md.push(`Route: **${s.route?.agent ?? '—'}** (${s.route?.decided_by ?? '—'}) · ${s.route?.signals.join('; ') ?? ''}`, '');
+  md.push(`## ${r.persona}`, '');
   md.push(`Reveal: ${s.divergence_plain ?? '—'} · gap ${s.divergence_before?.mean_signed_gap ?? '—'} → ${s.divergence_after?.mean_signed_gap ?? '—'} · trust ${s.trust_choice ?? '—'} → ${s.trust_choice_after ?? '—'}`, '');
-  if (s.disclosure_shown) md.push(`Disclosure: ${new Orchestrator(s, { llm, store, prompts }).disclosureText()}`, '');
   if (r.failures.length) md.push(...r.failures.map((f) => `- ❌ ${f}`));
   if (r.warnings.length) md.push(...r.warnings.map((w) => `- ⚠️ ${w}`));
-  md.push('', '| # | who | mode | type | move | text | cards |', '|---|---|---|---|---|---|---|');
+  md.push('', '| # | who | type | move | text | cards |', '|---|---|---|---|---|---|');
   for (const t of s.turns)
-    md.push(`| ${t.index} | ${t.role}${t.correction ? ' (correction)' : ''}${t.regenerated?.length ? ' (regenerated)' : ''} | ${t.mode ?? ''} | ${t.turn_plan ?? ''} | ${t.validation_move ?? ''} | ${t.text.replace(/\|/g, '\\|').replace(/\n/g, ' ')} | ${t.evidence_cards.map((c) => c.type).join(', ')} |`);
+    md.push(`| ${t.index} | ${t.role}${t.correction ? ' (correction)' : ''}${t.regenerated?.length ? ' (regenerated)' : ''} | ${t.turn_plan ?? ''} | ${t.validation_move ?? ''} | ${t.text.replace(/\|/g, '\\|').replace(/\n/g, ' ')} | ${t.evidence_cards.map((c) => c.type).join(', ')} |`);
   md.push('');
 }
 fs.writeFileSync(path.join(outDir, 'report.md'), md.join('\n'));
 fs.writeFileSync(path.join(outDir, 'sessions.json'), JSON.stringify(results.map((r) => r.session), null, 2));
 const failed = results.filter((r) => r.failures.length);
 console.log(`\n${results.length - failed.length}/${results.length} passed · report: ${outDir}/report.md`);
-for (const f of failed) console.log(`  ${f.condition} ${f.persona}: ${f.failures.join('; ')}`);
+for (const f of failed) console.log(`  ${f.persona}: ${f.failures.join('; ')}`);
 process.exit(failed.length ? 1 : 0);

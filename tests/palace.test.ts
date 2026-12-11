@@ -163,7 +163,7 @@ describe('Memory Palace: the whole reflection flow on palace data', () => {
     const saved: Array<[string, UserMemory]> = [];
     const store = createPalaceStore(bundle(), (id, m) => saved.push([id, m]));
     const id = '9001_2019-11-25_drm_01';
-    const s = createSession({ pid: '9001', condition: 'routed', date: '2019-11-25', entry_point: 'episode_tab', llm_provider: 'scripted' });
+    const s = createSession({ pid: '9001', date: '2019-11-25', entry_point: 'episode_tab', llm_provider: 'scripted' });
     const o = new Orchestrator(s, { llm: new ScriptedProvider(), store, prompts: loadPromptsFromDisk() });
     o.pickEpisode(id);
     const ep = store.getEpisode(id)!;
@@ -173,7 +173,6 @@ describe('Memory Palace: the whole reflection flow on palace data', () => {
     await o.submitTrust('record', 1);
     await o.agentTurn();
     while (!s.chat_closed) await o.userMessage('It was more stressful than I drew.');
-    o.markDisclosureShown();
     o.finishChat();
     o.submitRevision({ sketch: fillSketch(ep, s.body_curve!.map(([, v]) => v)), trust: 'between', description: 'Stressful in the department.', redraws: 1, time_ms: 1 });
     o.complete();

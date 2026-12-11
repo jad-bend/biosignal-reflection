@@ -1,16 +1,16 @@
 /**
- * Study configuration. Everything here is identical across conditions (§4):
- * model, effort, turn limits, prompt version. Change values here, not inline.
+ * Study configuration, the same for every participant: model, effort, turn
+ * limits, prompt version. Change values here, not inline.
  */
 export const CONFIG = {
   /** Folder under prompts/ that is loaded. Freeze before the study (§5.4). */
-  promptVersion: 'v0.5',
+  promptVersion: 'v0.6',
 
-  /** One model for every LLM call (agent turns, classifier, tie-break). */
+  /** One model for every LLM call (agent turns, language check, turn check). */
   model: 'claude-opus-5-5',
   /**
-   * Claude Opus 5.5 does not accept temperature/top_p, so "same temperature"
-   * across conditions holds by construction. Depth is set with effort instead.
+   * Claude Opus 5.5 does not accept temperature/top_p, so the temperature is the
+   * same for every session by construction. Depth is set with effort instead.
    */
   agentEffort: 'medium' as const,
   classifierEffort: 'low' as const,
@@ -31,18 +31,6 @@ export const CONFIG = {
   wordLimit: 50,
   /** Tool-use rounds allowed inside one agent turn before we force a reply. */
   maxToolRoundsPerTurn: 4,
-
-  /** §4 open decision: third route that skips the chat when recall is already accurate. */
-  enableNoneRoute: false,
-
-  /** §5.2 router thresholds. Sketch gaps are on 0..1; valence on the 1..5 feeling scale. */
-  router: {
-    /** flow v3: mean signed gap (sketch − body) at or beyond ±this decides the route by rule */
-    sketchGapThreshold: 0.1,
-    valenceThreshold: 1.5,
-    /** "none" route only: max |gap| and |valence gap| to count as already accurate. */
-    accurateGap: 0.1,
-  },
 
   /** §5.1 selector: transparent weighted sum over features in 0..1. */
   selector: {
@@ -74,6 +62,3 @@ export const CONFIG = {
   },
 } as const;
 
-export type Mode = 'emotion' | 'reasoning';
-export type Route = Mode | 'none';
-export type Condition = 'routed' | 'switching';

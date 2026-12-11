@@ -14,7 +14,7 @@
 import OpenAI from 'openai';
 import type { FunctionTool, ResponseCreateParamsNonStreaming, ResponseInputItem } from 'openai/resources/responses/responses';
 import { CONFIG } from '../src/core/config';
-import type { ApiContentBlock, ApiMessage, LLMProvider, LLMRequest, LLMResponse } from '../src/core/llm/types';
+import { TOOL_AGENT_PURPOSES, type ApiContentBlock, type ApiMessage, type LLMProvider, type LLMRequest, type LLMResponse } from '../src/core/llm/types';
 
 export const OPENAI_DEFAULT_MODEL = 'gpt-5.5';
 
@@ -55,7 +55,7 @@ export class OpenAIProvider implements LLMProvider {
   private client = new OpenAI();
 
   async complete(req: LLMRequest): Promise<LLMResponse> {
-    const effort = req.purpose === 'agent' ? CONFIG.agentEffort : CONFIG.classifierEffort;
+    const effort = TOOL_AGENT_PURPOSES.includes(req.purpose) ? CONFIG.agentEffort : CONFIG.classifierEffort;
     const tools: FunctionTool[] | undefined = req.tools?.map((t) => ({
       type: 'function',
       name: t.name,

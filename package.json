@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "select": "tsx scripts/select-offline.ts",
-    "simulate": "tsx scripts/simulate.ts"
+    "simulate": "tsx scripts/simulate.ts",
+    "patterns:eval": "tsx scripts/patterns-eval.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

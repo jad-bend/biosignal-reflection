@@ -3,8 +3,15 @@
  * incomplete sessions are kept. Field names follow the handoff; extra fields
  * are additive.
  */
-import { CONFIG, type Condition, type Mode, type Route } from './config';
+import type { AccuracyChange, AccuracyProfile } from './accuracy';
+import { CONFIG } from './config';
+import type { CueRung } from './cues';
 import type { ApiMessage } from './llm/types';
+import type { PatternReport } from './patternAgent';
+import type { Fit, Precedent, PrecedentMode } from './patterns';
+import type { PickResult } from './pickAgent';
+import type { RecallMatch } from './recallMatch';
+import type { ClaimCheck, DetailScore } from './recallMeasures';
 import type { PolicyFeatures, TextFlags, TrustChoice } from './policy';
 import type { Curve, Divergence } from './sketch';
 import type { TurnCheck, TurnPlan, ValidationMove } from './turnCheck';
@@ -12,8 +19,8 @@ import type { ScoredEpisode } from './selector';
 import type { SignalsSummary } from './signals';
 import type { AffectReport } from './types';
 
-/** Flow v3: Pick · Sketch · Reveal · Talk · Revise ('final' is the last view of Revise). */
-export type Step = 'pick' | 'sketch' | 'reveal' | 'chat' | 'revise' | 'final' | 'done' | 'crisis';
+/** Remember · Pick · Sketch · Reveal · Talk · Revise ('final' is the last view of Revise). 'recall' only when starting from Reflect on today. */
+export type Step = 'recall' | 'pick' | 'sketch' | 'reveal' | 'chat' | 'revise' | 'final' | 'done' | 'crisis';
 
 export interface Scales {
   feeling: number;
@@ -30,7 +37,7 @@ export interface ToolCallLog {
   ts: string;
 }
 
-export type CardType = 'heart_rate' | 'skin_conductance' | 'movement' | 'checkin' | 'night_recall';
+export type CardType = 'heart_rate' | 'skin_conductance' | 'movement' | 'checkin' | 'night_recall' | 'precedent';
 
 export interface EvidenceCardLog {
   type: CardType;
@@ -43,10 +50,6 @@ export interface EvidenceCardLog {
 export interface TurnLog {
   index: number;
   role: 'agent' | 'user' | 'system';
-  /** agent turns: the mode the policy chose for this turn */
-  mode?: Mode;
-  mode_reason?: string;
-  mode_decided_by?: 'rule' | 'model' | 'scripted' | 'carry';
   text: string;
   tool_calls: ToolCallLog[];
   evidence_cards: EvidenceCardLog[];
@@ -80,36 +83,19 @@ export interface TurnLog {
   regenerated?: Array<{ text: string; problems: string[] }>;
   /** user turns: the person pressed "Ready to remember it again" (asks for the closing reply) */
   ready_signal?: boolean;
+  /** agent turns: the cue-ladder nudge this reply was given (the person seemed stuck), and why */
+  cue?: { rung: CueRung; why: string };
   // ---- user-turn diagnostics ----
-  /** classifier run on this user message (both conditions, for comparability) */
+  /** user turns: detail count on this message (heuristic, instant), to see whether cues brought back more */
+  details?: DetailScore;
+  /** language check on this user message (distress → next reply is validation only; other flags logged) */
   text_flags?: TextFlags;
   error?: string;
 }
 
-export interface RouteLog {
-  agent: Route;
-  /** user-facing "Why this agent?" text */
-  reason: string;
-  decided_by: 'rule' | 'model' | 'scripted';
-  /** rule signals that fired, for analysis */
-  signals: string[];
-  features: PolicyFeatures;
-  ts: string;
-}
-
-/** Flow v3 §6: the approach in the spec's words, plus what it was decided from. */
-export interface RoutingLog {
-  mode: 'feelings' | 'what_happened';
-  reason: string;
-  inputs: PolicyFeatures;
-}
-
-export const approachOf = (m: Mode): RoutingLog['mode'] => (m === 'emotion' ? 'feelings' : 'what_happened');
-
 export interface SessionRecord {
   session_id: string;
   pid: string;
-  condition: Condition;
   /** day the session was opened on */
   date: string;
   entry_point: 'reflect_today' | 'episode_tab';
@@ -117,6 +103,33 @@ export interface SessionRecord {
   suggested_episodes: Array<Pick<ScoredEpisode, 'id' | 'score' | 'rank' | 'features' | 'raw' | 'reason'>>;
   user_override: boolean;
   step: Step;
+  // ---- agentic layer (v0.6) ----
+  /** what they listed from memory before anything was shown */
+  free_recall: { entries: string[]; time_ms: number } | null;
+  /** their list matched to the day's moments: remembered, missed, unrecorded */
+  recall_match: RecallMatch | null;
+  /** patterns from their earlier days, chosen by the pattern agent (or code) */
+  patterns: PatternReport | null;
+  /** the pick agent's choice, its reason, and its steps (the rule's pick is logged as the baseline) */
+  pick: PickResult | null;
+  /** study manipulation: the earlier moment set beside the chosen one */
+  precedent_mode: PrecedentMode;
+  /** the earlier moment for the episode actually reflected on (null in 'none', or if there's none) */
+  precedent: Precedent | null;
+  /** does the moment fit or break each pattern shown? ('breaks' moments are the key test) */
+  pattern_fit: Array<{ pattern_id: string; fit: Fit }> | null;
+  /** names the person gave patterns, in their own words (recorded by the guide) */
+  pattern_names: Array<{ pattern_id: string; name: string; agent_turn: number; ts: string }>;
+  /** claim check and detail score on the blurb (before the reveal) and on the rewrite */
+  claims_before: ClaimCheck | null;
+  claims_after: ClaimCheck | null;
+  details_before: DetailScore | null;
+  details_after: DetailScore | null;
+  /** drawing vs body record, part by part (shape, peak, end, how long intense, moving), before and after */
+  accuracy_before: AccuracyProfile | null;
+  accuracy_after: AccuracyProfile | null;
+  /** per part, + = the redraw moved toward the record */
+  accuracy_change: AccuracyChange | null;
   // ---- flow v3 §6 ----
   /** drawn before seeing any body data, 60 points [t_sec, 0..1] */
   sketch_before: Curve | null;
@@ -137,11 +150,10 @@ export interface SessionRecord {
   description_before: string | null;
   description_after: string | null;
   description_diff: { added: string; removed: string } | null;
-  routing: RoutingLog | null;
-  disclosure_shown: boolean;
   interaction: { sketch_redraws: number; time_on_sketch_ms: number; time_on_reveal_ms: number; revise_redraws: number; time_on_revise_ms: number };
   // ----
-  route: RouteLog | null;
+  /** v0.6: what the reveal produced (sketch gap, feeling vs check-in, trust choice, language check on the note), for analysis */
+  reveal_features: PolicyFeatures | null;
   turns: TurnLog[];
   evidence: {
     checkin: AffectReport | null;
@@ -151,8 +163,8 @@ export interface SessionRecord {
   /** v0.4: the closing summary was given; no more chat replies */
   chat_closed: boolean;
   completed: boolean;
-  ended_reason: 'completed' | 'crisis' | 'none_route' | null;
-  safety: { flagged: boolean; source: 'sketch_note' | 'chat' | 'description' | 'agent_tool'; match: string; ts: string } | null;
+  ended_reason: 'completed' | 'crisis' | null;
+  safety: { flagged: boolean; source: 'free_recall' | 'sketch_note' | 'chat' | 'description' | 'agent_tool'; match: string; ts: string } | null;
   prompt_version: string;
   model: string;
   llm_provider: 'live' | 'scripted';
@@ -169,23 +181,37 @@ export function newSessionId(pid: string): string {
 
 export function createSession(args: {
   pid: string;
-  condition: Condition;
   date: string;
   entry_point: SessionRecord['entry_point'];
   llm_provider: SessionRecord['llm_provider'];
   model?: string;
+  precedent_mode?: PrecedentMode;
 }): SessionRecord {
   const now = new Date().toISOString();
   return {
     session_id: newSessionId(args.pid),
     pid: args.pid,
-    condition: args.condition,
     date: args.date,
     entry_point: args.entry_point,
     episode_id: null,
     suggested_episodes: [],
     user_override: false,
-    step: 'pick',
+    step: args.entry_point === 'reflect_today' ? 'recall' : 'pick',
+    free_recall: null,
+    recall_match: null,
+    patterns: null,
+    pick: null,
+    precedent_mode: args.precedent_mode ?? 'none',
+    precedent: null,
+    pattern_fit: null,
+    pattern_names: [],
+    claims_before: null,
+    claims_after: null,
+    details_before: null,
+    details_after: null,
+    accuracy_before: null,
+    accuracy_after: null,
+    accuracy_change: null,
     sketch_before: null,
     sketch_after: null,
     body_curve: null,
@@ -200,10 +226,8 @@ export function createSession(args: {
     description_before: null,
     description_after: null,
     description_diff: null,
-    routing: null,
-    disclosure_shown: false,
     interaction: { sketch_redraws: 0, time_on_sketch_ms: 0, time_on_reveal_ms: 0, revise_redraws: 0, time_on_revise_ms: 0 },
-    route: null,
+    reveal_features: null,
     turns: [],
     evidence: null,
     chat_closed: false,
@@ -221,19 +245,19 @@ export function createSession(args: {
 
 export const agentTurns = (s: SessionRecord) => s.turns.filter((t) => t.role === 'agent');
 
-/** Every top-level field the handoff's §7 record and flow v3 §6 list. Used by tests and the simulator. */
+/** Every top-level field the handoff's §7 record and flow v3 §6 list (v0.6: no condition, route, routing or disclosure). Used by tests and the simulator. */
 export const SPEC_FIELDS = [
-  'session_id', 'pid', 'condition', 'episode_id', 'suggested_episodes', 'user_override', 'route', 'turns', 'evidence',
+  'session_id', 'pid', 'episode_id', 'suggested_episodes', 'user_override', 'reveal_features', 'turns', 'evidence',
   'completed', 'prompt_version', 'model',
   'sketch_before', 'sketch_after', 'body_curve', 'divergence_before', 'divergence_after', 'valence_before', 'trust_choice',
-  'trust_choice_after', 'description_before', 'description_after', 'description_diff', 'routing', 'disclosure_shown', 'interaction',
+  'trust_choice_after', 'description_before', 'description_after', 'description_diff', 'interaction',
 ] as const;
-export const SPEC_TURN_FIELDS = ['role', 'mode', 'text', 'tool_calls', 'evidence_cards', 'correction', 'ts'] as const;
+export const SPEC_TURN_FIELDS = ['role', 'text', 'tool_calls', 'evidence_cards', 'correction', 'ts'] as const;
 
 export function missingSpecFields(s: SessionRecord): string[] {
   const missing: string[] = SPEC_FIELDS.filter((f) => !(f in s));
   s.turns.forEach((t, i) => {
-    for (const f of SPEC_TURN_FIELDS) if (!(f in t) && !(f === 'mode' && t.role !== 'agent')) missing.push(`turns[${i}].${f}`);
+    for (const f of SPEC_TURN_FIELDS) if (!(f in t)) missing.push(`turns[${i}].${f}`);
   });
   return missing;
 }

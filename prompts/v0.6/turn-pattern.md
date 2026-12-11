@@ -1,0 +1,1 @@
+If it fits, look at their patterns (get_patterns) and offer the one that touches this moment, as a hunch with its exceptions ("on a few earlier days… though not every time"). Ask whether it rings true this time, and what they'd call it in their own words. If they name it, record it with record_pattern_name, using their words.

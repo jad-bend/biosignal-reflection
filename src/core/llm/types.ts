@@ -11,7 +11,12 @@ export type ApiMessage = Anthropic.Beta.Messages.BetaMessageParam;
 export type ApiTool = Anthropic.Beta.Messages.BetaTool;
 export type ApiContentBlock = Anthropic.Beta.Messages.BetaContentBlock;
 
-export type LLMPurpose = 'agent' | 'classify' | 'tiebreak' | 'check';
+/**
+ * agent: the reflection guide. patterns / pick: background agents with tools (same effort as the guide).
+ * match / claims / granularity / classify / check: single structured calls (low effort).
+ */
+export type LLMPurpose = 'agent' | 'patterns' | 'pick' | 'match' | 'claims' | 'granularity' | 'classify' | 'check';
+export const TOOL_AGENT_PURPOSES: LLMPurpose[] = ['agent', 'patterns', 'pick'];
 
 export interface LLMRequest {
   purpose: LLMPurpose;

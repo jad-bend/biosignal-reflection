@@ -5,6 +5,8 @@
  */
 import type { ReactNode } from 'react';
 import { computeDiscrepancy } from '../core/discrepancy';
+import type { Precedent } from '../core/patterns';
+import { describeShared } from '../core/patterns';
 import type { CardType, Scales } from '../core/session';
 import { sliceSignals, summarizeSignals } from '../core/signals';
 import type { AffectReport, DaySignals, Episode } from '../core/types';
@@ -196,7 +198,21 @@ const SIG_META = {
   movement: { title: 'Movement', key: 'movement', color: 'var(--mv)', unit: 'm/s²', base: 'movement' },
 } as const;
 
-export function EvidenceCard({ type, ep, signals, compact }: { type: CardType; ep: Episode; signals?: DaySignals; compact?: boolean }) {
+export function EvidenceCard({ type, ep, signals, compact, precedent }: { type: CardType; ep: Episode; signals?: DaySignals; compact?: boolean; precedent?: Precedent | null }) {
+  if (type === 'precedent') {
+    if (!precedent) return null;
+    const m = precedent.moment;
+    const day = new Date(`${m.date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    return (
+      <div className={`evidence-card precedent ${compact ? 'compact' : ''}`}>
+        <div className="evidence-title">An earlier moment <span className="muted small">· {day}, {m.start}–{m.end}</span></div>
+        <p className="precedent-title">{m.title}</p>
+        <p className="small muted">Also {describeShared(precedent.shared)}. Then, {precedent.relation}.</p>
+        {m.own_words && <blockquote className="small">{m.own_words}</blockquote>}
+        <div className="evidence-foot"><SourceTag>Source: your earlier days</SourceTag></div>
+      </div>
+    );
+  }
   if (type === 'checkin' || type === 'night_recall') {
     const r = type === 'checkin' ? ep.checkin : ep.nightRecall;
     return (
