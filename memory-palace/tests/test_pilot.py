@@ -183,7 +183,9 @@ def pilot_day(tmp_path, monkeypatch):
             f"[1]noise=alls=90:allf=t[f];[0][f]overlay=80:45,drawbox=x=250:y=130:w=60:h=40:color=0x202020:t=fill,{boxes}",
             "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", "-shortest", str(raw / "zoom" / "zoom_recording.mp4"))
     _ffmpeg("-i", str(raw / "zoom" / "zoom_recording.mp4"), "-vn", "-c:a", "copy", str(raw / "zoom" / "audio_only.m4a"))
+    # the Zoom files hold the film's sound with the voices ("Share sound" on), so they are marked as mixed
     form = {"version": 1, "participant": pid, "date": date, "tz_offset_min": TZ,
+            "recordings": {"zoom/zoom_recording.mp4": {"sound": "mixed"}, "zoom/audio_only.m4a": {"sound": "mixed"}},
             "films": [{"title": "", "year": "1934", "source": "public-domain"},
                       {"title": "Night Train North", "year": "2008", "source": "movienet", "movienet_id": "tt0000001",
                        "notes": "A thriller on a night train."}]}
@@ -258,3 +260,43 @@ def test_only_audible_parts_go_to_speech_to_text_and_made_up_lines_are_dropped(t
     made_up = [{"t0": 25, "t1": 27, "text": "I can hear you."}, {"t0": 10, "t1": 12, "text": "Thanks for watching!"},
                {"t0": 40, "t1": 41, "text": "Oh no."}]
     assert [s["text"] for s in P.clean_speech(segs + made_up, db)] == ["Oh no.", "Wait, what?"]  # silence, stock phrase, repeat
+
+
+FONTS = [p for p in ("C:/Windows/Fonts/arial.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf",
+                     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf") if __import__("os").path.exists(p)]
+
+
+def _esc(path: str) -> str:
+    """A path inside an ffmpeg filter's option: its colons (a Windows drive) escaped."""
+    return path.replace(":", chr(92) + ":")
+
+
+@pytest.mark.skipif(not FONTS, reason="no font for ffmpeg's drawtext")
+def test_zooms_timestamp_and_the_participants_thumbnail_are_found(tmp_path):
+    # Zoom's layout with "Place video next to the shared screen": the shared screen (864x540) and, in a black strip on
+    # the right, the participant's 16:9 thumbnail at the top; Zoom's timestamp (local time) in the bottom right corner.
+    # Recording started 14:02:57.3 local, so the stamp turns 0.7 s into the file. A white mouse pointer crosses the stamp.
+    start = P.local_unix("2026-12-11", "14:02:57", TZ) + 0.3
+    stamp = tmp_path / "stamp.txt"  # drawtext's own escaping: a backslash before each colon of the time format
+    stamp.write_text(f"%{{pts:gmtime:{start + TZ * 60:.1f}:%Y-%m-%d %H" + chr(92) + ":%M" + chr(92) + ":%S}", encoding="utf-8")
+    graph = (f"[1][0]overlay=0:0[a];[a][2]overlay=864:0,"
+             f"drawbox=x=750:y=505:w=8:h=14:color=white:t=fill:enable='between(t,20,21)',"
+             f"drawtext=fontfile='{_esc(FONTS[0])}':textfile='{_esc(stamp.as_posix())}':fontsize=17:fontcolor=white:box=1:boxcolor=black:boxborderw=6:"
+             f"x=w-tw-10:y=h-th-12")
+    script = tmp_path / "graph.txt"
+    script.write_text(graph, encoding="utf-8")
+    src = tmp_path / "zoom.mp4"
+    _ffmpeg("-f", "lavfi", "-i", "testsrc2=s=864x540:r=25:d=40", "-f", "lavfi", "-i", "color=black:s=960x540:r=25:d=40",
+            "-f", "lavfi", "-i", "mandelbrot=s=96x54:r=25", "-/filter_complex", str(script), "-t", "40",
+            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(src))
+    info = M.probe(src)
+    assert M.zoom_tile(src, info["video"], info["duration_s"]) == [864, 0, 96, 54]
+    reads = M.read_stamp(src, info["video"], 1.0, 16, 2026) + M.read_stamp(src, info["video"], 15.0, 16, 2026)
+    assert len(reads) >= 20 and reads[0][1].startswith("2026-12-11 14:02:5")
+    starts = [P.local_unix(v[:10], v[11:], TZ) - t for t, v in reads]
+    assert max(abs(s - start) for s in starts) < 0.1
+    assert M.read_stamp(src, info["video"], 1.0, 16, 2025) == []  # the year must match
+    # a recording without a stamp or a thumbnail
+    plain = tmp_path / "plain.mp4"
+    _ffmpeg("-f", "lavfi", "-i", "testsrc2=s=960x540:r=25:d=15", "-c:v", "libx264", "-preset", "ultrafast", str(plain))
+    assert M.read_stamp(plain, [960, 540], 1.0, 13, 2026) == [] and M.zoom_tile(plain, [960, 540], 15) is None

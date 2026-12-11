@@ -181,6 +181,19 @@ def mask(src: Path, out: Path, boxes: list[tuple[float, float, list[int]]]) -> N
     tmp.replace(out)
 
 
+def crop_video(src: Path, out: Path, box: list[int]) -> None:
+    """The [x, y, w, h] part of a video as its own file, with the sound."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".part.mp4")
+    x, y, w, h = box
+    r = _run(["-y", "-v", "error", "-i", str(src), "-vf", f"crop={w // 2 * 2}:{h // 2 * 2}:{x}:{y}", "-c:v", "libx264",
+              "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(tmp)])
+    if r.returncode != 0:
+        tmp.unlink(missing_ok=True)
+        raise RuntimeError(f"cutting out part of {src.name} failed: {r.stderr.decode('utf-8', 'replace')[-300:]}")
+    tmp.replace(out)
+
+
 def find_flashes(src: Path, t0: float, dur: float, fps: int = 10) -> list[float]:
     """Moments (seconds into the file) where part of the screen turns white for under ~1.5 s and goes back: Biosignal
     Live's sync flash (its window turns white for 0.4 s when a recording starts and stops), and anything else like it."""
@@ -227,3 +240,148 @@ def match_flashes(seen: list[float], known: list[float], guess: float | None = N
     if hits >= 2 or (hits == 1 and (len(seen) == 1 or (guess is not None and near < 1800))):
         return round(start, 3), hits
     return None
+
+
+def _grey(src: Path, t0: float, dur: float, crop: list[int], fps: float | None = None) -> np.ndarray:
+    """Grey frames (n, h, w) of the [x, y, w, h] part of a video from t0 for dur seconds, at fps (or one frame if None)."""
+    x, y, w, h = crop
+    vf = f"crop={w}:{h}:{x}:{y}" + (f",fps={fps}" if fps else "") + ",format=gray"
+    args = ["-v", "error", "-ss", f"{t0:.3f}", "-i", str(src), "-an", "-vf", vf, "-f", "rawvideo"]
+    args += ["-t", f"{dur:.3f}", "-"] if fps else ["-frames:v", "1", "-"]
+    b = np.frombuffer(_run(args).stdout, dtype=np.uint8)
+    n = b.size // (w * h)
+    return b[: n * w * h].reshape(n, h, w)
+
+
+def zoom_tile(src: Path, size: list[int], dur: float, samples: int = 6) -> list[int] | None:
+    """Where Zoom put the video of the person speaking when it records it next to the shared screen: a 16:9 thumbnail
+    at the top right, above a black strip. [x, y, w, h] in the recording's pixels, or None for any other layout."""
+    W, H = size
+    fr = np.stack([g[0] for t in np.linspace(dur * 0.1, dur * 0.9, samples)
+                   if len(g := _grey(src, float(t), 0, [0, 0, W, H]))]) if dur > 1 else np.zeros((0, H, W))
+    if len(fr) < 2:
+        return None
+    mx = fr.max(axis=0)
+    edge = mx[: int(H * 0.9), W - 3:].max(axis=1) > 24  # the right edge, above Zoom's timestamp
+    if not edge[0:max(2, H // 50)].any():
+        return None
+    y0 = int(np.argmax(edge))
+    y1 = y0 + int(np.argmin(edge[y0:])) if not edge[y0:].all() else len(edge)
+    h = y1 - y0
+    w = int(round(h * 16 / 9))
+    if h < H * 0.04 or w > W * 0.35:
+        return None
+    # below the thumbnail, Zoom's strip stays black in every frame
+    if mx[y1 + max(4, H // 100): int(H * 0.9), W - w + 2:].max(initial=0) > 24:
+        return None
+    return [W - w, y0, w, h]
+
+
+def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
+    d = np.diff(np.concatenate([[0], mask.astype(np.int8), [0]]))
+    return list(zip(np.where(d == 1)[0], np.where(d == -1)[0]))
+
+
+def read_stamp(src: Path, size: list[int], t0: float, dur: float, year: int, fps: int = 25) -> list[tuple[float, str]]:
+    """Zoom's timestamp in the bottom right corner of a recording ("Add a timestamp to the recording"), read without OCR:
+    the shapes of the digits are learned from the stamp itself, as its seconds count up through 0 to 9 and its year is
+    known. [(seconds into the file when the stamp turned to it, "YYYY-MM-DD HH:MM:SS")] for each change seen in
+    [t0, t0 + dur), which must be at least 11 s; [] if there is no such stamp."""
+    W, H = size
+    box = [W - W // 4, H - H // 10, W // 4, H // 10]
+    f = _grey(src, t0, dur, box, fps).astype(np.float32)
+    if len(f) < fps * 11:
+        return []
+    lit = f >= 150
+    union = lit.any(axis=0)
+    runs = _runs(union.any(axis=0))
+    if not runs:
+        return []
+    a, b = runs[-1]  # the seconds (both digits, as all ten digits pass through the last one)
+    rows = np.where(union[:, a:b].any(axis=1))[0]
+    y0, y1 = int(rows[0]), int(rows[-1]) + 1
+    hh, cw = y1 - y0, y1 - y0 + 2
+    band = f[:, y0:y1]
+    # when the stamp ticks: the seconds change
+    d = np.abs(np.diff(band[:, :, a:b], axis=0)).mean(axis=(1, 2))
+    if d.max(initial=0) < 5:
+        return []
+    strong = np.where(d > d.max() * 0.3)[0] + 1
+    if len(strong) < 5:
+        return []
+    # it ticks once a second: put the ticks on that grid (some digit changes move few pixels), each at the nearest change
+    ang = 2 * np.pi * (strong % fps) / fps
+    phase = int(round(np.angle(np.exp(1j * ang).mean()) / (2 * np.pi) * fps)) % fps
+    ticks = []
+    for g in range(phase or fps, len(band) - 1, fps):
+        lo, hi = max(1, g - 2), min(len(d), g + 3)
+        ticks.append(lo + int(np.argmax(d[lo - 1:hi - 1])))
+    if len(ticks) < 10:
+        return []
+
+    def glyph(img: np.ndarray, a: int, b: int) -> np.ndarray:
+        """A character centred in a cell of fixed width, so the same digit matches in any position."""
+        g = img[:, a:b]
+        out = np.zeros((hh, cw), dtype=np.float32)
+        x = max(0, (cw - g.shape[1]) // 2)
+        out[:, x:x + min(cw, g.shape[1])] = g[:, :cw]
+        return out
+
+    digits = [i for i in range(18) if i not in (4, 7, 12, 15)]
+    # each second's picture (averaged over the frames between ticks), cut into its 18 characters:
+    # "YYYY-MM-DD HH:MM:SS" without the space
+    secs, pics = [], []
+    for k, i in enumerate(ticks):
+        j = ticks[k + 1] if k + 1 < len(ticks) else i + fps
+        if abs(j - i - fps) > 3 or j > len(band):
+            continue
+        mean = band[i + 1: j - 1].mean(axis=0)
+        on = mean >= 150
+        cut = []
+        for a, b in _runs(on.any(axis=0)):
+            if b - a > hh * 1.2:  # two digits that touch: split at the faintest column between them
+                m = a + (b - a) // 3 + int(np.argmin(mean[:, a + (b - a) // 3: b - (b - a) // 3].sum(axis=0)))
+                cut += [(a, m), (m + 1, b)] if m + 1 < b else [(a, b)]
+            else:
+                cut.append((a, b))
+        cut = cut[-18:]
+        if len(cut) < 18:
+            continue
+        ext = [np.where(on[:, a:b].any(axis=1))[0] for a, b in cut]
+        gaps = [cut[n + 1][0] - cut[n][1] for n in range(17)]
+        if not (all(ext[n][-1] - ext[n][0] < hh * 0.4 for n in (4, 7))           # the dashes
+                and all((np.diff(ext[n]) > 1).any() for n in (12, 15))             # the colons
+                and all(ext[n][-1] - ext[n][0] >= hh * 0.7 for n in digits)        # digits are full height
+                and gaps.index(max(gaps)) == 9):                                   # the space
+            continue
+        secs.append(i)
+        pics.append([glyph(mean, *cut[n]) for n in digits])
+    if len(secs) < 10:
+        return []
+
+    def same(x: np.ndarray, y: np.ndarray) -> float:
+        best = -1.0
+        for s in (-1, 0, 1):
+            ys = np.roll(y, s, axis=1)
+            xa, ya = x - x.mean(), ys - ys.mean()
+            n = float(np.sqrt((xa * xa).sum() * (ya * ya).sum()))
+            best = max(best, float((xa * ya).sum() / n) if n else 0.0)
+        return best
+
+    # the seconds digit of each second is a template, and they count up by one per tick: template k shows digit
+    # (d0 + n[k]) % 10 for one unknown d0, which the year settles. Every character is read as its nearest template.
+    n = [round((x - secs[0]) / fps) for x in secs]
+    if len({k % 10 for k in n}) < 10:
+        return []
+    nearest = [[max(range(len(pics)), key=lambda k: same(g, pics[k][13])) for g in row] for row in pics]
+    yd = [int(ch) for ch in str(year)]
+    score = [sum((d0 + n[row[i]]) % 10 == yd[i] for row in nearest for i in range(4)) for d0 in range(10)]
+    d0 = int(np.argmax(score))
+    if score[d0] < 0.75 * 4 * len(pics) or sorted(score)[-2] > 0.5 * score[d0]:
+        return []
+    out = []
+    for x, row in zip(secs, nearest):
+        v = "".join(str((d0 + n[k]) % 10) for k in row)
+        if v[:4] == str(year):  # else this second was cut wrongly (a mouse pointer over the stamp, say)
+            out.append((round(t0 + x / fps, 3), f"{v[0:4]}-{v[4:6]}-{v[6:8]} {v[8:10]}:{v[10:12]}:{v[12:14]}"))
+    return out

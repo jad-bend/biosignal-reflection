@@ -160,7 +160,7 @@ researchers upload, see [PILOT.md](PILOT.md); synthetic stand-in `pilot-demo` fr
 The processed day (`memory-palace/tools/process_pilot_day.py`) also carries `labels` (every rating, on 1–5,
 with its unix time `t` and `source`: `mark` for a moment the participant marked, `asked` when the watcher asked)
 and `processing` (models used, the viewings, and each recording's start time, where it came from and what its
-sound holds).
+sound holds, with `participant_tile` `[x, y, w, h]` where Zoom put the participant's video, if it did).
 
 Signals: `hr` (and `motion`) from the Galaxy Watch, as for any dataset.
 

@@ -39,11 +39,11 @@ const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CHUNK = 8 * 1024 * 1024;
 const MAX_FILMS = 4;
 const MEDIA: Array<{ kind: MediaKind; label: string; hint: string; sound: Sound }> = [
-  { kind: 'zoom', label: 'Zoom recording', sound: 'mixed',
-    hint: "The recording of the shared screen (mp4) and Zoom's sound-only file (m4a or mp3). Its start is found from Biosignal Live's white sync flash, so keep that window on the shared screen." },
+  { kind: 'zoom', label: 'Zoom recording', sound: 'participant',
+    hint: "The recording of the shared screen (mp4) and Zoom's sound-only file (m4a or mp3). Its start comes from Biosignal Live's white sync flash if that window is on the shared screen, or else from Zoom's timestamp (\"Add a timestamp to the recording\"). With \"Place video next to the shared screen\" on, the participant's video is cut out of it. Zoom records the voices in the call, and the film's sound only if \"Share sound\" was on." },
   { kind: 'webcam', label: 'Webcam recording (optional)', sound: 'participant', hint: "The participant's face and voice, if recorded separately." },
 ];
-const SOUNDS: Array<[Sound, string]> = [['mixed', 'film and participant'], ['participant', 'participant only'], ['film', 'film only']];
+const SOUNDS: Array<[Sound, string]> = [['participant', "participant's voice"], ['mixed', 'film and voice'], ['film', 'film only']];
 const emptyFilm = (): Film => ({ title: '', year: '', source: 'movienet', movienet_id: '', notes: '' });
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const mb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);

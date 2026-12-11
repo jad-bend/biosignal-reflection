@@ -82,14 +82,21 @@ sensor per hour ([WATCH_FORMAT.md](WATCH_FORMAT.md)). It has no USB data connect
    (personality, likes and dislikes): the pick agent reads them, the participant never does.
 4. **Recordings:** the Zoom recording of the shared screen (mp4) and Zoom's sound-only file (m4a or mp3), and a
    webcam recording if there is one. Then **Upload and process**.
-   - **Start times.** The Zoom recording's start is found from Biosignal Live's sync flashes, so keep the Biosignal
-     Live window visible on the shared screen. A sound-only file takes its video's start (same length). Otherwise
-     the start comes from the file name (Zoom cloud: `GMT<date>-<time>`) or the file's creation time; enter it next
-     to the file only if processing warns that it fell back on one of these and it is wrong.
-   - **Sound.** For each file, what its sound holds: *film and participant* (the default for Zoom, which records the
-     shared computer's sound and everyone's microphone together), *participant only* (a webcam, or Zoom's separate
-     audio file of the participant), or *film only*. Only lines from a *participant only* file are shown to the
-     participant as their own words; mixed lines are used to find events.
+   - **Zoom settings** (Settings, Recording, local recording), set once on the computer that records:
+     *Add a timestamp to the recording* (the start time comes from it), and *Record video during screen sharing*
+     with *Place video next to the shared screen in the recording* (the participant's video is then cut out of
+     the recording). Leave *Share sound* off when sharing the screen, so the recording holds only the voices. The
+     researcher stays muted while the film plays, since every voice in the call counts as the participant's, and the
+     participant's Zoom name is best set to their ID, since Zoom writes it under their video.
+   - **Start times.** The Zoom recording's start is found from Biosignal Live's sync flashes if its window is on the
+     shared screen (to within 0.1 s), or else from Zoom's timestamp in the corner (to within 1 s, by the recording
+     computer's clock). A sound-only file takes its video's start (same length). Otherwise the start comes from the
+     file name (Zoom cloud: `GMT<date>-<time>`) or the file's creation time, which Zoom sets when it converts the
+     recording, after it ends; enter the start next to the file if processing warns that it fell back on one of these.
+   - **Sound.** For each file, what its sound holds: *participant's voice* (the default: Zoom with *Share sound*
+     off, a webcam, or Zoom's separate audio file of the participant), *film and voice* (Zoom with *Share sound*
+     on), or *film only*. Only lines from a *participant's voice* file are shown to the participant as their own
+     words; mixed lines are used to find events.
    - Uploads come in 8 MB pieces and resume where they stopped: if the connection drops, press the button again.
 5. Processing runs in the background; the page shows each step. When it is done, **Open as the participant**
    shows the day as they will see it. Check the warnings, fix what they point to, and **Save and process again**:
@@ -99,12 +106,12 @@ sensor per hour ([WATCH_FORMAT.md](WATCH_FORMAT.md)). It has no USB data connect
 
 | Step | What happens | Where |
 |---|---|---|
-| Read the viewings and recordings | Unpacks each viewing export; each film runs from its first play to its stop. Finds each recording's length and start time (Zoom: by matching the white flashes seen in the screen recording with the flash times Biosignal Live logged) | `pilot/viewing.py`, `pilot/process.py` `check`, `pilot/media.py` `find_flashes` |
+| Read the viewings and recordings | Unpacks each viewing export; each film runs from its first play to its stop. Finds each recording's length and start time (Zoom: by matching the white flashes seen in the screen recording with the flash times Biosignal Live logged, or else by reading Zoom's timestamp, whose digits are learned from the stamp itself as its seconds count up and its year is known). Finds the participant's thumbnail if Zoom put it next to the shared screen | `pilot/viewing.py`, `pilot/process.py` `check`, `pilot/media.py` `find_flashes`, `read_stamp`, `zoom_tile` |
 | Heart rate and movement | From the exports' Biosignal Live recordings (and the on-watch logger's files, if any), as 10 s means over the day; readings off the wrist are dropped | `pilot/watch.py` |
 | Ratings while watching | Every rating and mark, on its own scale (1 to 7 in the watcher), mapped onto the app's 1–5 | `pilot/process.py` `ratings` |
-| Find and mask the film | Finds where the film plays on the Zoom screen (the area that keeps changing). Public-domain films are cropped to it for descriptions and keyframes. For MovieNet films a masked copy of the recording is written (`interim/.../masked/`, with check images); the original upload stays in `raw/` | `pilot/media.py` |
+| Find and mask the film | Finds where the film plays on the Zoom screen (the area that keeps changing). Public-domain films are cropped to it for descriptions and keyframes. For MovieNet films a masked copy of the recording is written (`interim/.../masked/`, with check images); the original upload stays in `raw/`. The participant's thumbnail is cut out as its own video with the sound (`interim/.../participant/`) | `pilot/media.py` |
 | Speech to text | Each recording's sound (a Zoom video with a sound-only file is transcribed once), from 2 min before each film to 2 min after. Only the audible parts are sent, and lines over silence, repeated lines and stock phrases ("thanks for watching") are dropped, because speech-to-text invents them. Participant lines that match the film's sound at the same moment are the speakers, not the participant | `pilot/process.py` `speech` |
-| Describe frames | One screen frame per 20 s for public-domain films (never for MovieNet films), one webcam frame per 30 s (visible expression only) | `pilot/process.py` `describe_frames` |
+| Describe frames | One screen frame per 20 s for public-domain films (never for MovieNet films), one webcam frame per 30 s (visible expression only), or, without a webcam recording, one frame of the participant's thumbnail in the Zoom recording (without its bottom fifth, where Zoom writes their name) | `pilot/process.py` `describe_frames` |
 | Find emotional events | Per film, the model reads 30 s lines of the viewing (clock time since they pressed play, and where the film was, since pauses and skips separate the two) with the player's pauses and skips, screen, dialogue, speech, face, heart rate, ratings and marks, and picks 3–8 moments of 4–15 min that were emotional for this participant. Events are kept in clock time (what the heart rate needs), with the film position as `film_position`. Each gets a title, a factual summary (no body data, which the participant only sees at the reveal) and, for the researchers, the evidence (`processing_note`) | `pilot/process.py` `find_events` |
 | Write the day | `data/datasets/pilot/days/<pid>/<date>.json`, keyframes, the manifest | `pilot/process.py` `export` |
 
@@ -124,8 +131,13 @@ the day counts towards that level (manifest `reflect.awake_hours` `[0, 24]`), si
 - A participant microphone hears the film too. Its lines that match a *film only* recording are removed; without
   one, film dialogue may be kept as the participant's speech (a warning says so).
 - If the Biosignal Live window was covered or off the shared screen, the flashes are not found and the Zoom start
-  falls back on the file name or creation time (a warning says so). A white scene in the film can look like a
-  flash; matching two or more flash times rules it out.
+  comes from Zoom's timestamp, or, without one, from the file name or creation time (a warning says so). A white
+  scene in the film can look like a flash; matching two or more flash times rules it out.
+- Zoom's timestamp is in the recording computer's time zone and by its clock. When that computer is not the
+  participant's, check that both clocks are set automatically; processing warns if the recording does not
+  overlap any film, or if the timestamp and the flashes disagree by more than 2 s.
+- Zoom's thumbnail is small (224x126 in a 2784x1440 recording) and shows whoever is speaking, so the researcher's
+  camera is best left off. A webcam recording of the participant gives better face descriptions.
 - A film watched past midnight loses the heart rate after midnight on its day.
 - The resting baseline (`watcher_log.json` `baseline`) is not used yet.
 - MovieNet films' dialogue is transcribed (to separate it from the participant) and given to the event model,

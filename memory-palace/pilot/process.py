@@ -7,12 +7,15 @@ interim/<pid>/<date>/status.json (the researcher page shows it). Each step's out
 only redoes what changed (new files, other times, other models).
 
   1 check    each film's viewing export (pilot/viewing.py: when it played, paused and skipped, the ratings, Biosignal
-             Live's recording) and the recordings; when each recording started (Zoom: Biosignal Live's sync flashes)
+             Live's recording) and the recordings; when each recording started (Zoom: Biosignal Live's sync flashes,
+             or Zoom's timestamp in the corner) and where Zoom put the participant's video next to the shared screen
   2 watch    heart rate and movement from Biosignal Live (Galaxy Watch)
   3 labels   the ratings given while watching, on the app's 1-5
-  4 screen   where the film plays in the Zoom recording; MovieNet films are masked in a copy of it
+  4 screen   where the film plays in the Zoom recording; MovieNet films are masked in a copy of it; the participant's
+             video cut out of it as its own file
   5 speech   speech-to-text (OpenAI): the participant, the film's sound, or both mixed (as set per recording)
-  6 frames   descriptions (OpenAI): what is on screen (public-domain films only) and the participant's face
+  6 frames   descriptions (OpenAI): what is on screen (public-domain films only) and the participant's face (a webcam
+             recording, or else their video in the Zoom recording)
   7 events   the film's emotional events for this participant (OpenAI)
   8 export   the day file, keyframes, manifest
 """
@@ -112,6 +115,15 @@ def _store(path: Path, key: str, value):
     return value
 
 
+def _cached_call(path: Path, key: str, make):
+    """A cached value (which may be None), made by make() when missing or stale."""
+    if path.exists():
+        d = json.loads(path.read_text(encoding="utf-8"))
+        if d.get("key") == key:
+            return d["value"]
+    return _store(path, key, make())
+
+
 def n_(k: int, word: str) -> str:
     """3 lines, 1 line"""
     return f"{k} {word}" if k == 1 else f"{k} {word}s"
@@ -182,9 +194,10 @@ def read_viewings(form: dict, pid: str, raw: Path, interim: Path, st: Status) ->
 
 
 def check(form: dict, films: list[dict], raw: Path, interim: Path, st: Status) -> dict:
-    """recordings {kind: [{name, path, start, start_source, duration_s, ...}]}. A Zoom recording's start comes from
-    Biosignal Live's sync flashes seen in it; a Zoom sound-only file (m4a, mp3) has its video's start; otherwise the
-    start entered on the upload page, the file name, or the file's creation time."""
+    """recordings {kind: [{name, path, start, start_source, duration_s, tile, ...}]}. A Zoom recording's start comes
+    from Biosignal Live's sync flashes seen in it, or else from Zoom's timestamp in its corner; a Zoom sound-only file
+    (m4a, mp3) has its video's start; otherwise the start entered on the upload page, the file name, or the file's
+    creation time. tile is where Zoom put the participant's video next to the shared screen, if it did."""
     date, tz = form["date"], int(form["tz_offset_min"])
     known = sorted(x["t"] for f in films for x in f["viewing"]["flashes"])
     recs: dict[str, list[dict]] = {k: [] for k in C.KINDS}
@@ -197,17 +210,28 @@ def check(form: dict, films: list[dict], raw: Path, interim: Path, st: Status) -
             key = _key(p.name, stat.st_size, int(stat.st_mtime))
             info = _cached(interim / "probe" / f"{kind}_{p.name}.json", key) or _store(interim / "probe" / f"{kind}_{p.name}.json", key, M.probe(p))
             o = overrides.get(f"{kind}/{p.name}") or {}
-            recs[kind].append({"name": p.name, "path": p, "key": key, "sound": o.get("sound") or ("participant" if kind == "webcam" else "mixed"),
-                               "given": o.get("start"), "start": None, "start_source": None, **info})
+            # Zoom records the voices in the call, and the film's sound only if "Share sound" was on
+            recs[kind].append({"name": p.name, "path": p, "key": key, "sound": o.get("sound") or "participant",
+                               "given": o.get("start"), "start": None, "start_source": None, "tile": None, **info})
     # videos first, so a sound-only Zoom file can take its video's start
     for kind in C.KINDS:
         for r in sorted(recs[kind], key=lambda r: not r["video"]):
-            guess = M.start_from_name(r["name"], tz) or r["created_unix"]
+            zoom_video = kind == "zoom" and bool(r["video"])
+            if zoom_video:
+                r["tile"] = _cached_call(interim / "probe" / f"tile_{r['name']}.json", _key(r["key"], "tile-1"),
+                                         lambda: M.zoom_tile(r["path"], r["video"], r["duration_s"]))
+            stamp = stamp_start(r, date, tz, interim, st) if zoom_video and not r["given"] else None
+            guess = stamp or M.start_from_name(r["name"], tz) or r["created_unix"]
             twin = next((v for v in recs[kind] if v["video"] and v["start"] is not None and abs(v["duration_s"] - r["duration_s"]) < 3), None)
             if r["given"]:
                 r["start"], r["start_source"] = local_unix(date, r["given"], tz), "entered on the upload page"
-            elif kind == "zoom" and r["video"] and known and (m := flash_start(r, known, guess, interim, st)):
+            elif zoom_video and known and (m := flash_start(r, known, guess, interim, st)):
                 r["start"], r["start_source"] = m[0], f"Biosignal Live's sync flash{'es' if m[1] > 1 else ''} ({m[1]} of {len(known)} found)"
+                if stamp is not None and abs(stamp - m[0]) > 2:
+                    st.warn(f"zoom/{r['name']}: Zoom's timestamp says it started {stamp - m[0]:+.0f} s from where the sync flashes put it "
+                            f"(the recording computer's clock is off, or in another time zone); the flashes are used")
+            elif stamp is not None:
+                r["start"], r["start_source"] = stamp, "Zoom's timestamp in the recording (to within 1 s)"
             elif not r["video"] and twin:
                 r["start"], r["start_source"] = twin["start"], f"same length as {twin['name']}"
             elif guess:
@@ -215,12 +239,13 @@ def check(form: dict, films: list[dict], raw: Path, interim: Path, st: Status) -
             else:
                 r["start"], r["start_source"] = films[0]["start_unix"], "assumed: film 1's start (enter it on the upload page if wrong)"
                 st.warn(f"{kind}/{r['name']}: start time unknown, so assumed to be film 1's start. Enter it on the upload page and reprocess.")
-            if kind == "zoom" and r["video"] and known and not r["start_source"].startswith("Biosignal"):
+            if zoom_video and known and not r["start_source"].startswith(("Biosignal", "Zoom's", "entered")):
                 st.warn(f"zoom/{r['name']}: Biosignal Live's sync flash was not found in it (was its window on the shared screen?), "
                         f"so its start comes from the {r['start_source']}: check it")
             end = r["start"] + r["duration_s"]
             if not any(r["start"] < f["end_unix"] and end > f["start_unix"] for f in films):
-                st.warn(f"{kind}/{r['name']} ({_clock(r['start'], tz)}–{_clock(end, tz)}, start from {r['start_source']}) does not overlap any film: check its start time")
+                st.warn(f"{kind}/{r['name']} ({_clock(r['start'], tz)}–{_clock(end, tz)}, start from {r['start_source']}) does not overlap any film: check its start time"
+                        + (" (Zoom's timestamp is in the recording computer's time zone)" if r["start_source"].startswith("Zoom's") else ""))
     # a Zoom video and its sound-only file hold the same sound: transcribe it once, from the sound-only file
     for r in recs["zoom"]:
         r["transcribe"] = r["audio"] and not (r["video"] and any(not a["video"] and a["start_source"] == f"same length as {r['name']}" for a in recs["zoom"]))
@@ -232,6 +257,28 @@ def check(form: dict, films: list[dict], raw: Path, interim: Path, st: Status) -
         st.warn("No recording of the participant's own voice (a webcam recording, or a Zoom file marked as the participant only): "
                 "speech is kept for finding events, but none is shown to them as their own words")
     return recs
+
+
+def stamp_start(r: dict, date: str, tz: int, interim: Path, st: Status) -> float | None:
+    """The recording's start from Zoom's timestamp in its corner, read near its start and near its end (both must
+    agree). The stamp turns on whole seconds of the file, so it is the start rounded down to the second: half a second
+    is added."""
+    def read():
+        st.step("check", "running", f"reading Zoom's timestamp in {r['name']}")
+        reads = []
+        for t0 in sorted({1.0, max(1.0, r["duration_s"] - 18)}):
+            reads += M.read_stamp(r["path"], r["video"], t0, min(16.0, r["duration_s"] - t0 - 0.5), int(date[:4]))
+        return [[t, v] for t, v in reads]
+    reads = _cached_call(interim / "probe" / f"stamp_{r['name']}.json", _key(r["key"], "stamp-1"), read)
+    if not reads:
+        return None
+    starts = [local_unix(v[:10], v[11:], tz) - t for t, v in reads]
+    mid = float(np.median(starts))
+    if sum(abs(x - mid) < 1.5 for x in starts) < len(starts) * 0.8:
+        st.warn(f"zoom/{r['name']}: Zoom's timestamp did not read the same through the recording, so it was not used")
+        return None
+    whole = all(abs(t - round(t)) < 0.05 for t, _ in reads)
+    return round(mid + (0.5 if whole else 0.0), 3)
 
 
 def flash_start(r: dict, known: list[float], guess: float | None, interim: Path, st: Status) -> tuple[float, int] | None:
@@ -295,7 +342,8 @@ def watch_signals(films: list[dict], raw: Path, date: str, tz: int, st: Status) 
 # ---------------------------------------------------------------- 4 screen
 
 def screen(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
-    """{(recording name, film index): [x, y, w, h]} where the film plays; masked copies for MovieNet films."""
+    """{(recording name, film index): [x, y, w, h]} where the film plays; masked copies for MovieNet films, and the
+    participant's thumbnail cut out of each Zoom recording that has one, as its own video."""
     regions, boxes = {}, {}
     for r in recs["zoom"]:
         if not r["video"]:
@@ -326,6 +374,15 @@ def screen(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
             for a, z, _ in boxes[r["name"]]:
                 M.frame_at(out, (a + z) / 2, interim / "masked" / f"{Path(r['name']).stem}_check_{int(a)}.jpg", 640)
             _store(out.with_suffix(".json"), key, {"boxes": boxes[r["name"]]})
+    for r in recs["zoom"]:
+        if not r.get("tile"):
+            continue
+        out = interim / "participant" / f"{Path(r['name']).stem}_participant.mp4"
+        key = _key(r["key"], r["tile"])
+        if _cached(out.with_suffix(".json"), key) is None or not out.exists():
+            st.step("screen", "running", f"cutting the participant's video out of {r['name']}")
+            M.crop_video(r["path"], out, r["tile"])
+            _store(out.with_suffix(".json"), key, {"tile": r["tile"]})
     return regions
 
 
@@ -450,17 +507,19 @@ FRAMES_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["
 def describe_frames(films: list[dict], recs: dict, regions: dict, interim: Path, st: Status) -> dict:
     """{"screen": [{t, text}], "face": [{t, text}]} in unix seconds."""
     batches = []  # (what, cache file, key, [(unix t, jpg)])
-    for what, kind, every in (("screen", "zoom", C.SCREEN_EVERY_S), ("face", "webcam", C.FACE_EVERY_S)):
-        for r in recs.get(kind, []):
-            if not r["video"]:
-                continue
+    # faces from a webcam recording, or else from the thumbnail Zoom put next to the shared screen
+    # (without the thumbnail's bottom fifth, where Zoom writes the person's name)
+    faces = [(r, None) for r in recs["webcam"] if r["video"]] or         [(r, [*r["tile"][:3], int(r["tile"][3] * 0.8)]) for r in recs["zoom"] if r.get("tile")]
+    for what, sources, every in (("screen", [(r, None) for r in recs["zoom"] if r["video"]], C.SCREEN_EVERY_S),
+                                 ("face", faces, C.FACE_EVERY_S)):
+        for r, tile in sources:
             for f in films:
                 if what == "screen" and f["masked"]:
                     continue  # the film's frames are not used for MovieNet films
                 span = overlap(r, f["start_unix"], f["end_unix"])
                 if not span:
                     continue
-                crop = regions.get((r["name"], f["index"])) if what == "screen" else None
+                crop = regions.get((r["name"], f["index"])) if what == "screen" else tile
                 d = interim / "frames" / what / f"{Path(r['name']).stem}_{f['index']}"
                 key = _key(r["name"], r["duration_s"], r["start"], span, crop, every, C.VLM_MODEL, AI.FAKE)
                 if _cached(d / "frames.json", key) is None:
@@ -674,7 +733,7 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
            "processing": {"models": {"events": C.LLM_MODEL, "frames": C.VLM_MODEL, "speech": C.ASR_MODEL}, "fake": AI.FAKE,
                           "viewings": [{"film": f["index"], "viewing_id": f["viewing"]["viewing_id"], "start": f["start_unix"], "end": f["end_unix"]} for f in films],
                           "recordings": {k: [{"name": r["name"], "start": r["start"], "start_source": r["start_source"], "sound": r["sound"],
-                                              "duration_s": r["duration_s"]} for r in v] for k, v in recs.items() if v}}}
+                                              "duration_s": r["duration_s"], **({"participant_tile": r["tile"]} if r.get("tile") else {})} for r in v] for k, v in recs.items() if v}}}
     (C.EXPORT / "days" / pid).mkdir(parents=True, exist_ok=True)
     (C.EXPORT / "days" / pid / f"{date}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     update_manifest(pid, tz)
@@ -768,9 +827,11 @@ def run(pid: str, date: str) -> int:
 
         st.step("screen")
         regions = screen(films, recs, interim, st)
-        n_masked = sum(1 for f in films if f["masked"])
+        n_masked = len({i for _, i in regions if films[i - 1]["masked"]})
         st.step("screen", "done" if recs["zoom"] else "skipped",
-                f"film found on screen for {n_(len(regions), 'film')}; {n_(n_masked, 'film')} masked" if recs["zoom"] else "no Zoom recording")
+                f"film found on screen for {n_(len(regions), 'film')}; {n_(n_masked, 'film')} masked"
+                + ("; the participant's video cut out of the Zoom recording" if any(r.get("tile") for r in recs["zoom"]) else "")
+                if recs["zoom"] else "no Zoom recording")
 
         st.step("speech")
         sp = speech(films, recs, interim, st)
