@@ -140,7 +140,8 @@ validation) and rewrites `data/datasets/dapper/`.
 
 ## Pilot: movie-watching days
 
-The pilot dataset (`data/datasets/pilot/`; synthetic stand-in `pilot-demo` from
+The pilot dataset (`data/datasets/pilot/`, written by `memory-palace/tools/process_pilot_day.py` from what
+researchers upload, see [PILOT.md](PILOT.md); synthetic stand-in `pilot-demo` from
 `memory-palace/tools/make_pilot_demo.py`) uses the same layout with a two-level memory hierarchy:
 
 | field | on | notes |
@@ -150,6 +151,12 @@ The pilot dataset (`data/datasets/pilot/`; synthetic stand-in `pilot-demo` from
 | `film` | both | `{ "title", "year", "source": "public-domain" \| "movienet", "masked": bool }`; `masked` = the film's frames are masked out of the screen recording |
 | `emotion_momentary` | event | the labels taken while watching: `{ "valence": 1..5, "arousal": 1..5 }` (`pa`/`na` may be left out) |
 | `audio.transcript` | event | what the participant said (webcam microphone), speaker `"You"` |
+| `video.keyframes` | event | frames of the film from the screen recording, cropped to the film; public-domain films only |
+| `processing_note` | event | for researchers: the evidence the event was emotional for this participant (ratings, heart rate, face, words). Not shown in the app |
+| `film.movienet_id` | both | the MovieNet id, when the researcher entered it |
+
+The processed day (`memory-palace/tools/process_pilot_day.py`) also carries `labels` (every rating, on 1–5,
+with its unix time `t`) and `processing` (models used, and each recording's start time and where it came from).
 
 Signals: `hr` (and `motion`) from the Galaxy Watch, as for any dataset.
 

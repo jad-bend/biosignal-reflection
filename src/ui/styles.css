@@ -627,3 +627,50 @@ button.brand { background: none; border: 0; padding: 0; font: inherit; font-weig
 .step.done .muted { text-align: center; }
 .home-choices .choice, .home-choices .choice.featured { padding: 20px 16px; border-width: 0 0 1px; }
 .step.done .step-actions { gap: 12px; }
+
+/* ---- researcher page: add a study day (ui/ResearcherUpload) ---- */
+.upload-page { max-width: 860px; margin: 0 auto; padding: 36px 24px 80px; display: grid; gap: 8px; }
+.upload-section { display: grid; gap: 14px; padding: 18px 0 22px; border-top: 1px solid var(--line-soft); }
+.upload-section .section-label { margin: 0; display: flex; align-items: center; gap: 10px; }
+.upload-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; }
+.upload-row .field { flex: 1 1 160px; }
+.upload-row .field.grow { flex: 3 1 280px; }
+.upload-row .field.narrow { flex: 0 1 110px; }
+.upload-page input[type='time'], .upload-page input[type='date'], .upload-page .field input:not([type]) {
+  font: inherit; font-size: 15px; color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 12px; background: var(--card); width: 100%; font-family: var(--sans);
+}
+.upload-page .field small { font-size: 13px; }
+.seg-choice { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; width: fit-content; }
+.seg-choice button { font: inherit; font-size: 14px; padding: 8px 16px; border: 0; background: var(--card); color: var(--muted); cursor: pointer; }
+.seg-choice button + button { border-left: 1px solid var(--line); }
+.seg-choice button.on { background: var(--moss); color: #fff; }
+.upload-group { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: var(--surface); }
+.upload-group-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.upload-group-head .small-text { font-size: 13px; margin-top: 2px; }
+.upload-group-head .btn { flex: none; }
+.upload-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.upload-files li { display: flex; align-items: center; gap: 10px; font-size: 14px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 6px 10px; }
+.upload-files .name { font-weight: 500; overflow-wrap: anywhere; }
+.upload-files .ok { color: #0f766e; font-weight: 700; }
+.upload-files .partial { color: var(--terracotta); font-weight: 700; }
+.upload-files progress { width: 90px; height: 8px; }
+.upload-files .btn { margin-left: auto; }
+.start-input { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.upload-page .start-input input { width: auto; padding: 4px 8px; font-size: 13px; }
+.scale-row { align-items: center; }
+.scale-row .field { flex-direction: row; display: flex; align-items: center; gap: 6px; }
+.scale-row .field input { width: 64px; }
+.upload-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.upload-days li { display: flex; align-items: center; gap: 12px; font-size: 14px; flex-wrap: wrap; }
+.state-chip { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface); color: var(--muted); border: 1px solid var(--line-soft); }
+.state-chip.done { background: #e7f5f2; color: #0f766e; border-color: #c4e6df; }
+.state-chip.running { background: var(--sage-bg); color: var(--accent); border-color: #d3ddf5; }
+.state-chip.failed, .state-chip.stopped { background: var(--terracotta-soft); color: var(--terracotta); border-color: #f3d2c2; }
+.status-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.status-steps li { display: grid; grid-template-columns: 22px 230px 1fr; gap: 8px; font-size: 14px; align-items: baseline; }
+.status-steps li.pending { color: var(--faint); }
+.status-steps li.done .icon { color: #0f766e; font-weight: 700; }
+.status-steps li.running .icon { color: var(--accent); }
+.status-steps li.failed { color: var(--terracotta); }
+.status-warnings { margin: 0; padding: 10px 14px 10px 30px; background: #fff8e6; border: 1px solid #f1e0b0; border-radius: var(--radius-sm); font-size: 13.5px; display: grid; gap: 4px; }
+.status-done { margin: 0; font-size: 15px; }

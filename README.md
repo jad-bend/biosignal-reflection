@@ -30,8 +30,18 @@ into film → event moments ([memory-palace/docs/DATA_FORMAT.md](memory-palace/d
    or go past their plan. Each moment is its own session, linked by `run` (`id`, `index`, `planned`, `exclude`).
 4. The run ends on the timeline.
 
+**Adding a study day** (researchers): open `?view=researcher`, enter the participant ID, the day, a few lines
+about the participant and the two films (title, kind, start and end time), choose the Zoom and webcam
+recordings, the Galaxy Watch CSVs and the label file, and press **Upload and process**. Uploads resume after a
+dropped connection. The server then runs `memory-palace/tools/process_pilot_day.py`: watch signals and labels
+locally, speech-to-text, frame descriptions and the film's emotional events with the OpenAI key in
+`.env.local`, and MovieNet films masked in a copy of the screen recording. The page shows each step and its
+warnings; the participant can reflect on the day once it is done. Runbook: [memory-palace/docs/PILOT.md](memory-palace/docs/PILOT.md)
+(server side: `server/pilot.ts`, page: `src/ui/ResearcherUpload.tsx`).
+
 Try it on synthetic data: `python memory-palace/tools/make_pilot_demo.py`, then `npm run dev` and enter
-`P01`, `P02` or `P03` (add `?llm=scripted` to avoid model calls). Settings are under `pilot` in
+`P01`, `P02` or `P03` (add `?llm=scripted` to avoid model calls). Once a real `pilot` dataset exists the ID
+screen looks there instead; open the demo with `?ds=pilot-demo&pid=P01`. Settings are under `pilot` in
 `src/core/config.ts`; the pilot prompts are `prompts/v0.7` (v0.6 with a film-aware pick prompt).
 
 ## Run it
@@ -58,8 +68,8 @@ npm run dev            # http://localhost:5173/  (DAPPER participant 2026 if the
 | `date` | e.g. `2019-12-06` | Day to open on (default: the participant's last day). |
 | `debug` | `1` | Show the researcher controls: the study bar (condition, model, prompt version, **Export sessions**), the **DAPPER · Demo** switch and the participant picker. Hidden by default so participants don't see them. |
 | `llm` | `scripted` | Use the scripted guide even if a key is configured. |
-| `ds` | e.g. `dapper`, `egolife`, `study` | Which Memory Palace dataset (the top-bar switch sets it). |
-| `view` | `researcher` | Field-study researcher view: processed moments and session plans (defaults to `ds=study`). Not for participants. |
+| `ds` | e.g. `pilot`, `pilot-demo`, `dapper`, `egolife` | Which Memory Palace dataset (the top-bar switch sets it). |
+| `view` | `researcher` | Researcher page: add a pilot study day (upload the recordings, watch files and labels; processing starts from there). Not for participants. |
 | `precedent` | `similar` / `contrasting` / `none` | Force the study condition (default: rotates across a person's sessions). |
 | `dev` | `1` | Open the agent activity viewer and log agent steps to the console. |
 
@@ -174,7 +184,7 @@ Rank real episodes offline with `npm run select -- --palace [--pid 2026]`.
 
 **Several datasets.** The server serves every dataset it finds in `data/datasets/` and `data/samples/`, e.g. DAPPER and EgoLife. The top-bar switch moves between them and the demo data (`?ds=<key>`), and keyframes are served from each dataset's `media/` folder. EgoLife moments are **Recorded** moments: no ratings, but the panel shows **What was seen** (keyframes) and **What was said** (transcript). Their body signals are simulated from the video and labelled as such (see [memory-palace/README.md](memory-palace/README.md#egolife)).
 
-**Field study** (`?view=researcher`, defaults to the `study` dataset): for each participant, check the moments processing produced (from their own Aria glasses and Samsung watch, see [memory-palace/docs/STUDY.md](memory-palace/docs/STUDY.md)), and optionally build a session plan (moments and their assigned conditions, from the settings in the view), swap moments, and lock it. Plans are saved to `data/study/plans/<dataset>/<pid>.json` (gitignored) with every change logged; `src/core/studyPlan.ts` builds them and the session flow reads them.
+**Pilot study days** (`?view=researcher`): a researcher uploads a participant's day and it is processed into the `pilot` dataset; see [Pilot](#pilot-movie-watching-days) and [memory-palace/docs/PILOT.md](memory-palace/docs/PILOT.md).
 
 **A recorded person reflects** (`scripts/simulate-egolife.ts`): a model plays the wearer, e.g. EgoLife's Jake, with only their own day as memory. They go through the whole flow with the live guide: pick, sketch, reveal, talk, redraw, save. The script writes `data/exports/egolife-sim-<ts>/` (`report.md`, `session.json`, `curves.svg`) and saves the revised memory, so the app shows it under "In your words". It needs a live key.
 

@@ -1,0 +1,278 @@
+/**
+ * Pilot uploads and processing, for the researcher page (?view=researcher). Mounted from server/api.ts.
+ *
+ *   GET    /api/pilot/overview                         → participants, their days, and each day's processing state
+ *   GET    /api/pilot/day?pid&date                     → { form, files, status, profile } for one study day
+ *   POST   /api/pilot/day                              → { form, profile }: save what the researcher entered
+ *   GET    /api/pilot/upload?pid&date&kind&name&size   → { received }: how much of a file is already here (resume)
+ *   POST   /api/pilot/upload?pid&date&kind&name&size&offset   body = the next chunk → { received }
+ *   DELETE /api/pilot/file?pid&date&kind&name          → remove a file uploaded by mistake
+ *   POST   /api/pilot/process                          → { pid, date }: start memory-palace/tools/process_pilot_day.py
+ *
+ * Files go to <data>/pilot/raw/<pid>/<date>/<kind>/<name> (a ".part" file until complete); processing state is
+ * <data>/pilot/interim/<pid>/<date>/status.json, written by the Python side. The participant profile goes to
+ * <data>/datasets/pilot/profiles/<pid>.json, where the pick agent reads it. All of <data> is gitignored.
+ * Uploads come in chunks, so a large recording survives a dropped connection or a reload: the page asks how much
+ * arrived and continues from there.
+ */
+import { type ChildProcess, spawn } from 'node:child_process';
+import fs from 'node:fs';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import path from 'node:path';
+import { palaceConfig } from './palace';
+
+const ID = /^[A-Za-z0-9_-]{1,64}$/;
+const DATE = /^\d{4}-\d\d-\d\d$/;
+const NAME = /^[\w .()+,-]{1,200}$/;
+const KINDS: Record<string, RegExp> = {
+  zoom: /\.(mp4|mov|m4v|mkv|webm|avi|m4a|mp3|wav|aac|ogg|opus|flac)$/i,
+  webcam: /\.(mp4|mov|m4v|mkv|webm|avi|m4a|mp3|wav|aac|ogg|opus|flac)$/i,
+  watch: /\.(csv|csv\.gz)$/i,
+  labels: /\.(csv|json|tsv|txt)$/i,
+};
+const running = new Map<string, ChildProcess>();
+
+const dataDir = () => palaceConfig().dataDir;
+const rawDir = (pid: string, date: string) => path.join(dataDir(), 'pilot', 'raw', pid, date);
+const interimDir = (pid: string, date: string) => path.join(dataDir(), 'pilot', 'interim', pid, date);
+const profileFile = (pid: string) => path.join(dataDir(), 'datasets', 'pilot', 'profiles', `${pid}.json`);
+const repoRoot = () => process.cwd();
+
+function readJsonFile<T>(file: string): T | null {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
+  } catch {
+    return null;
+  }
+}
+
+async function readBody(req: IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  for await (const c of req) chunks.push(c as Buffer);
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+}
+
+function send(res: ServerResponse, status: number, body: unknown) {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json');
+  res.end(JSON.stringify(body));
+}
+
+const size = (f: string) => (fs.existsSync(f) ? fs.statSync(f).size : 0);
+
+function files(pid: string, date: string) {
+  const out: Record<string, Array<{ name: string; size: number; complete: boolean }>> = {};
+  for (const kind of Object.keys(KINDS)) {
+    const dir = path.join(rawDir(pid, date), kind);
+    out[kind] = fs.existsSync(dir)
+      ? fs.readdirSync(dir).sort().map((n) => ({ name: n.replace(/\.part$/, ''), size: size(path.join(dir, n)), complete: !n.endsWith('.part') }))
+      : [];
+  }
+  return out;
+}
+
+interface Status {
+  state: 'running' | 'done' | 'failed' | 'stopped';
+  pid?: number;
+  [k: string]: unknown;
+}
+
+/** The day's processing status; "running" with no live process (the server restarted, or it was killed) is "stopped". */
+function status(pid: string, date: string): Status | null {
+  const s = readJsonFile<Status>(path.join(interimDir(pid, date), 'status.json'));
+  if (s?.state === 'running' && !running.has(`${pid}/${date}`)) {
+    let alive = false;
+    try {
+      process.kill(s.pid ?? -1, 0);
+      alive = true;
+    } catch {
+      /* not running */
+    }
+    if (!alive) return { ...s, state: 'stopped', error: 'Processing stopped before it finished (the server restarted?). Start it again.' };
+  }
+  return s;
+}
+
+function python(): string {
+  if (process.env.PILOT_PYTHON) return process.env.PILOT_PYTHON;
+  for (const p of ['memory-palace/.venv/python.exe', 'memory-palace/.venv/Scripts/python.exe', 'memory-palace/.venv/bin/python']) {
+    if (fs.existsSync(path.join(repoRoot(), p))) return path.join(repoRoot(), p);
+  }
+  return process.platform === 'win32' ? 'python' : 'python3';
+}
+
+interface Film {
+  title: string;
+  year?: string;
+  source: 'public-domain' | 'movienet';
+  movienet_id?: string;
+  start: string;
+  end: string;
+  notes?: string;
+}
+
+function validForm(f: unknown, pid: string, date: string): string | null {
+  const x = f as { films?: Film[]; tz_offset_min?: number; label_scale?: { min: number; max: number }; recordings?: Record<string, { start?: string }> };
+  if (!x || typeof x !== 'object') return 'form missing';
+  if (!Number.isInteger(x.tz_offset_min) || Math.abs(x.tz_offset_min!) > 900) return 'time zone missing';
+  if (!Array.isArray(x.films) || x.films.length < 1 || x.films.length > 4) return 'one to four films';
+  const clock = /^\d{1,2}:\d\d(:\d\d)?$/;
+  for (const [i, film] of x.films.entries()) {
+    if (!film.title?.trim()) return `Film ${i + 1}: title missing`;
+    if (film.source !== 'public-domain' && film.source !== 'movienet') return `Film ${i + 1}: choose the kind of film`;
+    if (!clock.test(film.start ?? '') || !clock.test(film.end ?? '')) return `Film ${i + 1}: start and end times (HH:MM) missing`;
+  }
+  const s = x.label_scale;
+  if (!s || !(Number.isFinite(s.min) && Number.isFinite(s.max) && s.max > s.min)) return 'label scale: max must be above min';
+  for (const [k, v] of Object.entries(x.recordings ?? {})) {
+    if (!/^(zoom|webcam)\//.test(k) || (v.start && !clock.test(v.start))) return `recording start time for ${k}: HH:MM:SS`;
+  }
+  void pid;
+  void date;
+  return null;
+}
+
+export async function handlePilot(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
+  if (!url.pathname.startsWith('/api/pilot/')) return false;
+  const q = url.searchParams;
+  const pid = q.get('pid') ?? '';
+  const date = q.get('date') ?? '';
+  const dayOk = () => ID.test(pid) && DATE.test(date);
+
+  if (url.pathname === '/api/pilot/overview' && req.method === 'GET') {
+    const root = path.join(dataDir(), 'pilot', 'raw');
+    const participants = fs.existsSync(root)
+      ? fs.readdirSync(root).filter((p) => ID.test(p)).sort().map((p) => ({
+          id: p,
+          days: fs.readdirSync(path.join(root, p)).filter((d) => DATE.test(d)).sort().map((d) => {
+            const form = readJsonFile<{ films?: Film[] }>(path.join(rawDir(p, d), 'day.json'));
+            const s = status(p, d);
+            return { date: d, films: form?.films?.map((f) => f.title) ?? [], state: s?.state ?? null, events: (s?.result as { events?: number } | null)?.events ?? null };
+          }),
+        }))
+      : [];
+    send(res, 200, { participants });
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/day' && req.method === 'GET') {
+    if (!dayOk()) return send(res, 400, { error: 'bad pid or date' }), true;
+    send(res, 200, {
+      form: readJsonFile(path.join(rawDir(pid, date), 'day.json')),
+      files: files(pid, date),
+      status: status(pid, date),
+      profile: readJsonFile(profileFile(pid)),
+    });
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/day' && req.method === 'POST') {
+    const body = (await readBody(req)) as { form?: Record<string, unknown>; profile?: { summary?: string } };
+    const p = String(body.form?.participant ?? '');
+    const d = String(body.form?.date ?? '');
+    if (!ID.test(p) || !DATE.test(d)) return send(res, 400, { error: 'Participant ID (letters, digits, - and _) and date are needed' }), true;
+    const err = validForm(body.form, p, d);
+    if (err) return send(res, 400, { error: err }), true;
+    fs.mkdirSync(rawDir(p, d), { recursive: true });
+    fs.writeFileSync(path.join(rawDir(p, d), 'day.json'), JSON.stringify({ ...body.form, version: 1, updated_at: new Date().toISOString() }, null, 1));
+    const summary = body.profile?.summary?.trim();
+    if (summary !== undefined) {
+      const old = readJsonFile<Record<string, unknown>>(profileFile(p)) ?? {};
+      fs.mkdirSync(path.dirname(profileFile(p)), { recursive: true });
+      fs.writeFileSync(profileFile(p), JSON.stringify({ ...old, summary, updated_at: new Date().toISOString() }, null, 2));
+    }
+    send(res, 200, { ok: true });
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/upload' || url.pathname === '/api/pilot/file') {
+    const kind = q.get('kind') ?? '';
+    const name = q.get('name') ?? '';
+    if (!dayOk() || !(kind in KINDS) || !NAME.test(name) || name.startsWith('.') || !KINDS[kind].test(name)) {
+      return send(res, 400, { error: `Not accepted as ${kind || 'a'} file: ${name}` }), true;
+    }
+    const dir = path.join(rawDir(pid, date), kind);
+    const final = path.join(dir, name);
+    const part = `${final}.part`;
+    if (req.method === 'DELETE' && url.pathname === '/api/pilot/file') {
+      if (running.has(`${pid}/${date}`)) return send(res, 409, { error: 'Processing is running for this day' }), true;
+      fs.rmSync(final, { force: true });
+      fs.rmSync(part, { force: true });
+      return send(res, 200, { ok: true }), true;
+    }
+    const total = Number(q.get('size'));
+    if (!Number.isSafeInteger(total) || total <= 0) return send(res, 400, { error: 'size missing' }), true;
+    if (req.method === 'GET') {
+      // a complete file of another size is a different file with the same name: start over
+      return send(res, 200, { received: size(final) === total ? total : fs.existsSync(final) ? 0 : size(part) }), true;
+    }
+    if (req.method === 'POST') {
+      const offset = Number(q.get('offset'));
+      fs.mkdirSync(dir, { recursive: true });
+      if (offset === 0) {
+        fs.rmSync(final, { force: true });
+        fs.writeFileSync(part, '');
+      }
+      if (offset !== size(part)) {
+        req.resume();
+        return send(res, 409, { error: 'offset does not match', received: size(part) }), true;
+      }
+      await new Promise<void>((resolve, reject) => {
+        const out = fs.createWriteStream(part, { flags: 'a' });
+        req.pipe(out);
+        out.on('finish', resolve);
+        out.on('error', reject);
+        req.on('error', reject);
+      });
+      const got = size(part);
+      if (got > total) {
+        fs.rmSync(part, { force: true });
+        return send(res, 400, { error: 'more bytes than the file size' }), true;
+      }
+      if (got === total) fs.renameSync(part, final);
+      return send(res, 200, { received: got }), true;
+    }
+  }
+
+  if (url.pathname === '/api/pilot/process' && req.method === 'POST') {
+    const body = (await readBody(req)) as { pid?: string; date?: string };
+    const p = body.pid ?? '';
+    const d = body.date ?? '';
+    if (!ID.test(p) || !DATE.test(d)) return send(res, 400, { error: 'bad pid or date' }), true;
+    if (!fs.existsSync(path.join(rawDir(p, d), 'day.json'))) return send(res, 400, { error: 'Save the day first' }), true;
+    const key = `${p}/${d}`;
+    if (running.has(key) || status(p, d)?.state === 'running') return send(res, 409, { error: 'Already processing' }), true;
+    fs.mkdirSync(interimDir(p, d), { recursive: true });
+    const log = fs.openSync(path.join(interimDir(p, d), 'log.txt'), 'w');
+    const child = spawn(python(), [path.join(repoRoot(), 'memory-palace', 'tools', 'process_pilot_day.py'), '--pid', p, '--date', d], {
+      cwd: path.join(repoRoot(), 'memory-palace'),
+      env: { ...process.env, PYTHONUNBUFFERED: '1', PYTHONIOENCODING: 'utf-8' },
+      stdio: ['ignore', log, log],
+      windowsHide: true,
+    });
+    running.set(key, child);
+    // replace the last run's status right away (Python writes its own within a second)
+    fs.writeFileSync(path.join(interimDir(p, d), 'status.json'), JSON.stringify({ state: 'running', pid: child.pid, steps: [], warnings: [] }));
+    child.on('exit', (code) => {
+      running.delete(key);
+      fs.closeSync(log);
+      // Python died before it could report (crash at start, killed): say so instead of leaving the page waiting
+      const s = readJsonFile<Status>(path.join(interimDir(p, d), 'status.json'));
+      if (!s || s.state === 'running') {
+        const tail = fs.readFileSync(path.join(interimDir(p, d), 'log.txt'), 'utf8').trim().split('\n').slice(-6).join('\n');
+        fs.writeFileSync(path.join(interimDir(p, d), 'status.json'), JSON.stringify({
+          ...(s ?? { steps: [] }), state: 'failed', error: `Processing exited (code ${code}) before finishing.${tail ? ` Last lines of log.txt:\n${tail}` : ''}`,
+        }));
+      }
+    });
+    child.on('error', (e) => {
+      running.delete(key);
+      fs.writeFileSync(path.join(interimDir(p, d), 'status.json'), JSON.stringify({ state: 'failed', error: `Could not start Python (${python()}): ${e.message}`, steps: [] }));
+    });
+    send(res, 200, { started: true });
+    return true;
+  }
+
+  send(res, 404, { error: 'not found' });
+  return true;
+}

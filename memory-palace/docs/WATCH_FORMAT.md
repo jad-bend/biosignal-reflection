@@ -1,8 +1,8 @@
-# Watch export format (field study)
+# Watch export format
 
 The study watch app (`memory-palace/watch-app/`) writes one CSV per sensor per hour on the watch.
-`tools/pull_watch.py` copies them into `data/study/raw/<pid>/watch/`, and `tools/build_study.py`
-reads them (`study/watch.py`).
+`tools/pull_watch.py` copies a day's files into `data/pilot/raw/<pid>/<date>/watch/` (or they are uploaded on
+the researcher page), and `tools/process_pilot_day.py` reads them (`pilot/watch.py`).
 
 - Files are UTF-8 CSV with a header row, optionally gzipped (`.csv.gz`).
 - A sensor can be split over several files sharing its prefix, e.g. `hr_2026-12-08_09.csv` and `hr_2026-12-08_10.csv`.

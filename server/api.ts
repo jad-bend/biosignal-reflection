@@ -5,7 +5,7 @@
  *   POST /api/sessions      → writes data/sessions/<session_id>.json
  *   GET  /api/sessions      → all saved sessions (for export)
  *   /api/palace/*           → Memory Palace data (server/palace.ts)
- *   /api/study/*            → field-study plans and processing status (server/study.ts)
+ *   /api/pilot/*            → pilot uploads and processing, for the researcher page (server/pilot.ts)
  */
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -17,7 +17,7 @@ import OpenAI from 'openai';
 import type { LLMProvider } from '../src/core/llm/types';
 import { liveBackend, llmMode, loadLocalEnv } from './env';
 import { handlePalace } from './palace';
-import { handleStudy } from './study';
+import { handlePilot } from './pilot';
 import { createLiveProvider } from './providers';
 
 loadLocalEnv();
@@ -45,7 +45,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse): Prom
 
   try {
     if (await handlePalace(req, res, url)) return true;
-    if (await handleStudy(req, res, url)) return true;
+    if (await handlePilot(req, res, url)) return true;
 
     if (url.pathname === '/api/status' && req.method === 'GET') {
       const live = llmMode() === 'live';

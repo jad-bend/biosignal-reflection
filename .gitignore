@@ -21,3 +21,4 @@ __pycache__/
 *.egg-info/
 data/egolife/
 data/study/
+data/pilot/
