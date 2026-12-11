@@ -117,3 +117,16 @@ def test_aria_companion_json_gives_the_start_and_orders_recordings(tmp_path, mon
     assert [f.name for f in aria.recordings("P01")] == ["c.vrs", "b.vrs", "a.vrs"]
     (d / "c.vrs.json").write_text("not json", encoding="utf-8")
     assert aria.companion(d / "c.vrs") == {}
+
+
+def test_watch_logger_files_load_with_a_broken_last_line_and_ppg_ignored(tmp_path):
+    t0 = 1796698800000
+    (tmp_path / "hr_2026-12-08_09.csv").write_text("t,bpm,status\n" + "".join(f"{t0 + i * 1000},{100 + i},3\n" for i in range(5))
+                                                    + f"{t0 + 5000},0.0,-1\n{t0 + 6000},10", encoding="utf-8")  # cut mid-line
+    (tmp_path / "hr_2026-12-08_10.csv").write_text("t,bpm,status\n", encoding="utf-8")  # header only
+    (tmp_path / "ppg_2026-12-08_09.csv").write_text("t,ppg,ppg_b,ppg_c,aux_a,aux_b,flag\n" f"{t0},2291782,2773913,2761493,2097592,2098092,1\n",
+                                                     encoding="utf-8")
+    out = W.load(tmp_path)
+    t, v = out["hr"]
+    assert list(v) == [100, 101, 102, 103, 104] and t[0] == t0 // 1000  # no-contact row and the broken line dropped
+    assert set(out) == {"hr"}

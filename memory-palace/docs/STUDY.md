@@ -1,18 +1,17 @@
-# Field study: processing a participant (researcher runbook)
+# Field study: device data and processing (researcher reference)
 
-Design: participants wear the Aria Gen 1 glasses and a Samsung watch on days 1–2. They record a few
-everyday moments a day with the glasses, and the watch logs all day. On day 3 (or at the end of day
-2) they return the devices. We copy and process the data **locally**: nothing is sent to an online
-service. Then they do one reflection session on 4 of their moments.
+How to get a participant's data off the Aria Gen 1 glasses and the Samsung watch, process it **locally**
+(nothing is sent to an online service), and review the result in the app. This covers the tools only;
+the study procedure is documented separately.
 
 ```
 glasses ──adb/MTP──► data/study/raw/<pid>/aria/*.vrs ─┐
-watch   ──export───► data/study/raw/<pid>/watch/*.csv ┤
+watch   ──Wi-Fi adb─► data/study/raw/<pid>/watch/*.csv ┤
                                                       ▼
             memory-palace/tools/build_study.py --pid <pid>          (about 1–1.5 h, local models)
                                                       ▼
-            data/datasets/study/  ──►  site: ?view=researcher  (review, build and lock the plan)
-                                  ──►  site: ?ds=study&pid=<pid> (the session)
+            data/datasets/study/  ──►  site: ?view=researcher  (review; session plans)
+                                  ──►  site: ?ds=study&pid=<pid>
 ```
 
 All of `data/study/` and `data/datasets/` is gitignored: participant data is never committed.
@@ -38,10 +37,27 @@ All of `data/study/` and `data/datasets/` is gitignored: participant data is nev
    - Windows: the Android SDK's copy (`%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`) is found automatically.
    - Plug the glasses in with a USB-C **data** cable and check `adb devices -l` lists `model:Aria`.
      The first time, USB debugging has to be allowed for this computer.
+5. **The watch** (Galaxy Watch6 tested) has no USB data connection, so adb runs over Wi-Fi:
+   - Watch and computer must be able to reach each other. Campus Wi-Fi (e.g. MIT SECURE) blocks that; the
+     computer's own hotspot works (Windows: Settings → Network & Internet → Mobile hotspot). Older watches
+     (Watch4/5) only see 2.4 GHz networks.
+   - On the watch: Settings → About watch → Software information → tap Software version 7 times
+     (developer mode). Then Developer options → ADB debugging and **Wireless debugging** on.
+   - Pair once per computer: Wireless debugging → Pair new device shows an address and a 6-digit code.
+     ```bash
+     .venv/python tools/pull_watch.py --pair 192.168.137.134:46367 351593 --connect 192.168.137.134:37315 --list
+     ```
+     `--connect` takes the address on the main Wireless debugging screen (its port changes when wireless
+     debugging is turned off and on).
+   - Install the logger (`watch-app/`; needs Android Studio, or its JDK, for the build):
+     ```bash
+     cd watch-app && ./gradlew assembleDebug        # JAVA_HOME = Android Studio's jbr
+     adb install -r app/build/outputs/apk/debug/app-debug.apk
+     ```
 
-## Per participant
+## Before recording
 
-**Day 0 (before handing out the glasses):**
+**Glasses**
 - **Empty the glasses.** They hold about 105 GB. Recordings from earlier studies stay on them until deleted,
   and a full glasses cannot record. Copy anything still needed elsewhere first, then:
   ```bash
@@ -57,9 +73,21 @@ All of `data/study/` and `data/datasets/` is gitignored: participant data is nev
 
   The pipeline works with both. profile29 gives one frame per 10 s (plenty for one description per 30 s
   and the keyframes) but no head motion, so without the watch the movement lane is empty.
-- **Write down when the participant gets the glasses** (date and time). Copying selects recordings by start time.
+- **Note when a participant's recording period starts** (date and time): copying selects recordings by start time.
 
-**Day 3 (devices back):**
+**Watch**
+- **Start the logger** under the participant's id (or open "Palace Watch" on the watch and tap Start; the
+  first time it asks for the body-sensor permissions):
+  ```bash
+  adb shell am start -n edu.mit.media.palacewatch/.MainActivity --es pid P01 --ez start true
+  .venv/python tools/pull_watch.py --list        # should say RECORDING
+  ```
+  It logs heart rate, raw PPG, accelerometer, on-wrist and steps, one file per sensor per hour, about
+  10 MB per hour. It keeps recording with the screen off and resumes after a restart. It holds the CPU
+  awake (the PPG would be lost otherwise), so battery life is shorter than usual; it has not been
+  measured yet. While the watch charges it is off the wrist, and those hours are dropped.
+
+## Copying, processing and review
 
 1. **Copy the glasses' recordings**, with the glasses plugged in by USB:
    ```bash
@@ -77,7 +105,13 @@ All of `data/study/` and `data/datasets/` is gitignored: participant data is nev
 
    Or copy by MTP: Windows shows the glasses under This PC. Copy `Internal shared storage/recording/*.vrs`
    and `*.vrs.json` into `data/study/raw/P01/aria/`.
-2. **Copy the watch export** into `data/study/raw/P01/watch/` ([WATCH_FORMAT.md](WATCH_FORMAT.md)).
+2. **Copy the watch's recordings** over Wi-Fi adb (setup step 5):
+   ```bash
+   .venv/python tools/pull_watch.py --connect <watch address> --pid P01 --stop                  # stop, copy, verify sizes
+   .venv/python tools/pull_watch.py --pid P01 --delete-after                                   # …then clear them from the watch
+   ```
+   Files go to `data/study/raw/P01/watch/` ([WATCH_FORMAT.md](WATCH_FORMAT.md) has the format and what
+   the Galaxy Watch6 can and cannot record: no EDA, no skin temperature without Samsung's SDK).
 3. **Process:**
    ```bash
    .venv/python tools/build_study.py --pid P01
@@ -87,14 +121,12 @@ All of `data/study/` and `data/datasets/` is gitignored: participant data is nev
    - `--until speech` stops early.
    - Times come from the recording's clock in this machine's time zone, unless `--tz-offset-min` is given (e.g. `-300` for US Eastern in winter).
    - A report with step times and sizes is written to `data/study/interim/P01/report.json`.
-4. **Review and plan.** Open `http://localhost:5173/?view=researcher&pid=P01`.
+4. **Review.** Open `http://localhost:5173/?view=researcher&pid=P01`.
    - Check that the moments make sense: titles, times, frames. Moments the model couldn't split are titled "Recording · unknown place".
-   - **Build plan**: 4 events, 2 per recording day, one system and one control on each day, conditions alternating in order.
-   - Set "Starts with" to counterbalance across participants: alternate system-first and control-first.
-   - Swap any moment that won't work (e.g. mostly a black screen).
-   - Save, then **Lock for the session**.
-   - The plan is `data/study/plans/study/P01.json`; every change is logged in it.
-5. **After the study,** the raw `.vrs` files can be archived and deleted. Processing needs only `interim/` from then on.
+   - **Session plan** (optional): "Build plan" picks moments and assigns conditions using the settings shown in
+     the view (defaults in `DEFAULT_DESIGN`, `src/core/studyPlan.ts`). Moments can be swapped, then the plan saved
+     and locked. It is stored in `data/study/plans/study/P01.json`, with every change logged.
+5. **Archiving:** once step 3 has converted the recordings, the raw `.vrs` files can be archived and deleted; processing needs only `interim/` from then on.
 
 ## What is kept
 
@@ -119,7 +151,7 @@ offset per microphone. The conversion removes the offsets and raises the level s
 
 The site's dataset is in `data/datasets/study/`:
 - days, keyframes and transcripts;
-- watch signals: heart rate, skin conductance, movement and skin temperature, with the glasses' head motion as `head_motion`.
+- watch signals: heart rate and movement (plus skin conductance and skin temperature on watches that provide them), with the glasses' head motion as `head_motion`.
 
 ## Testing without devices
 
@@ -131,9 +163,9 @@ The site's dataset is in `data/datasets/study/`:
   - a made-up watch export, derived from EgoLife's simulated signals.
   - Needs the EgoLife conversion with its 360p copies. Then run `tools/build_study.py --pid DEMO01`.
 
-## For the session flow: reading the plan
+## Reading a session plan (for the session code)
 
-The session code (built separately) reads the locked plan:
+The session code (built separately) can read a participant's plan:
 
 - **Endpoint:** `GET /api/study/plan?ds=study&pid=<pid>`, or the file `data/study/plans/study/<pid>.json`.
 - **Type:** `StudyPlan`, in `src/core/studyPlan.ts`.
@@ -141,20 +173,17 @@ The session code (built separately) reads the locked plan:
 ```json
 {
   "version": 1, "dataset": "study", "participant": "P01", "status": "locked", "seed": "P01-123456",
-  "design": { "events": 4, "minMinutes": 10, "maxMinutes": 60, "minGapMinutes": 15, "firstCondition": "system" },
+  "design": { "…": "the settings the plan was built with" },
   "events": [
     { "order": 1, "episode_id": "P01_…_e02", "date": "2026-12-08", "start": "12:40", "end": "13:15",
-      "title": "Lunch · Cafe", "duration_min": 35, "condition": "system" }
+      "title": "Lunch · Cafe", "duration_min": 35, "condition": "…" }
   ],
   "changes": [{ "at": "…", "action": "generate", "detail": "seed P01-123456" }, { "at": "…", "action": "lock" }],
   "warnings": []
 }
 ```
 
-How to use it:
-- Present the events in `order`.
-- Get each moment with `store.getEpisode(episode_id)`. It has keyframes, the transcript and the body record for the reveal.
-- `condition` says which version of step 2 to run:
-  - `system`: memory help from the recording, plus the guided chat;
-  - `control`: the unguided prompt.
-- Only run a session from a `locked` plan.
+Fields:
+- `events`: the chosen moments with their `order` and the `condition` assigned to each.
+- Get each moment with `store.getEpisode(episode_id)`. It has keyframes, the transcript and the body record.
+- `status` is `draft` or `locked`; `changes` logs every edit.

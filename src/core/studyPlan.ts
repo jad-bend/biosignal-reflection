@@ -2,13 +2,11 @@
  * Field-study session plan: which recorded moments a participant reflects on, in which condition,
  * in which order. The researcher view builds and reviews it; the session flow reads it.
  *
- * Design (decided by the group, Dec 2026): two recording days, one reflection session on day 3.
- * - N events (default 4), split evenly over the recording days.
- * - Within each day, half are "system" (memory help from the recording + guided chat) and half
- *   "control" (the same time with an unguided prompt), so condition is balanced across event age.
- * - Presentation order alternates conditions; whether it starts with system or control is
- *   counterbalanced across participants (`firstCondition`).
- * Every moment is seen once. Selection is seeded, so a plan can be rebuilt exactly from its seed.
+ * How buildPlan chooses (settings in `StudyDesign`, defaults in DEFAULT_DESIGN):
+ * - `events` moments, split evenly over the days that have eligible moments.
+ * - Within each day, the conditions are split evenly.
+ * - Presentation order alternates conditions, starting with `firstCondition`.
+ * A moment appears at most once. Selection is seeded, so a plan can be rebuilt exactly from its seed.
  *
  * Saved by the local API as data/study/plans/<dataset>/<participant>.json (server/study.ts).
  */

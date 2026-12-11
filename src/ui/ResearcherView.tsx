@@ -1,7 +1,7 @@
 /**
  * Researcher view (?view=researcher&ds=study): check what processing produced for each participant,
- * build their session plan (which moments, which condition, which order), adjust it, and lock it
- * before the day-3 session. Not for participants: it shows every moment and the conditions.
+ * build their session plan (which moments, which condition, which order), adjust it, and lock it.
+ * Not for participants: it shows every moment and the conditions.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { dataSource, getMemoryStore } from '../core/memoryPalace';

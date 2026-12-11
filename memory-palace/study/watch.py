@@ -1,20 +1,20 @@
 """Read a participant's watch export (docs/WATCH_FORMAT.md) into per-second series.
 
-One CSV per sensor (optionally .gz, optionally split into several files sharing the prefix), first
-column `t` in unix milliseconds:
-    hr*.csv         t,bpm[,status]          heart rate; bpm <= 0 or status < 0 are dropped
-    eda*.csv        t,us[,status]           skin conductance, microsiemens
-    skin_temp*.csv  t,celsius
+One CSV per sensor (optionally .gz, optionally split into several files sharing the prefix, e.g. one per
+hour as the study watch app writes them), first column `t` in unix milliseconds:
+    hr*.csv         t,bpm[,status]          heart rate; bpm <= 25 or >= 230, or status < 0 (no skin contact), dropped
     accel*.csv      t,x,y,z                 m/s², any rate
     offbody*.csv    t,on_wrist              1 worn, 0 not worn; seconds not worn are blanked everywhere
-    ppg*.csv        t,green[,ir,red]        kept for later analysis (heart-rate variability); not used here
+    eda*.csv        t,us[,status]           skin conductance, microsiemens (not on the Galaxy Watch6)
+    skin_temp*.csv  t,celsius               (needs Samsung's Health Sensor SDK on the Galaxy Watch6)
+    ppg*.csv, steps*.csv                    kept for later analysis; not used here
 """
 
 from __future__ import annotations
 
-import csv
 import gzip
 import io
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -22,13 +22,29 @@ import numpy as np
 SENSORS = {"hr": "hr", "eda": "eda", "skin_temp": "skin_temp", "accel": "accel", "offbody": "offbody"}
 
 
-def _rows(files: list[Path]) -> list[dict]:
-    rows: list[dict] = []
+def _table(files: list[Path]) -> dict[str, np.ndarray]:
+    """Column name -> float values, over all the files (two days at 25 rows/s is millions of rows, so numpy, not dicts).
+    Empty fields become NaN; a broken last line (the watch stopped mid-write) is skipped."""
+    parts: list[dict[str, np.ndarray]] = []
     for f in files:
         raw = gzip.open(f, "rt", encoding="utf-8") if f.suffix == ".gz" else open(f, encoding="utf-8")
         with raw as fh:
-            rows += list(csv.DictReader(io.StringIO(fh.read())))
-    return rows
+            header = fh.readline().strip().split(",")
+            body = fh.read()
+        if not body.strip():
+            continue
+        try:
+            x = np.loadtxt(io.StringIO(body), delimiter=",", ndmin=2)
+        except ValueError:
+            with warnings.catch_warnings():  # the skipped broken line is expected
+                warnings.simplefilter("ignore")
+                x = np.genfromtxt(io.StringIO(body), delimiter=",", invalid_raise=False, ndmin=2)
+        if x.size and x.shape[1] == len(header):
+            parts.append({name: x[:, i] for i, name in enumerate(header)})
+    if not parts:
+        return {}
+    names = [n for n in parts[0] if all(n in p for p in parts)]
+    return {n: np.concatenate([p[n] for p in parts]) for n in names}
 
 
 def _files(d: Path, prefix: str) -> list[Path]:
@@ -63,38 +79,31 @@ def load(d: Path) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     """sensor -> (unix seconds, value per second). Sensors with no file are absent."""
     out: dict[str, tuple[np.ndarray, np.ndarray]] = {}
 
-    def col(rows, name):
-        return np.array([float(r[name]) if r.get(name) not in (None, "") else np.nan for r in rows])
-
-    rows = _rows(_files(d, "hr"))
-    if rows:
-        t, bpm = col(rows, "t"), col(rows, "bpm")
+    c = _table(_files(d, "hr"))
+    if "t" in c and "bpm" in c:
+        t, bpm = c["t"], c["bpm"]
         ok = np.isfinite(bpm) & (bpm > 25) & (bpm < 230)
-        if "status" in rows[0]:
-            ok &= ~(col(rows, "status") < 0)
+        if "status" in c:
+            ok &= ~(c["status"] < 0)
         out["hr"] = _per_second(t[ok], bpm[ok], "median")
-    rows = _rows(_files(d, "eda"))
-    if rows:
-        t, us = col(rows, "t"), col(rows, "us")
-        ok = np.isfinite(us) & (us >= 0)
-        if "status" in rows[0]:
-            ok &= ~(col(rows, "status") < 0)
-        out["eda"] = _per_second(t[ok], us[ok], "mean")
-    rows = _rows(_files(d, "skin_temp"))
-    if rows:
-        t, c = col(rows, "t"), col(rows, "celsius")
-        ok = np.isfinite(c) & (c > 15) & (c < 45)
-        out["skin_temp"] = _per_second(t[ok], c[ok], "mean")
-    rows = _rows(_files(d, "accel"))
-    if rows:
-        t = col(rows, "t")
-        mag = np.sqrt(col(rows, "x") ** 2 + col(rows, "y") ** 2 + col(rows, "z") ** 2)
+    c = _table(_files(d, "eda"))
+    if "t" in c and "us" in c:
+        ok = np.isfinite(c["us"]) & (c["us"] >= 0)
+        if "status" in c:
+            ok &= ~(c["status"] < 0)
+        out["eda"] = _per_second(c["t"][ok], c["us"][ok], "mean")
+    c = _table(_files(d, "skin_temp"))
+    if "t" in c and "celsius" in c:
+        ok = np.isfinite(c["celsius"]) & (c["celsius"] > 15) & (c["celsius"] < 45)
+        out["skin_temp"] = _per_second(c["t"][ok], c["celsius"][ok], "mean")
+    c = _table(_files(d, "accel"))
+    if all(k in c for k in "txyz"):
+        mag = np.sqrt(c["x"] ** 2 + c["y"] ** 2 + c["z"] ** 2)
         ok = np.isfinite(mag)
-        out["motion"] = _per_second(t[ok], mag[ok], "sd")  # spread of acceleration within each second
-    rows = _rows(_files(d, "offbody"))
-    if rows:
-        t, w = col(rows, "t"), col(rows, "on_wrist")
-        out["on_wrist"] = _per_second(t, w, "last")
+        out["motion"] = _per_second(c["t"][ok], mag[ok], "sd")  # spread of acceleration within each second
+    c = _table(_files(d, "offbody"))
+    if "t" in c and "on_wrist" in c:
+        out["on_wrist"] = _per_second(c["t"], c["on_wrist"], "last")
     if "on_wrist" in out:
         out = _blank_off_wrist(out)
     return out
