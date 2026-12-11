@@ -12,9 +12,6 @@ import { durationMinutes, toMinutes } from '../core/types';
 import { weekOf } from './ParticipantPicker';
 import { ArousalBand, Icon, kindIcon, LineChart } from './parts';
 
-/** Moments shorter than this get an icon only on the timeline (a title would show as one letter). */
-const NARROW_MIN = 45;
-
 /**
  * Display smoothing for the whole-day view: the mean over +-`half` minutes, never across a gap.
  * One point per minute over 15 hours reads as noise at this scale; the episode cards stay unsmoothed.
@@ -53,6 +50,8 @@ export function DayView(props: {
   selectedId: string | null;
   sessions: SessionRecord[];
   onSelect: (id: string) => void;
+  /** How many of today's moments have enough of a body record to reflect on. */
+  reflectableCount?: number;
   /** Undefined when no moment today can be reflected on (no body record). */
   onReflectToday?: () => void;
 }) {
@@ -70,37 +69,37 @@ export function DayView(props: {
 
   return (
     <main className="day">
-      <header className="day-head hero">
+      <header className="day-head">
         <div>
-          <h1>{dayTitle(props.date).split(',')[0]}</h1>
-          <p className="hero-sub">{dayTitle(props.date).split(', ').slice(1).join(', ')}</p>
+          <h1>{dayTitle(props.date).split(', ').slice(0, 2).join(', ')}</h1>
+          <p className="day-sub muted">
+            {dayTitle(props.date).split(', ')[2]} · {episodes.length} {episodes.length === 1 ? 'moment' : 'moments'}
+            {props.reflectableCount !== undefined && props.reflectableCount < episodes.length && ` · ${props.reflectableCount} you can reflect on`}
+          </p>
         </div>
-        <div className="day-actions">
-          <nav className="day-tabs">
-            {props.participant.days.filter((d) => weekOf(d) === weekOf(props.date)).map((d) => {
-              const dt = new Date(`${d}T12:00:00`);
-              return (
-                <button key={d} className={d === props.date ? 'on' : ''} onClick={() => props.onDate(d)}>
-                  <span>{dt.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()}</span>
-                  <strong>{dt.getDate()}</strong>
-                </button>
-              );
-            })}
-          </nav>
-          <button
-            className="btn primary"
-            onClick={props.onReflectToday}
-            disabled={!props.onReflectToday}
-            title={props.onReflectToday ? undefined : "No moment today has enough of a body record to reflect on"}
-          >
-            Reflect on today
-          </button>
-        </div>
+        <button
+          className="btn primary"
+          onClick={props.onReflectToday}
+          disabled={!props.onReflectToday}
+          title={props.onReflectToday ? undefined : "No moment today has enough of a body record to reflect on"}
+        >
+          Reflect on today
+        </button>
       </header>
+      <nav className="day-tabs" aria-label="Day">
+        {props.participant.days.filter((d) => weekOf(d) === weekOf(props.date)).map((d) => {
+          const dt = new Date(`${d}T12:00:00`);
+          return (
+            <button key={d} className={d === props.date ? 'on' : ''} aria-pressed={d === props.date} onClick={() => props.onDate(d)}>
+              {dt.toLocaleDateString('en-US', { weekday: 'short' })} {dt.getDate()}
+            </button>
+          );
+        })}
+      </nav>
 
-      <section className="card timeline">
+      <section className="timeline" aria-label="Body signals">
         <div className="timeline-bar">
-          <span className="eyebrow">Timeline · awake hours{signals?.simulated ? ` · body signals ${signals.device}` : ''}</span>
+          <span className="eyebrow">Body signals{signals?.simulated ? ` · ${signals.device}` : ''}</span>
           <div className="signals-menu" hidden={!s}>
             <button className="btn ghost small" onClick={() => setMenu(!menu)}>
               Signals {Object.values(show).filter(Boolean).length}/4
@@ -131,9 +130,7 @@ export function DayView(props: {
         <div className="tl-grid">
           <div className="tl-labels">
             <div style={{ height: 22 }} />
-            <div className="tl-label" style={{ height: 48 }}>
-              Episodes<small>{episodes.length} recorded</small>
-            </div>
+
             {!s && <div className="tl-label" style={{ height: 40 }}>Body signals</div>}
             {s && show.arousal && <div className="tl-label" style={{ height: 18 }}>Arousal</div>}
             {s && show.hr && <div className="tl-label" style={{ height: 56 }}><span><span style={{ color: 'var(--hr)' }}>—</span> Heart rate</span></div>}
@@ -148,20 +145,6 @@ export function DayView(props: {
                 </span>
               ))}
             </div>
-            <div className="tl-episodes">
-              {episodes.map((e) => (
-                <button
-                  key={e.id}
-                  className={`ep-block src-${e.source} kind-${e.kind} ${durationMinutes(e) < NARROW_MIN ? 'narrow' : ''} ${props.selectedId === e.id ? 'selected' : ''}`}
-                  style={{ left: pct(toMinutes(e.start)), width: `calc(${pct(toMinutes(e.end))} - ${pct(toMinutes(e.start))} - 3px)` }}
-                  onClick={() => props.onSelect(e.id)}
-                  title={`${e.title} ${e.start}–${e.end}`}
-                >
-                  {kindIcon(e, 12)}
-                  {e.source !== 'detected' && durationMinutes(e) >= NARROW_MIN && <span>{e.title}</span>}
-                </button>
-              ))}
-            </div>
             <div className="tl-signals">
               {!s && <div className="tl-empty muted small">No body signals were recorded this day.</div>}
               {s && show.arousal && <ArousalBand minutes={s.minutes} values={s.arousal} from={FROM} to={TO} height={18} />}
@@ -174,10 +157,8 @@ export function DayView(props: {
       </section>
 
       <section className="moments">
-        <h2>
-          The day, moment by moment <span className="count">{episodes.length}</span>
-        </h2>
-        <div className="card list">
+        <h2>Moments</h2>
+        <div className="list">
           {episodes.map((e) => {
             const dur = durationMinutes(e);
             return (

@@ -37,6 +37,7 @@ npm run dev            # http://localhost:5173/  (DAPPER participant 2026 if the
 | `pid` | e.g. `2026` (default), `1001` … | DAPPER participant: only the 87 with wristband data (three cohorts: 25–29 Nov, 2–6 Dec, 9–13 Dec 2019). Demo data: `P2026` (default), `P1013`, `P3051`, `P4120`, `P5207`, `P6118`, each with one or more weeks between 11 Nov and 6 Dec 2019. The **participant · week** picker in the top bar (calendar + searchable list) sets `pid` and `date`. |
 | `data` | `demo` | Use the demo data even if Memory Palace data is available. The **DAPPER · Demo** switch in the top bar sets this. |
 | `date` | e.g. `2019-12-06` | Day to open on (default: the participant's last day). |
+| `debug` | `1` | Show the researcher controls: the study bar (condition, model, prompt version, **Export sessions**), the **DAPPER · Demo** switch and the participant picker. Hidden by default so participants don't see them. |
 | `llm` | `scripted` | Use the scripted guide even if a key is configured. |
 | `ds` | e.g. `dapper`, `egolife`, `study` | Which Memory Palace dataset (the top-bar switch sets it). |
 | `view` | `researcher` | Field-study researcher view: processed moments and session plans (defaults to `ds=study`). Not for participants. |

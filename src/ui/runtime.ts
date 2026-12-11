@@ -58,6 +58,8 @@ export function readParams() {
     precedent: q.get('precedent'),
     /** ?dev=1 opens the agent activity viewer */
     dev: q.get('dev') === '1',
+    /** ?debug=1 shows the researcher controls (study bar, data switch, participant picker). Off for participants. */
+    debug: q.has('debug') && q.get('debug') !== '0',
   };
 }
 

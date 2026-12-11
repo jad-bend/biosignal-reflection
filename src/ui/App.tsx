@@ -191,6 +191,7 @@ export function App() {
       {devOn && !showActivity && (
         <button className="aa-toggle" onClick={() => setShowActivity(true)} title="Agent activity (Ctrl+.)">agent activity</button>
       )}
+      {params.debug && (
       <div className="study-bar">
         <span>
           Study · {participant.id}{active ? <> · earlier moment: <strong>{active.session.precedent_mode}</strong></> : null}
@@ -206,6 +207,7 @@ export function App() {
           <button className="link" onClick={() => exportSessions(participant.id)}>Export sessions (JSON)</button>
         </span>
       </div>
+      )}
       {showPatterns && !active && (
         <PatternsPanel
           store={store}
@@ -225,14 +227,16 @@ export function App() {
         <div className="brand">
           Memory&nbsp;Palace
         </div>
-        <div className="topbar-right">
-          {!active && <DataSwitch />}
-          {active ? (
-            <span className="muted">{participant.label}</span>
-          ) : (
-            <ParticipantPicker participants={store.listParticipants()} current={participant} date={date} onChoose={openParticipant} />
-          )}
-        </div>
+        {params.debug && (
+          <div className="topbar-right">
+            {!active && <DataSwitch />}
+            {active ? (
+              <span className="muted">{participant.label}</span>
+            ) : (
+              <ParticipantPicker participants={store.listParticipants()} current={participant} date={date} onChoose={openParticipant} />
+            )}
+          </div>
+        )}
       </div>
 
       {active ? (
@@ -248,6 +252,7 @@ export function App() {
             selectedId={selected?.id ?? null}
             sessions={sessions}
             onSelect={onSelect}
+            reflectableCount={revealable.length}
             onReflectToday={suggestions.length ? () => startSession('reflect_today') : undefined}
           />
           {selected && (

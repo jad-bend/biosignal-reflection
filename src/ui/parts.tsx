@@ -181,7 +181,7 @@ export function ArousalBand({ minutes, values, from, to, height = 14 }: { minute
     const v = chunk.reduce((a, b) => a + b, 0) / chunk.length;
     const x0 = ((minutes[i] - from) / (to - from)) * W;
     const w = (step / (to - from)) * W + 0.5;
-    const c = v >= 0 ? `rgba(171, 128, 109, ${Math.min(0.9, v * 1.15)})` : `rgba(120, 142, 128, ${Math.min(0.75, -v * 1.2)})`;
+    const c = v >= 0 ? `rgba(194, 65, 12, ${Math.min(0.9, v * 1.15)})` : `rgba(29, 78, 216, ${Math.min(0.75, -v * 1.2)})`;
     cells.push(<rect key={i} x={x0} y={0} width={w} height={height} fill={c} />);
   }
   return (
