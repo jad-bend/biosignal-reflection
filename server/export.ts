@@ -7,7 +7,7 @@
  *   watcher_log.json            the watcher page's log (film clock samples, pauses, skips, marks, its questions)
  *   film_clock.jsonl            the Film Clock extension's reports in that window (browser-tab films only)
  *   biosignal-live/<recording>/ Biosignal Live's folder(s) that overlap the viewing, copied whole
- *   aligned/heart_rate.csv      wall_ms, local_time, film_s, bpm, status   (film_s empty while the film was paused;
+ *   aligned/heart_rate.csv      wall_ms, local_time, film_s, bpm, status, phase (rest | film)   (film_s empty while paused or resting;
  *                               rows where the watch had no reading are left out, they stay in the raw copy)
  *   aligned/self_report.csv     source, wall_ms, local_time, film_s, valence, arousal, scale
  *   aligned/film_events.csv     wall_ms, local_time, film_s, type, detail
@@ -58,8 +58,11 @@ export function exportSession(pid: string, viewingId?: string | null) {
   const last = (v: (typeof logs)[number]) => v.clock.at(-1)![0];
   const log = viewingId ? logs.find((v) => v.viewing_id === viewingId) : [...logs].sort((a, b) => last(b) - last(a))[0];
   if (!log) throw new Error(`No watcher log for ${pid}`);
-  const from = log.clock[0][0];
+  // the window: from the resting baseline (if one was taken before the film) to the last film clock sample
+  const rest = log.baseline ?? null;
+  const from = Math.min(log.clock[0][0], rest?.from ?? Infinity);
   const to = last(log);
+  const phase = (t: number) => (rest && t >= rest.from && t <= rest.to ? 'rest' : 'film');
   const filmAt = (wall: number) => {
     const f = filmTimeAt(log, wall);
     return f === null ? null : Math.round(f * 1000) / 1000;
@@ -98,7 +101,7 @@ export function exportSession(pid: string, viewingId?: string | null) {
     for (const row of readCsv(path.join(r.folder, 'hr.csv'))) {
       const t = Number(row.t);
       // the watch's "no reading" rows (no skin contact yet, or 0 bpm) stay in the raw copy only
-      if (t >= from && t <= to && Number(row.bpm) > 25 && Number(row.status) >= 0) hr.push([t, local(t), filmAt(t), row.bpm, row.status]);
+      if (t >= from && t <= to && Number(row.bpm) > 25 && Number(row.status) >= 0) hr.push([t, local(t), filmAt(t), row.bpm, row.status, phase(t)]);
     }
     for (const row of readCsv(path.join(r.folder, 'ratings.csv'))) {
       const t = Number(row.answered || row.shown || row.scheduled);
@@ -114,11 +117,17 @@ export function exportSession(pid: string, viewingId?: string | null) {
   for (const m of log.marks) reports.push(['mark', m.wall_ms, local(m.wall_ms), Math.round(m.film_s * 1000) / 1000, m.valence ?? '', m.arousal ?? '', scale]);
   reports.sort((a, b) => (a[1] as number) - (b[1] as number));
 
-  fs.writeFileSync(path.join(dir, 'aligned', 'heart_rate.csv'), csv(['wall_ms', 'local_time', 'film_s', 'bpm', 'status'], hr));
+  fs.writeFileSync(path.join(dir, 'aligned', 'heart_rate.csv'), csv(['wall_ms', 'local_time', 'film_s', 'bpm', 'status', 'phase'], hr));
   fs.writeFileSync(path.join(dir, 'aligned', 'self_report.csv'), csv(['source', 'wall_ms', 'local_time', 'film_s', 'valence', 'arousal', 'scale'], reports));
   fs.writeFileSync(
     path.join(dir, 'aligned', 'film_events.csv'),
-    csv(['wall_ms', 'local_time', 'film_s', 'type', 'detail'], log.events.map((e) => [e.wall_ms, local(e.wall_ms), e.film_s, e.type, e.detail ?? ''])),
+    csv(
+      ['wall_ms', 'local_time', 'film_s', 'type', 'detail'],
+      [
+        ...(rest ? [[rest.from, local(rest.from), '', 'rest_start', 'resting baseline before the film'], [rest.to, local(rest.to), '', 'rest_end', '']] : []),
+        ...log.events.map((e) => [e.wall_ms, local(e.wall_ms), e.film_s, e.type, e.detail ?? '']),
+      ].sort((a, b) => (a[0] as number) - (b[0] as number)),
+    ),
   );
   const counts = { heart_rate_rows: hr.length, self_reports: reports.length, marks: log.marks.length, film_events: log.events.length, film_clock_rows: clockRows.length, biosignal_live_recordings: recs.length };
   fs.writeFileSync(
@@ -129,6 +138,7 @@ export function exportSession(pid: string, viewingId?: string | null) {
       '',
       'All times are unix ms on the same computer clock (Biosignal Live, the watcher page, the Film Clock extension).',
       'film_s is where the film was at that moment; empty while it was paused.',
+      rest ? `Resting baseline: ${local(rest.from)} to ${local(rest.to)} (heart_rate.csv phase = rest).` : 'No resting baseline was taken in the Film Clock panel.',
       '',
       ...Object.entries(counts).map(([k, v]) => `${k}: ${v}`),
       recs.length ? '' : 'No Biosignal Live recording overlapped this viewing (was it recording, with the same participant ID?).',
@@ -136,7 +146,8 @@ export function exportSession(pid: string, viewingId?: string | null) {
   );
   const zip = `${dir}.zip`;
   fs.rmSync(zip, { force: true });
-  execFileSync('ditto', ['-c', '-k', '--keepParent', dir, zip]);
+  // --norsrc / --noextattr: no Mac-only ._ files in the zip
+  execFileSync('ditto', ['-c', '-k', '--norsrc', '--noextattr', '--noacl', '--keepParent', dir, zip]);
   return { folder: path.relative(process.cwd(), dir), zip: path.relative(process.cwd(), zip), counts };
 }
 

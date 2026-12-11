@@ -11,7 +11,7 @@ A Chrome extension for recording a film session in any browser tab (Netflix, You
 | `extension/film-clock/background.js` | Forwards those reports to the local server. The badge shows ● following, ‖ paused, ! server down |
 | `extension/film-clock/popup.html`, `popup.js` | The panel: participant ID, film title, how often to ask. Start, 5-minute rest, status (film time, answers, Biosignal Live heart rate), end, export |
 | `server/stream.ts` | The recorder. `POST /api/stream/clock` takes the reports. `GET`/`POST /api/stream/session` start, check and end a session. Writes `data/viewings/<id>.json` while the session runs, and every report to `data/stream-clock/<date>.jsonl` |
-| `server/export.ts` | `POST /api/export {pid, viewing_id?}` writes `data/exports/<pid>_<film>_<time>/` plus a zip: the session log, a copy of the overlapping Biosignal Live recording, and `aligned/heart_rate.csv`, `self_report.csv`, `film_events.csv` with `film_s` on every row |
+| `server/export.ts` | `POST /api/export {pid, viewing_id?}` writes `data/exports/<pid>_<film>_<time>/` plus a zip: the session log, a copy of the overlapping Biosignal Live recording, and `aligned/heart_rate.csv`, `self_report.csv`, `film_events.csv` with `film_s` on every row. The window starts at the 5-minute rest when one was taken (`phase` = `rest` in `heart_rate.csv`) |
 | `server/biosignal.ts` | Reads Biosignal Live's recordings in `~/BiosignalLive/recordings/<pid>/` (set `BIOSIGNAL_LIVE_DIR` to read another folder) and its live status |
 | `src/core/viewing.ts` | The session log format (`ViewingLog`) and film-time ↔ clock helpers |
 
