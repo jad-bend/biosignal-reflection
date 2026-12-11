@@ -384,8 +384,8 @@ def screen(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
 
 def speech(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
     """{"you": [{t0, t1, text}], "film": [...], "heard": [...]} in unix seconds, by what each recording's sound holds
-    (set on the upload page): the participant only (a webcam), the film only, or both mixed (a Zoom recording of the
-    shared screen and everyone's microphones). A participant line that matches the film's sound at the same moment is
+    (set on the upload page): the participant only (Zoom's local recording, which leaves out the computer's sound, or a
+    webcam), the film only, or both mixed. A participant line that matches the film's sound at the same moment is
     the speakers, not them; a mixed line that matches it is the film."""
     jobs = []
     for kind in C.KINDS:
@@ -422,8 +422,9 @@ def speech(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
     film = by["film"]
     you = [s for s in by["participant"] if not _from_film(s, film)]
     heard = [s for s in by["mixed"] if not _from_film(s, film + you)]  # already counted as the film or the participant
-    if by["participant"] and not film:
-        st.warn("No recording of the film's sound alone to compare with: the participant's lines may include the film's dialogue")
+    room_mic = any(r["sound"] == "participant" and kind != "zoom" for kind, r, *_ in jobs)  # Zoom leaves out the computer's sound
+    if by["participant"] and not film and room_mic:
+        st.warn("No recording of the film's sound alone to compare with: the webcam's lines may include the film's dialogue")
     return {"you": you, "film": film, "heard": heard, "removed_as_film": len(by["participant"]) - len(you)}
 
 

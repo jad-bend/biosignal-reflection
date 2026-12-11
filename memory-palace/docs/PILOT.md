@@ -172,8 +172,9 @@ the day counts towards that level (manifest `reflect.awake_hours` `[0, 24]`), si
   through the seconds before the digits can be read. The original upload, which holds the film, stays in `raw/`.
 - Without a recording of the participant alone, their words and the film's dialogue cannot be told apart, so none
   of it is shown to them as their own words.
-- A participant microphone hears the film too. Its lines that match a *film only* recording are removed; without
-  one, film dialogue may be kept as the participant's speech (a warning says so).
+- Zoom's local recording leaves out the computer's sound, so its voice track is taken as the participant's. A
+  separate webcam microphone hears the film too: its lines that match a *film only* recording are removed, and
+  without one, film dialogue may be kept as the participant's speech (a warning says so).
 - If the Biosignal Live window was covered or off the shared screen, the flashes are not found and the Zoom start
   comes from Zoom's timestamp, or, without one, from the file name or creation time (a warning says so). A white
   scene in the film can look like a flash; matching two or more flash times rules it out.
