@@ -118,8 +118,10 @@ def keep_parts(x: np.ndarray, parts: list[tuple[float, float]], out: Path, gap_s
     return starts
 
 
-def frames(src: Path, t0: float, dur: float, every: float, out_dir: Path, width: int, crop: list[int] | None = None) -> list[tuple[float, Path]]:
-    """One jpg per `every` seconds of [t0, t0 + dur): [(seconds from the file start, path)]."""
+def frames(src: Path, t0: float, dur: float, every: float, out_dir: Path, width: int, crop: list[int] | None = None,
+           hide: list[int] | None = None) -> list[tuple[float, Path]]:
+    """One jpg per `every` seconds of [t0, t0 + dur): [(seconds from the file start, path)], cropped to [x, y, w, h]
+    and with the [x, y, w, h] box `hide` (in the cropped picture) blacked out."""
     out_dir.mkdir(parents=True, exist_ok=True)
     for f in out_dir.glob("*.jpg"):
         f.unlink()
@@ -127,6 +129,8 @@ def frames(src: Path, t0: float, dur: float, every: float, out_dir: Path, width:
     if crop:
         x, y, w, h = crop
         vf.append(f"crop={w}:{h}:{x}:{y}")
+    if hide:
+        vf.append("drawbox=x={}:y={}:w={}:h={}:color=black:t=fill".format(*hide))
     vf.append(f"scale='min({width},iw)':-2")
     _run(["-y", "-v", "error", "-ss", f"{t0:.3f}", "-t", f"{dur:.3f}", "-i", str(src), "-vf", ",".join(vf), "-q:v", "5",
           str(out_dir / "%05d.jpg")])

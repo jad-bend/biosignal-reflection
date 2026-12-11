@@ -504,15 +504,21 @@ FRAMES_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["
                                "properties": {"frame": {"type": "integer"}, "text": {"type": "string"}}}}}}
 
 
+def name_box(tile: list[int]) -> list[int]:
+    """Where Zoom writes the person's name in their thumbnail (bottom left), in the thumbnail's pixels."""
+    w, h = tile[2], tile[3]
+    return [0, int(h * 0.82), w // 2, h - int(h * 0.82)]
+
+
 def describe_frames(films: list[dict], recs: dict, regions: dict, interim: Path, st: Status) -> dict:
     """{"screen": [{t, text}], "face": [{t, text}]} in unix seconds."""
     batches = []  # (what, cache file, key, [(unix t, jpg)])
     # faces from a webcam recording, or else from the thumbnail Zoom put next to the shared screen
-    # (without the thumbnail's bottom fifth, where Zoom writes the person's name)
-    faces = [(r, None) for r in recs["webcam"] if r["video"]] or         [(r, [*r["tile"][:3], int(r["tile"][3] * 0.8)]) for r in recs["zoom"] if r.get("tile")]
-    for what, sources, every in (("screen", [(r, None) for r in recs["zoom"] if r["video"]], C.SCREEN_EVERY_S),
+    # (with the name Zoom writes in the thumbnail's bottom left corner blacked out; the mouth is just above it)
+    faces = [(r, None, None) for r in recs["webcam"] if r["video"]] or         [(r, r["tile"], name_box(r["tile"])) for r in recs["zoom"] if r.get("tile")]
+    for what, sources, every in (("screen", [(r, None, None) for r in recs["zoom"] if r["video"]], C.SCREEN_EVERY_S),
                                  ("face", faces, C.FACE_EVERY_S)):
-        for r, tile in sources:
+        for r, tile, hide in sources:
             for f in films:
                 if what == "screen" and f["masked"]:
                     continue  # the film's frames are not used for MovieNet films
@@ -521,9 +527,9 @@ def describe_frames(films: list[dict], recs: dict, regions: dict, interim: Path,
                     continue
                 crop = regions.get((r["name"], f["index"])) if what == "screen" else tile
                 d = interim / "frames" / what / f"{Path(r['name']).stem}_{f['index']}"
-                key = _key(r["name"], r["duration_s"], r["start"], span, crop, every, C.VLM_MODEL, AI.FAKE)
+                key = _key(r["name"], r["duration_s"], r["start"], span, crop, hide, every, C.VLM_MODEL, AI.FAKE)
                 if _cached(d / "frames.json", key) is None:
-                    shots = M.frames(r["path"], span[0], span[1] - span[0], every, d, C.FRAME_WIDTH, crop)
+                    shots = M.frames(r["path"], span[0], span[1] - span[0], every, d, C.FRAME_WIDTH, crop, hide)
                     _store(d / "frames.json", key, [[r["start"] + t, p.name] for t, p in shots])
                 shots = [(t, d / n) for t, n in _cached(d / "frames.json", key)]
                 for i in range(0, len(shots), C.FRAMES_PER_CALL):
