@@ -57,17 +57,21 @@ python -m pilot.zoom check their_test.mp4 --out check/ --save-layout ../data/pil
 
 A layout file is used for that participant's recordings of the same size, and the page says so.
 
-## Participant profiles (the baseline survey)
+## Participant profiles (the participant survey)
 
 Each participant has one profile, used in all their sessions: `data/datasets/pilot/profiles/<pid>.json`. The pick
 agent reads all of it when it chooses a moment; the participant never sees it. It holds the researcher's own notes
-(`summary`) and the baseline survey, uploaded once on `?view=profiles` (linked from the study-day page) as the
-Qualtrics export: Data & Analysis → Export data → CSV, with numbers or choice text.
+(`summary`) and the participant survey, uploaded on `?view=profiles` (linked from the study-day page) as Qualtrics
+gives it: Data & Analysis → Export & Import → Export data → CSV, which downloads a .zip with one .csv in it. Choose
+both .zip files at once (one with the answers as choice text, one as numbers), or either one. With both, the choice
+text is read, since a number only says which option of a yes/no question was ticked, and every score is checked
+against the numbers (a disagreement shows as a problem). Everything in the profile is treated as holding across the
+participant's sessions; a participant's newest response is used.
 
 ```bash
-python -m pilot.survey export.csv            # what it reads, as JSON (nothing written)
-python -m pilot.survey export.csv --write    # write the profiles; --columns map.json for items worded differently
-python tools/make_dummy_survey.py dummy.csv  # a made-up export to try it on (--text, --bfi)
+python -m pilot.survey export--VALUES.zip export-LABELS.zip   # what it reads, as JSON (nothing written)
+python -m pilot.survey export.zip --write    # write the profiles; --columns map.json for items worded differently
+python tools/make_dummy_survey.py OUT_DIR --zips   # made-up exports shaped like the study's survey (or OUT.csv, --text, --bfi)
 ```
 
 | Part | Survey | Stored as |
@@ -75,13 +79,14 @@ python tools/make_dummy_survey.py dummy.csv  # a made-up export to try it on (--
 | Personality | TIPI (1 to 7) or BFI-10 (1 to 5), 10 items | the five traits, each the mean of its two items (reverse-keyed items flipped) |
 | Emotion regulation | ERQ (1 to 7), 10 items | `reappraisal` (6 items) and `suppression` (4 items), means |
 | Immersion | IRI Fantasy subscale (0 to 4), 7 items | `fantasy`, the mean (items 7 and 12 reversed) |
-| Life context | three open questions | `headspace`, `cares_about`, `rather_not_reflect_on`, and `avoid_topics` split from the last |
+| Life context | three open questions | `headspace`, `cares_about`, `rather_not_reflect_on`, and `avoid_topics` split from the last ("N/A", "none" and the like count as nothing) |
+| How they were | SAM valence and arousal (1 to 9), sleep, caffeine in the last 3 h, exercise in the last hour, the watch's wrist, who they watch with, a note | `state` (`mood`, `sleep_hours`, `caffeine_3h`, `exercise_1h`, `watch_wrist`, `view_context`, `note`) |
 
 Columns are found by each item's wording in the export's question-text row, so Qualtrics' own column IDs do not
-matter, and everything else in the export (the film questions, metadata) is ignored. The participant ID is the
-column named `pid` (or "Participant ID"). A participant's newest response is used; survey previews are skipped;
-answers coded one step off the published scale (Qualtrics codes the IRI's A to E as 1 to 5) are shifted back, with
-a note. An ID that matches an existing profile in another case is written to that profile. If items are worded
+matter, and everything else in the export (the film questions, "Is this your first session?", metadata) is ignored.
+The participant ID is the column named `pid` (or "Participant ID"). Survey previews are skipped. The IRI's A to E
+exported as numbers are Qualtrics' codes 1 to 5 and are read as 0 to 4, with a note (unless a 0 shows the survey
+was recoded). An ID that matches an existing profile in another case is written to that profile. If items are worded
 differently, put a column map in `data/pilot/survey_columns.json` (the page uses it too):
 `{"pid": "Q1", "tipi_1": "Q5_1", ..., "erq_1": "Q7_1", ..., "iri_fs_1": "Q9_1", ..., "headspace": "Q11"}`.
 

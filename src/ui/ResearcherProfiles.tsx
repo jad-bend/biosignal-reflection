@@ -1,8 +1,9 @@
 /**
  * Researcher page (?view=profiles): participant profiles, used in every session of a participant. The researcher
- * uploads the baseline survey's Qualtrics export (.csv); memory-palace/pilot/survey.py scores each response
- * (personality: TIPI or BFI-10; emotion regulation: ERQ; immersion: IRI Fantasy; three open life-context questions;
- * film questions are ignored), the page shows what it read, and saving writes datasets/pilot/profiles/<pid>.json,
+ * uploads the participant survey's Qualtrics export (the .zip Qualtrics gives, or both of them: choice text and
+ * numbers); memory-palace/pilot/survey.py scores each participant's newest response (personality: TIPI or BFI-10;
+ * emotion regulation: ERQ; immersion: IRI Fantasy; three open life-context questions; how they were: mood, sleep,
+ * caffeine, exercise, wrist, company; the film questions are ignored), the page shows what it read, and saving writes datasets/pilot/profiles/<pid>.json,
  * which the pick agent reads. The researcher's own notes on a participant are edited here too. Server side:
  * server/pilot.ts. Not for participants.
  */
@@ -15,13 +16,18 @@ interface Baseline {
   immersion?: Part;
   life_context?: { headspace?: string; cares_about?: string; rather_not_reflect_on?: string };
   avoid_topics?: string[];
-  source?: { file: string; response_id: string | null; recorded: string | null };
+  state?: {
+    mood?: { valence: number | null; arousal: number | null; scale: string };
+    sleep_hours?: number; caffeine_3h?: boolean | string; exercise_1h?: boolean | string; watch_wrist?: string; view_context?: string; note?: string;
+  };
+  source?: { file: string; response_id: string | null; recorded: string | null; time_zone?: string | null };
   imported_at?: string;
 }
 interface Profile { summary?: string; baseline?: Baseline; traits?: Record<string, number>; updated_at?: string }
 interface ReadParticipant { pid: string; existing: boolean; baseline: Baseline; problems: string[] }
 interface SurveyRead {
   id?: string;
+  ids?: string[];
   error?: string;
   file?: string;
   responses?: number;
@@ -47,6 +53,22 @@ const LIFE: Array<[keyof NonNullable<Baseline['life_context']>, string]> = [
   ['headspace', 'Headspace lately'], ['cares_about', 'Cares about most'], ['rather_not_reflect_on', 'Rather not reflect on'],
 ];
 
+const yesNo = (v: boolean | string | undefined, yes: string, no: string) => (v === true ? yes : v === false ? no : typeof v === 'string' ? v : '');
+
+/** The answers about how they were (mood, sleep, caffeine, exercise, wrist, company), in a line. */
+function stateWords(s: NonNullable<Baseline['state']>): string {
+  const m = s.mood;
+  return [
+    m && (m.valence != null || m.arousal != null) ? `mood ${m.valence ?? '–'} pleasant, ${m.arousal ?? '–'} excited (1 to 9)` : '',
+    s.sleep_hours != null ? `${s.sleep_hours} h sleep` : '',
+    yesNo(s.caffeine_3h, 'caffeine in the last 3 h', 'no caffeine'),
+    yesNo(s.exercise_1h, 'exercised in the last hour', 'no exercise'),
+    s.watch_wrist ? `watch on the ${s.watch_wrist.toLowerCase()} wrist` : '',
+    s.view_context ? `watches ${s.view_context.toLowerCase()}` : '',
+    s.note ? `“${s.note}”` : '',
+  ].filter(Boolean).join(' · ');
+}
+
 /** The scores and answers of one baseline, as a definition list. */
 function BaselineFacts({ b }: { b: Baseline }) {
   const scored = (label: string, p?: Part) => p && (
@@ -66,6 +88,12 @@ function BaselineFacts({ b }: { b: Baseline }) {
       {LIFE.map(([k, label]) => b.life_context?.[k] ? <Fragment key={k}><dt>{label}</dt><dd>{b.life_context[k]}</dd></Fragment> : null)}
       <dt>Avoid</dt>
       <dd>{b.avoid_topics?.length ? b.avoid_topics.map((t) => <span key={t} className="chip chip-red">{t}</span>) : <span className="muted">nothing named</span>}</dd>
+      {b.state && (
+        <>
+          <dt>How they were</dt>
+          <dd>{stateWords(b.state) || <span className="muted">not answered</span>}</dd>
+        </>
+      )}
     </dl>
   );
 }
@@ -85,13 +113,20 @@ export function ResearcherProfiles() {
   }, []);
   useEffect(() => { refresh().catch((e) => setError((e as Error).message)); }, [refresh]);
 
-  const choose = async (file: File | undefined) => {
-    if (!file) return;
+  /** One export, or both (choice text and numbers): each uploads, and the last read covers them together. */
+  const choose = async (files: File[]) => {
+    if (!files.length) return;
     setError('');
     setSurvey(null);
     setBusy('reading');
     try {
-      setSurvey(await api<SurveyRead>(`/api/pilot/survey?${new URLSearchParams({ name: file.name })}`, { method: 'POST', body: file }));
+      let read: SurveyRead | null = null;
+      for (const file of files.slice(0, 2)) {
+        const q = new URLSearchParams([['name', file.name], ...(read?.ids ?? []).map((id) => ['with', id])]);
+        read = await api<SurveyRead>(`/api/pilot/survey?${q}`, { method: 'POST', body: file });
+        if (read.error) break;
+      }
+      setSurvey(read);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -100,11 +135,11 @@ export function ResearcherProfiles() {
   };
 
   const save = async () => {
-    if (!survey?.id) return;
+    if (!survey?.ids?.length) return;
     setBusy('saving');
     setError('');
     try {
-      const r = await api<SurveyRead>('/api/pilot/survey/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: survey.id }) });
+      const r = await api<SurveyRead>('/api/pilot/survey/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: survey.ids }) });
       if (r.error) throw new Error(r.error);
       setSurvey({ ...survey, written: r.written });
       await refresh();
@@ -140,19 +175,22 @@ export function ResearcherProfiles() {
         <p className="lede">One profile per participant, used in every one of their sessions: the baseline survey and your own notes. The agent reads it when choosing moments to revisit; the participant never sees it.</p>
 
         <section className="upload-section">
-          <h2 className="section-label">Baseline survey</h2>
+          <h2 className="section-label">Participant survey</h2>
           <div className="upload-group">
             <div className="upload-group-head">
               <div>
-                <strong>Qualtrics export (.csv)</strong>
+                <strong>Qualtrics export (.zip)</strong>
                 <div className="muted small-text">
-                  Data &amp; Analysis → Export data → CSV, numbers or choice text. It reads personality (TIPI or BFI-10), emotion regulation (ERQ),
-                  immersion (IRI Fantasy subscale) and the three open questions; the film questions are ignored. A participant's newest response is used.
+                  Data &amp; Analysis → Export &amp; Import → Export data → CSV. Choose both .zip files at once (choice text and numbers), or either one:
+                  with both, the choice text is read and checked against the numbers. It reads personality (TIPI or BFI-10), emotion regulation (ERQ),
+                  immersion (IRI Fantasy subscale), the three open questions and how they were (mood, sleep, caffeine, exercise, wrist, company), all as
+                  holding across sessions; the film questions are ignored. A participant's newest response is used.
                 </div>
               </div>
               <label className={`btn small ${survey ? '' : 'primary'}`}>
-                {busy === 'reading' ? 'Reading…' : survey ? 'Choose another' : 'Choose .csv'}
-                <input type="file" hidden accept=".csv,text/csv" disabled={!!busy} onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
+                {busy === 'reading' ? 'Reading…' : survey ? 'Choose others' : 'Choose .zip files'}
+                <input type="file" hidden multiple accept=".zip,.csv,application/zip,text/csv" disabled={!!busy}
+                  onChange={(e) => { void choose([...(e.target.files ?? [])]); e.target.value = ''; }} />
               </label>
             </div>
             {survey?.error && <p className="form-error">{survey.error}</p>}

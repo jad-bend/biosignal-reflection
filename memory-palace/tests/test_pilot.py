@@ -349,15 +349,19 @@ def test_zooms_timestamp_and_the_participants_thumbnail_are_found(tmp_path):
 
 # ---------------------------------------------------------------- baseline survey (pilot/survey.py)
 
-def _survey(tmp_path, name="survey.csv", **kw):
-    import csv as _csv
+def _dummy_survey():
     import importlib.util
     spec = importlib.util.spec_from_file_location("make_dummy_survey", Path(__file__).parents[1] / "tools" / "make_dummy_survey.py")
     mk = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mk)
+    return mk
+
+
+def _survey(tmp_path, name="survey.csv", **kw):
+    import csv as _csv
     f = tmp_path / name
     with f.open("w", newline="", encoding="utf-8-sig") as fh:
-        _csv.writer(fh).writerows(mk.build(["JAD", "P02", "P03"], **kw))
+        _csv.writer(fh).writerows(_dummy_survey().build(["JAD", "P02", "P03"], **kw))
     return f
 
 
@@ -367,10 +371,12 @@ def test_a_qualtrics_export_becomes_scored_profiles(tmp_path, monkeypatch):
     res = S.read(_survey(tmp_path))
     assert res["responses"] == 5 and [p["pid"] for p in res["participants"]] == ["JAD", "P02", "P03"]
     assert any("preview" in s for s in res["skipped"]) and any("older response of JAD" in s for s in res["skipped"])
-    assert res["ignored_columns"] == ["Q8", "Q9", "Q10"]  # the film questions
+    assert res["ignored_columns"] == ["first_session", "film_title", "film_seen", "film_recall", "genre_liking"]
     assert res["problems"] == ["IRI Fantasy subscale answers were coded 1 to 5; read as 0 to 4"]
+    assert res["time_zone"] == "America/Denver"
     jad = res["participants"][0]
-    assert jad["problems"] == []
+    assert jad["problems"] == ["Answers coded as numbers (caffeine 3h, exercise 1h, watch wrist, view context): "
+                               "upload the choice-text export too to read them"]
     b = jad["baseline"]
     tipi, erq, iri = b["items"]["TIPI"], b["items"]["ERQ"], b["items"]["IRI Fantasy subscale"]
     assert b["personality"]["extraversion"] == pytest.approx((tipi[0] + 8 - tipi[5]) / 2, abs=0.01)
@@ -379,15 +385,18 @@ def test_a_qualtrics_export_becomes_scored_profiles(tmp_path, monkeypatch):
     assert b["immersion"]["fantasy"] == pytest.approx((iri[0] + iri[1] + 4 - iri[2] + 4 - iri[3] + iri[4] + iri[5] + iri[6]) / 7, abs=0.01)
     assert all(0 <= x <= 4 for x in iri)
     assert b["avoid_topics"] == ["My grandfather's illness"]
-    assert res["participants"][1]["baseline"]["avoid_topics"] == []  # "None"
+    assert res["participants"][1]["baseline"]["avoid_topics"] == []  # "N/A"
     assert res["participants"][2]["baseline"]["avoid_topics"] == ["work stress", "my last relationship"]
+    assert set(b["state"]) == {"sleep_hours", "mood"} and b["state"]["mood"]["scale"] == "1 to 9 (SAM)"  # numbers only
     assert set(jad["traits"]) == {"extraversion", "agreeableness", "conscientiousness", "emotional_stability", "openness",
                                   "reappraisal", "suppression", "fantasy"}
 
-    # the same answers exported as choice text read the same
+    # the same answers exported as choice text read the same, and the yes/no answers can be read
     text = S.read(_survey(tmp_path, "text.csv", text=True))
     assert [p["baseline"]["items"] for p in text["participants"]] == [p["baseline"]["items"] for p in res["participants"]]
-    assert text["problems"] == []
+    assert text["problems"] == [] and text["participants"][0]["problems"] == []
+    st = text["participants"][0]["baseline"]["state"]
+    assert st["view_context"] == "Alone" and st["exercise_1h"] is False and st["caffeine_3h"] in (True, False)
 
     # BFI-10 instead of TIPI, with its own keys
     bfi = S.read(_survey(tmp_path, "bfi.csv", bfi=True))["participants"][0]["baseline"]
@@ -395,6 +404,20 @@ def test_a_qualtrics_export_becomes_scored_profiles(tmp_path, monkeypatch):
     assert bfi["personality"]["instrument"] == "BFI-10"
     assert bfi["personality"]["neuroticism"] == pytest.approx((6 - it[3] + it[8]) / 2, abs=0.01)
     assert bfi["personality"]["openness"] == pytest.approx((6 - it[4] + it[9]) / 2, abs=0.01)
+
+
+def test_both_qualtrics_zips_are_read_together_and_checked_against_each_other(tmp_path, monkeypatch):
+    from pilot import survey as S
+    monkeypatch.setattr(C, "EXPORT", tmp_path / "datasets" / "pilot")
+    values, labels = _dummy_survey().write_zips(tmp_path / "zips", ["JAD", "P02", "P03"])
+    one = S.read(labels)  # the numbers alone
+    both = S.read([labels, values])  # in either order: the choice text is read
+    assert both["files"][0] == values.name and both["problems"] == []
+    for a, b in zip(one["participants"], both["participants"]):
+        assert a["traits"] == b["traits"] and b["problems"] == []  # the two exports agree
+        assert b["baseline"]["state"]["watch_wrist"] in ("Left", "Right") and "sleep_hours" in b["baseline"]["state"]
+    # an IRI coded 1 to 5 with no 1 or 5 answered (as in a single real response) is still shifted
+    assert S._coding_shift([2.0, 4.0, 4.0], 0, 4) == -1 and S._coding_shift([0.0, 2.0], 0, 4) == 0
 
 
 def test_survey_profiles_keep_the_researchers_notes_and_match_existing_ids(tmp_path, monkeypatch):
@@ -409,6 +432,7 @@ def test_survey_profiles_keep_the_researchers_notes_and_match_existing_ids(tmp_p
     assert S.write(res) == ["JAD", "p02", "P03"]
     doc = json.loads((prof / "p02.json").read_text(encoding="utf-8"))
     assert doc["summary"] == "quiet, dislikes horror" and doc["baseline"]["personality"]["instrument"] == "TIPI"
+    assert doc["baseline"]["state"]["mood"]["valence"] is not None
     assert doc["traits"]["suppression"] == doc["baseline"]["emotion_regulation"]["suppression"]
     assert sorted(x.name for x in prof.iterdir()) == ["JAD.json", "P03.json", "p02.json"]
 

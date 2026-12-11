@@ -17,9 +17,12 @@
  *
  * Profiles, across all of a participant's sessions (?view=profiles):
  *   GET    /api/pilot/profiles                         → every participant's profile, and whether they have study days
- *   POST   /api/pilot/survey?name                      body = the baseline survey's Qualtrics export (.csv) → what
- *                                                        memory-palace/pilot/survey.py reads from it, and its id
- *   POST   /api/pilot/survey/save                      → { id }: write those participants' profiles
+ *   POST   /api/pilot/survey?name[&with=id]              body = the participant survey's Qualtrics export (the .zip
+ *                                                        Qualtrics gives, or its .csv) → what memory-palace/pilot/survey.py
+ *                                                        reads from it together with the exports named in `with` (the
+ *                                                        other export of the same data: choice text or numbers), and
+ *                                                        the ids of all of them
+ *   POST   /api/pilot/survey/save                      → { ids }: write those participants' profiles
  *   POST   /api/pilot/profile                          → { pid, summary }: the researcher's own notes on a participant
  *
  * Kinds: viewing1..viewing4 (each film's viewing export: the .zip, or its files one by one), zoom (the Zoom recording)
@@ -68,10 +71,16 @@ const interimDir = (pid: string, date: string) => path.join(dataDir(), 'pilot', 
 const profileFile = (pid: string) => path.join(dataDir(), 'datasets', 'pilot', 'profiles', `${pid}.json`);
 /** A participant's Zoom layout (pilot/zoom.py --save-layout), if their setup needs fixed boxes. */
 const surveyDir = () => path.join(dataDir(), 'pilot', 'surveys');
-const SURVEY = /^\d{8}-\d{6}_[\w .()+,-]{1,200}\.csv$/i;
-const surveyArgs = (file: string, write = false) => {
+const SURVEY = /^\d{8}-\d{6}_[\w .()+,-]{1,200}\.(csv|zip)$/i;
+const surveyArgs = (ids: string[], write = false) => {
   const map = path.join(dataDir(), 'pilot', 'survey_columns.json');
-  return ['-m', 'pilot.survey', file, ...(fs.existsSync(map) ? ['--columns', map] : []), ...(write ? ['--write'] : [])];
+  return ['-m', 'pilot.survey', ...ids.map((id) => path.join(surveyDir(), id)), ...(fs.existsSync(map) ? ['--columns', map] : []), ...(write ? ['--write'] : [])];
+};
+/** Ids of uploaded survey exports, if every one is a stored export (at most two: choice text and numbers). */
+const surveyIds = (ids: unknown): string[] | null => {
+  const list = Array.isArray(ids) ? ids : [];
+  return list.length >= 1 && list.length <= 2 && list.every((id) => typeof id === 'string' && SURVEY.test(id) && fs.existsSync(path.join(surveyDir(), id)))
+    ? (list as string[]) : null;
 };
 const layoutFile = (pid: string) => path.join(dataDir(), 'pilot', 'layouts', `${pid}.json`);
 const repoRoot = () => process.cwd();
@@ -435,20 +444,24 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
 
   if (url.pathname === '/api/pilot/survey' && req.method === 'POST') {
     const name = path.basename(q.get('name') ?? '').replace(/[^\w .()+,-]/g, '_');
-    if (!/\.csv$/i.test(name) || name.length > 200) return send(res, 400, { error: 'Choose the .csv from Qualtrics (Data & Analysis → Export data → CSV)' }), true;
+    if (!/\.(csv|zip)$/i.test(name) || name.length > 200) return send(res, 400, { error: "Choose the .zip from Qualtrics (Data & Analysis → Export & Import → Export data → CSV), or the .csv in it" }), true;
+    const before = q.getAll('with').filter(Boolean); // export names hold commas, so one parameter per id
+    if (before.length && !surveyIds(before)) return send(res, 400, { error: 'Upload the survey export again' }), true;
     const body = await readRaw(req, 20 << 20);
     if (!body) return send(res, 413, { error: 'That file is over 20 MB: is it the survey export?' }), true;
     const id = `${new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15)}_${name}`;
     fs.mkdirSync(surveyDir(), { recursive: true });
     fs.writeFileSync(path.join(surveyDir(), id), body);
-    send(res, 200, { id, ...(await runPython(surveyArgs(path.join(surveyDir(), id)), 60_000)) });
+    const ids = [...before.slice(-1), id];
+    send(res, 200, { id, ids, ...(await runPython(surveyArgs(ids), 60_000)) });
     return true;
   }
 
   if (url.pathname === '/api/pilot/survey/save' && req.method === 'POST') {
-    const { id } = (await readBody(req)) as { id?: string };
-    if (!id || !SURVEY.test(id) || !fs.existsSync(path.join(surveyDir(), id))) return send(res, 400, { error: 'Upload the survey export first' }), true;
-    send(res, 200, await runPython(surveyArgs(path.join(surveyDir(), id), true), 60_000));
+    const body = (await readBody(req)) as { id?: string; ids?: string[] };
+    const ids = surveyIds(body.ids ?? (body.id ? [body.id] : []));
+    if (!ids) return send(res, 400, { error: 'Upload the survey export first' }), true;
+    send(res, 200, await runPython(surveyArgs(ids, true), 60_000));
     return true;
   }
 

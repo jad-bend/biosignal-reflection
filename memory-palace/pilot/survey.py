@@ -1,11 +1,21 @@
-"""The baseline survey (a Qualtrics export, .csv) -> one profile per participant, used across all their sessions.
+"""The participant survey (a Qualtrics export) -> one profile per participant, used across all their sessions.
 
-What is read from each response (everything else, such as the film-specific questions, is ignored):
+Qualtrics' "Download data" gives a .zip with one .csv in it, once with the answers as choice text and once as numbers;
+either, or both, or the .csv alone can be read. With both, the choice text is used (numbers do not say which answer a
+yes/no question's code stands for) and the scores are checked against the numbers.
+
+What is read from each response:
     personality         TIPI (Gosling et al. 2003, 1-7) or BFI-10 (Rammstedt & John 2007, 1-5), 10 items
     emotion regulation  ERQ (Gross & John 2003, 1-7), 10 items: cognitive reappraisal and expressive suppression
     immersion           IRI Fantasy subscale (Davis 1980, 0-4), 7 items
     life context        three open questions: what takes up their headspace, what they care about most, and topics
                         they would rather not reflect on (these become the pick agent's topics to avoid)
+    state               how they felt when answering (SAM valence and arousal, 1-9), sleep, caffeine in the last 3 h,
+                        exercise in the last hour, the watch's wrist, who they watch with, and an optional note
+
+All of it is treated as holding across the participant's sessions: their newest response is the profile. The film
+questions (which film, seen before, how well remembered, liking of the genre) and "Is this your first session?" are
+ignored.
 
 Columns are found by the wording of each item in Qualtrics' second header row (the question text), so the export's
 own column IDs (Q12_3 ...) do not matter. If a survey words an item differently, a column map fixes it:
@@ -14,9 +24,9 @@ Answers can be exported as numbers or as choice text. Numbers coded one step off
 codes the IRI's A to E as 1 to 5) are shifted back, with a note.
 
 The profile goes to <data>/datasets/pilot/profiles/<pid>.json under "baseline" (and flat scores under "traits"),
-next to the researcher's own notes ("summary"), which are kept. The pick agent reads the whole file.
+next to the researcher's own notes ("summary"), which are kept. The agent reads the whole file.
 
-    python -m pilot.survey <export.csv> [--columns map.json] [--write]
+    python -m pilot.survey <export.zip or .csv> [<the other export>] [--columns map.json] [--write]
 """
 from __future__ import annotations
 
@@ -26,6 +36,7 @@ import io
 import json
 import re
 import sys
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -90,8 +101,21 @@ INSTRUMENTS = {
 OPEN = {
     "headspace": (r"headspace|on your mind",),
     "cares_about": (r"care about most|care most about|matters most to you",),
-    "rather_not_reflect_on": (r"rather not (reflect|talk|think)|topics? (you d |you would |to )?avoid|off limits",),
+    "rather_not_reflect_on": (r"rather not (be asked to )?(reflect|talk|think)|topics? (you d |you would |to )?avoid|off limits",),
 }
+# how they are (read with the questionnaires, as holding across sessions): key -> (patterns, kind); num = a number,
+# choice = one of the options (read as text; a number is only its code), text = free text
+STATE = {
+    "sam_valence": ((r"how do you feel", r"unpleasant"), "num"),
+    "sam_arousal": ((r"calm or excited",), "num"),
+    "sleep_hours": ((r"hours did you sleep",), "num"),
+    "caffeine_3h": ((r"caffeine",), "choice"),
+    "exercise_1h": ((r"exercised",), "choice"),
+    "watch_wrist": ((r"which wrist",), "choice"),
+    "view_context": ((r"how are you watching",), "choice"),
+    "mood_note": ((r"anything else about how you",), "text"),
+}
+YES_NO = ("caffeine_3h", "exercise_1h")
 PID = (r"^(pid|participant ?id|participant_id|participantid|prolific_pid)$", r"\bparticipant id\b")
 NONE_ANSWER = re.compile(r"^(no|none|nothing|n a|na|not really|no thanks|nope)$")
 LABELS = {  # choice text -> value, by the number of points on the scale
@@ -110,22 +134,39 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", s)).strip()
 
 
-def read_export(path: Path) -> tuple[list[str], list[str], list[list[str]]]:
-    """(column IDs, question texts, response rows). Handles Qualtrics' 3 header rows (IDs, texts, ImportId JSON),
-    the older 2-row form, and a plain one-row CSV."""
-    text = path.read_bytes().decode("utf-8-sig", errors="replace")
+def _csv_bytes(path: Path) -> bytes:
+    """The export's CSV: the file itself, or the .csv inside Qualtrics' .zip."""
+    if path.suffix.lower() != ".zip":
+        return path.read_bytes()
+    with zipfile.ZipFile(path) as z:
+        names = [n for n in z.namelist() if n.lower().endswith(".csv") and not n.startswith("__MACOSX/")]
+        if not names:
+            raise ValueError(f"{path.name} holds no .csv")
+        return z.read(max(names, key=lambda n: z.getinfo(n).file_size))
+
+
+def read_export(path: Path) -> tuple[list[str], list[str], list[list[str]], str | None]:
+    """(column IDs, question texts, response rows, the time zone of its dates). Handles Qualtrics' 3 header rows
+    (IDs, texts, ImportId JSON), the older 2-row form, and a plain one-row CSV."""
+    text = _csv_bytes(path).decode("utf-8-sig", errors="replace")
     rows = [r for r in csv.reader(io.StringIO(text)) if any(c.strip() for c in r)]
     if not rows:
         raise ValueError("the file is empty")
     ids = [c.strip() for c in rows[0]]
     body = rows[1:]
     texts = ids
+    tz = None
     if body and any(norm(c) in ("start date", "response id", "recorded date") for c in body[0]):
         texts, body = [c.strip() for c in body[0]], body[1:]
     if body and any('"importid"' in c.lower().replace(" ", "") for c in body[0]):
+        for c in body[0]:
+            try:
+                tz = tz or json.loads(c).get("timeZone")
+            except (ValueError, AttributeError):
+                pass
         body = body[1:]
     width = len(ids)
-    return ids, texts, [(r + [""] * width)[:width] for r in body]
+    return ids, texts, [(r + [""] * width)[:width] for r in body], tz
 
 
 def find_columns(ids: list[str], texts: list[str], given: dict[str, str] | None = None) -> tuple[dict[str, int], list[str]]:
@@ -156,6 +197,8 @@ def find_columns(ids: list[str], texts: list[str], given: dict[str, str] | None 
             match(f"{inst}_{n}", pats)
     for key, pats in OPEN.items():
         match(key, pats)
+    for key, (pats, _) in STATE.items():
+        match(key, pats)
     seen: dict[int, str] = {}
     for key, j in found.items():
         if j in seen:
@@ -185,7 +228,10 @@ def _value(cell: str, lo: int, hi: int) -> float | str | None:
 
 
 def _coding_shift(values: list[float], lo: int, hi: int) -> int:
-    """0 if the numbers sit on the published scale; -1 or +1 if they are coded one step off (1-5 for 0-4)."""
+    """0 if the numbers sit on the published scale; -1 or +1 if they are coded one step off (1-5 for 0-4). A scale
+    from 0 exported as numbers with no 0 among them is taken as Qualtrics' default codes, which start at 1."""
+    if lo == 0 and values and min(values) >= 1 and max(values) <= hi + 1:
+        return -1
     if not values or all(lo <= v <= hi for v in values):
         return 0
     for d in (1, -1):
@@ -196,6 +242,42 @@ def _coding_shift(values: list[float], lo: int, hi: int) -> int:
 
 def _mean(xs: list[float]) -> float:
     return round(sum(xs) / len(xs), 2)
+
+
+def state(row: list[str], cols: dict[str, int]) -> tuple[dict, list[str]]:
+    """How the participant said they were (mood, sleep, caffeine, exercise, wrist, company), and the problems."""
+    got: dict = {}
+    coded = []
+    for key, (_, kind) in STATE.items():
+        if key not in cols:
+            continue
+        cell = row[cols[key]].strip()
+        if not cell or cell == ".":
+            continue
+        if kind == "num":
+            m = re.match(r"^\s*(\d+(?:\.\d+)?)", cell)
+            if m:
+                got[key] = float(m.group(1))
+        elif kind == "choice" and re.fullmatch(r"\d+", cell):
+            coded.append(key)  # a code: which option it stands for is in the choice-text export
+        elif key in YES_NO:
+            got[key] = {"yes": True, "no": False}.get(norm(cell), cell)
+        else:
+            got[key] = cell
+    out = {k: got[k] for k in ("sleep_hours", "caffeine_3h", "exercise_1h", "watch_wrist", "view_context") if k in got}
+    if "sam_valence" in got or "sam_arousal" in got:
+        out["mood"] = {"valence": got.get("sam_valence"), "arousal": got.get("sam_arousal"), "scale": "1 to 9 (SAM)"}
+    if "mood_note" in got:
+        out["note"] = got["mood_note"]
+    probs = [f"Answers coded as numbers ({', '.join(k.replace('_', ' ') for k in coded)}): upload the choice-text export too to read them"] if coded else []
+    return out, probs
+
+
+def _text_share(rows: list[list[str]], cols: dict[str, int]) -> float:
+    """How many of the answers to the choice questions are choice text, not numbers."""
+    cells = [r[j].strip() for k, j in cols.items() if k in STATE and STATE[k][1] == "choice" or any(k.startswith(f"{i}_") for i in INSTRUMENTS)
+             for r in rows if r[j].strip()]
+    return sum(not re.fullmatch(r"\d+(\.\d+)?", c) for c in cells) / len(cells) if cells else 0.0
 
 
 def score(row: list[str], cols: dict[str, int], shifts: dict[str, int]) -> tuple[dict, dict, list[str]]:
@@ -252,18 +334,52 @@ def score(row: list[str], cols: dict[str, int], shifts: dict[str, int]) -> tuple
     return base, traits, problems
 
 
-def read(path: Path, columns: dict[str, str] | None = None) -> dict:
-    """Everything the export holds, by participant (the newest response of each), with the problems found."""
-    ids, texts, rows = read_export(path)
+def read(paths: Path | list[Path], columns: dict[str, str] | None = None) -> dict:
+    """Everything the export holds, by participant, with the problems found. Given both of Qualtrics' exports (choice
+    text and numbers), the choice text is read and its scores are checked against the numbers."""
+    paths = [paths] if isinstance(paths, Path) else list(paths)
+    reads = [_read_one(p, columns) for p in paths]
+    if len(reads) == 1:
+        return reads[0]
+    reads.sort(key=lambda r: -r["text_share"])
+    out, others = reads[0], reads[1:]
+    out["files"] = [r["file"] for r in reads]
+    out["file"] = " + ".join(out["files"])
+    for o in others:
+        theirs = {p["pid"].lower(): p for p in o["participants"]}
+        for p in out["participants"]:
+            q = theirs.get(p["pid"].lower())
+            if not q:
+                p["problems"].append(f"Not in {o['file']}")
+                continue
+            for k, v in p["traits"].items():
+                w = q["traits"].get(k)
+                if v is not None and w is not None and abs(v - w) > 0.01:
+                    p["problems"].append(f"{k.replace('_', ' ').capitalize()}: {v:g} from the choice text but {w:g} from {o['file']}; the choice text is used")
+            mine, theirs_state = p["baseline"].get("state", {}), q["baseline"].get("state", {})
+            for k in ("sleep_hours", "mood"):  # numbers the choice text left out
+                if k not in mine and k in theirs_state:
+                    mine[k] = theirs_state[k]
+            if mine:
+                p["baseline"]["state"] = mine
+            p["problems"] = [x for x in p["problems"] if not x.startswith("Answers coded as numbers")]
+        out["problems"] += [f"{o['file']}: {x}" for x in o["problems"] if "were coded" not in x]
+    return out
+
+
+def _read_one(path: Path, columns: dict[str, str] | None = None) -> dict:
+    ids, texts, rows, tz = read_export(path)
     cols, problems = find_columns(ids, texts, columns)
     meta = {norm(i).replace(" ", ""): j for j, i in enumerate(ids)}
     used = set(cols.values())
-    out = {"file": path.name, "responses": len(rows), "participants": [], "skipped": [], "problems": problems,
+    out = {"file": path.name, "responses": len(rows), "participants": [], "skipped": [], "problems": problems, "time_zone": tz,
+           "text_share": round(_text_share(rows, cols), 2),
            "columns": {k: ids[j] for k, j in sorted(cols.items())},
            "ignored_columns": [ids[j] for j in range(len(ids)) if j not in used and norm(ids[j]).replace(" ", "") not in
                                {"startdate", "enddate", "status", "ipaddress", "progress", "durationinseconds", "finished",
                                 "recordeddate", "responseid", "recipientlastname", "recipientfirstname", "recipientemail",
-                                "externalreference", "locationlatitude", "locationlongitude", "distributionchannel", "userlanguage"}]}
+                                "externalreference", "locationlatitude", "locationlongitude", "distributionchannel", "userlanguage",
+                                "lastseenflowelementid", "lastseenquestionids"}]}
     if "pid" not in cols:
         problems.append("No participant ID column found (name it pid, or give a column map)")
         return out
@@ -291,16 +407,20 @@ def read(path: Path, columns: dict[str, str] | None = None) -> dict:
     for pid, rs in by_pid.items():
         rs.sort(key=lambda x: x[0])  # Qualtrics dates sort as text (YYYY-MM-DD HH:MM:SS)
         out["skipped"] += [f"{rid}: an older response of {pid}" for _, rid, _ in rs[:-1]]
-        latest[pid] = (rs[-1][0], rs[-1][2])
+        latest[pid] = rs[-1]
     known = {p.stem.lower(): p.stem for p in profiles_dir().glob("*.json")}
-    for pid, (when, r) in sorted(latest.items()):
+    for pid, (when, rid, r) in sorted(latest.items()):
         base, traits, probs = score(r, cols, shifts)
+        st, sp = state(r, cols)
+        if st:
+            base["state"] = st
+        probs += sp
         if get(r, "finished").lower() in ("0", "false"):
             probs.insert(0, f"The response is unfinished ({get(r, 'progress') or '?'}% done)")
         name = known.get(pid.lower(), pid)
         if name != pid:
             probs.insert(0, f"Written to the existing profile {name} (the survey says {pid})")
-        base["source"] = {"file": path.name, "response_id": get(r, "responseid") or None, "recorded": when or None}
+        base["source"] = {"file": path.name, "response_id": rid if rid != "?" else None, "recorded": when or None, "time_zone": tz}
         out["participants"].append({"pid": name, "existing": pid.lower() in known, "baseline": base, "traits": traits, "problems": probs})
     return out
 
@@ -314,25 +434,24 @@ def write(result: dict) -> list[str]:
     for p in result["participants"]:
         f = profiles / f"{p['pid']}.json"
         old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-        base = {**p["baseline"], "imported_at": now}
-        f.write_text(json.dumps({**old, "baseline": base, "traits": p["traits"], "updated_at": now}, indent=2, ensure_ascii=False),
-                     encoding="utf-8")
+        f.write_text(json.dumps({**old, "baseline": {**p["baseline"], "imported_at": now}, "traits": p["traits"], "updated_at": now},
+                                indent=2, ensure_ascii=False), encoding="utf-8")
         done.append(p["pid"])
     return done
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("csv", type=Path)
+    ap.add_argument("exports", type=Path, nargs="+", help="the .zip or .csv from Qualtrics; both exports (choice text and numbers) if you have them")
     ap.add_argument("--columns", type=Path, help="JSON column map, for items worded differently")
     ap.add_argument("--write", action="store_true", help="write the profiles (otherwise only show what was read)")
     a = ap.parse_args(argv)
     try:
         cols = json.loads(a.columns.read_text(encoding="utf-8")) if a.columns else None
-        res = read(a.csv, cols)
+        res = read(a.exports, cols)
         if a.write:
             res["written"] = write(res)
-    except (OSError, ValueError, csv.Error) as e:
+    except (OSError, ValueError, csv.Error, zipfile.BadZipFile) as e:
         res = {"error": str(e)}
     sys.stdout.reconfigure(encoding="utf-8")
     print(json.dumps(res, indent=1, ensure_ascii=False))
