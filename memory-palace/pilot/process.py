@@ -11,16 +11,18 @@ only redoes what changed (new files, other times, other models).
              or Zoom's timestamp in the corner) and where Zoom put the participant's video next to the shared screen
   2 watch    heart rate and movement from Biosignal Live (Galaxy Watch)
   3 labels   the ratings given while watching, on the app's 1-5
-  4 cut      Zoom's timestamp, the participant's thumbnail (name blacked out) and the sound cut out of each Zoom
+  4 body     arousal per minute from the PPG with the 7-class emotion model (pilot/emotion.py), and the ratings that
+             disagree with the body (pilot/reactions.py); skipped without the model weights
+  5 cut      Zoom's timestamp, the participant's thumbnail (name blacked out) and the sound cut out of each Zoom
              recording (pilot/zoom.py); nothing else of the shared screen is kept
-  5 screen   public-domain films without their own video uploaded: where the film plays on the shared screen, for
+  6 screen   public-domain films without their own video uploaded: where the film plays on the shared screen, for
              its frames and keyframes
-  6 speech   speech-to-text (OpenAI): the participant, the film's sound, or both mixed (as set per recording), and a
+  7 speech   speech-to-text (OpenAI): the participant, the film's sound, or both mixed (as set per recording), and a
              public-domain film's own sound; a copyrighted film's dialogue comes from MovieNet's subtitles instead
-  7 frames   descriptions (OpenAI): what is on screen (public-domain films only: their own video, or else the shared
+  8 frames   descriptions (OpenAI): what is on screen (public-domain films only: their own video, or else the shared
              screen) and the participant's face (a webcam recording, or else their video in the Zoom recording)
-  8 events   the film's emotional events for this participant (OpenAI)
-  9 export   the day file, keyframes, manifest
+  9 events   the film's emotional events for this participant (OpenAI)
+  10 export  the day file (with each event's reaction and film card), keyframes, manifest
 """
 
 from __future__ import annotations
@@ -44,12 +46,15 @@ from . import config as C
 from . import film as F
 from . import media as M
 from . import movienet as MN
+from . import emotion as E
 from . import openai_api as AI
+from . import reactions as R
 from . import viewing as V
 from . import watch as W
 from . import zoom as Z
 
 STEPS = [("check", "Read the viewings and recordings"), ("watch", "Heart rate and movement"), ("labels", "Ratings while watching"),
+         ("body", "Arousal from the body (emotion model)"),
          ("cut", "Cut out Zoom's timestamp, face and voice"), ("screen", "Film frames (public-domain films only)"),
          ("speech", "Speech to text"), ("frames", "Describe frames"), ("events", "Find emotional events"), ("export", "Write the day")]
 
@@ -783,10 +788,11 @@ def tidy_events(events: list[dict], length: float) -> list[dict]:
 # ---------------------------------------------------------------- 8 export
 
 def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, sp: dict, signals: dict, labs: list[dict],
-           found: dict, st: Status) -> dict:
+           found: dict, st: Status, fr: dict | None = None, est: dict | None = None) -> dict:
     date, tz = form["date"], int(form["tz_offset_min"])
     media_dir = C.EXPORT / "media" / pid / date
     shutil.rmtree(media_dir, ignore_errors=True)
+    mism = R.mismatches(labs, signals, est)
     episodes = []
     for f in films:
         v = f["viewing"]
@@ -799,7 +805,7 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
         if f["offset_s"]:
             film["offset_s"] = f["offset_s"]
         if c := f.get("movienet"):
-            film.update({k: c[k] for k in ("genres", "director") if c[k]})
+            film.update({k: c[k] for k in ("genres", "director", "overview") if c.get(k)})
             film["characters"] = [{"name": x["character"], "actor": x["name"]} for x in c["cast"] if x.get("character")][:20]
         elif f["film_file"]:
             film["video_file"] = f["film_file"]["name"]
@@ -817,11 +823,16 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
             a_pos, b_pos = V.film_position(v["clock"], s)[0], V.film_position(v["clock"], t)[0]
             if a_pos is not None and b_pos is not None:
                 ep["film_position"] = {"start_s": round(a_pos, 1), "end_s": round(b_pos, 1)}
+            scene = None
             if c := f.get("movienet"):  # what MovieNet says about the scenes that played during the event
                 got = [MN.at(c, p0, p1, f["offset_s"]) for p0, p1 in F.position_ranges(f["segments"], s, t)]
                 story = list(dict.fromkeys(x for g in got for x in g["story"]))
                 if story:
-                    ep["film_scene"] = {"story": story, "characters": sorted({n for g in got for n in g["characters"]}), "source": "movienet"}
+                    scene = {"story": story, "characters": sorted({n for g in got for n in g["characters"]}), "source": "movienet"}
+            if card := R.film_card(s, t, sp, fr or {}, scene):
+                ep["film_scene"] = card
+            if rx := R.reaction(s, t, sp, fr or {}, labs, signals, est, mism, ep["id"]):
+                ep["reaction"] = rx
             rated = [x for x in labs if s <= x["t"] < t]
             if rated:
                 ep["emotion_momentary"] = {k: round(float(np.mean([x[k] for x in rated])), 2) for k in ("valence", "arousal")}
@@ -838,7 +849,11 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
            "episodes": sorted(episodes, key=lambda e: (e["start"], e.get("level") != "container")), "signals": signals,
            "labels": [{"t": x["t"], "valence": x["valence"], "arousal": x["arousal"], "source": x["source"]} for x in labs],
            "annotations": [], "processed_at": _now(),
-           "processing": {"models": {"events": C.LLM_MODEL, "frames": C.VLM_MODEL, "speech": C.ASR_MODEL}, "fake": AI.FAKE,
+           **({"emotion_est": est} if est and est.get("samples") else {}),
+           "mismatches": [{**x, "episode_id": next((e["id"] for e in episodes if e.get("level") == "event" and e["start"] <= x["t"] < e["end"]), None)}
+                          for x in mism],
+           "processing": {"models": {"events": C.LLM_MODEL, "frames": C.VLM_MODEL, "speech": C.ASR_MODEL,
+                                     **({"emotion": ", ".join(C.EMOTION_MODELS.values())} if est and est.get("samples") else {})}, "fake": AI.FAKE,
                           "viewings": [{"film": f["index"], "viewing_id": f["viewing"]["viewing_id"], "start": f["start_unix"], "end": f["end_unix"],
                                         "film_source": film_source(f)} for f in films],
                           "recordings": {k: [{"name": r["name"], "start": r["start"], "start_source": r["start_source"], "sound": r["sound"],
@@ -916,6 +931,19 @@ def ratings(films: list[dict]) -> list[dict]:
     return sorted(out, key=lambda x: x["t"])
 
 
+def body_estimate(films: list[dict], st: Status) -> dict | None:
+    """The emotion model's per-minute arousal over the films (pilot/emotion.py), or None (no weights or no PPG)."""
+    models = E.load_models()
+    if not models:
+        st.warn(f"No emotion model weights in {C.EMOTION_MODELS_DIR}: no arousal estimate from the body (see pilot/emotion.py)")
+        return None
+    dirs = [Path(d) for f in films for d in f["viewing"]["recordings"]]
+    est = E.estimate(dirs, 0, float("inf"), models)  # all of each recording: more minutes to learn the person's usual level from
+    if est and est.get("skipped"):
+        st.warn(f"No arousal estimate from the body: {est['skipped']}")
+    return est
+
+
 def run(pid: str, date: str) -> int:
     dirs = C.day_dirs(pid, date)
     raw, interim = dirs["raw"], dirs["interim"]
@@ -952,6 +980,17 @@ def run(pid: str, date: str) -> int:
         labs = ratings(films)
         st.step("labels", "done", f"{n_(len(labs), 'rating')}, {sum(x['source'] == 'mark' for x in labs)} of them moments the participant marked")
 
+        st.step("body")
+        est = body_estimate(films, st)
+        n_mm = len(R.mismatches(labs, signals, est))
+        if est and est.get("samples"):
+            got = f"{est['minutes']} min of arousal estimates"
+        elif est:
+            got = est["skipped"]
+        else:
+            got = "no emotion model weights" if not E.load_models() else "no PPG long enough for the model's 5-minute window"
+        st.step("body", "done" if est and est.get("samples") else "skipped", f"{got}; {n_(n_mm, 'rating')} disagreeing with the body")
+
         st.step("cut")
         n_cut = cut_zoom(recs, interim, st)
         got = [w for w, k in (("timestamp", "stamp"), ("face", "tile")) if any(r.get("zoom", {}).get(k) for r in recs["zoom"])]
@@ -985,7 +1024,7 @@ def run(pid: str, date: str) -> int:
         st.step("events", "done", ", ".join(f"{n_(len(found[f['index']]['events']), 'event')} in {f['title']}" for f in films))
 
         st.step("export")
-        doc = export(pid, form, films, recs, regions, sp, signals, labs, found, st)
+        doc = export(pid, form, films, recs, regions, sp, signals, labs, found, st, fr, est)
         st.step("export", "done", f"data/datasets/pilot/days/{pid}/{date}.json")
         st.doc["result"] = {"events": sum(e.get("level") == "event" for e in doc["episodes"]), "has_hr": "hr" in doc["signals"],
                             "dataset": "pilot", "seconds": round(time.time() - t_start)}

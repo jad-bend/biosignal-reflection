@@ -127,6 +127,29 @@ def _ffmpeg(*args):
     subprocess.run([C.ffmpeg(), "-v", "error", "-y", *args], check=True)
 
 
+def _ppg(t0: float, t1: float, fs: float = 25.0):
+    """Raw optical counts like the Galaxy Watch's: a dip per beat, at the heart rate of the hr.csv written beside it."""
+    rng = np.random.default_rng(int(t0) % 1000)
+    t = np.arange(t0, t1, 1 / fs)
+    bpm = 70 + 10 * np.sin(t / 60)
+    phase = np.cumsum(bpm / 60 / fs) + 0.02 * rng.standard_normal(len(t)).cumsum() / np.sqrt(len(t))
+    x = 2_000_000 - 4000 * np.clip(np.sin(2 * np.pi * phase), 0, None) ** 3 + 80 * rng.standard_normal(len(t))
+    return zip(t, x)
+
+
+def _emotion_models(d: Path) -> Path:
+    """Stand-ins for the 7-class models (the real weights are not in git): arousal rises with heart rate."""
+    d.mkdir(parents=True, exist_ok=True)
+    feats = ["HR", "MeanNN", "MedianNN", "RMSSD", "SDSD", "pNN50", "pNN20", "SD1"]
+    for target in ("arousal", "valence"):
+        coef = [[(k - 3) * (0.8 if f == "HR" and target == "arousal" else 0.0) for f in feats] for k in range(7)]
+        meta = {"kind": "logistic_regression", "target": target, "classes": 7, "features": feats, "class_index": list(range(7)),
+                "window_s": 300, "class_meaning": "0..6 = -3..+3 (3 neutral)"}
+        (d / f"{target}_7class.lr.json").write_text(json.dumps({"meta": meta, "mean": [0] * 8, "scale": [1] * 8, "coef": coef,
+                                                                 "intercept": [0] * 7}), encoding="utf-8")
+    return d
+
+
 def _viewing_zip(path, pid, label, rec, play, stop, pause=None, seek_to=None, ratings=(), title="The Harbour Light | archive.org",
                  host="archive.org", tz=TZ):
     """A viewing export like the study's (watcher_log.json, film_clock.jsonl, aligned/, biosignal-live/<session>/), with
@@ -156,6 +179,7 @@ def _viewing_zip(path, pid, label, rec, play, stop, pause=None, seek_to=None, ra
     fc = "".join(json.dumps({"source": f"{host}/film", "wall": c[0], "t": c[1], "paused": not c[2], "duration": 3600, "title": title, "host": host}) + "\n"
                  for c in clock)
     hr = "t,t_watch,bpm,status\n" + "".join(f"{ms(t)},{ms(t) - 290},{70 + 10 * np.sin(t / 60):.1f},3\n" for t in range(int(rec[0]), int(rec[1])))
+    ppg = "t,t_watch,ppg,ppg_b,ppg_c\n" + "".join(f"{ms(t)},0,{x:.0f},{x + 600000:.0f},{x + 610000:.0f}\n" for t, x in _ppg(*rec))
     accel = "t,t_watch,x,y,z\n" + "".join(f"{ms(t + k / 5)},0,0.{k},0.1,9.8\n" for t in range(int(rec[0]), int(rec[1])) for k in range(5))
     bl = f"biosignal-live/{local(rec[0])[:10]}_{label}/"
     with zipfile.ZipFile(path, "w") as z:
@@ -168,6 +192,7 @@ def _viewing_zip(path, pid, label, rec, play, stop, pause=None, seek_to=None, ra
             f"{'mark' if src == 'mark' else 'watcher_question'},{ms(t)},{local(t)},,{v},{a},7\n" for t, src, v, a in ratings))
         z.writestr(bl + "hr.csv", hr)
         z.writestr(bl + "accel.csv", accel)
+        z.writestr(bl + "ppg.csv", ppg)
         z.writestr(bl + "wrist.csv", f"t,t_watch,on_wrist\n{ms(rec[0] - 30)},0,1\n")
         z.writestr(bl + "events.csv", "t,local_time,kind,label\n" + "".join(
             f"{ms(t)},{local(t)},{k},{lab}\n" for t, k, lab in ((rec[0], "start", label), (rec[0] + 1, "sync_flash", "recording start"),
@@ -183,6 +208,8 @@ def pilot_day(tmp_path, monkeypatch):
     monkeypatch.setattr(C, "INTERIM", tmp_path / "interim")
     monkeypatch.setattr(C, "EXPORT", tmp_path / "datasets" / "pilot")
     monkeypatch.setattr(AI, "FAKE", True)
+    monkeypatch.setattr(C, "EMOTION_MODELS_DIR", _emotion_models(tmp_path / "models"))
+    monkeypatch.setattr(C, "EMOTION_MIN_CALIBRATION_MIN", 3)
     pid, date = "P09", "2026-12-11"
     raw = C.RAW / pid / date
     at = lambda hhmmss: P.local_unix(date, hhmmss, TZ)  # noqa: E731
@@ -236,6 +263,17 @@ def test_a_whole_day_is_processed_into_film_events(pilot_day):
     assert pd[0]["film_position"]["start_s"] == 10 and pd[0]["film_position"]["end_s"] > 900  # the skip to 15:00
     assert [x["source"] for x in doc["labels"]] == ["mark", "asked", "asked"]
     assert "hr" in doc["signals"] and "motion" in doc["signals"] and doc["signals"]["hr"]["samples"][0][1] > 0
+    # arousal per minute from the PPG (stand-in model: follows heart rate), each event's reaction and film card
+    est = doc["emotion_est"]
+    assert est["minutes"] >= 3 and all(1 <= a <= 5 for _, a, _ in est["samples"]) and est["accuracy"]["valence"]["plain"].startswith("at chance")
+    assert est["ppg_channels"] and doc["processing"]["models"]["emotion"]
+    hr_at = dict(doc["signals"]["hr"]["samples"])
+    pairs = [(np.mean([v for t, v in hr_at.items() if u - 60 <= t < u]), a) for u, a, _ in est["samples"]]
+    assert np.corrcoef(*zip(*pairs))[0, 1] > 0.5
+    assert pd[0]["reaction"]["ratings"][0]["source"] == "mark" and pd[0]["reaction"]["heart_rate"]["peak"] >= pd[0]["reaction"]["heart_rate"]["mean"]
+    assert "said" not in pd[0]["film_scene"] and pd[0]["film_scene"]["source"] == "screen"
+    assert all(e["film_scene"]["source"] == "movienet" for e in mn if "film_scene" in e)
+    assert isinstance(doc["mismatches"], list)
     # the Zoom recording's start from the four sync flashes (not the lightning); its sound-only file has the same start
     rec = {r["name"]: r for r in doc["processing"]["recordings"]["zoom"]}
     assert rec["zoom_recording.mp4"]["start_source"].startswith("Biosignal Live's sync flashes (4 of 4")

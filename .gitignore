@@ -22,3 +22,6 @@ __pycache__/
 data/egolife/
 data/study/
 data/pilot/
+# emotion models trained in part on EmoWatch (unpublished): weights stay local
+data/models/
+data/movienet/

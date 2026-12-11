@@ -75,5 +75,29 @@ EVENT_MAX_S = 900
 EVENTS_PER_FILM = (3, 8)
 SIGNAL_BIN_S = 10  # heart rate and movement are exported as 10 s means
 
+# Emotion estimate from the body (pilot/emotion.py): biosignal-live/model's best 7-class models (5 min window, every minute).
+# The weights stay out of git (trained in part on EmoWatch, unpublished).
+EMOTION_MODELS_DIR = Path(os.environ.get("EMOTION_MODELS_DIR") or DATA / "models" / "emotion")
+EMOTION_MODELS = {"arousal": "arousal_7class.lr.json", "valence": "valence_7class.lr.json"}
+EMOTION_STEP_S = 60
+EMOTION_MIN_CALIBRATION_MIN = 10  # usable minutes needed to normalise the features for this person
+# biosignal-live/model/results/summary_lr.json "main": leave-one-subject-out (157 people) and the WESAD external test (PPG)
+EMOTION_ACCURACY = {
+    "arousal": {"loso_auroc_7class": 0.564, "loso_auroc_high_vs_low": 0.607, "loso_within_one_class": 0.363,
+                "wesad_auroc_stress_vs_baseline": 0.885, "plain": "a little better than chance at telling calmer from more aroused minutes"},
+    "valence": {"loso_auroc_7class": 0.519, "loso_auroc_high_vs_low": 0.505, "plain": "at chance: not used"},
+}
+EMOTION_NOTE = ("An estimate from heart rate and heart rate variability, weak for one person: use it to ask, never to tell "
+                "them how they felt. Valence is at chance and is not used.")
+# A rating and the body disagree when the rating is at one end (1-5) and the body sits clearly at the other
+MISMATCH = {"rated_high": 4.0, "rated_low": 2.0, "hr_z": 0.5, "arousal_est_gap": 0.4, "around_s": 120}
+
 # awake_hours: the hours whose heart rate sets the participant's usual level; films are often watched late at night
 REFLECT = {"min_minutes": 4, "max_minutes": 30, "smoothing_min": 3, "awake_hours": [0, 24]}
+
+# The single reflection agent (memory-palace/agent): one smolagents agent per task (plan, reply, insight)
+AGENT_MODEL = os.environ.get("AGENT_MODEL") or os.environ.get("OPENAI_MODEL") or "gpt-5.5"
+AGENT_EFFORT = os.environ.get("AGENT_EFFORT") or "low"  # reasoning effort (the classic guide uses medium; replies must come back within seconds)
+AGENT_MAX_STEPS = {"plan": 8, "reply": 5, "insight": 3}
+AGENT_PLAN_MAX = 6  # moments in a plan
+AGENT_MAX_INSIGHTS = 50  # kept on the profile

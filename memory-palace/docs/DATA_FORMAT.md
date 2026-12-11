@@ -157,7 +157,9 @@ researchers upload, see [PILOT.md](PILOT.md); synthetic stand-in `pilot-demo` fr
 | `film.movienet_id` | both | the MovieNet (IMDb) id, entered by the researcher or read from the MovieNet files |
 | `film.genres`, `film.director`, `film.characters` | both | copyrighted films with MovieNet data: from MovieNet's meta file; `characters` is `[{ "name", "actor" }]` |
 | `film.video_file`, `film.offset_s` | both | the public-domain film's own video, if uploaded; the time offset set on the upload page (video or MovieNet time = film position + offset) |
-| `film_scene` | event | copyrighted films with MovieNet data: `{ "story": [paragraphs], "characters": [names], "source": "movienet" }`, MovieNet's synopsis of the scenes that played during the event |
+| `film_scene` | event | the film card for the event, film data only: `{ "story": [paragraphs], "characters": [names], "source": "movienet" }` (MovieNet's synopsis of the scenes that played), or for public-domain films `{ "screen": [frame descriptions], "dialogue": [lines], "source": "screen" }` |
+| `film.overview` | both | MovieNet's overview of the film |
+| `reaction` | event | the participant's own reaction during the event: `said` and `face` (`[{t, text}]`), `heard` (the room's mixed sound), `ratings` (`[{t, valence, arousal, source}]`), `heart_rate` (`{mean, peak, peak_t, day_median, z}`), `arousal_estimate` (`{arousal_mean, arousal_peak, peak_t, minutes}`), `mismatches` (as below). For the reflection agent; not shown in the app |
 | `film.host`, `film.duration_s`, `film.viewing_id` | both | from the viewing export: the site the film played on, its full length, the export's id |
 
 The processed day (`memory-palace/tools/process_pilot_day.py`) also carries `labels` (every rating, on 1–5,
@@ -167,12 +169,21 @@ sound holds, with `participant_tile` `[x, y, w, h]` where Zoom put the participa
 
 Signals: `hr` (and `motion`) from the Galaxy Watch, as for any dataset.
 
+`emotion_est` (when the emotion model weights are present): `{ "samples": [[t, arousal 1-5, valence 1-5]], "minutes",
+"window_s": 300, "step_s": 60, "calibration", "ppg_channels", "model", "accuracy", "note" }`, one estimate per minute
+from the PPG (each covers the 5 minutes before `t`). Valence is kept for completeness; it is at chance and unused.
+`mismatches`: `[{ t, episode_id, kind: "rated aroused, body calm" | "rated calm, body aroused", source, rated: {arousal, valence},
+body: {hr_z, arousal_est, arousal_est_vs_day}, agree }]`, ratings at one end of the scale while the body sat at the
+other (`agree` 2: heart rate and the estimate both).
+
 Manifest `reflect` sets which moments can be reflected on and how the body curve is smoothed, since film
 events are much shorter than everyday moments: `{ "min_minutes": 4, "max_minutes": 30, "smoothing_min": 3, "awake_hours": [0, 24] }`
 (defaults otherwise: 15–120 min, 7 min, 07:00 to 23:00). `awake_hours` are the hours whose heart rate sets the
 participant's usual level; the pilot counts the whole day, since films are often watched late.
 
-`profiles/<participant>.json`: what the researchers know about the participant, used in all their sessions:
+`profiles/<participant>.json`: what the researchers know about the participant, used in all their sessions (and
+`insights`: `[{insight, their_words, about, date, episode_id, session_id, saved_at}]`, one per reflection, written by
+the reflection agent):
 `summary` (their own notes) and, from the baseline survey (`pilot/survey.py`, docs/PILOT.md), `baseline`
 (`personality`, `emotion_regulation`, `immersion`, each with its instrument and scale; `life_context`;
 `avoid_topics`; the item answers; the source response) with the scores flat in `traits`, e.g.
