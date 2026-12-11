@@ -10,6 +10,7 @@ import { activityHistory, clearActivity, onActivity, type ActivityEvent, type Ac
 const WHO: Record<ActivityWho, { color: string; label: string }> = {
   'pattern agent': { color: '#a58bc4', label: 'patterns' },
   'pick agent': { color: '#d9a74a', label: 'pick' },
+  'single agent': { color: '#c9a0b8', label: 'agent' },
   guide: { color: '#8fb573', label: 'guide' },
   orchestrator: { color: '#7fa7c4', label: 'orchestrator' },
   measure: { color: '#d08a6e', label: 'measure' },

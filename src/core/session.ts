@@ -85,6 +85,9 @@ export interface TurnLog {
   ready_signal?: boolean;
   /** agent turns: the cue-ladder nudge this reply was given (the person seemed stuck), and why */
   cue?: { rung: CueRung; why: string };
+  /** agent turns: which agent wrote it (pilot: the single agent, or the classic guide when it failed: single_error) */
+  agent?: 'single' | 'classic';
+  single_error?: string;
   // ---- user-turn diagnostics ----
   /** user turns: detail count on this message (heuristic, instant), to see whether cues brought back more */
   details?: DetailScore;
@@ -127,6 +130,8 @@ export interface SessionRecord {
   run?: { id: string; index: number; planned: number; exclude: string[] };
   /** names the person gave patterns, in their own words (recorded by the guide) */
   pattern_names: Array<{ pattern_id: string; name: string; agent_turn: number; ts: string }>;
+  /** pilot: what the single agent learnt about the person after the chat (also saved to their profile) */
+  insight?: { insight: string; their_words: string; about: string; model: string | null; seconds: number } | { error: string };
   /** claim check and detail score on the blurb (before the reveal) and on the rewrite */
   claims_before: ClaimCheck | null;
   claims_after: ClaimCheck | null;

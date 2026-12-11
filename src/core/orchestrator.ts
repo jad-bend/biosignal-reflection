@@ -29,6 +29,7 @@ import { agentTurns, type EvidenceCardLog, type SessionRecord, type ToolCallLog,
 import { bodyCurve, describeDivergence, divergence, textDiff, type Curve } from './sketch';
 import { cardsAllowed, checkTurn, isClosing, planTurn, questionCount, regenerateNote, type TurnCheck } from './turnCheck';
 import { summarizeSignals } from './signals';
+import type { SingleAgent } from './singleAgent';
 import { executeTool, TOOL_DEFS } from './tools';
 import type { MemoryStore } from './types';
 
@@ -36,6 +37,8 @@ export interface OrchestratorDeps {
   llm: LLMProvider;
   store: MemoryStore;
   prompts: PromptBundle;
+  /** pilot: the single agent (plan, replies, insight); the classic agents remain its fallback */
+  single?: SingleAgent;
   /** Called after every change with the (mutated) session; persist it here. */
   onChange?: (s: SessionRecord) => void;
 }
@@ -95,6 +98,13 @@ export class Orchestrator {
     return this.busy;
   }
 
+  /** The single agent runs only with a live model (scripted runs and tests keep the classic path). */
+  private get single(): SingleAgent | null {
+    return this.deps.single && this.deps.llm.kind === 'live' ? this.deps.single : null;
+  }
+
+  private carriedPlan: NonNullable<SessionRecord['pick']>['plan'];
+
   get turnsLeft(): number {
     return CONFIG.maxAgentTurns - agentTurns(this.session).length;
   }
@@ -125,9 +135,12 @@ export class Orchestrator {
     this.changed();
     const { llm, prompts, store } = this.deps;
     const dayEpisodes = store.listEpisodes(s.pid, s.date);
+    // With the single agent, patterns come from code only: the agent weighs them itself when it plans.
     const [match, patterns] = await Promise.all([
       matchRecall(llm, prompts, clean, dayEpisodes),
-      findPatternsWithAgent({ llm, prompts, index: this.index, before: s.date, onStep: (x) => onStep?.('patterns', x) }),
+      this.single
+        ? Promise.resolve(this.codePatterns())
+        : findPatternsWithAgent({ llm, prompts, index: this.index, before: s.date, onStep: (x) => onStep?.('patterns', x) }),
     ]);
     s.recall_match = match;
     s.patterns = patterns;
@@ -147,6 +160,7 @@ export class Orchestrator {
     s.free_recall = previous.free_recall;
     s.recall_match = previous.recall_match;
     s.patterns = previous.patterns;
+    this.carriedPlan = previous.pick?.agent === 'single' ? previous.pick.plan : undefined;
     s.step = 'pick';
     this.busy = true;
     this.changed();
@@ -160,9 +174,11 @@ export class Orchestrator {
       llm, prompts, store, index: this.index, date: s.date, match: s.recall_match, patterns: s.patterns?.chosen ?? [], precedentMode: s.precedent_mode,
       exclude: s.run?.exclude ?? [], profile: store.getProfile?.(s.pid),
       onStep,
+      ...(this.single ? { planner: (input, step) => this.single!.plan({ pid: s.pid, ...input }, step), carriedPlan: this.carriedPlan } : {}),
     });
     s.pick = pick;
-    if (pick) emitActivity({ who: 'pick agent', kind: 'step', title: 'moment picked', detail: `${pick.episode_id} by ${pick.by}: “${pick.reason}”${pick.rule_pick !== pick.episode_id ? ` (rule would pick ${pick.rule_pick})` : ''}`, output: { why: pick.why, fit: pick.fit, pattern_id: pick.pattern_id } });
+    if (pick?.single_error) emitActivity({ who: 'single agent', kind: 'step', title: 'plan not used', detail: `${pick.single_error} (classic pick agent used)`, is_error: true });
+    if (pick) emitActivity({ who: pick.agent === 'single' ? 'single agent' : 'pick agent', kind: 'step', title: 'moment picked', detail: `${pick.episode_id} by ${pick.by}: “${pick.reason}”${pick.rule_pick !== pick.episode_id ? ` (rule would pick ${pick.rule_pick})` : ''}`, output: { why: pick.why, fit: pick.fit, pattern_id: pick.pattern_id } });
     s.step = 'pick';
     this.busy = false;
     this.changed();
@@ -172,10 +188,15 @@ export class Orchestrator {
   private ensurePatterns(): PatternReport {
     const s = this.session;
     if (s.patterns) return s.patterns;
+    s.patterns = this.codePatterns();
+    return s.patterns;
+  }
+
+  private codePatterns(): PatternReport {
+    const s = this.session;
     const days = this.index.days.filter((d) => d < s.date);
     const candidates = findPatterns(this.index, { days });
-    s.patterns = { participant_id: s.pid, before: s.date, days_used: days, chosen: candidates.slice(0, MAX_PATTERNS_SHOWN), candidates, rejected: [], by: 'code', steps: [], model: null };
-    return s.patterns;
+    return { participant_id: s.pid, before: s.date, days_used: days, chosen: candidates.slice(0, MAX_PATTERNS_SHOWN), candidates, rejected: [], by: 'code', steps: [], model: null };
   }
 
   // ---------------- Pick ----------------
@@ -333,6 +354,73 @@ export class Orchestrator {
     return { text, toolCalls, shown, usage, stop, model, safetyReason: safetyReason as string | null };
   }
 
+  /** The conversation so far, for the single agent (the person's and the guide's shown texts). */
+  private conversation(): Array<{ role: 'user' | 'agent'; text: string }> {
+    return this.session.turns
+      .filter((t) => (t.role === 'user' || t.role === 'agent') && t.text && !t.error)
+      .map((t) => ({ role: t.role as 'user' | 'agent', text: t.correction ? `[Correction of your earlier reply] ${t.text}` : t.text }));
+  }
+
+  /**
+   * One reply by the single agent (pilot). Its calls to the app's tools run here with the same card budget and
+   * safety stop as the classic guide; its own tools (reaction, scene, arousal, mismatches) run in Python and are
+   * logged too. The reply is appended to the transcript as plain text, so the classic path can take over any time.
+   */
+  private async runSingleCall(cards: { ok: boolean; why?: string; left: number }, turnNote: string) {
+    const s = this.session;
+    const single = this.single!;
+    const toolCalls: ToolCallLog[] = [];
+    const shown: EvidenceCardLog[] = [];
+    let safetyReason: string | null = null;
+    const appTools = new Set(TOOL_DEFS.map((t) => t.name));
+    const got = await single.reply(
+      {
+        pid: s.pid, date: s.date, session_id: s.session_id, episode_id: s.episode_id, system: this.system, turn_note: turnNote,
+        sketch_note: s.sketch_note ?? '', conversation: this.conversation(), app_tools: TOOL_DEFS,
+        session: {
+          drawing_vs_record: s.divergence_plain ?? null, feels_more_right: s.trust_choice ?? null, feeling_rating_1_to_5: s.valence_before ?? null,
+          earlier_moment_available: !!s.precedent, patterns: (s.patterns?.chosen ?? []).map((p) => p.statement), turns_left: this.turnsLeft,
+        },
+      },
+      (name, input) => {
+        const budget = cards.ok && shown.length >= cards.left ? { ok: false, why: `Evidence limit reached (${CONFIG.maxEvidenceCards} per conversation).` } : cards;
+        const r = executeTool(name, input, this.deps.store, s, { cards: budget });
+        toolCalls.push({ name, input, output: r.output, is_error: r.is_error, ts: now() });
+        emitActivity({ who: 'single agent', kind: 'tool', title: name, detail: r.card ? `showed a ${r.card.type} card` : undefined, input, output: r.output, is_error: r.is_error });
+        if (r.card) shown.push({ ...r.card, ts: now() });
+        if (r.safety) safetyReason = r.safety.reason;
+        return { output: r.output, is_error: r.is_error, stop: r.safety ? 'safety' : null };
+      },
+    );
+    for (const st of got.steps) {
+      if (appTools.has(st.tool) || st.tool === 'reply') continue;
+      toolCalls.push({ name: st.tool, input: st.input, output: st.output, is_error: st.is_error, ts: st.ts });
+      emitActivity({ who: 'single agent', kind: 'tool', title: st.tool, input: st.input, output: st.output, is_error: st.is_error });
+    }
+    const text = got.text ?? '';
+    if (text) s.api_transcript.push({ role: 'assistant', content: [{ type: 'text', text }] } as ApiMessage);
+    return {
+      text, toolCalls, shown, stop: got.stopped ?? 'end_turn', model: got.model ?? 'single agent', safetyReason: safetyReason as string | null,
+      usage: got.usage ? [{ input_tokens: got.usage.input_tokens, output_tokens: got.usage.output_tokens }] : [],
+    };
+  }
+
+  /** The single agent if it is on, else (or when it fails) the classic guide. */
+  private async guideCall(cards: { ok: boolean; why?: string; left: number }, turnIdx: number) {
+    const s = this.session;
+    if (this.single) {
+      const note = s.api_transcript.slice(turnIdx - 1).filter((m) => (m.role as string) === 'system').map((m) => (typeof m.content === 'string' ? m.content : '')).join('\n');
+      try {
+        return { ...(await this.runSingleCall(cards, note)), agent: 'single' as const, single_error: undefined };
+      } catch (e) {
+        // nothing was appended (the reply is added only on success), so the turn's note is still in place
+        emitActivity({ who: 'single agent', kind: 'step', title: 'reply failed', detail: `${(e as Error).message} (classic guide used)`, is_error: true });
+        return { ...(await this.runAgentCall(cards)), agent: 'classic' as const, single_error: (e as Error).message };
+      }
+    }
+    return { ...(await this.runAgentCall(cards)), agent: 'classic' as const, single_error: undefined };
+  }
+
   /**
    * Run one agent turn. Called once to open the chat, after each user message,
    * and with { close: true } when the person asks to move on (closing reply).
@@ -365,11 +453,11 @@ export class Orchestrator {
 
     const regenerated: NonNullable<TurnLog['regenerated']> = [];
     const usage: NonNullable<TurnLog['usage']> = [];
-    let out: Awaited<ReturnType<Orchestrator['runAgentCall']>>;
+    let out: Awaited<ReturnType<Orchestrator['guideCall']>>;
     let check: TurnCheck | null = null;
     try {
       for (let attempt = 0; ; attempt++) {
-        out = await this.runAgentCall(cards);
+        out = await this.guideCall(cards, turnIdx);
         usage.push(...out.usage);
         if (out.safetyReason || !out.text) break;
         check = await checkTurn(this.deps.llm, this.deps.prompts, { lastUser, reply: out.text, plan, earlier: earlier.map((t) => t.text) });
@@ -395,6 +483,7 @@ export class Orchestrator {
     const base = {
       agent_turn: turnNo, turn_plan: plan, plan_reason: planReason,
       model: out!.model, stop_reason: out!.stop, regenerated: regenerated.length ? regenerated : undefined,
+      ...(this.deps.single ? { agent: out!.agent, ...(out!.single_error ? { single_error: out!.single_error } : {}) } : {}),
     };
 
     if (out!.safetyReason) {
@@ -552,9 +641,26 @@ export class Orchestrator {
     ]);
     s.claims_after = claims;
     s.details_after = details;
+    await this.recordInsight();
     const ch = s.accuracy_change;
     emitActivity({ who: 'measure', kind: 'measure', title: 'rewrite checked', detail: `details ${s.details_before?.total_internal ?? '–'} → ${details.total_internal} · contradicted ${s.claims_before?.counts.contradicted ?? '–'} → ${claims.counts.contradicted}${ch ? ` · redraw toward record: shape ${ch.shape ?? '–'}, how long ${ch.intense_share}, end ${ch.end}` : ''}`, output: { claims, details, accuracy_change: ch } });
     this.changed();
+  }
+
+  /** Pilot: the single agent's one insight about the person from this reflection, saved to their profile. */
+  private async recordInsight(): Promise<void> {
+    const s = this.session;
+    if (!this.single || !s.episode_id || s.insight || !this.conversation().some((t) => t.role === 'user')) return;
+    try {
+      const got = await this.single.insight({
+        pid: s.pid, date: s.date, session_id: s.session_id, episode_id: s.episode_id, sketch_note: s.sketch_note ?? '', conversation: this.conversation(),
+        outcome: { feels_more_right_before: s.trust_choice ?? null, feels_more_right_after: s.trust_choice_after ?? null, their_rewrite: s.description_after ?? null, drawing_moved_toward_record: s.accuracy_change ?? null },
+      });
+      s.insight = got.insight ? { ...got.insight, model: got.model, seconds: got.seconds } : { error: got.error ?? 'no insight' };
+      emitActivity({ who: 'single agent', kind: 'step', title: 'insight', detail: got.insight?.insight ?? 'none', output: got.insight });
+    } catch (e) {
+      s.insight = { error: (e as Error).message };
+    }
   }
 
   /** "Save to Memory Palace": the revised sketch and description go onto the episode. */

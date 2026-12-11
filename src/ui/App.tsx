@@ -3,6 +3,7 @@ import { CONFIG } from '../core/config';
 import type { LLMProvider } from '../core/llm/types';
 import { dataSource, getMemoryStore } from '../core/memoryPalace';
 import { Orchestrator } from '../core/orchestrator';
+import { singleAgentFor } from '../core/singleAgent';
 import { canReveal, suggestEpisodes } from '../core/selector';
 import { createSession, type SessionRecord } from '../core/session';
 import { activityOpenSaved, AgentActivity, saveActivityOpen, startConsoleLog } from './AgentActivity';
@@ -147,7 +148,7 @@ export function App() {
     if (!llm) return;
     const s = createSession({ pid: participant.id, date, entry_point: entry, llm_provider: llm.kind, model: llm.model, precedent_mode: precedentModeFor(participant.id) });
     s.suggested_episodes = suggestions.map(({ id, score, rank, features, raw, reason }) => ({ id, score, rank, features, raw, reason }));
-    const o = new Orchestrator(s, { llm, store, prompts, onChange: (x) => saveSession(JSON.parse(JSON.stringify(x))) });
+    const o = new Orchestrator(s, { llm, store, prompts, single: singleAgentFor(dataSource().datasetKey), onChange: (x) => saveSession(JSON.parse(JSON.stringify(x))) });
     orchRef.current = o;
     saveSession(JSON.parse(JSON.stringify(s)));
     if (episodeId) o.pickEpisode(episodeId);

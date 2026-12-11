@@ -6,7 +6,7 @@
  */
 import type { LLMProvider } from './llm/types';
 
-export type ActivityWho = 'pattern agent' | 'pick agent' | 'guide' | 'orchestrator' | 'measure' | 'model';
+export type ActivityWho = 'pattern agent' | 'pick agent' | 'single agent' | 'guide' | 'orchestrator' | 'measure' | 'model';
 
 export interface ActivityEvent {
   id: number;

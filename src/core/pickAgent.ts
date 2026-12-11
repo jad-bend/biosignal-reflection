@@ -15,6 +15,7 @@ import { describeShared, findPrecedent, fitOf, patternsFor, type Fit, type Patte
 import type { PromptBundle } from './prompts';
 import type { RecallMatch } from './recallMatch';
 import { isSuggestible, scoreEpisodes } from './selector';
+import type { AgentMeta, PlanItem } from './singleAgent';
 import type { Episode, MemoryStore, ParticipantProfile } from './types';
 
 const AVOID_STOP = new Set(['about', 'that', 'this', 'with', 'what', 'have', 'from', 'they', 'them', 'their', 'really', 'things', 'stuff',
@@ -51,6 +52,23 @@ export interface PickResult {
   steps: AgentStep[];
   model: string | null;
   error?: string;
+  /** which agent chose: the single agent's plan (pilot) or the classic pick agent / rule */
+  agent?: 'single' | 'classic';
+  /** the single agent's whole plan, in order, made at the run's first pick and carried to the next ones */
+  plan?: PlanItem[];
+  plan_source?: 'new' | 'carried';
+  /** the single agent's run (tools used, seconds, tokens), when it planned this time */
+  agent_meta?: Omit<AgentMeta, 'steps'>;
+  /** why the single agent's plan was not used, if it was tried */
+  single_error?: string;
+}
+
+export interface PlannerInput {
+  date: string;
+  listed: string[];
+  exclude: string[];
+  candidates: Array<{ id: string; can_reflect_on: boolean; rule_rank: number | null; rule_score: number | null; listed_by_them: boolean | null; pattern: { id: string; fit: Fit } | null }>;
+  patterns: Array<{ id: string; statement: string; exceptions: number }>;
 }
 
 /** Nothing about the body or ratings may be said before the sketch (agent and rule alike). */
@@ -120,6 +138,10 @@ export async function pickMoment(args: {
   /** researcher-entered profile of the person (pilot) */
   profile?: ParticipantProfile;
   onStep?: (s: AgentStep) => void;
+  /** the single agent (pilot): plans the run's order; the classic agent and the rule are its fallbacks */
+  planner?: (input: PlannerInput, onStep?: (s: AgentStep) => void) => Promise<AgentMeta & { plan: PlanItem[] | null }>;
+  /** a plan made earlier in this run: its next usable moment is taken without asking again */
+  carriedPlan?: PlanItem[];
 }): Promise<PickResult | null> {
   const { store, index, match, patterns } = args;
   const exclude = args.exclude ?? [];
@@ -150,6 +172,45 @@ export async function pickMoment(args: {
     return finish(top.s.id, reason, why, top.fit?.p.id ?? null, 'rule', steps, model, error);
   };
   if (args.llm.kind === 'scripted') return byRule();
+
+  // The single agent's plan: the first moment in it that the code allows (reflectable, not chosen yet, reason
+  // free of numbers and body talk, not touching an avoided topic). Anything else falls through to the classic agent.
+  let singleError: string | undefined;
+  if (args.carriedPlan?.length || args.planner) {
+    let plan = args.carriedPlan ?? null;
+    let meta: (AgentMeta & { plan: PlanItem[] | null }) | null = null;
+    try {
+      if (!plan?.length && args.planner) {
+        meta = await args.planner({
+          date: args.date,
+          listed: match?.entries.map((e) => e.text) ?? [],
+          exclude,
+          candidates: episodes.map((e) => {
+            const i = ranked.findIndex((r) => r.s.id === e.id);
+            const r = ranked[i];
+            return {
+              id: e.id, can_reflect_on: okIds.has(e.id), rule_rank: i >= 0 ? i + 1 : null, rule_score: r ? Math.round(r.total * 100) / 100 : null,
+              listed_by_them: match ? match.remembered.includes(e.id) : null, pattern: r?.fit ? { id: r.fit.p.id, fit: r.fit.f } : null,
+            };
+          }),
+          patterns: patterns.map((p) => ({ id: p.id, statement: p.statement, exceptions: p.stats.counter.length })),
+        }, args.onStep);
+        plan = meta.plan;
+      }
+      const item = plan?.find((x) => okIds.has(x.episode_id) && x.reason && !BEFORE_SKETCH_FORBIDDEN.test(x.reason)
+        && !touchesAvoided(episodes.find((e) => e.id === x.episode_id) ?? { title: '', description: '' }, avoid));
+      if (plan && item) {
+        const agentMeta = meta ? { model: meta.model, seconds: meta.seconds, tools_used: meta.tools_used, usage: meta.usage } : undefined;
+        return {
+          ...finish(item.episode_id, item.reason, item.why, item.pattern_id, 'agent', meta?.steps ?? [], meta?.model ?? null),
+          agent: 'single', plan, plan_source: meta ? 'new' : 'carried', ...(agentMeta ? { agent_meta: agentMeta } : {}),
+        };
+      }
+      singleError = plan ? 'nothing usable left in the plan' : 'no plan';
+    } catch (e) {
+      singleError = (e as Error).message;
+    }
+  }
 
   const sel = new Map(ranked.map((r) => [r.s.id, r.s]));
   try {
@@ -208,9 +269,10 @@ export async function pickMoment(args: {
         return { value: { id, reason, why: String(input.why ?? ''), pattern_id: (input.pattern_id as string | null) ?? null } };
       },
     });
-    if (!loop.result) return byRule(loop.error, loop.steps, loop.model);
-    return finish(loop.result.id, loop.result.reason, loop.result.why, loop.result.pattern_id, 'agent', loop.steps, loop.model);
+    const extra = { agent: 'classic' as const, ...(singleError ? { single_error: singleError } : {}) };
+    if (!loop.result) return { ...byRule(loop.error, loop.steps, loop.model), ...extra };
+    return { ...finish(loop.result.id, loop.result.reason, loop.result.why, loop.result.pattern_id, 'agent', loop.steps, loop.model), ...extra };
   } catch (e) {
-    return byRule(`pick agent call failed: ${(e as Error).message}`);
+    return { ...byRule(`pick agent call failed: ${(e as Error).message}`), agent: 'classic', ...(singleError ? { single_error: singleError } : {}) };
   }
 }

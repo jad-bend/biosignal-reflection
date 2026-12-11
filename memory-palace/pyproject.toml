@@ -14,14 +14,16 @@ dev = ["pytest>=8", "pytest-asyncio>=0.23", "pandas>=2", "pyarrow>=14", "numpy>=
 dapper = ["pandas>=2", "openpyxl>=3.1", "pyarrow>=14", "xlrd>=2"]
 egolife = ["numpy>=1.26", "imageio-ffmpeg>=0.5"]
 # pilot (movie-watching days: Zoom + webcam recordings, Galaxy Watch, labels); speech, frames and events use the OpenAI API
-pilot = ["numpy>=1.26", "imageio-ffmpeg>=0.5"]
+pilot = ["numpy>=1.26", "imageio-ffmpeg>=0.5", "scipy>=1.11", "neurokit2>=0.2.10", "pandas>=2"]
+# the single reflection agent (agent/)
+agent = ["smolagents[openai]>=1.26"]
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["palace*", "dapper*", "egolife*", "pilot*"]
+include = ["palace*", "dapper*", "egolife*", "pilot*", "agent*"]
 
 [tool.setuptools.package-data]
 "palace.devices.ring_sy15b" = ["protocol/*.yaml", "VENDORED.md"]

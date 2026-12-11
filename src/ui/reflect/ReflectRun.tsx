@@ -13,7 +13,9 @@ import { useMemo, useRef, useState } from 'react';
 import { CONFIG } from '../../core/config';
 import type { AgentStep } from '../../core/agentLoop';
 import type { LLMProvider } from '../../core/llm/types';
+import { dataSource } from '../../core/memoryPalace';
 import { Orchestrator } from '../../core/orchestrator';
+import { singleAgentFor } from '../../core/singleAgent';
 import type { PrecedentMode } from '../../core/patterns';
 import type { PromptBundle } from '../../core/prompts';
 import { isSuggestible, suggestEpisodes } from '../../core/selector';
@@ -66,7 +68,7 @@ export function ReflectRun(props: {
     });
     const pool = available.filter((e) => !exclude.includes(e.id));
     sess.suggested_episodes = suggestEpisodes(store, pool, CONFIG.selector.topK).map(({ id, score, rank, features, raw, reason }) => ({ id, score, rank, features, raw, reason }));
-    const o = new Orchestrator(sess, { llm: props.llm, store, prompts: props.prompts, onChange: (x) => saveSession(clone(x)) });
+    const o = new Orchestrator(sess, { llm: props.llm, store, prompts: props.prompts, single: singleAgentFor(dataSource().datasetKey), onChange: (x) => saveSession(clone(x)) });
     saveSession(clone(sess));
     orchRef.current = o;
     return o;

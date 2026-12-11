@@ -133,4 +133,6 @@ def fake_answer(name: str, user: str) -> dict:
         return {"film_summary": "(fake film summary)", "events": [
             {"start": f"{i * step // 60}:{i * step % 60:02d}", "end": f"{(i * step + min(step, 480)) // 60}:{(i * step + min(step, 480)) % 60:02d}",
              "title": f"Fake event {i + 1}", "summary": "(fake summary)", "why": "(fake reason)"} for i in range(k)]}
+    if name == "film_recall":
+        return {"details": [{"text": "(fake detail)", "verdict": "correct", "why": "(fake)"}]}
     raise ValueError(name)

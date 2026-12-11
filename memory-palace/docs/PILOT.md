@@ -103,10 +103,13 @@ rule fallback skips moments whose title or summary shares a word with an avoided
    ```bash
    cd memory-palace
    python -m venv .venv            # or conda create -p .venv python=3.12
-   .venv/Scripts/python -m pip install -e ".[pilot,dev]"     # macOS/Linux: .venv/bin/python
+   .venv/Scripts/python -m pip install -e ".[pilot,agent,dev]"     # macOS/Linux: .venv/bin/python
    ```
    The server looks for `memory-palace/.venv` itself; set `PILOT_PYTHON` for another interpreter. ffmpeg comes
    from `imageio-ffmpeg` (or set `FFMPEG`).
+2b. The emotion models, for arousal from the body: copy `arousal_7class.lr.json` and `valence_7class.lr.json` from
+   `biosignal-live/model/models/` to `data/models/emotion/` (or set `EMOTION_MODELS_DIR`). They are not in git,
+   since they were trained in part on EmoWatch (unpublished); without them that step is skipped.
 3. Optional, in `.env.local`: `PILOT_LLM_MODEL` (events), `PILOT_VLM_MODEL` (frame descriptions), both
    defaulting to `OPENAI_MODEL` or `gpt-5.5`; `PILOT_ASR_MODEL` (default `whisper-1`, which gives the timestamps
    the pipeline needs); `PILOT_ASR_LANGUAGE` (default `en`).
@@ -201,13 +204,14 @@ Before a participant's first study day, upload the baseline survey on `?view=pro
 | Read the viewings and recordings | Unpacks each viewing export (or reads its separate files) and writes it out as data streams; each film runs from its first play to its stop. Checks each Zoom recording: where its timestamp and the participant's thumbnail are, and when it started by the timestamp, whose digits are learned from the stamp itself as its seconds count up and its year is known (without a timestamp: Biosignal Live's sync flashes on the shared screen) | `pilot/viewing.py`, `pilot/zoom.py` `check`, `pilot/media.py` `stamp`, `zoom_tile`, `find_flashes` |
 | Heart rate and movement | From the exports' Biosignal Live recordings (and the on-watch logger's files, if any), as 10 s means over the day; readings off the wrist are dropped | `pilot/watch.py` |
 | Ratings while watching | Every rating and mark, on its own scale (1 to 7 in the watcher), mapped onto the app's 1–5 | `pilot/process.py` `ratings` |
+| Arousal from the body | Beats from Biosignal Live's PPG (the cleanest of its three channels that agrees with the watch's heart rate), then once a minute HR and HRV over the last 5 min, normalised to the participant's own day (median and IQR, no ratings used), into biosignal-live's best 7-class arousal model (expected rating, mapped onto 1–5). It is weak for one person (across 157 people: AUROC 0.56 over 7 classes, 0.61 high vs low; WESAD stress vs baseline 0.89); valence is at chance and is not used. Needs 10 usable minutes. Then the ratings that disagree with the body: a rating at one end of the scale while heart rate (z against the day) or the estimate sat at the other | `pilot/emotion.py`, `pilot/hrv.py`, `pilot/reactions.py` `mismatches` |
 | Cut out Zoom's timestamp, face and voice | One pass over each Zoom recording writes `stamp.mp4` (the timestamp, grey), `face.mp4` (the participant's thumbnail, name blacked out) and `voice.mp3` (mono 16 kHz). Nothing else of the shared screen is kept | `pilot/zoom.py` `cut` |
 | The film itself | Which stretches of the film played when (pauses end a stretch, skips start a new one). A public-domain film's uploaded video is probed; a copyrighted film's MovieNet data (uploaded, or found by its ID in the local copy) becomes a film card: title, cast with characters, synopsis paragraphs with who is in them, subtitles and scene tags, in seconds of MovieNet's copy | `pilot/film.py`, `pilot/movienet.py`, `pilot/process.py` `film_sources` |
 | Film on the shared screen (public-domain films without their video only) | Finds where the film plays on the shared screen (the area that keeps changing), for its descriptions and keyframes. Skipped for copyrighted films and for films whose video was uploaded | `pilot/media.py` `film_region` |
 | Speech to text | Each recording's sound (Zoom's from its cut-out `voice.mp3`), from 2 min before each film to 2 min after. Only the audible parts are sent, and lines over silence, repeated lines and stock phrases ("thanks for watching") are dropped, because speech-to-text invents them. Participant lines that match the film's sound at the same moment are the speakers, not the participant. A public-domain film's own sound is transcribed at the positions that played; a copyrighted film's dialogue is MovieNet's subtitles, placed on the clock the same way | `pilot/process.py` `speech` |
 | Describe frames | One film frame per 20 s for public-domain films, from their own video at the positions that played, or else from the shared screen (never for MovieNet films), one webcam frame per 30 s (visible expression only), or, without a webcam recording, one frame per 30 s of the cut-out `face.mp4` | `pilot/process.py` `describe_frames` |
 | Find emotional events | Per film, the model reads 30 s lines of the viewing (clock time since they pressed play, and where the film was, since pauses and skips separate the two) with the player's pauses and skips, screen, dialogue, MovieNet's synopsis (STORY lines, with the characters; and the film's genres, director, cast and overview), speech, face, heart rate, ratings and marks, and picks 3–8 moments of 4–15 min that were emotional for this participant. Events are kept in clock time (what the heart rate needs), with the film position as `film_position`. Each gets a title, a factual summary (no body data, which the participant only sees at the reveal) and, for the researchers, the evidence (`processing_note`) | `pilot/process.py` `find_events` |
-| Write the day | `data/datasets/pilot/days/<pid>/<date>.json`, keyframes (public-domain films: from their video, or else the shared screen), the manifest. Events of MovieNet films get `film_scene`: the synopsis paragraphs and characters of the scenes that played | `pilot/process.py` `export` |
+| Write the day | `data/datasets/pilot/days/<pid>/<date>.json`, keyframes (public-domain films: from their video, or else the shared screen), the manifest. Each event gets its `reaction` (what the participant said and showed, their ratings, heart rate peak, the arousal estimate and the mismatches inside it) and its `film_scene` (film data only: MovieNet's synopsis of the scenes that played, or the frame descriptions and the film's own dialogue) | `pilot/process.py` `export`, `pilot/reactions.py` |
 
 Status, warnings and token use: `data/pilot/interim/<pid>/<date>/status.json`; the full log is `log.txt` next to it.
 To process by hand: `python tools/process_pilot_day.py --pid P01 --date 2026-12-11` (add `PILOT_FAKE_OPENAI=1`
@@ -217,8 +221,34 @@ for a dry run that sends nothing).
 body relative to their usual level that day. Processing warns when a day has less. For the pilot, every hour of
 the day counts towards that level (manifest `reflect.awake_hours` `[0, 24]`), since films are often watched late.
 
+## The reflection agent (pilot days)
+
+On pilot days the app uses one agent for the whole reflection (`memory-palace/agent`, smolagents, OpenAI's
+Responses API with the key in `.env.local`) in place of its pattern, pick and guide agents. The app's code still
+sets each reply's type, the cue ladder, the turn check and regeneration, the crisis check and the study's
+conditions; the agent chooses, words and looks things up.
+
+| When | What the agent does | Tools |
+|---|---|---|
+| After the participant lists what they remember | Chooses and orders the moments to reflect on (the plan); later moments of the run take the plan's next one without asking again. Code checks every item: reflectable, not chosen yet, no numbers or body talk in the reason shown before the sketch, no avoided topic | `get_candidates` (the app's rule rank and code scores), `get_profile`, `check_avoid`, `get_patterns` (code only), `get_their_reaction`, `get_scene`, `body_arousal`, `find_mismatches` |
+| Each reply in the conversation | Writes the reply. What processing found for the moment is in what it reads by default; the film's scene only after the participant's own account | the app's own tools (cards, check-ins, precedent, patterns, safety), which run in the browser, and the four above |
+| After the rewrite | Saves one insight about the participant to `profiles/<pid>.json` `insights` (a survey re-import keeps them) | none |
+
+If the agent fails or is slow, the classic agents take over for that step (the session logs `agent` and
+`single_error`). `?agent=classic` in the URL turns it off. Endpoint: `server/agent.ts` (`/api/agent/*`), one
+Python process per task.
+
+Scoring outside the agent: `python tools/score_pilot_sessions.py` scores every saved session of a pilot day into
+`data/pilot/scores/` (drawing vs body before and after, details gained, feeling recall against the ratings while
+watching, film recall against the film card by one fixed model call, and the agent: its order against the rule's
+and the film's, avoided-topic violations, tools used, fallbacks, turn checks and reply time), with
+`summary.json` comparing sessions by which agent picked. `--no-llm` skips the film recall check.
+
 ## Known limits
 
+- The arousal estimate from the body is weak for one person (see above) and lags by up to 5 minutes; valence from
+  the body is at chance and is not used. PPG beats from the watch are noisier than the ECG or chest-strap beats
+  most of the training data came from.
 - MovieNet aligns its synopsis to the film for only some of its films, and its copy may be a different cut from
   the one watched. Check the synopsis count on the upload page, and set the time offset if processing warns that
   the lengths differ.

@@ -6,6 +6,7 @@
  *   GET  /api/sessions      → all saved sessions (for export)
  *   /api/palace/*           → Memory Palace data (server/palace.ts)
  *   /api/pilot/*            → pilot uploads and processing, for the researcher page (server/pilot.ts)
+ *   /api/agent/*            → the single reflection agent for pilot days (server/agent.ts, memory-palace/agent)
  */
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -16,6 +17,7 @@ import type { LLMRequest } from '../src/core/llm/types';
 import OpenAI from 'openai';
 import type { LLMProvider } from '../src/core/llm/types';
 import { liveBackend, llmMode, loadLocalEnv } from './env';
+import { handleAgent } from './agent';
 import { handlePalace } from './palace';
 import { handlePilot } from './pilot';
 import { createLiveProvider } from './providers';
@@ -46,6 +48,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse): Prom
   try {
     if (await handlePalace(req, res, url)) return true;
     if (await handlePilot(req, res, url)) return true;
+    if (await handleAgent(req, res, url)) return true;
 
     if (url.pathname === '/api/status' && req.method === 'GET') {
       const live = llmMode() === 'live';
