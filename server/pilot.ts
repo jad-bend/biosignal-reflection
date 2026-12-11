@@ -4,18 +4,20 @@
  *   GET    /api/pilot/overview                         → participants, their days, and each day's processing state
  *   GET    /api/pilot/day?pid&date                     → { form, files, status, profile } for one study day
  *   POST   /api/pilot/day                              → { form, profile }: save what the researcher entered
+ *   GET    /api/pilot/viewing?pid&date&n               → what film n's uploaded viewing export holds (pilot/viewing.py)
  *   GET    /api/pilot/upload?pid&date&kind&name&size   → { received }: how much of a file is already here (resume)
  *   POST   /api/pilot/upload?pid&date&kind&name&size&offset   body = the next chunk → { received }
  *   DELETE /api/pilot/file?pid&date&kind&name          → remove a file uploaded by mistake
  *   POST   /api/pilot/process                          → { pid, date }: start memory-palace/tools/process_pilot_day.py
  *
- * Files go to <data>/pilot/raw/<pid>/<date>/<kind>/<name> (a ".part" file until complete); processing state is
+ * Kinds: viewing1..viewing4 (each film's viewing export, .zip), zoom (the Zoom recording and its sound-only file) and
+ * webcam (optional). Files go to <data>/pilot/raw/<pid>/<date>/<kind>/<name> (a ".part" file until complete); processing state is
  * <data>/pilot/interim/<pid>/<date>/status.json, written by the Python side. The participant profile goes to
  * <data>/datasets/pilot/profiles/<pid>.json, where the pick agent reads it. All of <data> is gitignored.
  * Uploads come in chunks, so a large recording survives a dropped connection or a reload: the page asks how much
  * arrived and continues from there.
  */
-import { type ChildProcess, spawn } from 'node:child_process';
+import { type ChildProcess, execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
@@ -27,8 +29,10 @@ const NAME = /^[\w .()+,-]{1,200}$/;
 const KINDS: Record<string, RegExp> = {
   zoom: /\.(mp4|mov|m4v|mkv|webm|avi|m4a|mp3|wav|aac|ogg|opus|flac)$/i,
   webcam: /\.(mp4|mov|m4v|mkv|webm|avi|m4a|mp3|wav|aac|ogg|opus|flac)$/i,
-  watch: /\.(csv|csv\.gz)$/i,
-  labels: /\.(csv|json|tsv|txt)$/i,
+  viewing1: /\.zip$/i,
+  viewing2: /\.zip$/i,
+  viewing3: /\.zip$/i,
+  viewing4: /\.zip$/i,
 };
 const running = new Map<string, ChildProcess>();
 
@@ -102,33 +106,44 @@ function python(): string {
 }
 
 interface Film {
-  title: string;
+  title?: string;
   year?: string;
   source: 'public-domain' | 'movienet';
   movienet_id?: string;
-  start: string;
-  end: string;
   notes?: string;
 }
 
+/** The summary of film n's viewing export (the newest .zip uploaded for it), or null if there is none. */
+function inspectViewing(pid: string, date: string, n: number): Promise<Record<string, unknown> | null> {
+  const dir = path.join(rawDir(pid, date), `viewing${n}`);
+  const zip = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.zip$/i.test(f)).sort().pop() : undefined;
+  if (!zip) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    execFile(python(), ['-m', 'pilot.viewing', path.join(dir, zip)], { cwd: path.join(repoRoot(), 'memory-palace'), timeout: 60_000, windowsHide: true },
+      (err, stdout, stderr) => {
+        try {
+          resolve({ file: zip, ...JSON.parse(stdout) });
+        } catch {
+          resolve({ file: zip, error: `Could not read it: ${(stderr || err?.message || '').trim().split(/\r?\n/).pop()}` });
+        }
+      });
+  });
+}
+
 function validForm(f: unknown, pid: string, date: string): string | null {
-  const x = f as { films?: Film[]; tz_offset_min?: number; label_scale?: { min: number; max: number }; recordings?: Record<string, { start?: string }> };
+  const x = f as { films?: Film[]; tz_offset_min?: number; recordings?: Record<string, { start?: string; sound?: string }> };
   if (!x || typeof x !== 'object') return 'form missing';
   if (!Number.isInteger(x.tz_offset_min) || Math.abs(x.tz_offset_min!) > 900) return 'time zone missing';
   if (!Array.isArray(x.films) || x.films.length < 1 || x.films.length > 4) return 'one to four films';
   const clock = /^\d{1,2}:\d\d(:\d\d)?$/;
   for (const [i, film] of x.films.entries()) {
-    if (!film.title?.trim()) return `Film ${i + 1}: title missing`;
     if (film.source !== 'public-domain' && film.source !== 'movienet') return `Film ${i + 1}: choose the kind of film`;
-    if (!clock.test(film.start ?? '') || !clock.test(film.end ?? '')) return `Film ${i + 1}: start and end times (HH:MM) missing`;
+    if (!fs.existsSync(path.join(rawDir(pid, date), `viewing${i + 1}`))) return `Film ${i + 1}: upload its viewing export (.zip) first`;
   }
-  const s = x.label_scale;
-  if (!s || !(Number.isFinite(s.min) && Number.isFinite(s.max) && s.max > s.min)) return 'label scale: max must be above min';
   for (const [k, v] of Object.entries(x.recordings ?? {})) {
     if (!/^(zoom|webcam)\//.test(k) || (v.start && !clock.test(v.start))) return `recording start time for ${k}: HH:MM:SS`;
+    if (v.sound && !['mixed', 'participant', 'film'].includes(v.sound)) return `what the sound of ${k} holds`;
   }
-  void pid;
-  void date;
   return null;
 }
 
@@ -147,7 +162,7 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
           days: fs.readdirSync(path.join(root, p)).filter((d) => DATE.test(d)).sort().map((d) => {
             const form = readJsonFile<{ films?: Film[] }>(path.join(rawDir(p, d), 'day.json'));
             const s = status(p, d);
-            return { date: d, films: form?.films?.map((f) => f.title) ?? [], state: s?.state ?? null, events: (s?.result as { events?: number } | null)?.events ?? null };
+            return { date: d, films: form?.films?.map((f, i) => f.title || `Film ${i + 1}`) ?? [], state: s?.state ?? null, events: (s?.result as { events?: number } | null)?.events ?? null };
           }),
         }))
       : [];
@@ -163,6 +178,13 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
       status: status(pid, date),
       profile: readJsonFile(profileFile(pid)),
     });
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/viewing' && req.method === 'GET') {
+    const n = Number(q.get('n'));
+    if (!dayOk() || !Number.isInteger(n) || n < 1 || n > 4) return send(res, 400, { error: 'bad pid, date or film' }), true;
+    send(res, 200, { viewing: await inspectViewing(pid, date, n) });
     return true;
   }
 
@@ -229,7 +251,11 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
         fs.rmSync(part, { force: true });
         return send(res, 400, { error: 'more bytes than the file size' }), true;
       }
-      if (got === total) fs.renameSync(part, final);
+      if (got === total) {
+        fs.renameSync(part, final);
+        // one export per film: a new one replaces the last
+        if (kind.startsWith('viewing')) for (const old of fs.readdirSync(dir)) if (old !== name) fs.rmSync(path.join(dir, old), { force: true });
+      }
       return send(res, 200, { received: got }), true;
     }
   }

@@ -150,19 +150,24 @@ researchers upload, see [PILOT.md](PILOT.md); synthetic stand-in `pilot-demo` fr
 | `parent` | event | the film's episode id |
 | `film` | both | `{ "title", "year", "source": "public-domain" \| "movienet", "masked": bool }`; `masked` = the film's frames are masked out of the screen recording |
 | `emotion_momentary` | event | the labels taken while watching: `{ "valence": 1..5, "arousal": 1..5 }` (`pa`/`na` may be left out) |
-| `audio.transcript` | event | what the participant said (webcam microphone), speaker `"You"` |
+| `audio.transcript` | event | what the participant said, from a recording of the participant alone (a webcam), speaker `"You"` |
+| `film_position` | event | where the film was at the event's start and end, in seconds: `{ "start_s", "end_s" }` (the event's `start`/`end` are clock time; pauses and skips separate the two) |
 | `video.keyframes` | event | frames of the film from the screen recording, cropped to the film; public-domain films only |
 | `processing_note` | event | for researchers: the evidence the event was emotional for this participant (ratings, heart rate, face, words). Not shown in the app |
 | `film.movienet_id` | both | the MovieNet id, when the researcher entered it |
+| `film.host`, `film.duration_s`, `film.viewing_id` | both | from the viewing export: the site the film played on, its full length, the export's id |
 
 The processed day (`memory-palace/tools/process_pilot_day.py`) also carries `labels` (every rating, on 1–5,
-with its unix time `t`) and `processing` (models used, and each recording's start time and where it came from).
+with its unix time `t` and `source`: `mark` for a moment the participant marked, `asked` when the watcher asked)
+and `processing` (models used, the viewings, and each recording's start time, where it came from and what its
+sound holds).
 
 Signals: `hr` (and `motion`) from the Galaxy Watch, as for any dataset.
 
 Manifest `reflect` sets which moments can be reflected on and how the body curve is smoothed, since film
-events are much shorter than everyday moments: `{ "min_minutes": 4, "max_minutes": 30, "smoothing_min": 3 }`
-(defaults otherwise: 15–120 min, 7 min).
+events are much shorter than everyday moments: `{ "min_minutes": 4, "max_minutes": 30, "smoothing_min": 3, "awake_hours": [0, 24] }`
+(defaults otherwise: 15–120 min, 7 min, 07:00 to 23:00). `awake_hours` are the hours whose heart rate sets the
+participant's usual level; the pilot counts the whole day, since films are often watched late.
 
 `profiles/<participant>.json`: what the researchers entered about the participant (free-form JSON, e.g.
 `{ "summary": "...", "traits": { "extraversion": 3.5 } }`). The pick agent reads it when choosing moments;

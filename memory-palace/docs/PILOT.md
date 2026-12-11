@@ -1,17 +1,25 @@
 # Pilot: adding a study day (researcher reference)
 
-After each study day, a researcher adds the participant's recordings on the site's researcher page, and the
-server processes them into the moments that participant reflects on. Everything is stored on the computer
+After each study day, a researcher uploads the participant's viewing exports and the Zoom recording on the
+site's researcher page, and the server processes them into the moments that participant reflects on. Everything is stored on the computer
 running the site; speech-to-text, frame descriptions and the choice of events use the OpenAI API.
 
 ```
-Zoom recording (screen + device audio) ─┐
-webcam recording (face + speech) ───────┤   site: ?view=researcher       memory-palace/tools/process_pilot_day.py
-Galaxy Watch CSVs ──────────────────────┼─► upload ─► data/pilot/raw/ ─► (started by the page) ─► data/datasets/pilot/
-emotion labels (CSV / JSON) ────────────┘                                                         └─► site: participant ID
+viewing export per film (.zip) ─────────┐
+Zoom recording (mp4 + m4a/mp3) ─────────┤   site: ?view=researcher       memory-palace/tools/process_pilot_day.py
+webcam recording (optional) ────────────┴─► upload ─► data/pilot/raw/ ─► (started by the page) ─► data/datasets/pilot/
+                                                                                                  └─► site: participant ID
 ```
 
-`data/` is gitignored: recordings, labels and profiles are never committed.
+`data/` is gitignored: recordings, exports and profiles are never committed.
+
+**A viewing export** is the .zip saved after each film (`pilot/viewing.py` reads it): `watcher_log.json` (the
+film, the label scale, a clock of where the film was every second, play / pause / seek / stop, the ratings asked
+and the moments the participant marked), `film_clock.jsonl` (the Film Clock extension: the page and site the film
+played on), `aligned/` (heart rate, events and ratings with local times) and `biosignal-live/<session>/` (Biosignal
+Live's recording from the Galaxy Watch: `hr.csv`, `accel.csv`, `wrist.csv`, `ppg.csv`, and `events.csv` with the
+two **sync flashes**, when its window turned white at the recording's start and stop). All times are unix ms on
+the participant's computer.
 
 ## One-time setup (the computer that runs the site)
 
@@ -29,9 +37,10 @@ emotion labels (CSV / JSON) ────────────┘             
    defaulting to `OPENAI_MODEL` or `gpt-5.5`; `PILOT_ASR_MODEL` (default `whisper-1`, which gives the timestamps
    the pipeline needs); `PILOT_ASR_LANGUAGE` (default `en`).
 
-## The Galaxy Watch (once, and before each session)
+## Optional: the on-watch logger
 
-The watch (Galaxy Watch6 tested) runs the study logger (`memory-palace/watch-app/`), which writes one CSV per
+Heart rate normally comes from Biosignal Live, inside each viewing export. As a backup, the watch (Galaxy Watch6
+tested) can also run the study logger (`memory-palace/watch-app/`), which writes one CSV per
 sensor per hour ([WATCH_FORMAT.md](WATCH_FORMAT.md)). It has no USB data connection, so adb runs over Wi-Fi.
 
 - Watch and computer must reach each other. Campus Wi-Fi usually blocks that; the computer's own hotspot
@@ -61,22 +70,26 @@ sensor per hour ([WATCH_FORMAT.md](WATCH_FORMAT.md)). It has no USB data connect
 ## After each study day
 
 1. `npm run dev`, then open `http://localhost:5173/?view=researcher`.
-2. Enter the participant ID (e.g. `P01`, the ID they type on the site), the day, and a few lines about the
-   participant (personality, likes and dislikes). The pick agent reads these lines when it chooses moments; the
-   participant never sees them. They are kept per participant, so later days show them again.
-3. For each film: title, year, kind, and when it started and ended (clock time). **1930s, public domain**
-   films are described from the screen recording. **MovieNet** films are masked: the pipeline never looks at their
-   frames, so a short synopsis in Notes helps the agent.
-4. Choose the files: the Zoom recording, the webcam recording, the watch CSVs and the label file, and set the
-   label scale (e.g. 1 to 9). Then **Upload and process**.
-   - **Recording start times** are read from the file name (Zoom cloud recordings start with `GMT<date>-<time>`;
-     OBS writes `2026-12-11 14-03-12`) or from the file's own creation time. When neither has it, enter the time
-     next to the file; otherwise processing assumes the recording started with film 1 and says so in a warning.
-   - **Watch files**: upload the logger's CSVs for that day, or copy them straight off the watch with
-     `python tools/pull_watch.py --pid P01 --date 2026-12-11 --stop` (Wi-Fi adb, see the script's notes).
-   - **Labels**: one row per rating, with a time column (`time` as `14:32` or `14:32:05`, a unix `timestamp`,
-     or `t_film` seconds into the film with a `film` column of 1 or 2) and `valence` / `arousal` columns. The
-     page reports rows it could not read.
+2. **Film 1: choose its viewing export (.zip).** The page reads the participant ID and the day from it (the
+   participant's local date, so a late-night session stays on its day), uploads it right away, and shows what the
+   server read: the film and site, when it played (first play to stop), its pauses and skips, the ratings and
+   marks, the minutes of heart rate and the sync flashes, with anything that looks wrong. **+ Add another film**
+   for each further film (up to 4), each with its own export.
+3. Per film: the title (filled in from the page the film played on; correct it if needed), year, and kind.
+   **Copyrighted (masked)**, the default, means the film is blacked out in a copy of the screen recording and no
+   frame of it goes to OpenAI or the app, so a short synopsis in Notes helps the agent. **Public domain** films are
+   described from the screen recording and shown as keyframes. Add a few lines about the participant
+   (personality, likes and dislikes): the pick agent reads them, the participant never does.
+4. **Recordings:** the Zoom recording of the shared screen (mp4) and Zoom's sound-only file (m4a or mp3), and a
+   webcam recording if there is one. Then **Upload and process**.
+   - **Start times.** The Zoom recording's start is found from Biosignal Live's sync flashes, so keep the Biosignal
+     Live window visible on the shared screen. A sound-only file takes its video's start (same length). Otherwise
+     the start comes from the file name (Zoom cloud: `GMT<date>-<time>`) or the file's creation time; enter it next
+     to the file only if processing warns that it fell back on one of these and it is wrong.
+   - **Sound.** For each file, what its sound holds: *film and participant* (the default for Zoom, which records the
+     shared computer's sound and everyone's microphone together), *participant only* (a webcam, or Zoom's separate
+     audio file of the participant), or *film only*. Only lines from a *participant only* file are shown to the
+     participant as their own words; mixed lines are used to find events.
    - Uploads come in 8 MB pieces and resume where they stopped: if the connection drops, press the button again.
 5. Processing runs in the background; the page shows each step. When it is done, **Open as the participant**
    shows the day as they will see it. Check the warnings, fix what they point to, and **Save and process again**:
@@ -86,13 +99,13 @@ sensor per hour ([WATCH_FORMAT.md](WATCH_FORMAT.md)). It has no USB data connect
 
 | Step | What happens | Where |
 |---|---|---|
-| Check | Reads the form, finds each recording's length and start time | `pilot/process.py` `check` |
-| Watch signals | Heart rate and movement, as 10 s means over the day; readings off the wrist are dropped | `pilot/watch.py` |
-| Emotion labels | Reads the label files and maps ratings onto the app's 1–5 | `pilot/labels.py` |
+| Read the viewings and recordings | Unpacks each viewing export; each film runs from its first play to its stop. Finds each recording's length and start time (Zoom: by matching the white flashes seen in the screen recording with the flash times Biosignal Live logged) | `pilot/viewing.py`, `pilot/process.py` `check`, `pilot/media.py` `find_flashes` |
+| Heart rate and movement | From the exports' Biosignal Live recordings (and the on-watch logger's files, if any), as 10 s means over the day; readings off the wrist are dropped | `pilot/watch.py` |
+| Ratings while watching | Every rating and mark, on its own scale (1 to 7 in the watcher), mapped onto the app's 1–5 | `pilot/process.py` `ratings` |
 | Find and mask the film | Finds where the film plays on the Zoom screen (the area that keeps changing). Public-domain films are cropped to it for descriptions and keyframes. For MovieNet films a masked copy of the recording is written (`interim/.../masked/`, with check images); the original upload stays in `raw/` | `pilot/media.py` |
-| Speech to text | Webcam audio (the participant) and Zoom audio (the film), from 2 min before each film to 2 min after. Only the audible parts are sent, and lines over silence, repeated lines and stock phrases ("thanks for watching") are dropped, because speech-to-text invents them. Webcam lines that match the film's sound at the same moment are the speakers, not the participant | `pilot/process.py` `speech` |
+| Speech to text | Each recording's sound (a Zoom video with a sound-only file is transcribed once), from 2 min before each film to 2 min after. Only the audible parts are sent, and lines over silence, repeated lines and stock phrases ("thanks for watching") are dropped, because speech-to-text invents them. Participant lines that match the film's sound at the same moment are the speakers, not the participant | `pilot/process.py` `speech` |
 | Describe frames | One screen frame per 20 s for public-domain films (never for MovieNet films), one webcam frame per 30 s (visible expression only) | `pilot/process.py` `describe_frames` |
-| Find emotional events | Per film, the model reads 30 s lines of screen, dialogue, speech, face, heart rate and ratings, and picks 3–8 moments of 4–15 min that were emotional for this participant. Each gets a title, a factual summary (no body data, which the participant only sees at the reveal) and, for the researchers, the evidence (`processing_note`) | `pilot/process.py` `find_events` |
+| Find emotional events | Per film, the model reads 30 s lines of the viewing (clock time since they pressed play, and where the film was, since pauses and skips separate the two) with the player's pauses and skips, screen, dialogue, speech, face, heart rate, ratings and marks, and picks 3–8 moments of 4–15 min that were emotional for this participant. Events are kept in clock time (what the heart rate needs), with the film position as `film_position`. Each gets a title, a factual summary (no body data, which the participant only sees at the reveal) and, for the researchers, the evidence (`processing_note`) | `pilot/process.py` `find_events` |
 | Write the day | `data/datasets/pilot/days/<pid>/<date>.json`, keyframes, the manifest | `pilot/process.py` `export` |
 
 Status, warnings and token use: `data/pilot/interim/<pid>/<date>/status.json`; the full log is `log.txt` next to it.
@@ -100,12 +113,20 @@ To process by hand: `python tools/process_pilot_day.py --pid P01 --date 2026-12-
 for a dry run that sends nothing).
 
 **The participant needs at least 30 min of heart rate on the day:** the app compares their sketch with their
-body relative to their usual level that day. Processing warns when a day has less.
+body relative to their usual level that day. Processing warns when a day has less. For the pilot, every hour of
+the day counts towards that level (manifest `reflect.awake_hours` `[0, 24]`), since films are often watched late.
 
 ## Known limits
 
 - The film area is found automatically. Check the masked copy's check images the first time a new screen layout is used.
-- The webcam microphone hears the film too. Lines that match the Zoom audio are removed; if there is no Zoom
-  audio for a stretch, film dialogue may be kept as the participant's speech (a warning says so).
+- Without a recording of the participant alone, their words and the film's dialogue cannot be told apart, so none
+  of it is shown to them as their own words.
+- A participant microphone hears the film too. Its lines that match a *film only* recording are removed; without
+  one, film dialogue may be kept as the participant's speech (a warning says so).
+- If the Biosignal Live window was covered or off the shared screen, the flashes are not found and the Zoom start
+  falls back on the file name or creation time (a warning says so). A white scene in the film can look like a
+  flash; matching two or more flash times rules it out.
+- A film watched past midnight loses the heart rate after midnight on its day.
+- The resting baseline (`watcher_log.json` `baseline`) is not used yet.
 - MovieNet films' dialogue is transcribed (to separate it from the participant) and given to the event model,
   but it is never written to the day file.

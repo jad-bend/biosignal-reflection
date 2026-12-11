@@ -83,6 +83,8 @@ export interface PalaceReflectSettings {
   min_minutes?: number;
   max_minutes?: number;
   smoothing_min?: number;
+  /** hours of the day whose heart rate sets the person's usual level, e.g. [0, 24] when films are watched late at night */
+  awake_hours?: [number, number];
 }
 
 /** What server/palace.ts returns for one participant. */
@@ -210,7 +212,10 @@ function robust(values: number[], floor: number): { mean: number; sd: number } {
   return { mean: r2(med), sd: r2(Math.max(1.4826 * mad, floor)) };
 }
 
-export function mapSignals(day: PalaceDay, participantId: string, device: string, simulated = false, smoothMinutes?: number): DaySignals | undefined {
+export function mapSignals(day: PalaceDay, participantId: string, device: string, simulated = false, reflect: PalaceReflectSettings = {}): DaySignals | undefined {
+  const smoothMinutes = reflect.smoothing_min;
+  const ah = reflect.awake_hours;
+  const awake: [number, number] = ah && ah[1] > ah[0] ? [ah[0] * 60, ah[1] * 60] : [AWAKE[0], AWAKE[1]];
   if (!day.signals.hr?.samples.length) return undefined;
   const hr = fillShortGaps(toGrid(day.signals.hr, day.day_start));
   const hasSc = !!day.signals.eda?.samples.length;
@@ -219,7 +224,7 @@ export function mapSignals(day: PalaceDay, participantId: string, device: string
 
   // Baseline minutes: awake, valid heart rate, not inside an episode with measured exertion.
   const exert = day.episodes.filter((e) => e.physio?.exertion).map((e) => [(e.start - day.day_start) / 60, (e.end - day.day_start) / 60]);
-  const idx = hr.map((_, m) => m).filter((m) => m >= AWAKE[0] && m < AWAKE[1] && Number.isFinite(hr[m]) && !exert.some(([a, b]) => m >= a && m < b));
+  const idx = hr.map((_, m) => m).filter((m) => m >= awake[0] && m < awake[1] && Number.isFinite(hr[m]) && !exert.some(([a, b]) => m >= a && m < b));
   if (idx.length < MIN_BASELINE_MIN) return undefined;
   const pick = (xs: number[]) => idx.map((m) => xs[m]).filter(Number.isFinite);
   const scBase = hasSc ? robust(pick(sc), SD_FLOOR.sc) : { mean: 0, sd: 0 };
@@ -246,6 +251,7 @@ export function mapSignals(day: PalaceDay, participantId: string, device: string
     device,
     ...(simulated || day.signals.hr.simulated ? { simulated: true } : {}),
     ...(smoothMinutes ? { smoothMinutes } : {}),
+    ...(ah ? { awakeMinutes: awake } : {}),
   };
 }
 
@@ -267,7 +273,7 @@ export function bundleToDump(b: PalaceBundle): StoreDump {
       if (b.memories[ep.id]) ep.userMemory = b.memories[ep.id];
       episodes.push(ep);
     }
-    const sig = mapSignals(day, pid, b.dataset.device, b.dataset.signalsSimulated, b.dataset.reflect?.smoothing_min);
+    const sig = mapSignals(day, pid, b.dataset.device, b.dataset.signalsSimulated, b.dataset.reflect);
     if (sig) signals.push(sig);
   }
   return { participants, episodes, signals };

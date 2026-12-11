@@ -126,7 +126,7 @@ def fake_answer(name: str, user: str) -> dict:
         times = re.findall(r"Frame (\d+)", user)
         return {"frames": [{"frame": int(t), "text": "(fake description)"} for t in times]}
     if name == "events":
-        n = len(re.findall(r"^\[\d+:\d\d\]", user, flags=re.M))
+        n = len(re.findall(r"^\[\d+:\d\d", user, flags=re.M))
         length = max(1, n) * C.WINDOW_S
         k = max(1, min(4, length // 600))
         step = length // k

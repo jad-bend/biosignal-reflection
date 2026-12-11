@@ -179,3 +179,51 @@ def mask(src: Path, out: Path, boxes: list[tuple[float, float, list[int]]]) -> N
         tmp.unlink(missing_ok=True)
         raise RuntimeError(f"masking {src.name} failed: {r.stderr.decode('utf-8', 'replace')[-300:]}")
     tmp.replace(out)
+
+
+def find_flashes(src: Path, t0: float, dur: float, fps: int = 10) -> list[float]:
+    """Moments (seconds into the file) where part of the screen turns white for under ~1.5 s and goes back: Biosignal
+    Live's sync flash (its window turns white for 0.4 s when a recording starts and stops), and anything else like it."""
+    gw, gh = 192, 108
+    r = _run(["-v", "error", "-ss", f"{t0:.3f}", "-t", f"{dur:.3f}", "-i", str(src), "-an", "-vf", f"fps={fps},scale={gw}:{gh},format=gray",
+              "-f", "rawvideo", "-"])
+    x = np.frombuffer(r.stdout, dtype=np.uint8)
+    n = x.size // (gw * gh)
+    if n < 4:
+        return []
+    f = x[: n * gw * gh].reshape(n, gh, gw).astype(np.int16)
+    out, skip_to = [], 0
+    for i in range(3, n):
+        if i < skip_to:
+            continue
+        ref = np.median(f[i - 3:i], axis=0)
+        lit = (f[i] >= 225) & (f[i] - ref >= 60)
+        # a window turning white is a solid block: at least 3 fully lit 4x4 tiles (not scattered bright pixels)
+        if lit.mean() < 0.002 or (lit.reshape(gh // 4, 4, gw // 4, 4).mean(axis=(1, 3)) >= 0.9).sum() < 3:
+            continue
+        after = f[i + 1:i + 1 + int(1.5 * fps)]
+        back = [j for j, g in enumerate(after) if g[lit].mean() <= ref[lit].mean() + 25]
+        if back:  # it went back: a flash, not a cut to a bright scene
+            out.append(round(t0 + i / fps, 2))
+            skip_to = i + 1 + back[0]
+    return out
+
+
+def match_flashes(seen: list[float], known: list[float], guess: float | None = None, tol: float = 0.6) -> tuple[float, int] | None:
+    """The recording's start (unix s) that lines up the most flashes seen in it (seconds into the file) with the
+    flashes Biosignal Live logged (unix s), and how many line up. With only one match, it must be the only flash
+    seen or lie within 30 min of the guess (the file's name or creation time)."""
+    best = None
+    for s in seen:
+        for k in known:
+            start = k - s
+            hits = sum(any(abs((kk - start) - ss) <= tol for ss in seen) for kk in known)
+            near = abs(start - guess) if guess is not None else 0
+            if best is None or (hits, -near) > (best[1], -best[2]):
+                best = (start, hits, near)
+    if not best:
+        return None
+    start, hits, near = best
+    if hits >= 2 or (hits == 1 and (len(seen) == 1 or (guess is not None and near < 1800))):
+        return round(start, 3), hits
+    return None

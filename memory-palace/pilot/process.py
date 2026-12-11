@@ -1,4 +1,4 @@
-"""Process one participant's study day (two films) into the pilot dataset.
+"""Process one participant's study day (the films they watched) into the pilot dataset.
 
     python tools/process_pilot_day.py --pid P01 --date 2026-12-11
 
@@ -6,11 +6,12 @@ Reads what the researcher uploaded (config.py) and goes through these steps, wri
 interim/<pid>/<date>/status.json (the researcher page shows it). Each step's output is cached there, so a re-run
 only redoes what changed (new files, other times, other models).
 
-  1 check    the form and the files; when each recording started
-  2 watch    Galaxy Watch heart rate and movement
-  3 labels   the emotion labels taken while watching
+  1 check    each film's viewing export (pilot/viewing.py: when it played, paused and skipped, the ratings, Biosignal
+             Live's recording) and the recordings; when each recording started (Zoom: Biosignal Live's sync flashes)
+  2 watch    heart rate and movement from Biosignal Live (Galaxy Watch)
+  3 labels   the ratings given while watching, on the app's 1-5
   4 screen   where the film plays in the Zoom recording; MovieNet films are masked in a copy of it
-  5 speech   speech-to-text (OpenAI): the participant (webcam) and the film's sound (Zoom)
+  5 speech   speech-to-text (OpenAI): the participant, the film's sound, or both mixed (as set per recording)
   6 frames   descriptions (OpenAI): what is on screen (public-domain films only) and the participant's face
   7 events   the film's emotional events for this participant (OpenAI)
   8 export   the day file, keyframes, manifest
@@ -34,12 +35,12 @@ from pathlib import Path
 import numpy as np
 
 from . import config as C
-from . import labels as L
 from . import media as M
 from . import openai_api as AI
+from . import viewing as V
 from . import watch as W
 
-STEPS = [("check", "Check the uploads"), ("watch", "Watch signals"), ("labels", "Emotion labels"),
+STEPS = [("check", "Read the viewings and recordings"), ("watch", "Heart rate and movement"), ("labels", "Ratings while watching"),
          ("screen", "Find and mask the film on screen"), ("speech", "Speech to text"), ("frames", "Describe frames"),
          ("events", "Find emotional events"), ("export", "Write the day")]
 
@@ -116,6 +117,13 @@ def n_(k: int, word: str) -> str:
     return f"{k} {word}" if k == 1 else f"{k} {word}s"
 
 
+def to_five(x: float, lo: float, hi: float) -> float:
+    """A rating on the scale [lo, hi] mapped onto the app's 1-5."""
+    if hi <= lo:
+        return x
+    return round(1 + 4 * (min(max(x, lo), hi) - lo) / (hi - lo), 2)
+
+
 def mmss(s: float) -> str:
     s = max(0, int(round(s)))
     return f"{s // 60}:{s % 60:02d}"
@@ -142,47 +150,107 @@ def local_unix(date: str, hhmm: str, tz_min: int) -> float:
     return datetime(y, m, d, h, mi, s, tzinfo=timezone(timedelta(minutes=tz_min))).timestamp()
 
 
-def check(form: dict, raw: Path, interim: Path, st: Status) -> tuple[list[dict], dict]:
-    """films [{index, title, ..., start, end}] and recordings {kind: [{name, path, start, start_source, duration_s, ...}]}"""
-    date, tz = form["date"], int(form["tz_offset_min"])
+def read_viewings(form: dict, pid: str, raw: Path, interim: Path, st: Status) -> list[dict]:
+    """One film per viewing export: films [{index, title, ..., start_unix, end_unix, masked, viewing}]. The export
+    says when the film played (first play to stop), where, the ratings and the heart rate; the form adds what only
+    the researcher knows (the kind of film, its year, notes) and may correct the title."""
     films = []
     for i, f in enumerate(form.get("films", []), 1):
-        if not f.get("title") or not f.get("start") or not f.get("end"):
-            raise ValueError(f"Film {i}: title, start and end time are needed")
-        s, e = local_unix(date, f["start"], tz), local_unix(date, f["end"], tz)
-        if e <= s:
-            e += 86400  # past midnight
-        films.append({**f, "index": i, "start_unix": s, "end_unix": e, "masked": f.get("source") != "public-domain"})
+        zips = sorted((raw / f"viewing{i}").glob("*.zip")) if (raw / f"viewing{i}").exists() else []
+        if not zips:
+            raise ValueError(f"Film {i}: no viewing export (.zip) uploaded")
+        z = zips[-1]
+        stat = z.stat()
+        key = _key(z.name, stat.st_size, int(stat.st_mtime))
+        dest = interim / "viewings" / str(i)
+        folder = _cached(dest.with_suffix(".json"), key)
+        if folder is None or not Path(folder).exists():
+            shutil.rmtree(dest, ignore_errors=True)
+            folder = _store(dest.with_suffix(".json"), key, str(V.extract(z, dest)))
+        v = V.load(Path(folder))
+        for p in v["problems"]:
+            st.warn(f"Film {i} ({z.name}): {p}")
+        if v["start"] is None or v["end"] is None or v["end"] <= v["start"]:
+            raise ValueError(f"Film {i} ({z.name}): the export has no play and stop times")
+        if v["pid"] and v["pid"].lower() != pid.lower():
+            st.warn(f"Film {i} ({z.name}) was recorded for participant {v['pid']}, not {pid}")
+        films.append({**f, "title": (f.get("title") or "").strip() or v["title"] or f"Film {i}", "index": i,
+                      "start_unix": v["start"], "end_unix": v["end"], "masked": f.get("source") != "public-domain", "viewing": v})
     if not films:
         raise ValueError("No films entered")
+    return films
+
+
+def check(form: dict, films: list[dict], raw: Path, interim: Path, st: Status) -> dict:
+    """recordings {kind: [{name, path, start, start_source, duration_s, ...}]}. A Zoom recording's start comes from
+    Biosignal Live's sync flashes seen in it; a Zoom sound-only file (m4a, mp3) has its video's start; otherwise the
+    start entered on the upload page, the file name, or the file's creation time."""
+    date, tz = form["date"], int(form["tz_offset_min"])
+    known = sorted(x["t"] for f in films for x in f["viewing"]["flashes"])
     recs: dict[str, list[dict]] = {k: [] for k in C.KINDS}
     overrides = form.get("recordings") or {}
-    for kind in ("zoom", "webcam"):
+    for kind in C.KINDS:
         for p in sorted((raw / kind).glob("*")) if (raw / kind).exists() else []:
             if p.suffix.lower() not in M.VIDEO_EXT | M.AUDIO_EXT or p.name.endswith(".part"):
                 continue
             stat = p.stat()
             key = _key(p.name, stat.st_size, int(stat.st_mtime))
             info = _cached(interim / "probe" / f"{kind}_{p.name}.json", key) or _store(interim / "probe" / f"{kind}_{p.name}.json", key, M.probe(p))
-            given = (overrides.get(f"{kind}/{p.name}") or {}).get("start")
-            if given:
-                start, src = local_unix(date, given, tz), "entered on the upload page"
-            elif (t := M.start_from_name(p.name, tz)) is not None:
-                start, src = t, "file name"
-            elif info["created_unix"]:
-                start, src = info["created_unix"], "file's creation time"
+            o = overrides.get(f"{kind}/{p.name}") or {}
+            recs[kind].append({"name": p.name, "path": p, "key": key, "sound": o.get("sound") or ("participant" if kind == "webcam" else "mixed"),
+                               "given": o.get("start"), "start": None, "start_source": None, **info})
+    # videos first, so a sound-only Zoom file can take its video's start
+    for kind in C.KINDS:
+        for r in sorted(recs[kind], key=lambda r: not r["video"]):
+            guess = M.start_from_name(r["name"], tz) or r["created_unix"]
+            twin = next((v for v in recs[kind] if v["video"] and v["start"] is not None and abs(v["duration_s"] - r["duration_s"]) < 3), None)
+            if r["given"]:
+                r["start"], r["start_source"] = local_unix(date, r["given"], tz), "entered on the upload page"
+            elif kind == "zoom" and r["video"] and known and (m := flash_start(r, known, guess, interim, st)):
+                r["start"], r["start_source"] = m[0], f"Biosignal Live's sync flash{'es' if m[1] > 1 else ''} ({m[1]} of {len(known)} found)"
+            elif not r["video"] and twin:
+                r["start"], r["start_source"] = twin["start"], f"same length as {twin['name']}"
+            elif guess:
+                r["start"], r["start_source"] = guess, "file name" if M.start_from_name(r["name"], tz) else "file's creation time"
             else:
-                start, src = films[0]["start_unix"], "assumed: film 1's start (enter it on the upload page if wrong)"
-                st.warn(f"{kind}/{p.name}: start time unknown, so assumed to be film 1's start. Enter it on the upload page and reprocess.")
-            end = start + info["duration_s"]
-            if not any(start < f["end_unix"] and end > f["start_unix"] for f in films):
-                st.warn(f"{kind}/{p.name} ({_clock(start, tz)}–{_clock(end, tz)}, start from {src}) does not overlap either film: check its start time")
-            recs[kind].append({"name": p.name, "path": p, "start": start, "start_source": src, **info})
+                r["start"], r["start_source"] = films[0]["start_unix"], "assumed: film 1's start (enter it on the upload page if wrong)"
+                st.warn(f"{kind}/{r['name']}: start time unknown, so assumed to be film 1's start. Enter it on the upload page and reprocess.")
+            if kind == "zoom" and r["video"] and known and not r["start_source"].startswith("Biosignal"):
+                st.warn(f"zoom/{r['name']}: Biosignal Live's sync flash was not found in it (was its window on the shared screen?), "
+                        f"so its start comes from the {r['start_source']}: check it")
+            end = r["start"] + r["duration_s"]
+            if not any(r["start"] < f["end_unix"] and end > f["start_unix"] for f in films):
+                st.warn(f"{kind}/{r['name']} ({_clock(r['start'], tz)}–{_clock(end, tz)}, start from {r['start_source']}) does not overlap any film: check its start time")
+    # a Zoom video and its sound-only file hold the same sound: transcribe it once, from the sound-only file
+    for r in recs["zoom"]:
+        r["transcribe"] = r["audio"] and not (r["video"] and any(not a["video"] and a["start_source"] == f"same length as {r['name']}" for a in recs["zoom"]))
+    for r in recs["webcam"]:
+        r["transcribe"] = r["audio"]
     if not recs["zoom"]:
-        st.warn("No Zoom recording: events rely on labels, speech and the watch only")
-    if not recs["webcam"]:
-        st.warn("No webcam recording: the participant's speech and face are missing")
-    return films, recs
+        st.warn("No Zoom recording: events rely on the ratings, the heart rate and the films' titles only")
+    if not any(r["sound"] == "participant" for k in C.KINDS for r in recs[k]):
+        st.warn("No recording of the participant's own voice (a webcam recording, or a Zoom file marked as the participant only): "
+                "speech is kept for finding events, but none is shown to them as their own words")
+    return recs
+
+
+def flash_start(r: dict, known: list[float], guess: float | None, interim: Path, st: Status) -> tuple[float, int] | None:
+    """The recording's start from the sync flashes in it, scanning 10 min at a time until all of them line up."""
+    cache = interim / "probe" / f"flashes_{r['name']}.json"
+    key = _key(r["key"], known, "flashes-1")
+    seen = _cached(cache, key)
+    if seen is None:
+        seen, total = [], r["duration_s"]
+        for a in np.arange(0, total, 600):
+            st.step("check", "running", f"looking for Biosignal Live's sync flashes in {r['name']}: {int(a // 60)} of {int(total // 60)} min")
+            for t in M.find_flashes(r["path"], max(0.0, float(a) - 1), float(min(602, total - a + 1))):
+                if all(abs(t - s) > 0.5 for s in seen):
+                    seen.append(t)
+            m = M.match_flashes(seen, known)
+            if m and m[1] >= len(known):
+                break
+        seen = _store(cache, key, sorted(seen))
+    return M.match_flashes(seen, known, guess)
 
 
 def _clock(t: float, tz: int) -> str:
@@ -197,10 +265,15 @@ def overlap(rec: dict, t0: float, t1: float) -> tuple[float, float] | None:
 
 # ---------------------------------------------------------------- 2 watch
 
-def watch_signals(raw: Path, date: str, tz: int, st: Status) -> dict:
-    series = W.load(raw / "watch")
+def watch_signals(films: list[dict], raw: Path, date: str, tz: int, st: Status) -> dict:
+    """Heart rate and movement in 10 s bins over the day, from the viewings' Biosignal Live recordings (and the watch
+    logger's files, if uploaded)."""
+    dirs = [Path(d) for f in films for d in f["viewing"]["recordings"]] + ([raw / "watch"] if (raw / "watch").exists() else [])
+    series = W.load_many(dirs)
     if "hr" not in series:
-        st.warn("No Galaxy Watch heart rate (hr_*.csv) found: the reflection needs it to compare the sketch with the body")
+        st.warn("No heart rate found (Biosignal Live's hr.csv in the viewing exports): the reflection needs it to compare the sketch with the body")
+    if any(f["end_unix"] > local_unix(date, "00:00", tz) + 86400 for f in films):
+        st.warn("A film ran past midnight: the part after midnight is not in this day's heart rate")
     base = int(local_unix(date, "00:00", tz))
     out = {}
     specs = {"hr": ("Heart rate", "bpm", "Galaxy Watch PPG", 1), "motion": ("Movement", "m/s²", "Galaxy Watch accelerometer", 3)}
@@ -259,12 +332,14 @@ def screen(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
 # ---------------------------------------------------------------- 5 speech
 
 def speech(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
-    """{"you": [{t0, t1, text}], "film": [...]} in unix seconds. Film sound comes from the Zoom recording, the
-    participant from the webcam; webcam lines that match the film's sound at the same moment are the speakers, not them."""
+    """{"you": [{t0, t1, text}], "film": [...], "heard": [...]} in unix seconds, by what each recording's sound holds
+    (set on the upload page): the participant only (a webcam), the film only, or both mixed (a Zoom recording of the
+    shared screen and everyone's microphones). A participant line that matches the film's sound at the same moment is
+    the speakers, not them; a mixed line that matches it is the film."""
     jobs = []
-    for kind in ("webcam", "zoom"):
+    for kind in C.KINDS:
         for r in recs[kind]:
-            if not r["audio"]:
+            if not r["transcribe"]:
                 continue
             for f in films:
                 span = overlap(r, f["start_unix"] - C.MARGIN_S, f["end_unix"] + C.MARGIN_S)
@@ -288,16 +363,17 @@ def speech(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
         segs = clean_speech(segs, db)
         done[0] += 1
         st.step("speech", "running", f"{done[0]} of {len(jobs)} audio chunks")
-        return kind, [{"t0": r["start"] + a + s["t0"], "t1": r["start"] + a + s["t1"], "text": s["text"]} for s in segs]
+        return r["sound"], [{"t0": r["start"] + a + s["t0"], "t1": r["start"] + a + s["t1"], "text": s["text"]} for s in segs]
 
     with ThreadPoolExecutor(C.WORKERS) as ex:
         results = list(ex.map(run, jobs))
-    film = sorted((s for k, segs in results if k == "zoom" for s in segs), key=lambda s: s["t0"])
-    heard = sorted((s for k, segs in results if k == "webcam" for s in segs), key=lambda s: s["t0"])
-    you = [s for s in heard if not _from_film(s, film)]
-    if heard and not film:
-        st.warn("No film sound to compare with: webcam speech may include the film's dialogue")
-    return {"you": you, "film": film, "removed_as_film": len(heard) - len(you)}
+    by = {k: sorted((s for snd, segs in results if snd == k for s in segs), key=lambda s: s["t0"]) for k in ("participant", "film", "mixed")}
+    film = by["film"]
+    you = [s for s in by["participant"] if not _from_film(s, film)]
+    heard = [s for s in by["mixed"] if not _from_film(s, film + you)]  # already counted as the film or the participant
+    if by["participant"] and not film:
+        st.warn("No recording of the film's sound alone to compare with: the participant's lines may include the film's dialogue")
+    return {"you": you, "film": film, "heard": heard, "removed_as_film": len(by["participant"]) - len(you)}
 
 
 def transcribe_voiced(x: np.ndarray, db: np.ndarray, wav: Path, st: Status) -> list[dict]:
@@ -375,7 +451,7 @@ def describe_frames(films: list[dict], recs: dict, regions: dict, interim: Path,
     """{"screen": [{t, text}], "face": [{t, text}]} in unix seconds."""
     batches = []  # (what, cache file, key, [(unix t, jpg)])
     for what, kind, every in (("screen", "zoom", C.SCREEN_EVERY_S), ("face", "webcam", C.FACE_EVERY_S)):
-        for r in recs[kind]:
+        for r in recs.get(kind, []):
             if not r["video"]:
                 continue
             for f in films:
@@ -424,21 +500,25 @@ def describe_frames(films: list[dict], recs: dict, regions: dict, interim: Path,
 EVENTS_PROMPT = """You prepare a study participant's memory of watching a film, for a study where they later reflect on emotional
 moments: they draw how intense a moment felt, compare it with their heart rate, and talk it through.
 
-You get the film in 30-second lines, "[m:ss]" from the start of the film, with whatever was recorded then:
-SCREEN what was on screen | FILM the film's dialogue | YOU what the participant said | FACE their visible expression |
-HR their heart rate (bpm, and the difference from their median during this film) | RATED their in-the-moment rating
-(valence: 1 unpleasant to 5 pleasant; arousal: 1 calm to 5 excited).
+You get the viewing in 30-second lines. Each starts with "[m:ss" from when they pressed play, then where the film was then
+("film h:mm:ss"); the two differ when they paused or skipped. Then whatever was recorded in those 30 seconds:
+PLAYER pauses, skips and resumes | SCREEN what was on screen | FILM the film's dialogue | YOU what the participant said |
+HEARD speech in a recording that mixes the film and the participant | FACE their visible expression |
+HR their heart rate (bpm, and the difference from their median during this film) | RATED their answer when asked how they felt |
+MARKED a moment they marked themselves while watching, with how they felt (valence: 1 unpleasant to 5 pleasant;
+arousal: 1 calm to 5 excited, for both).
 
-Find the {lo} to {hi} moments of this film that were most emotional FOR THIS PARTICIPANT, judging from their ratings, heart rate,
-face and words together with what happened in the film. Prefer moments where several of these agree. Each moment is one
-continuous stretch of the film, {min_m} to {max_m} minutes long, covering the scene and the reaction to it; moments do not overlap.
+Find the {lo} to {hi} moments of this viewing that were most emotional FOR THIS PARTICIPANT, judging from their ratings and
+marks, heart rate, face and words together with what happened in the film. Prefer moments where several of these agree;
+a MARKED moment matters most. Each moment is one continuous stretch, {min_m} to {max_m} minutes long, covering the scene and
+the reaction to it; moments do not overlap. A viewing shorter than that is one moment.
 
 For each, give:
-- start, end: "m:ss" from the start of the film
+- start, end: "m:ss" from when they pressed play (the first number of the lines)
 - title: a short name for the scene, 2 to 5 words, as the participant might call it (e.g. "The storm at the lighthouse"); not the film's title
 - summary: one or two factual sentences about what happened in the film then, so the participant recognises the moment. Never mention
   their ratings, heart rate, face or words, and never say how they felt.
-- why: for the researchers, the evidence that the moment was emotional for this participant (ratings, heart rate, face, words).
+- why: for the researchers, the evidence that the moment was emotional for this participant (ratings, marks, heart rate, face, words).
 Also film_summary: one or two factual sentences about the film's story as watched.
 {masked}"""
 MASKED_NOTE = """The film's picture was not recorded for this film (copyright), so there are no SCREEN lines: rely on the dialogue,
@@ -450,8 +530,10 @@ EVENTS_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["
                                           "properties": {k: {"type": "string"} for k in ("start", "end", "title", "summary", "why")}}}}}
 
 
-def film_lines(f: dict, sp: dict, fr: dict, signals: dict, labs: list[dict], scale: dict) -> list[str]:
+def film_lines(f: dict, sp: dict, fr: dict, signals: dict, labs: list[dict]) -> list[str]:
+    """The viewing in WINDOW_S lines of wall-clock time, each with where the film was."""
     t0, t1 = f["start_unix"], f["end_unix"]
+    clock = f["viewing"]["clock"]
     hr = [(t, v) for t, v in signals.get("hr", {}).get("samples", []) if t0 <= t < t1]
     med = float(np.median([v for _, v in hr])) if hr else None
     lines = []
@@ -459,36 +541,51 @@ def film_lines(f: dict, sp: dict, fr: dict, signals: dict, labs: list[dict], sca
         w1 = w + C.WINDOW_S
         inside = lambda xs, key="t": [x for x in xs if w <= x[key] < w1]  # noqa: E731
         parts = []
+        if s := inside(f["viewing"]["events"]):
+            parts.append("PLAYER " + ", ".join(_player(e) for e in s))
         if s := inside(fr["screen"]):
             parts.append("SCREEN " + " / ".join(x["text"] for x in s)[:220])
         if s := inside(sp["film"], "t0"):
             parts.append("FILM " + " ".join(x["text"] for x in s)[:220])
         if s := inside(sp["you"], "t0"):
             parts.append("YOU " + " ".join(x["text"] for x in s)[:200])
+        if s := inside(sp.get("heard", []), "t0"):
+            parts.append("HEARD " + " ".join(x["text"] for x in s)[:220])
         if s := inside(fr["face"]):
             parts.append("FACE " + " / ".join(x["text"] for x in s)[:120])
         h = [v for t, v in hr if w <= t < w1]
         if h:
             m = float(np.mean(h))
             parts.append(f"HR {m:.0f} ({m - med:+.0f})")
-        if s := inside(labs):
-            vals = []
-            for k in ("valence", "arousal"):
-                xs = [L.to_five(x[k], scale["min"], scale["max"]) for x in s if k in x]
-                if xs:
-                    vals.append(f"{k} {np.mean(xs):.1f}")
-            if vals:
-                parts.append("RATED " + ", ".join(vals))
+        for kind, src in (("RATED", "asked"), ("MARKED", "mark")):
+            if s := [x for x in inside(labs) if (x["source"] == "mark") == (src == "mark")]:  # each on its own: never averaged
+                parts.append(f"{kind} " + "; ".join(f"valence {x['valence']:.1f}, arousal {x['arousal']:.1f}" for x in s))
         if parts:
-            lines.append(f"[{mmss(w - t0)}] " + " | ".join(parts))
+            pos, playing = V.film_position(clock, w)
+            where = f" | film {hmmss(pos)}{'' if playing else ' (paused)'}" if pos is not None else ""
+            lines.append(f"[{mmss(w - t0)}{where}] " + " | ".join(parts))
     return lines
+
+
+def _player(e: dict) -> str:
+    if e["type"] == "seek":
+        return f"skipped to {hmmss(e['film_s'])}" if e.get("film_s") is not None else "skipped"
+    return {"play": "resumed", "pause": "paused", "stop": "stopped"}.get(e["type"], e["type"])
+
+
+def hmmss(s: float | None) -> str:
+    s = max(0, int(round(s or 0)))
+    return f"{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}"
 
 
 def find_events(f: dict, lines: list[str], interim: Path, st: Status) -> dict:
     length = f["end_unix"] - f["start_unix"]
-    head = [f"Film: {f['title']}" + (f" ({f['year']})" if f.get("year") else "") + f", {mmss(length)} long.",
+    v = f["viewing"]
+    head = [f"Film: {f['title']}" + (f" ({f['year']})" if f.get("year") else "") + (f", watched on {v['host']}" if v.get("host") else "")
+            + f"; the viewing lasted {mmss(length)}" + (f" of a {mmss(v['duration_s'])} film" if v.get("duration_s") else "") + ".",
             f"Researcher's notes: {f['notes']}" if f.get("notes") else ""]
-    user = "\n".join([x for x in head if x] + ["", *lines]) if lines else "\n".join(x for x in head if x) + "\n\n(nothing was recorded during the film)"
+    head = [x for x in head if x]
+    user = "\n".join([*head, "", *lines] if lines else [*head, "", "(nothing was recorded during the film)"])
     system = EVENTS_PROMPT.format(lo=C.EVENTS_PER_FILM[0], hi=C.EVENTS_PER_FILM[1], min_m=C.EVENT_MIN_S // 60, max_m=C.EVENT_MAX_S // 60,
                                   masked=MASKED_NOTE if f["masked"] else "")
     key = _key(system, user, C.LLM_MODEL, AI.FAKE)
@@ -533,31 +630,34 @@ def tidy_events(events: list[dict], length: float) -> list[dict]:
 def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, sp: dict, signals: dict, labs: list[dict],
            found: dict, st: Status) -> dict:
     date, tz = form["date"], int(form["tz_offset_min"])
-    scale = form.get("label_scale") or {"min": 1, "max": 5}
     media_dir = C.EXPORT / "media" / pid / date
     shutil.rmtree(media_dir, ignore_errors=True)
     episodes = []
     for f in films:
+        v = f["viewing"]
         fid = f"{pid}-{date}-film{f['index']}"
         film = {"title": f["title"], "year": int(f["year"]) if str(f.get("year") or "").isdigit() else None,
                 "source": "public-domain" if not f["masked"] else "movienet", "masked": f["masked"]}
-        if f.get("movienet_id"):
-            film["movienet_id"] = f["movienet_id"]
+        for k, val in (("movienet_id", f.get("movienet_id")), ("host", v.get("host")), ("duration_s", v.get("duration_s")), ("viewing_id", v.get("viewing_id"))):
+            if val:
+                film[k] = val
         res = found[f["index"]]
         episodes.append({"id": fid, "start": int(f["start_unix"]), "end": int(f["end_unix"]), "title": f["title"],
                          "summary": res["film_summary"] or f"Watched {f['title']}.", "summary_synthetic": True, "category": "leisure",
                          "source": "recorded", "source_label": "Recorded (study session)", "level": "container", "film": film,
-                         "location": {"name": "Study room", "kind": "lab"}})
+                         "location": {"name": "Study session", "kind": "lab"}})
         for j, e in enumerate(res["events"], 1):
             s, t = f["start_unix"] + e["start_s"], f["start_unix"] + e["end_s"]
             ep = {"id": f"{fid}-e{j:02d}", "start": int(s), "end": int(t), "title": f"{e['title']} · {f['title']}",
                   "summary": e["summary"], "summary_synthetic": True, "category": "leisure", "source": "recorded",
                   "source_label": "Recorded (study session)", "level": "event", "parent": fid, "film": film,
-                  "location": {"name": "Study room", "kind": "lab"}, "processing_note": e.get("why", "")}
+                  "location": {"name": "Study session", "kind": "lab"}, "processing_note": e.get("why", "")}
+            a_pos, b_pos = V.film_position(v["clock"], s)[0], V.film_position(v["clock"], t)[0]
+            if a_pos is not None and b_pos is not None:
+                ep["film_position"] = {"start_s": round(a_pos, 1), "end_s": round(b_pos, 1)}
             rated = [x for x in labs if s <= x["t"] < t]
-            if rated and all(any(k in x for x in rated) for k in ("valence", "arousal")):
-                ep["emotion_momentary"] = {k: round(float(np.mean([L.to_five(x[k], scale["min"], scale["max"]) for x in rated if k in x])), 2)
-                                           for k in ("valence", "arousal")}
+            if rated:
+                ep["emotion_momentary"] = {k: round(float(np.mean([x[k] for x in rated])), 2) for k in ("valence", "arousal")}
             said = [{"t": int(x["t0"]), "speaker": "You", "text": x["text"]} for x in sp["you"] if s <= x["t0"] < t]
             if said:
                 ep["audio"] = {"src": None, "transcript": said}
@@ -569,10 +669,11 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
     doc = {"date": date, "label": " and ".join(f["title"] for f in films), "participant_id": pid, "tz_offset_min": tz,
            "day_start": int(local_unix(date, "00:00", tz)),
            "episodes": sorted(episodes, key=lambda e: (e["start"], e.get("level") != "container")), "signals": signals,
-           "labels": [{"t": x["t"], **{k: L.to_five(x[k], scale["min"], scale["max"]) for k in ("valence", "arousal") if k in x}} for x in labs],
+           "labels": [{"t": x["t"], "valence": x["valence"], "arousal": x["arousal"], "source": x["source"]} for x in labs],
            "annotations": [], "processed_at": _now(),
            "processing": {"models": {"events": C.LLM_MODEL, "frames": C.VLM_MODEL, "speech": C.ASR_MODEL}, "fake": AI.FAKE,
-                          "recordings": {k: [{"name": r["name"], "start": r["start"], "start_source": r["start_source"],
+                          "viewings": [{"film": f["index"], "viewing_id": f["viewing"]["viewing_id"], "start": f["start_unix"], "end": f["end_unix"]} for f in films],
+                          "recordings": {k: [{"name": r["name"], "start": r["start"], "start_source": r["start_source"], "sound": r["sound"],
                                               "duration_s": r["duration_s"]} for r in v] for k, v in recs.items() if v}}}
     (C.EXPORT / "days" / pid).mkdir(parents=True, exist_ok=True)
     (C.EXPORT / "days" / pid / f"{date}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
@@ -597,8 +698,8 @@ def update_manifest(pid: str, tz: int) -> None:
     mf = C.EXPORT / "manifest.json"
     m = json.loads(mf.read_text(encoding="utf-8")) if mf.exists() else {
         "id": "pilot", "name": "Pilot (movie-watching days)", "short_name": "Pilot",
-        "description": "The pilot participants' own study days: two films a day, the Zoom and webcam recordings, Galaxy Watch "
-                       "signals and in-the-moment emotion labels, processed into film events (tools/process_pilot_day.py).",
+        "description": "The pilot participants' own study days: the films they watched (one viewing export each, with Biosignal "
+                       "Live's heart rate and their ratings) and the Zoom recording, processed into film events (tools/process_pilot_day.py).",
         "synthetic": False, "signals_simulated": False, "dates_nominal": False,
         "devices": [{"kind": "watch", "model": "Samsung Galaxy Watch", "streams": ["hr", "accel"]}],
         "device_label": "Galaxy Watch", "signals": ["hr", "motion"], "participants": [],
@@ -619,6 +720,17 @@ def update_manifest(pid: str, tz: int) -> None:
 
 # ---------------------------------------------------------------- run
 
+def ratings(films: list[dict]) -> list[dict]:
+    """Every rating given while watching, on the app's 1-5: {t, valence, arousal, source (mark: their own, asked, app), film}."""
+    out = []
+    for f in films:
+        for x in f["viewing"]["ratings"]:
+            if f["start_unix"] - C.MARGIN_S <= x["t"] <= f["end_unix"] + C.MARGIN_S:
+                out.append({"t": x["t"], "valence": to_five(x["valence"], 1, x["scale"]), "arousal": to_five(x["arousal"], 1, x["scale"]),
+                            "source": x["source"], "film": f["index"]})
+    return sorted(out, key=lambda x: x["t"])
+
+
 def run(pid: str, date: str) -> int:
     dirs = C.day_dirs(pid, date)
     raw, interim = dirs["raw"], dirs["interim"]
@@ -628,12 +740,22 @@ def run(pid: str, date: str) -> int:
     try:
         form = json.loads((raw / "day.json").read_text(encoding="utf-8"))
         st.step("check")
-        films, recs = check(form, raw, interim, st)
-        st.step("check", "done", f"{n_(len(films), 'film')}; {n_(len(recs['zoom']), 'Zoom recording')}, {n_(len(recs['webcam']), 'webcam recording')}")
+        films = read_viewings(form, pid, raw, interim, st)
+        tz = next((f["viewing"]["tz_offset_min"] for f in films if f["viewing"]["tz_offset_min"] is not None), None)
+        if tz is not None and tz != int(form["tz_offset_min"]):
+            st.warn(f"The viewing exports were recorded at UTC{tz / 60:+g}, not the upload page's UTC{int(form['tz_offset_min']) / 60:+g}: using the exports'")
+            form["tz_offset_min"] = tz
         tz = int(form["tz_offset_min"])
+        for f in films:
+            day = (datetime.fromtimestamp(f["start_unix"], timezone.utc) + timedelta(minutes=tz)).strftime("%Y-%m-%d")
+            if day != date:
+                st.warn(f"Film {f['index']} was watched on {day}, not on this study day ({date})")
+        recs = check(form, films, raw, interim, st)
+        st.step("check", "done", f"{n_(len(films), 'film')} (" + "; ".join(f"{f['title']}, {_clock(f['start_unix'], tz)}–{_clock(f['end_unix'], tz)}" for f in films)
+                + f"); {n_(len(recs['zoom']), 'Zoom file')}, {n_(len(recs['webcam']), 'webcam file')}")
 
         st.step("watch")
-        signals = watch_signals(raw, date, tz, st)
+        signals = watch_signals(films, raw, date, tz, st)
         n_hr = len(signals.get("hr", {}).get("samples", []))
         if 0 < n_hr * C.SIGNAL_BIN_S < 30 * 60:
             st.warn("Less than 30 min of heart rate on this day: the app needs at least 30 min to know the participant's usual "
@@ -641,13 +763,8 @@ def run(pid: str, date: str) -> int:
         st.step("watch", "done", f"{n_hr * C.SIGNAL_BIN_S // 60} min of heart rate" if n_hr else "no heart rate")
 
         st.step("labels")
-        files = sorted(p for p in (raw / "labels").glob("*") if p.suffix.lower() in (".csv", ".json", ".tsv", ".txt")) if (raw / "labels").exists() else []
-        labs, problems = L.read(files, date, tz, [f["start_unix"] for f in films])
-        for p in problems:
-            st.warn(f"labels: {p}")
-        if not files:
-            st.warn("No emotion label file uploaded")
-        st.step("labels", "done", n_(len(labs), "label"))
+        labs = ratings(films)
+        st.step("labels", "done", f"{n_(len(labs), 'rating')}, {sum(x['source'] == 'mark' for x in labs)} of them moments the participant marked")
 
         st.step("screen")
         regions = screen(films, recs, interim, st)
@@ -657,19 +774,18 @@ def run(pid: str, date: str) -> int:
 
         st.step("speech")
         sp = speech(films, recs, interim, st)
-        st.step("speech", "done", f"{n_(len(sp['you']), 'line')} from the participant, {len(sp['film'])} from the film"
-                + (f" ({n_(sp['removed_as_film'], 'webcam line')} turned out to be the film's sound)" if sp["removed_as_film"] else ""))
+        st.step("speech", "done", f"{n_(len(sp['you']), 'line')} from the participant, {len(sp['film'])} from the film, {len(sp['heard'])} mixed"
+                + (f" ({n_(sp['removed_as_film'], 'line')} turned out to be the film's sound)" if sp["removed_as_film"] else ""))
 
         st.step("frames")
         fr = describe_frames(films, recs, regions, interim, st)
         st.step("frames", "done", f"{len(fr['screen'])} screen and {len(fr['face'])} face descriptions")
 
         st.step("events")
-        scale = form.get("label_scale") or {"min": 1, "max": 5}
         found = {}
         for f in films:
             st.step("events", "running", f"film {f['index']}: {f['title']}")
-            found[f["index"]] = find_events(f, film_lines(f, sp, fr, signals, labs, scale), interim, st)
+            found[f["index"]] = find_events(f, film_lines(f, sp, fr, signals, labs), interim, st)
         st.step("events", "done", ", ".join(f"{n_(len(found[f['index']]['events']), 'event')} in {f['title']}" for f in films))
 
         st.step("export")

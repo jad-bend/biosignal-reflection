@@ -151,6 +151,8 @@ export interface DaySignals {
   simulated?: boolean;
   /** Smoothing of the body curve in minutes (default 7; short film events need less). */
   smoothMinutes?: number;
+  /** Minutes of the day whose heart rate counts as the person's usual (default 07:00 to 23:00). */
+  awakeMinutes?: [number, number];
 }
 
 export interface ParticipantMeta {

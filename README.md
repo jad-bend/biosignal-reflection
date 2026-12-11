@@ -17,8 +17,8 @@ The app runs on **Memory Palace data**: real DAPPER participants, prepared by th
 
 ## Pilot (movie-watching days)
 
-The site is set up for the pilot. Participants watch two films a day wearing a Galaxy Watch; the
-recordings (screen and device audio from Zoom, webcam, watch, in-the-moment emotion labels) are processed
+The site is set up for the pilot. Participants watch films wearing a Galaxy Watch; each film's viewing export
+(the watcher log, Film Clock, ratings and Biosignal Live's heart rate) and the Zoom recording are processed
 into film → event moments ([memory-palace/docs/DATA_FORMAT.md](memory-palace/docs/DATA_FORMAT.md#pilot-movie-watching-days)).
 
 1. **Participant ID.** The site opens on an ID screen (no `?pid`). The ID is looked up, case-insensitive, in
@@ -30,11 +30,12 @@ into film → event moments ([memory-palace/docs/DATA_FORMAT.md](memory-palace/d
    or go past their plan. Each moment is its own session, linked by `run` (`id`, `index`, `planned`, `exclude`).
 4. The run ends on the timeline.
 
-**Adding a study day** (researchers): open `?view=researcher`, enter the participant ID, the day, a few lines
-about the participant and the two films (title, kind, start and end time), choose the Zoom and webcam
-recordings, the Galaxy Watch CSVs and the label file, and press **Upload and process**. Uploads resume after a
-dropped connection. The server then runs `memory-palace/tools/process_pilot_day.py`: watch signals and labels
-locally, speech-to-text, frame descriptions and the film's emotional events with the OpenAI key in
+**Adding a study day** (researchers): open `?view=researcher` and choose each film's viewing export (.zip); the
+page fills in the participant, the day and the film from it and shows what it holds. Set each film's kind
+(copyrighted films are masked), add a few lines about the participant, choose the Zoom recording and its
+sound-only file, and press **Upload and process**. Uploads resume after a dropped connection. The server then
+runs `memory-palace/tools/process_pilot_day.py`: the Zoom recording's start from Biosignal Live's sync flashes,
+heart rate and ratings locally, speech-to-text, frame descriptions and the film's emotional events with the OpenAI key in
 `.env.local`, and MovieNet films masked in a copy of the screen recording. The page shows each step and its
 warnings; the participant can reflect on the day once it is done. Runbook: [memory-palace/docs/PILOT.md](memory-palace/docs/PILOT.md)
 (server side: `server/pilot.ts`, page: `src/ui/ResearcherUpload.tsx`).
@@ -69,7 +70,7 @@ npm run dev            # http://localhost:5173/  (DAPPER participant 2026 if the
 | `debug` | `1` | Show the researcher controls: the study bar (condition, model, prompt version, **Export sessions**), the **DAPPER · Demo** switch and the participant picker. Hidden by default so participants don't see them. |
 | `llm` | `scripted` | Use the scripted guide even if a key is configured. |
 | `ds` | e.g. `pilot`, `pilot-demo`, `dapper`, `egolife` | Which Memory Palace dataset (the top-bar switch sets it). |
-| `view` | `researcher` | Researcher page: add a pilot study day (upload the recordings, watch files and labels; processing starts from there). Not for participants. |
+| `view` | `researcher` | Researcher page: add a pilot study day (upload the viewing exports and the Zoom recording; processing starts from there). Not for participants. |
 | `precedent` | `similar` / `contrasting` / `none` | Force the study condition (default: rotates across a person's sessions). |
 | `dev` | `1` | Open the agent activity viewer and log agent steps to the console. |
 

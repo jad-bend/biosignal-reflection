@@ -5,6 +5,7 @@ hour as the study watch app writes them), first column `t` in unix milliseconds:
     hr*.csv         t,bpm[,status]          heart rate; bpm <= 25 or >= 230, or status < 0 (no skin contact), dropped
     accel*.csv      t,x,y,z                 m/s², any rate
     offbody*.csv    t,on_wrist              1 worn, 0 not worn; seconds not worn are blanked everywhere
+                                            (Biosignal Live calls it wrist.csv; its files also have a t_watch column, ignored)
     eda*.csv        t,us[,status]           skin conductance, microsiemens (not on the Galaxy Watch6)
     skin_temp*.csv  t,celsius               (needs Samsung's Health Sensor SDK on the Galaxy Watch6)
     ppg*.csv, steps*.csv                    kept for later analysis; not used here
@@ -101,11 +102,25 @@ def load(d: Path) -> dict[str, tuple[np.ndarray, np.ndarray]]:
         mag = np.sqrt(c["x"] ** 2 + c["y"] ** 2 + c["z"] ** 2)
         ok = np.isfinite(mag)
         out["motion"] = _per_second(c["t"][ok], mag[ok], "sd")  # spread of acceleration within each second
-    c = _table(_files(d, "offbody"))
+    c = _table(_files(d, "offbody") + _files(d, "wrist"))
     if "t" in c and "on_wrist" in c:
         out["on_wrist"] = _per_second(c["t"], c["on_wrist"], "last")
     if "on_wrist" in out:
         out = _blank_off_wrist(out)
+    return out
+
+
+def load_many(dirs: list[Path]) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """load() over several folders (e.g. one Biosignal Live recording per film), merged in time order."""
+    parts = [load(d) for d in dirs]
+    out = {}
+    for k in {k for p in parts for k in p}:
+        t = np.concatenate([p[k][0] for p in parts if k in p])
+        v = np.concatenate([p[k][1] for p in parts if k in p])
+        order = np.argsort(t, kind="stable")
+        t, v = t[order], v[order]
+        keep = np.r_[True, np.diff(t) > 0]  # one value per second where recordings overlap
+        out[k] = (t[keep], v[keep])
     return out
 
 

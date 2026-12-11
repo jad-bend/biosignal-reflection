@@ -1,21 +1,22 @@
-"""Pilot day processing (pilot/): watch files, labels, start times, events, and one whole day end to end on small
-generated recordings, with the OpenAI calls replaced by canned answers (nothing is sent)."""
+"""Pilot day processing (pilot/): watch files, viewing exports, start times, events, and one whole day end to end on
+small generated viewing exports and recordings, with the OpenAI calls replaced by canned answers (nothing is sent)."""
 
 from __future__ import annotations
 
 import gzip
 import json
 import subprocess
-from datetime import datetime, timezone
+import zipfile
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pytest
 
 from pilot import config as C
-from pilot import labels as L
 from pilot import media as M
 from pilot import openai_api as AI
 from pilot import process as P
+from pilot import viewing as V
 from pilot import watch as W
 
 TZ = -300  # US Eastern, winter
@@ -55,18 +56,24 @@ def test_local_times_and_day_start():
     assert P.local_unix("2026-12-08", "14:30:15", TZ) == 1796706000 + 14 * 3600 + 30 * 60 + 15
 
 
-def test_labels_read_clock_unix_iso_and_film_relative_times(tmp_path):
-    day = "2026-12-08"
-    f1 = P.local_unix(day, "14:00", TZ)
-    (tmp_path / "a.csv").write_text("time,Valence,Arousal\n14:05,4,2\n14:06:30,2,5\nbad,1,1\n", encoding="utf-8")
-    (tmp_path / "b.csv").write_text(f"timestamp;v;a;intensity\n{int((f1 + 60) * 1000)};3;3;7\n", encoding="utf-8")
-    (tmp_path / "c.json").write_text(json.dumps({"labels": [{"film": 2, "t_film": "1:30", "valence": 5, "arousal": 1}]}), encoding="utf-8")
-    (tmp_path / "d.csv").write_text("when,score\n1,2\n", encoding="utf-8")
-    labs, problems = L.read(sorted(tmp_path.iterdir()), day, TZ, [f1, f1 + 7200])
-    assert [x["t"] for x in labs] == [f1 + 60, f1 + 300, f1 + 390, f1 + 7290]
-    assert labs[0]["extra"] == {"intensity": 7} and labs[1] == {"t": f1 + 300, "valence": 4, "arousal": 2}
-    assert any("a.csv: 1 of 3 rows skipped" in p for p in problems) and any("d.csv: no time column" in p for p in problems)
-    assert L.to_five(9, 1, 9) == 5 and L.to_five(5, 1, 9) == 3 and L.to_five(1, 1, 7) == 1
+def test_ratings_map_onto_one_to_five():
+    assert P.to_five(7, 1, 7) == 5 and P.to_five(4, 1, 7) == 3 and P.to_five(1, 1, 7) == 1 and P.to_five(9, 1, 9) == 5
+
+
+def test_a_viewing_export_is_read_with_its_pauses_skips_ratings_and_flashes(tmp_path):
+    t0 = P.local_unix("2026-12-11", "14:00", TZ)
+    folder = V.extract(_viewing_zip(tmp_path / "v.zip", "P09", "harbour", rec=(t0, t0 + 600), play=t0 + 60, stop=t0 + 540,
+                                    pause=(t0 + 120, t0 + 150), seek_to=900, ratings=[(t0 + 100, "mark", 7, 7)]), tmp_path / "out")
+    v = V.load(folder)
+    assert (v["pid"], v["title"], v["host"], v["tz_offset_min"]) == ("P09", "The Harbour Light", "archive.org", TZ)
+    assert (v["start"], v["end"]) == (t0 + 60, t0 + 540) and [x["t"] for x in v["flashes"]] == [t0 + 1, t0 + 599]
+    assert V.film_position(v["clock"], t0 + 110) == (pytest.approx(60), True)  # 50 s in, from film 0:10
+    assert V.film_position(v["clock"], t0 + 140) == (pytest.approx(70), False)  # paused at 1:10
+    assert V.film_position(v["clock"], t0 + 160) == (pytest.approx(910), True)  # skipped to 15:00 on resuming
+    s = V.summary(v)
+    assert (s["pauses"], s["seeks"], s["ratings"], s["marks"], s["recordings"], s["flashes"], s["problems"]) == (1, 1, 1, 1, 1, 2, [])
+    assert s["hr_rows"] == 600 and s["played_s"] == 450
+    assert not (tmp_path / "out" / "__MACOSX").exists()
 
 
 def test_recording_start_from_zoom_and_obs_file_names():
@@ -99,6 +106,54 @@ def _ffmpeg(*args):
     subprocess.run([C.ffmpeg(), "-v", "error", "-y", *args], check=True)
 
 
+def _viewing_zip(path, pid, label, rec, play, stop, pause=None, seek_to=None, ratings=(), title="The Harbour Light | archive.org",
+                 host="archive.org", tz=TZ):
+    """A viewing export like the study's (watcher_log.json, film_clock.jsonl, aligned/, biosignal-live/<session>/), with
+    one Biosignal Live recording over rec = (start, end) unix s that flashed 1 s after it started and 1 s before it stopped."""
+    ms = lambda t: int(round(t * 1000))  # noqa: E731
+    local = lambda t: (datetime.fromtimestamp(t, timezone.utc) + timedelta(minutes=tz)).strftime("%Y-%m-%d %H:%M:%S.%f")[:23]  # noqa: E731
+    clock, pos, playing = [], 10.0, True
+    events = [{"wall_ms": ms(play), "film_s": pos, "type": "play", "detail": ""}]
+    for t in range(int(play), int(stop) + 1):
+        if pause and t == int(pause[0]):
+            playing = False
+            events.append({"wall_ms": ms(t), "film_s": pos, "type": "pause", "detail": ""})
+        if pause and t == int(pause[1]):
+            playing = True
+            if seek_to is not None:
+                events.append({"wall_ms": ms(t), "film_s": seek_to, "type": "seek", "detail": f"{pos:.0f}->{seek_to}"})
+                pos = float(seek_to)
+            events.append({"wall_ms": ms(t), "film_s": pos, "type": "play", "detail": ""})
+        clock.append([ms(t), pos, 1 if playing else 0])
+        pos += 1 if playing else 0
+    events.append({"wall_ms": ms(stop), "film_s": pos, "type": "stop", "detail": ""})
+    log = {"version": 1, "viewing_id": f"{pid}_{label}", "pid": pid, "film": {"title": label, "file_name": "", "file_size": 0, "duration_s": 3600},
+           "settings": {"label_every_min": 5, "label_scale": 7, "mode": "tab"}, "clock": clock, "events": events,
+           "labels": [], "marks": [], "syncs": [], "finished": True, "baseline": None}
+    fc = "".join(json.dumps({"source": f"{host}/film", "wall": c[0], "t": c[1], "paused": not c[2], "duration": 3600, "title": title, "host": host}) + "\n"
+                 for c in clock)
+    hr = "t,t_watch,bpm,status\n" + "".join(f"{ms(t)},{ms(t) - 290},{70 + 10 * np.sin(t / 60):.1f},3\n" for t in range(int(rec[0]), int(rec[1])))
+    accel = "t,t_watch,x,y,z\n" + "".join(f"{ms(t + k / 5)},0,0.{k},0.1,9.8\n" for t in range(int(rec[0]), int(rec[1])) for k in range(5))
+    bl = f"biosignal-live/{local(rec[0])[:10]}_{label}/"
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("README.txt", f"{pid} watching {label}\n")
+        z.writestr("watcher_log.json", json.dumps(log))
+        z.writestr("film_clock.jsonl", fc)
+        z.writestr("aligned/film_events.csv", "wall_ms,local_time,film_s,type,detail\n" + "".join(
+            f"{e['wall_ms']},{local(e['wall_ms'] / 1000)},{e['film_s']},{e['type']},{e['detail']}\n" for e in events))
+        z.writestr("aligned/self_report.csv", "source,wall_ms,local_time,film_s,valence,arousal,scale\n" + "".join(
+            f"{'mark' if src == 'mark' else 'watcher_question'},{ms(t)},{local(t)},,{v},{a},7\n" for t, src, v, a in ratings))
+        z.writestr(bl + "hr.csv", hr)
+        z.writestr(bl + "accel.csv", accel)
+        z.writestr(bl + "wrist.csv", f"t,t_watch,on_wrist\n{ms(rec[0] - 30)},0,1\n")
+        z.writestr(bl + "events.csv", "t,local_time,kind,label\n" + "".join(
+            f"{ms(t)},{local(t)},{k},{lab}\n" for t, k, lab in ((rec[0], "start", label), (rec[0] + 1, "sync_flash", "recording start"),
+                                                              (rec[1] - 1, "sync_flash", "recording stop"), (rec[1], "stop", label))))
+        z.writestr(bl + "session.json", json.dumps({"participant": pid, "label": label, "started": ms(rec[0]), "stopped": ms(rec[1])}))
+        z.writestr("__MACOSX/._watcher_log.json", "junk")
+    return path
+
+
 @pytest.fixture
 def pilot_day(tmp_path, monkeypatch):
     monkeypatch.setattr(C, "RAW", tmp_path / "raw")
@@ -107,67 +162,85 @@ def pilot_day(tmp_path, monkeypatch):
     monkeypatch.setattr(AI, "FAKE", True)
     pid, date = "P09", "2026-12-11"
     raw = C.RAW / pid / date
-    for k in C.KINDS:
-        (raw / k).mkdir(parents=True)
-    # Zoom: a still grey screen with the "film" (changing noise) in a 160x90 box at (80, 45); 18 min from 14:00 local
-    _ffmpeg("-f", "lavfi", "-i", "color=gray:s=320x180:r=2:d=1080", "-f", "lavfi", "-i", "testsrc=s=160x90:r=2:d=1080",
-            "-f", "lavfi", "-i", "sine=f=440:d=1080", "-filter_complex", "[1]noise=alls=90:allf=t[f];[0][f]overlay=80:45",
-            "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", "-shortest", str(raw / "zoom" / "GMT20261211-190000_Recording.mp4"))
-    # webcam: no time in the name; the researcher entered 14:00:30
-    _ffmpeg("-f", "lavfi", "-i", "testsrc=s=160x120:r=2:d=1000", "-f", "lavfi", "-i", "sine=f=220:d=1000", "-c:v", "libx264",
-            "-preset", "ultrafast", "-c:a", "aac", "-shortest", str(raw / "webcam" / "video1191426375.mp4"))
-    start = int(P.local_unix(date, "13:55", TZ))
-    (raw / "watch" / f"hr_{date}_13.csv").write_text("t,bpm,status\n" + "".join(
-        f"{(start + i) * 1000},{70 + 10 * np.sin(i / 120):.1f},3\n" for i in range(25 * 60)), encoding="utf-8")
-    (raw / "labels" / "labels.csv").write_text("time,valence,arousal\n14:03,7,9\n14:05,6,8\n14:12,2,8\n", encoding="utf-8")
-    form = {"version": 1, "participant": pid, "date": date, "tz_offset_min": TZ, "label_scale": {"min": 1, "max": 9},
-            "films": [{"title": "The Harbour Light", "year": "1934", "source": "public-domain", "start": "14:01", "end": "14:09"},
+    at = lambda hhmmss: P.local_unix(date, hhmmss, TZ)  # noqa: E731
+    for d in ("zoom", "viewing1", "viewing2"):
+        (raw / d).mkdir(parents=True)
+    # film 1 (public domain): Biosignal Live 13:59-14:09:30, played 14:01-14:09 with a pause and a skip, two ratings
+    _viewing_zip(raw / "viewing1" / "P09_harbour.zip", pid, "harbour", rec=(at("13:59"), at("14:09:30")), play=at("14:01"), stop=at("14:09"),
+                 pause=(at("14:04"), at("14:04:30")), seek_to=900, ratings=[(at("14:03"), "mark", 7, 7), (at("14:05"), "asked", 4, 1)])
+    # film 2 (MovieNet, masked): Biosignal Live 14:09:40-14:18, played 14:10-14:17
+    _viewing_zip(raw / "viewing2" / "P09_train.zip", pid, "train", rec=(at("14:09:40"), at("14:18")), play=at("14:10"), stop=at("14:17"),
+                 ratings=[(at("14:12"), "asked", 1, 4)], title="Night Train North | example.tv", host="example.tv")
+    # Zoom, started 13:58:00 (nothing in its name says so): a grey screen with the film (noise) in a 160x90 box at (80, 45)
+    # and Biosignal Live's window at (250, 130), which flashes white with each recording's start and stop; one white flash
+    # in the film (a lightning strike) to ignore. Its sound is also uploaded alone, as Zoom's audio-only file.
+    zoom0, dur = at("13:58"), 21 * 60
+    flashes = [x - zoom0 for x in (at("13:59:01"), at("14:09:29"), at("14:09:41"), at("14:17:59"))] + [300.0]
+    boxes = ",".join(f"drawbox=x={250 if t != 300 else 90}:y={130 if t != 300 else 50}:w=60:h=40:color=white:t=fill:enable='between(t,{t},{t + 0.4})'"
+                     for t in flashes)
+    _ffmpeg("-f", "lavfi", "-i", f"color=gray:s=320x180:r=10:d={dur}", "-f", "lavfi", "-i", f"testsrc=s=160x90:r=10:d={dur}",
+            "-f", "lavfi", "-i", f"sine=f=440:d={dur}", "-filter_complex",
+            f"[1]noise=alls=90:allf=t[f];[0][f]overlay=80:45,drawbox=x=250:y=130:w=60:h=40:color=0x202020:t=fill,{boxes}",
+            "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", "-shortest", str(raw / "zoom" / "zoom_recording.mp4"))
+    _ffmpeg("-i", str(raw / "zoom" / "zoom_recording.mp4"), "-vn", "-c:a", "copy", str(raw / "zoom" / "audio_only.m4a"))
+    form = {"version": 1, "participant": pid, "date": date, "tz_offset_min": TZ,
+            "films": [{"title": "", "year": "1934", "source": "public-domain"},
                       {"title": "Night Train North", "year": "2008", "source": "movienet", "movienet_id": "tt0000001",
-                       "start": "14:10", "end": "14:17", "notes": "A thriller on a night train."}],
-            "recordings": {"webcam/video1191426375.mp4": {"start": "14:00:30"}}}
+                       "notes": "A thriller on a night train."}]}
     (raw / "day.json").write_text(json.dumps(form), encoding="utf-8")
-    return pid, date
+    return pid, date, zoom0
 
 
 def test_a_whole_day_is_processed_into_film_events(pilot_day):
-    pid, date = pilot_day
+    pid, date, zoom0 = pilot_day
     assert P.run(pid, date) == 0
     status = json.loads((C.INTERIM / pid / date / "status.json").read_text(encoding="utf-8"))
     assert status["state"] == "done" and all(s["state"] == "done" for s in status["steps"]), status
     doc = json.loads((C.EXPORT / "days" / pid / f"{date}.json").read_text(encoding="utf-8"))
     films = [e for e in doc["episodes"] if e["level"] == "container"]
     events = [e for e in doc["episodes"] if e["level"] == "event"]
+    assert [f["title"] for f in films] == ["The Harbour Light", "Night Train North"]  # film 1's title from the viewing's page
     assert [f["film"]["masked"] for f in films] == [False, True] and films[1]["film"]["movienet_id"] == "tt0000001"
+    assert films[0]["film"]["host"] == "archive.org" and (films[0]["start"], films[0]["end"]) == (P.local_unix(date, "14:01", TZ), P.local_unix(date, "14:09", TZ))
     assert events and all(e["parent"] in {f["id"] for f in films} for e in events)
-    assert all(e["end"] - e["start"] >= C.EVENT_MIN_S for e in events)
     pd = [e for e in events if e["parent"] == films[0]["id"]]
     mn = [e for e in events if e["parent"] == films[1]["id"]]
     assert all(e.get("video", {}).get("keyframes") for e in pd) and not any("video" in e for e in mn)  # no film frames for MovieNet
     assert all((C.EXPORT / k["src"]).exists() for e in pd for k in e["video"]["keyframes"])
-    assert pd[0]["emotion_momentary"] == {"valence": 3.75, "arousal": 4.75}  # (7, 6) and (9, 8) on 1-9 are (4, 3.5) and (5, 4.5) on 1-5
-    assert "hr" in doc["signals"] and doc["signals"]["hr"]["samples"][0][1] > 0
+    assert pd[0]["emotion_momentary"] == {"valence": 4.0, "arousal": 3.0}  # (7, 7) and (4, 1) on 1-7 are (5, 5) and (3, 1) on 1-5
+    assert pd[0]["film_position"]["start_s"] == 10 and pd[0]["film_position"]["end_s"] > 900  # the skip to 15:00
+    assert [x["source"] for x in doc["labels"]] == ["mark", "asked", "asked"]
+    assert "hr" in doc["signals"] and "motion" in doc["signals"] and doc["signals"]["hr"]["samples"][0][1] > 0
+    # the Zoom recording's start from the four sync flashes (not the lightning); its sound-only file has the same start
+    rec = {r["name"]: r for r in doc["processing"]["recordings"]["zoom"]}
+    assert rec["zoom_recording.mp4"]["start_source"].startswith("Biosignal Live's sync flashes (4 of 4")
+    assert abs(rec["zoom_recording.mp4"]["start"] - zoom0) < 0.15
+    assert rec["audio_only.m4a"]["start_source"] == "same length as zoom_recording.mp4" and rec["audio_only.m4a"]["sound"] == "mixed"
     # where the film plays, and the masked copy of the Zoom recording
-    region = json.loads((C.INTERIM / pid / date / "screen" / "region_GMT20261211-190000_Recording.mp4_1.json").read_text())["value"]
+    region = json.loads((C.INTERIM / pid / date / "screen" / "region_zoom_recording.mp4_1.json").read_text())["value"]
     assert abs(region[0] - 80) <= 8 and abs(region[1] - 45) <= 8 and abs(region[2] - 160) <= 12 and abs(region[3] - 90) <= 12
-    assert (C.INTERIM / pid / date / "masked" / "GMT20261211-190000_Recording_masked.mp4").exists()
-    # start times: Zoom from its name, webcam as entered
-    rec = doc["processing"]["recordings"]
-    assert rec["zoom"][0]["start_source"] == "file name" and rec["webcam"][0]["start_source"] == "entered on the upload page"
+    assert (C.INTERIM / pid / date / "masked" / "zoom_recording_masked.mp4").exists()
+    assert any("own voice" in w for w in status["warnings"])  # no webcam: nothing is shown to them as their own words
     manifest = json.loads((C.EXPORT / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["participants"][0]["id"] == pid and manifest["participants"][0]["has_physio"] and manifest["reflect"] == C.REFLECT
+    assert manifest["participants"][0]["id"] == pid and manifest["participants"][0]["has_physio"] and manifest["reflect"]["awake_hours"] == [0, 24]
     # a second run reuses every cached step
     assert P.run(pid, date) == 0
 
 
-def test_a_day_without_films_fails_with_a_readable_error(pilot_day):
-    pid, date = pilot_day
-    f = C.RAW / pid / date / "day.json"
-    form = json.loads(f.read_text(encoding="utf-8"))
-    form["films"][0]["end"] = ""
-    f.write_text(json.dumps(form), encoding="utf-8")
+def test_a_film_without_its_viewing_export_fails_with_a_readable_error(pilot_day):
+    pid, date, _ = pilot_day
+    for f in (C.RAW / pid / date / "viewing2").iterdir():
+        f.unlink()
     assert P.run(pid, date) == 1
     status = json.loads((C.INTERIM / pid / date / "status.json").read_text(encoding="utf-8"))
-    assert status["state"] == "failed" and "Film 1" in status["error"]
+    assert status["state"] == "failed" and "Film 2: no viewing export" in status["error"]
+
+
+def test_sync_flashes_line_up_and_a_lone_flash_needs_a_nearby_guess():
+    known = [1000.0, 1600.0, 1612.0, 2100.0]
+    assert M.match_flashes([42.0, 300.0, 642.1, 654.0, 1142.0], known) == (958.0, 4)
+    assert M.match_flashes([42.0, 77.0], known) is None  # one match each way: ambiguous
+    assert M.match_flashes([42.0, 77.0], known, guess=960.0) == (958.0, 1)
 
 
 def test_only_audible_parts_go_to_speech_to_text_and_made_up_lines_are_dropped(tmp_path, monkeypatch):

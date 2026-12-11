@@ -1,11 +1,12 @@
 """Paths and settings for the pilot: movie-watching days, uploaded by a researcher through the site's
 researcher page (?view=researcher) and processed by tools/process_pilot_day.py.
 
-    <data>/pilot/raw/<pid>/<date>/day.json          what the researcher entered (films, times, label scale)
-    <data>/pilot/raw/<pid>/<date>/zoom/...           Zoom recording(s): screen + device audio
-    <data>/pilot/raw/<pid>/<date>/webcam/...         webcam recording(s): face + the participant's speech
-    <data>/pilot/raw/<pid>/<date>/watch/*.csv        Galaxy Watch logger files (docs/WATCH_FORMAT.md)
-    <data>/pilot/raw/<pid>/<date>/labels/...         emotion labels taken while watching
+    <data>/pilot/raw/<pid>/<date>/day.json          what the researcher entered (films, recordings)
+    <data>/pilot/raw/<pid>/<date>/viewing<n>/*.zip   film n's viewing export (pilot/viewing.py): watcher log, Film Clock,
+                                                     ratings, Biosignal Live recording (heart rate, movement, sync flashes)
+    <data>/pilot/raw/<pid>/<date>/zoom/...           Zoom recording(s): the screen (mp4) and its sound (mp4, or m4a/mp3)
+    <data>/pilot/raw/<pid>/<date>/webcam/...         webcam recording(s), if any: face + the participant's speech
+    <data>/pilot/raw/<pid>/<date>/watch/*.csv        optional: Galaxy Watch logger files (docs/WATCH_FORMAT.md)
     <data>/pilot/interim/<pid>/<date>/               cached steps, status.json, report.json, log.txt
     <data>/datasets/pilot/                           the app dataset (docs/DATA_FORMAT.md, "Pilot")
 
@@ -23,7 +24,8 @@ from egolife.config import DATA, ROOT, ffmpeg  # noqa: F401  (shared helpers)
 RAW = DATA / "pilot" / "raw"
 INTERIM = DATA / "pilot" / "interim"
 EXPORT = Path(os.environ.get("PILOT_EXPORT_DIR") or DATA / "datasets" / "pilot")
-KINDS = ("zoom", "webcam", "watch", "labels")
+KINDS = ("zoom", "webcam")  # recordings; viewing exports are viewing1, viewing2, ...
+MAX_FILMS = 4
 
 
 def day_dirs(pid: str, date: str) -> dict[str, Path]:
@@ -55,4 +57,5 @@ EVENT_MAX_S = 900
 EVENTS_PER_FILM = (3, 8)
 SIGNAL_BIN_S = 10  # heart rate and movement are exported as 10 s means
 
-REFLECT = {"min_minutes": 4, "max_minutes": 30, "smoothing_min": 3}
+# awake_hours: the hours whose heart rate sets the participant's usual level; films are often watched late at night
+REFLECT = {"min_minutes": 4, "max_minutes": 30, "smoothing_min": 3, "awake_hours": [0, 24]}

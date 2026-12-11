@@ -75,7 +75,8 @@ export function bodyCurve(ep: Episode, sig: DaySignals | undefined): BodyCurve |
   // Real recordings have gaps: the episode needs enough valid minutes of its own.
   const inEp = sliceSignals(sig, a, a + dur).minutes.length;
   if (inEp < MIN_BODY_COVERAGE * (dur / sig.stepMinutes)) return null;
-  const day = sliceSignals(sig, Math.min(AWAKE[0], a), Math.max(AWAKE[1], a + dur));
+  const awake = sig.awakeMinutes ?? AWAKE;
+  const day = sliceSignals(sig, Math.min(awake[0], a), Math.max(awake[1], a + dur));
   if (!day.hr.length) return null;
   const usesSkin = sig.sc.length === sig.hr.length && sig.baseline.sc.sd > 0;
   const raw = day.hr.map((h, i) => {
