@@ -79,7 +79,30 @@ function binsPath(g: Geo, bins: Array<number | null>): string {
   return parts.join(' ');
 }
 
-function timeTicks(ep: Pick<Episode, 'start' | 'end'>): Array<{ i: number; label: string }> {
+/** Film time as m:ss (or h:mm:ss). */
+function filmClock(s: number): string {
+  const t = Math.max(0, Math.round(s));
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const ss = String(t % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+
+/** Ticks in film time (where the person was in the film), which is how a film is remembered, not the clock. */
+function filmTicks(fp: { start_s: number; end_s: number }): Array<{ i: number; label: string }> {
+  const dur = Math.max(1, fp.end_s - fp.start_s);
+  const step = dur <= 600 ? 120 : dur <= 1800 ? 300 : 600;
+  const ticks = [{ i: 0, label: `${filmClock(fp.start_s)} into the film` }];
+  for (let s = Math.ceil((fp.start_s + 1) / step) * step; s < fp.end_s; s += step) {
+    const f = (s - fp.start_s) / dur;
+    if (f > 0.25 && f < 0.75) ticks.push({ i: f * (N_POINTS - 1), label: filmClock(s) });
+  }
+  ticks.push({ i: N_POINTS - 1, label: filmClock(fp.end_s) });
+  return ticks;
+}
+
+function timeTicks(ep: Pick<Episode, 'start' | 'end' | 'filmPosition'>): Array<{ i: number; label: string }> {
+  if (ep.filmPosition) return filmTicks(ep.filmPosition);
   const a = toMinutes(ep.start);
   const dur = durationMinutes(ep);
   const step = dur <= 40 ? 10 : dur <= 90 ? 15 : 30;
@@ -92,7 +115,7 @@ function timeTicks(ep: Pick<Episode, 'start' | 'end'>): Array<{ i: number; label
   return ticks;
 }
 
-function Frame({ g, ep }: { g: Geo; ep: Pick<Episode, 'start' | 'end'> }) {
+function Frame({ g, ep }: { g: Geo; ep: Pick<Episode, 'start' | 'end' | 'filmPosition'> }) {
   const ticks = timeTicks(ep);
   return (
     <g className="frame" aria-hidden>
@@ -166,7 +189,7 @@ export function shadeKinds(sketch: Curve, body: Curve): Array<'above' | 'below'>
 }
 
 export function CurveChart(props: {
-  ep: Pick<Episode, 'start' | 'end'>;
+  ep: Pick<Episode, 'start' | 'end' | 'filmPosition'>;
   series: Series[];
   height?: number;
   usual?: number | null;
@@ -175,11 +198,18 @@ export function CurveChart(props: {
   /** the body line draws in over the sketch */
   reveal?: boolean;
   hover?: boolean;
+  /** where the moment's clip is (0..1 across the chart), drawn as a playhead */
+  playhead?: number | null;
+  /** clicking the chart plays the clip from that point (0..1) */
+  onSeek?: (f: number) => void;
   label: string;
   children?: ReactNode;
 }) {
   const [ref, W] = useWidth();
   const H = props.height ?? 240;
+  const fp = props.ep.filmPosition;
+  const when = (i: number) =>
+    fp ? filmClock(fp.start_s + (i / (N_POINTS - 1)) * (fp.end_s - fp.start_s)) : fromMinutes(a + Math.round((i / (N_POINTS - 1)) * dur));
   const g = geo(W, H);
   const [hi, setHi] = useState<number | null>(null);
   const tip = hi !== null && W > 0;
@@ -195,19 +225,27 @@ export function CurveChart(props: {
           {props.series.map((s) => (
             <path key={s.key} d={curvePath(g, s.curve)} className={`line line-${s.kind} ${s.animate ? 'draw-in' : ''}`} pathLength={s.animate ? 1 : undefined} />
           ))}
+          {props.playhead != null && (
+            <g className="playhead" aria-hidden>
+              <line x1={g.x(props.playhead * (N_POINTS - 1))} x2={g.x(props.playhead * (N_POINTS - 1))} y1={M.top} y2={g.y(0)} />
+              <circle cx={g.x(props.playhead * (N_POINTS - 1))} cy={g.y(0)} r={4.5} />
+            </g>
+          )}
           {tip && (
             <g className="hover" aria-hidden>
               <line x1={g.x(hi)} x2={g.x(hi)} y1={M.top} y2={g.y(0)} />
               {props.series.map((s) => <circle key={s.key} cx={g.x(hi)} cy={g.y(s.curve[hi][1])} r={4} className={`dot-${s.kind}`} />)}
             </g>
           )}
-          {props.hover && (
+          {(props.hover || props.onSeek) && (
             <rect
               x={M.left}
               y={0}
               width={Math.max(0, W - M.left - M.right)}
               height={H}
               fill="transparent"
+              style={props.onSeek ? { cursor: 'pointer' } : undefined}
+              onClick={props.onSeek ? (e) => props.onSeek!(g.index(e.clientX - e.currentTarget.ownerSVGElement!.getBoundingClientRect().left) / (N_POINTS - 1)) : undefined}
               onPointerMove={(e) => setHi(g.index(e.clientX - (e.currentTarget.ownerSVGElement!.getBoundingClientRect().left)))}
               onPointerLeave={() => setHi(null)}
             />
@@ -216,10 +254,11 @@ export function CurveChart(props: {
       )}
       {tip && (
         <div className="curve-tip" style={{ left: Math.min(Math.max(g.x(hi), 70), W - 70) }}>
-          <strong>{fromMinutes(a + Math.round((hi / (N_POINTS - 1)) * dur))}</strong>
+          <strong>{when(hi)}</strong>
           {props.series.map((s) => (
             <span key={s.key}><i className={`sw sw-${s.kind}`} /> {s.label}: {levelWord(s.curve[hi][1])}</span>
           ))}
+          {props.onSeek && <span className="muted">Click to watch from here</span>}
         </div>
       )}
       {props.children}
@@ -232,7 +271,7 @@ export function CurveChart(props: {
  * line replaces that part, so redrawing is just drawing again.
  */
 export function SketchPad(props: {
-  ep: Pick<Episode, 'start' | 'end'>;
+  ep: Pick<Episode, 'start' | 'end' | 'filmPosition'>;
   bins: Array<number | null>;
   onBins: (b: Array<number | null>) => void;
   /** called when a stroke ends */

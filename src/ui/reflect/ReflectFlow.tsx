@@ -12,18 +12,19 @@ import type { TrustChoice } from '../../core/policy';
 import { CRISIS_RESOURCES } from '../../core/safety';
 import type { ScoredEpisode } from '../../core/selector';
 import type { Step } from '../../core/session';
-import { binsOf, coverage, fillSketch, N_POINTS } from '../../core/sketch';
+import { coverage, fillSketch, N_POINTS } from '../../core/sketch';
 import type { DaySignals, Episode } from '../../core/types';
 import { durationMinutes, toMinutes } from '../../core/types';
 import { durationPhrase, peoplePhrase } from '../../core/phrases';
 import { Dots, Icon } from '../parts';
 import { Chat } from './Chat';
+import { SelfReview } from './SelfReview';
 import { DaySwirl } from './DaySwirl';
 import { CurveChart, Legend, revealSeries, shadeKinds, SketchPad, type Series } from './Curves';
 
 const STEPS: Array<{ key: Step[]; label: string }> = [
-  { key: ['recall'], label: 'Remember' },
-  { key: ['pick'], label: 'Pick' },
+  // No "Remember" step: the list of what they remember is skipped (SKIP_RECALL_LIST), so recall counts as Pick.
+  { key: ['recall', 'pick'], label: 'Pick' },
   { key: ['sketch'], label: 'Sketch' },
   { key: ['reveal'], label: 'Reveal' },
   { key: ['chat'], label: 'Talk' },
@@ -32,14 +33,14 @@ const STEPS: Array<{ key: Step[]; label: string }> = [
 
 const COVER_MIN = 0.6;
 
-function Progress({ step }: { step: Step }) {
+function Progress({ step, self }: { step: Step; self?: boolean }) {
   const cur = STEPS.findIndex((s) => s.key.includes(step));
   if (cur < 0) return <div />;
   return (
     <ol className="progress" aria-label={`Step ${cur + 1} of ${STEPS.length}`}>
       {STEPS.map((s, i) => (
         <li key={s.label} className={i < cur ? 'done' : i === cur ? 'on' : ''} aria-current={i === cur ? 'step' : undefined}>
-          {s.label}
+          {self && s.label === 'Talk' ? 'Look back' : s.label}
         </li>
       ))}
     </ol>
@@ -52,6 +53,9 @@ function momentMeta(ep: Episode): string {
 }
 
 // ---------------- Remember ----------------
+
+/** Pilot: the free-recall list before choosing moments is skipped (films, not a day). */
+const SKIP_RECALL_LIST = true;
 
 function RecallStep({ onSubmit }: { onSubmit: (entries: string[], ms: number) => void }) {
   const [entries, setEntries] = useState<string[]>(['', '', '']);
@@ -101,7 +105,7 @@ function AgentPick({ orch, episodes, suggestions, onPick }: { orch: Orchestrator
   return (
     <section className="step">
       <h1 className="step-title">A moment to revisit</h1>
-      {m && <p className="lede">You listed {m.entries.length} thing{m.entries.length === 1 ? '' : 's'} from today.</p>}
+      {m && m.entries.length > 0 && <p className="lede">You listed {m.entries.length} thing{m.entries.length === 1 ? '' : 's'} from today.</p>}
       <button className="choice featured" onClick={() => onPick(ep.id)}>
         <span className="choice-time">{ep.start}</span>
         <span className="choice-main">
@@ -124,7 +128,7 @@ function PickStep({ suggestions, episodes, onPick }: { suggestions: ScoredEpisod
   return (
     <section className="step">
       <h1 className="step-title">Which moment would you like to revisit?</h1>
-      <p className="lede">A few moments from today stood out. Choose one.</p>
+      <p className="lede">A few moments {episodes.some((e) => e.film) ? 'of the film' : 'from today'} stood out. Choose one.</p>
       <div className="choices">
         {suggestions.map((s) => {
           const ep = episodes.find((e) => e.id === s.id)!;
@@ -303,7 +307,7 @@ function RevealStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; o
             }
           }}
         >
-          {busy ? 'One moment…' : 'Talk it through →'}
+          {busy ? 'One moment…' : orch.session.review_mode === 'self' ? 'Look back at it →' : 'Talk it through →'}
         </button>
       </div>
     </section>
@@ -312,43 +316,48 @@ function RevealStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; o
 
 // ---------------- Revise ----------------
 
+/**
+ * The second recall, from scratch: the same task as the first sketch (line, words, feeling), on a blank pad, with
+ * neither the first attempt nor the body's record in view, so the two can be compared as two recalls.
+ */
 function ReviseStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; onChange: () => void }) {
-  const s = orch.session;
-  const first = s.sketch_before!;
-  const [bins, setBins] = useState<Array<number | null>>(() => binsOf(first));
-  const [trust, setTrust] = useState<TrustChoice | null>(null);
-  const [text, setText] = useState(s.description_before ?? ep.description);
+  const [bins, setBins] = useState<Array<number | null>>(() => new Array(N_POINTS).fill(null));
+  const [valence, setValence] = useState<number | null>(null);
+  const [text, setText] = useState('');
   const strokes = useRef(0);
   const t0 = useRef(Date.now());
   const cov = coverage(bins);
-  const ready = cov >= COVER_MIN && trust !== null;
-  const background: Series[] = [
-    { key: 'first', curve: first, kind: 'first', label: 'First sketch' },
-    ...(s.body_curve ? [{ key: 'body', curve: s.body_curve, kind: 'body' as const, label: "Your body's record" }] : []),
-  ];
+  const ready = cov >= COVER_MIN && valence !== null;
   return (
     <form
       className="step wide"
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready) return;
-        orch.submitRevision({ sketch: fillSketch(ep, bins), trust: trust!, description: text, redraws: strokes.current, time_ms: Date.now() - t0.current });
+        orch.submitRevision({ sketch: fillSketch(ep, bins), valence, description: text, redraws: strokes.current, time_ms: Date.now() - t0.current });
         void orch.measureAfter().then(onChange);
         onChange();
       }}
     >
-      <h1 className="step-title">Redraw your line</h1>
-      <p className="lede">Your first line is faded underneath. Draw over any part you'd change, or leave it as it is.</p>
-      <SketchPad ep={ep} bins={bins} onBins={setBins} onStroke={() => (strokes.current += 1)} background={background} usual={s.body_curve_meta?.usual} />
+      <h1 className="step-title">Now remember it once more, from scratch.</h1>
+      <p className="lede">Draw how intense this moment felt, from start to end, as you remember it now. Higher is more intense.</p>
+      <SketchPad ep={ep} bins={bins} onBins={setBins} onStroke={() => (strokes.current += 1)} />
       <div className="pad-row">
-        <Legend series={[{ key: 'now', curve: first, kind: 'sketch', label: 'Your line now' }, ...background]} />
-        <button type="button" className="link quiet" onClick={() => setBins(binsOf(first))}>Back to my first line</button>
+        <span className="muted small">{cov === 0 ? '' : cov < COVER_MIN ? 'Keep going, across most of the moment.' : ''}</span>
+        <button type="button" className="link quiet" disabled={cov === 0} onClick={() => setBins(new Array(N_POINTS).fill(null))}>Clear</button>
       </div>
-      <TrustQuestion value={trust} onChange={setTrust} />
       <label className="field">
-        <span>Update how you'd describe this moment, in your own words.</span>
-        <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+        <span>What happened, and how did it feel?</span>
+        <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="In your own words" />
       </label>
+      <div className="rate-row single">
+        <span className="rate-name">Overall, how did it feel?</span>
+        <span className="rate-scale">
+          <span className="rate-end">unpleasant</span>
+          <Dots name="Feeling" value={valence} onChange={setValence} />
+          <span className="rate-end">pleasant</span>
+        </span>
+      </div>
       <div className="step-actions">
         <button className="btn primary" type="submit" disabled={!ready}>See them together →</button>
       </div>
@@ -358,22 +367,28 @@ function ReviseStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; o
 
 function FinalStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; onChange: () => void }) {
   const s = orch.session;
+  const [trust, setTrust] = useState<TrustChoice | null>(s.trust_choice_after);
   const series: Series[] = [
-    { key: 'first', curve: s.sketch_before!, kind: 'first', label: 'First sketch' },
-    { key: 'revised', curve: s.sketch_after!, kind: 'sketch', label: 'Revised sketch' },
+    { key: 'first', curve: s.sketch_before!, kind: 'first', label: 'First time' },
+    { key: 'revised', curve: s.sketch_after!, kind: 'sketch', label: 'Second time' },
     ...(s.body_curve ? [{ key: 'body', curve: s.body_curve, kind: 'body' as const, label: 'Body' }] : []),
   ];
   return (
     <section className="step wide">
       <h1 className="step-title">This moment, before and after</h1>
-      <CurveChart ep={ep} series={series} usual={s.body_curve_meta?.usual} hover label="First sketch, revised sketch and body's record" />
+      <CurveChart ep={ep} series={series} usual={s.body_curve_meta?.usual} hover label="Your first line, your second line and your body's record" />
       <Legend series={series} usual />
       <figure className="in-words">
-        <figcaption>In your words</figcaption>
-        <blockquote>{s.description_after}</blockquote>
+        <figcaption>First time</figcaption>
+        <blockquote>{s.description_before || s.sketch_note || '–'}</blockquote>
       </figure>
+      <figure className="in-words">
+        <figcaption>Second time</figcaption>
+        <blockquote>{s.description_after || '–'}</blockquote>
+      </figure>
+      <TrustQuestion value={trust} onChange={(t) => { setTrust(t); orch.setTrustAfter(t); onChange(); }} />
       <div className="step-actions">
-        <button className="btn primary" onClick={() => { orch.complete(); onChange(); }}>Save to Memory Palace</button>
+        <button className="btn primary" disabled={!trust} onClick={() => { orch.complete(); onChange(); }}>Save</button>
       </div>
     </section>
   );
@@ -432,23 +447,36 @@ export function ReflectSession(props: {
     onChange();
   };
 
+  // The "list what you remember" step is skipped: go straight to choosing moments, once per session.
+  // (RecallStep is kept below in case it comes back; set SKIP_RECALL_LIST to false.)
+  const autoRecall = useRef<object | null>(null);
+  useEffect(() => {
+    if (SKIP_RECALL_LIST && s.step === 'recall' && !working && autoRecall.current !== s) {
+      autoRecall.current = s;
+      submitRecall([], 0);
+    }
+  });
+
   let body: React.ReactNode = null;
   if (s.step === 'crisis') body = <CrisisPanel onClose={props.onClose} />;
-  else if (s.step === 'recall') body = working ? <DaySwirl episodes={props.dayEpisodes} signals={signals} notes={notes} /> : <RecallStep onSubmit={submitRecall} />;
+  else if (s.step === 'recall') body = working || SKIP_RECALL_LIST ? <DaySwirl episodes={props.dayEpisodes} signals={signals} notes={notes} /> : <RecallStep onSubmit={submitRecall} />;
   else if (s.step === 'pick' && working) body = <DaySwirl episodes={props.dayEpisodes} signals={signals} notes={notes} />;
   else if (s.step === 'pick')
     body = <AgentPick orch={orch} episodes={props.episodes} suggestions={props.suggestions} onPick={(id) => { orch.pickEpisode(id); onChange(); }} />;
   else if (!ep) body = null;
   else if (s.step === 'sketch') body = <SketchStep ep={ep} onSubmit={(e) => { orch.submitSketch(e); onChange(); }} />;
   else if (s.step === 'reveal') body = <RevealStep orch={orch} ep={ep} onChange={onChange} />;
-  else if (s.step === 'chat') body = <Chat orch={orch} ep={ep} signals={signals} onChange={onChange} />;
+  else if (s.step === 'chat')
+    body = s.review_mode === 'self'
+      ? <SelfReview orch={orch} ep={ep} signals={signals} onChange={onChange} />
+      : <Chat orch={orch} ep={ep} signals={signals} onChange={onChange} />;
   else if (s.step === 'revise') body = <ReviseStep orch={orch} ep={ep} onChange={onChange} />;
   else if (s.step === 'final') body = <FinalStep orch={orch} ep={ep} onChange={onChange} />;
   else if (s.step === 'done')
     body = (
       <section className="step done">
         <div className="done-mark">{Icon.spark(20)}</div>
-        <h1 className="step-title">Saved to Memory Palace</h1>
+        <h1 className="step-title">Saved</h1>
         {s.description_after && <blockquote>{s.description_after}</blockquote>}
         <p className="lede">Your words and your line are now with this moment.</p>
         {props.doneActions ?? <div className="step-actions center"><button className="btn primary" onClick={props.onClose}>Back to your day</button></div>}
@@ -459,9 +487,9 @@ export function ReflectSession(props: {
     <div className={`session ${s.step === 'chat' ? 'is-chat' : ''}`} role="dialog" aria-label="Reflection">
       <header className="session-top">
         <div className="session-ep">
-          {ep && s.step !== 'pick' && s.step !== 'recall' ? <><span>{ep.start}</span> {ep.title}</> : <span>{props.label ?? 'Reflect on today'}</span>}
+          {ep && s.step !== 'pick' && s.step !== 'recall' ? <><span>{ep.filmPosition ? `${Math.floor(ep.filmPosition.start_s / 60)}m into the film` : ep.start}</span> {ep.title}</> : <span>{props.label ?? 'Reflect on today'}</span>}
         </div>
-        <Progress step={s.step} />
+        <Progress step={s.step} self={s.review_mode === 'self'} />
         <button className="btn ghost icon" onClick={props.onClose} aria-label="Close">{Icon.close(16)}</button>
       </header>
       <div className="session-body">{body}</div>

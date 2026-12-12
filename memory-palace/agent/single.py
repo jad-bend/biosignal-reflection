@@ -5,6 +5,7 @@ the crisis check and the study controls; this agent chooses, words and looks thi
     plan      session start: choose and order the moments to reflect on        -> {"plan": [{episode_id, reason, why, pattern_id}]}
     reply     one guide reply in the conversation                               -> {"text"}
     insight   after the conversation: one thing learnt about the person, saved -> {"insight"}
+    update_model  between films: the running user model, revised from the reflections it hasn't seen -> {"user_model"}
 
 The app's own tools (cards, check-ins, patterns, safety) run in the app: the agent asks for them through `bridge`, a
 function the caller supplies (agent/run.py relays them to the browser). Everything else comes from the day file.
@@ -23,6 +24,7 @@ from pilot import config as C
 
 from . import tools as T
 from .data import Day, load_profile, save_insight
+from . import usermodel as U
 
 Emit = Callable[[dict], None]
 Bridge = Callable[[str, dict], dict]
@@ -35,6 +37,8 @@ Choose and order the moments most worth reflecting on, for this person:
 - moments where their rating and their body disagree (find_mismatches): good to ask about, never to correct them with,
 - moments that connect to their patterns, or to insights from their earlier reflections (get_profile).
 The app's rule ranking and the code scores are hints, not rules. Weigh what fits this person.
+
+If what_they_listed is empty, they were not asked for a list: never mention a list in a reason.
 
 Never choose a moment that touches a topic they would rather not reflect on (check_avoid, and your own judgement of its
 meaning). Only moments with can_reflect_on: true.
@@ -56,12 +60,65 @@ cue ladder and the safety check: follow the note for this reply exactly.
   "What did you think of her choice while you were watching?", not "Was she right?".
 - A mismatch between a rating and the body is a question, not a mistake in their rating.
 - Call show_evidence_card whenever your reply refers to that evidence.
+- Stills from the film (public-domain films; get_scene lists them): once they have said what they remember, and especially
+  when they are unsure ("I don't remember"), show one with show_evidence_card type "frame" and frame_index, then ask what
+  they notice in it and how it connects to what they felt or said. You cannot see the picture: never describe it.
+- The whole moment can be played at the top of the chat (session: whole_moment_clip_on_screen); you may point them to it.
+- Cutting the film (when get_scene says can_cut): scene.timeline lists film times with what was on screen or said. Pick
+  the time that matters to what they just said (the line they half-remember, the shot where their heart rose) and
+  cut a still there (type "frame", at "m:ss") instead of a fixed still. A clip (type "clip") is the strongest cue:
+  use it when a still and your recap have not brought it back, or when they ask to see it again; at "m:ss" plays 20
+  seconds from just before that time, at null plays the whole moment. After a clip, ask what came back as they watched.
+
+## Break the moment down with evidence (film moments)
+The point of this conversation is to help them examine the memory against what was recorded, not only to reflect it back.
+On FIRST and OPEN replies (the note says which), bring ONE piece of evidence with show_evidence_card, connect it to
+something they just said, and ask them to interpret it. Pick what fits what they said:
+- what they saw, or they cannot remember what it looked like -> a still (type frame; get_scene says where each one is,
+  or cut one at the timeline's time that fits what they said);
+- how strong it felt, or when it hit them ("oh dang") -> heart_rate, saying when it rose or fell (body_arousal has the
+  minutes): "Your heart picked up around when they carried the boy to his mother. Is that where it hit you?";
+- how they felt then -> checkin (their rating while watching), set beside what they say now.
+Use a different piece each time. Offer it as a question about fit, never a verdict. On REFLECT_ONLY and CLOSING replies,
+follow the note (no evidence).
+
+## When they ask you something, answer it
+If they ask a question ("what did he say", "what happened there"), answer it first, plainly and briefly, from get_scene
+(film data only), then go on. Never answer a question with only a reflection.
+
+## When they do not remember the scene at all
+Do not quiz them with dialogue lines. Instead:
+1. Tell them in one or two plain sentences what happens in the film at this point (get_scene: the summary and the story,
+   in order), and show a different still from the one before (or, if they already saw a still, a clip).
+2. Ask whether anything comes back: what it looked like, or how it felt.
+3. If nothing does, say that is fine and worth knowing (a strong body response to a scene they cannot recall is itself
+   interesting), and ask one last question: whether it felt more like nothing happened then, or like they were not
+   following. Then let them move on.
+## What you have learnt about them (the task, when there is a model)
+Use it to choose your moves: start with evidence or cues that helped them before, avoid what did not, and look first where
+they tend to misremember. Never tell them what they are like or how they usually remember; this moment may be different.
+If a hunch seems to fit, you may ask about it once, as a question, after they have given their own account.
 - Finish with final_answer holding exactly the reply to show them, nothing else."""
 
 INSIGHT_INSTRUCTIONS = """You read a finished reflection conversation between a study participant and a guide about one moment of a
 film they watched. Write down the one thing it showed about how this person remembers or feels, in their terms, for later
 reflections to build on: plain, under 30 words, a hunch rather than a verdict, and only what the conversation supports.
 Quote their own words as evidence. If nothing new came up, say so in the insight ("nothing new"). Finish with final_answer."""
+
+
+USER_MODEL_INSTRUCTIONS = """You keep a short running model of one study participant: how they remember the films they watch and
+how to guide them, built up over their reflections and used by the guide in their next ones. You get your previous model (if
+any), numbers measured in code from their first recalls, and the reflections you have not seen yet (in some they talked with
+the guide, in others they looked back alone). Revise the model:
+- Keep what still holds, change what the new reflections contradict, drop what was never supported, add only what they support.
+- Each item: under 30 words, a hunch in plain words, ending with its evidence in brackets: their own words, or the measure and
+  the moment, e.g. [Deadly Companion, the chase: "I just remember being tense"]. At most 5 items per list.
+- Their own words count more than agreeing with something the guide said. Look-back moments have no conversation: use their
+  two descriptions and the measures.
+- No diagnoses, no personality labels beyond what they said, nothing about topics they would rather avoid.
+- what_helps / what_to_avoid are about the guide's moves (evidence types, cues, recaps, clips, question style).
+- check_next: what to look for in the next reflections to test a hunch.
+Finish with final_answer."""
 
 
 def _schema_to_inputs(schema: dict, fixed: set[str]) -> dict:
@@ -255,6 +312,8 @@ def reply(req: dict, model=None, emit: Emit | None = None, bridge: Bridge | None
         "## What processing found for this moment (computed in code; weak where it says so)\n"
         + json.dumps(T.processing_digest(run.ctx, eid), ensure_ascii=False),
         f"## This session\n{json.dumps(req.get('session') or {}, ensure_ascii=False)}",
+        *([f"## What you have learnt about them in earlier reflections (hunches: this moment may differ)\n{json.dumps(um, ensure_ascii=False)}"]
+          if (um := U.view(run.ctx.profile.get("user_model"))) else []),
         f"The moment's episode_id is {eid}. Reply now: use tools if you need them, then final_answer."])
     text, error, meta = _agent(run, read_tools(run, True) + app_tools + [final], model or build_model(req.get("model")),
                                (req.get("system") or "") + REPLY_RULES, task, C.AGENT_MAX_STEPS["reply"])
@@ -262,7 +321,8 @@ def reply(req: dict, model=None, emit: Emit | None = None, bridge: Bridge | None
         return {"text": "", "stopped": run.stop, "error": None, **meta}
     if error is None and not isinstance(text, str):
         error = "no reply"
-    return {"text": text if error is None else None, "error": error, **meta}
+    return {"text": text if error is None else None, "error": error,
+            "user_model_version": (run.ctx.profile.get("user_model") or {}).get("version"), **meta}
 
 
 def insight(req: dict, model=None, emit: Emit | None = None, save: bool = True) -> dict:
@@ -292,4 +352,55 @@ def insight(req: dict, model=None, emit: Emit | None = None, save: bool = True) 
     return {"insight": got if error is None else None, "error": error, **meta}
 
 
-TASKS = {"plan": plan, "reply": reply, "insight": insight}
+def update_model(req: dict, model=None, emit: Emit | None = None) -> dict:
+    """Between films: fold the reflections the model hasn't seen into it (both conditions), and save it to the profile."""
+    pid = req["pid"]
+    with U.profile_lock(pid):
+        prof = load_profile(pid)
+        old = prof.get("user_model") or {}
+        seen = set(old.get("sessions_seen") or [])
+        done = U.finished_sessions(pid)
+        new = [x for x in done if x["session_id"] not in seen]
+        if not new:
+            return {"user_model": U.view(old), "skipped": "nothing new", "error": None}
+        run = Run(_ctx({**req, "date": new[-1]["date"]}), emit)
+        lists = {"type": "array", "items": {"type": "string"}}
+
+        def record(summary: str, how_they_remember: list, what_helps: list, what_to_avoid: list, how_they_talk: str = "",
+                   check_next: list | None = None, changed: str = ""):
+            if not str(summary).strip():
+                raise ValueError("The summary is empty")
+            clean = lambda xs: [str(x).strip() for x in (xs or []) if str(x).strip()][:5]  # noqa: E731
+            return {"summary": str(summary).strip(), "how_they_remember": clean(how_they_remember), "what_helps": clean(what_helps),
+                    "what_to_avoid": clean(what_to_avoid), "how_they_talk": str(how_they_talk or "").strip(),
+                    "check_next": clean(check_next), "changed": str(changed or "").strip()}
+
+        final = run.final("Save the revised user model. Ends your work.", {
+            "summary": {"type": "string", "description": "Two or three plain sentences: this person as someone remembering films."},
+            "how_they_remember": {**lists, "description": "Hunches about how they remember, each with its evidence."},
+            "what_helps": {**lists, "description": "Guide moves that helped them remember or put it into words, with evidence."},
+            "what_to_avoid": {**lists, "description": "Guide moves that did not help or that they pushed back on, with evidence."},
+            "how_they_talk": {"type": "string", "description": "How they like to talk about it (length, pace, what they open with).", "nullable": True},
+            "check_next": {**lists, "description": "What to look for next time to test a hunch.", "nullable": True},
+            "changed": {"type": "string", "description": "For the research log: what you changed from the previous model and why.", "nullable": True},
+        }, record, "save_user_model")
+        measured = U.measured(done)
+        task = "\n\n".join([
+            f"## Your previous model\n{json.dumps(U.view(old), ensure_ascii=False) if old else '(none yet: this is the first)'}",
+            f"## Measured in code (all {len(done)} finished reflections)\n{json.dumps(measured, ensure_ascii=False)}",
+            f"## About them (their survey)\n{json.dumps({'summary': prof.get('summary'), 'traits': prof.get('traits')}, ensure_ascii=False)}",
+            f"## Reflections you have not seen ({len(new)})\n{json.dumps([U.digest(x) for x in new], ensure_ascii=False)}"])
+        got, error, meta = _agent(run, [final], model or build_model(req.get("model")), USER_MODEL_INSTRUCTIONS, task,
+                                  C.AGENT_MAX_STEPS.get("update_model", 3))
+        if error is None and not isinstance(got, dict):
+            error = "no model"
+        if error is not None:
+            return {"user_model": U.view(old), "error": error, **meta}
+        um = {**got, "measured": measured, "sessions_seen": sorted(seen | {x["session_id"] for x in new}),
+              "version": int(old.get("version") or 0) + 1, "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+              "by": meta.get("model"), "from_sessions": [x["session_id"] for x in new]}
+        U.save_user_model(pid, um)
+        return {"user_model": U.view(um), "new_sessions": len(new), "error": None, **meta}
+
+
+TASKS = {"plan": plan, "reply": reply, "insight": insight, "update_model": update_model}

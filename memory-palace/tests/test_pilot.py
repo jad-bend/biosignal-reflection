@@ -108,7 +108,7 @@ def test_events_are_kept_in_the_film_ordered_apart_and_at_least_four_minutes():
     ev = lambda a, b: {"start": a, "end": b, "title": "x", "summary": "", "why": ""}  # noqa: E731
     out = P.tidy_events([ev("10:00", "11:00"), ev("2:00", "9:00"), ev("8:30", "30:00"), ev("x", "1:00"), ev("88:00", "95:00")], 90 * 60)
     spans = [(e["start_s"], e["end_s"]) for e in out]
-    assert spans[0] == (120, 540)
+    assert spans[0] == (120, 120 + min(420, C.EVENT_MAX_S))  # 2:00-9:00, cut to the longest a moment may be
     assert all(b - a >= C.EVENT_MIN_S and b - a <= C.EVENT_MAX_S for a, b in spans[:-1])
     assert all(spans[i][1] <= spans[i + 1][0] for i in range(len(spans) - 1))
     assert spans[-1][1] == 90 * 60  # clamped to the film
@@ -581,3 +581,23 @@ def test_a_public_domain_films_own_video_and_a_copyrighted_films_movienet_data_a
                          {"film": [], "you": [], "heard": []}, {"screen": [], "face": []}, {}, [])
     story = [x for x in lines if "STORY" in x]
     assert len(story) == 2 and "(characters: Mara, The conductor)" in story[1]
+
+
+def test_answers_given_in_the_app_score_like_an_export(tmp_path, monkeypatch):
+    from pilot import survey as S
+    monkeypatch.setattr(C, "EXPORT", tmp_path / "datasets" / "pilot")
+    exp = S.read(_survey(tmp_path, "text.csv", text=True))["participants"][0]
+    items = exp["baseline"]["items"]
+    answers = {f"tipi_{i}": v for i, v in enumerate(items["TIPI"], 1)}
+    answers |= {f"erq_{i}": v for i, v in enumerate(items["ERQ"], 1)}
+    answers |= {f"iri_fs_{i}": v for i, v in enumerate(items["IRI Fantasy subscale"], 1)}
+    answers |= {**exp["baseline"]["life_context"], "sam_valence": 6, "sam_arousal": 4, "sleep_hours": 7, "caffeine_3h": "Yes",
+                "exercise_1h": "No", "watch_wrist": "Left", "view_context": "Alone"}
+    res = S.from_answers("JAD", answers)
+    got = res["participants"][0]
+    assert got["traits"] == exp["traits"] and got["problems"] == []
+    assert got["baseline"]["avoid_topics"] == exp["baseline"]["avoid_topics"]
+    assert got["baseline"]["state"] == {"sleep_hours": 7.0, "caffeine_3h": True, "exercise_1h": False, "watch_wrist": "Left",
+                                        "view_context": "Alone", "mood": {"valence": 6.0, "arousal": 4.0, "scale": "1 to 9 (SAM)"}}
+    assert S.write(res) == ["JAD"]
+    assert json.loads((tmp_path / "datasets" / "pilot" / "profiles" / "JAD.json").read_text())["baseline"]["source"]["file"] == "in-app questionnaire"

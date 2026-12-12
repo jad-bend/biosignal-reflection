@@ -5,7 +5,7 @@ import { dataSource, getMemoryStore } from '../core/memoryPalace';
 import { Orchestrator } from '../core/orchestrator';
 import { singleAgentFor } from '../core/singleAgent';
 import { canReveal, suggestEpisodes } from '../core/selector';
-import { createSession, type SessionRecord } from '../core/session';
+import { createSession, type ReviewMode, type SessionRecord } from '../core/session';
 import { activityOpenSaved, AgentActivity, saveActivityOpen, startConsoleLog } from './AgentActivity';
 import { DayView } from './DayView';
 import { EpisodeDrawer, type DrawerTab, PastReflections } from './EpisodeDrawer';
@@ -32,6 +32,18 @@ function precedentModeFor(pid: string): PrecedentMode {
   if (PRECEDENT_ORDER.includes(params.precedent as PrecedentMode)) return params.precedent as PrecedentMode;
   const n = loadSessions().filter((x) => x.pid === pid && x.episode_id).length;
   return PRECEDENT_ORDER[n % PRECEDENT_ORDER.length];
+}
+
+/**
+ * Pilot A/B, within person: 'agent' (talk it through with the guide) or 'self' (re-watch and look on their own).
+ * ?review=agent|self overrides; otherwise it alternates across this person's moments, and half the people
+ * (by id) start with 'self', so the order is counterbalanced.
+ */
+function reviewModeFor(pid: string): ReviewMode {
+  if (params.review === 'agent' || params.review === 'self') return params.review;
+  const n = loadSessions().filter((x) => x.pid === pid && x.episode_id).length;
+  const offset = [...pid].reduce((a, c) => a + c.charCodeAt(0), 0) % 2;
+  return (n + offset) % 2 === 0 ? 'agent' : 'self';
 }
 
 /** Opens another person (or week): reloads, since Memory Palace data is loaded one participant at a time. */
@@ -146,7 +158,7 @@ export function App() {
 
   const startSession = (entry: SessionRecord['entry_point'], episodeId?: string) => {
     if (!llm) return;
-    const s = createSession({ pid: participant.id, date, entry_point: entry, llm_provider: llm.kind, model: llm.model, precedent_mode: precedentModeFor(participant.id) });
+    const s = createSession({ pid: participant.id, date, entry_point: entry, llm_provider: llm.kind, model: llm.model, precedent_mode: precedentModeFor(participant.id), review_mode: reviewModeFor(participant.id) });
     s.suggested_episodes = suggestions.map(({ id, score, rank, features, raw, reason }) => ({ id, score, rank, features, raw, reason }));
     const o = new Orchestrator(s, { llm, store, prompts, single: singleAgentFor(dataSource().datasetKey), onChange: (x) => saveSession(JSON.parse(JSON.stringify(x))) });
     orchRef.current = o;
@@ -177,7 +189,7 @@ export function App() {
   const selectedRevealable = !!selected && revealable.some((e) => e.id === selected.id);
   const reflectTab = selected && (
     <div className="reflect-start">
-      <p>Look at this moment again. First you draw how intense it felt, then see what your body recorded, talk it through, and redraw it.</p>
+      <p>Look at this moment again. First you draw how intense it felt, then see what your body recorded, look back at it, and remember it once more.</p>
       {selectedRevealable ? (
         <p className="muted small">About 10 minutes.</p>
       ) : (
@@ -199,7 +211,7 @@ export function App() {
       {params.debug && (
       <div className="study-bar">
         <span>
-          Study · {participant.id}{active ? <> · earlier moment: <strong>{active.session.precedent_mode}</strong></> : null}
+          Study · {participant.id}{active ? <> · earlier moment: <strong>{active.session.precedent_mode}</strong> · condition: <strong>{active.session.review_mode === 'self' ? 'B · self (no agent)' : 'A · agent'}</strong></> : null}
         </span>
         <span>
           data: <strong>{dataSource().label}</strong> · agent: <strong>{llm ? (llm.kind === 'live' ? `live · ${llm.model ?? CONFIG.model}` : 'scripted (no LLM)') : '…'}</strong> · prompts {CONFIG.promptVersion}
@@ -230,7 +242,7 @@ export function App() {
       )}
       <div className="topbar">
         <button className="brand" onClick={() => !active && mode === 'timeline' && setMode('home')} title={mode === 'timeline' ? 'Home' : undefined}>
-          Memory&nbsp;Palace
+          Film&nbsp;Study
         </button>
         {params.debug && (
           <div className="topbar-right">
@@ -263,6 +275,7 @@ export function App() {
           dayEpisodes={episodes}
           signals={signals}
           precedentMode={() => precedentModeFor(participant.id)}
+          reviewOverride={params.review === 'agent' || params.review === 'self' ? params.review : null}
           onSaved={refresh}
           onFinish={() => {
             setMode('timeline');

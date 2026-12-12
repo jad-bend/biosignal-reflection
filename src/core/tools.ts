@@ -11,7 +11,7 @@ import type { CardType, SessionRecord } from './session';
 import { describeShared, fitOf } from './patterns';
 import { momentFacts } from './memorySearch';
 import { sliceSignals, summarizeSignals } from './signals';
-import type { MemoryStore } from './types';
+import type { Episode, MemoryStore } from './types';
 import { fromMinutes, toMinutes } from './types';
 
 const idParam = { type: 'string', description: 'The episode id from the session start message.' };
@@ -54,15 +54,17 @@ export const TOOL_DEFS: ApiTool[] = [
   },
   {
     name: 'show_evidence_card',
-    description: 'Show the person a small card in the chat with one piece of evidence and its source: heart_rate or skin_conductance or movement (chart over the episode), checkin (in-the-moment ratings), night_recall (end-of-day ratings), precedent (the earlier moment from get_precedent). Use it whenever your reply refers to that evidence.',
+    description: 'Show the person a small card in the chat with one piece of evidence and its source: heart_rate or skin_conductance or movement (chart over the episode), checkin (in-the-moment ratings), night_recall (end-of-day ratings), precedent (the earlier moment from get_precedent), frame (a still from the film during the moment, public-domain films only: frame_index 0 = near its start, 1 = middle, 2 = near its end; or set at to a film time from get_scene\'s timeline to cut a still at exactly that point), clip (the film itself, playable: at null = the whole moment; at = a film time from the timeline = a 20-second clip starting just before it). Frame and clip only after the person has said what they remember themselves, to look at it together and ask how it connects to what they felt or said; a clip is the strongest cue, so use it after a still has not helped, or when they ask to see it again. Use it whenever your reply refers to that evidence.',
     strict: true,
     input_schema: {
       type: 'object',
       properties: {
-        type: { type: 'string', enum: ['heart_rate', 'skin_conductance', 'movement', 'checkin', 'night_recall', 'precedent'] },
+        type: { type: 'string', enum: ['heart_rate', 'skin_conductance', 'movement', 'checkin', 'night_recall', 'precedent', 'frame', 'clip'] },
         episode_id: idParam,
+        frame_index: { type: ['integer', 'null'], description: 'For type frame: which still (0 near the start, 1 middle, 2 near the end). Otherwise null.' },
+        at: { type: ['string', 'null'], description: 'For frame or clip: a film time "m:ss" (or "h:mm:ss") from get_scene\'s timeline, to cut at exactly that point. Otherwise null.' },
       },
-      required: ['type', 'episode_id'],
+      required: ['type', 'episode_id', 'frame_index', 'at'],
       additionalProperties: false,
     },
   },
@@ -131,12 +133,36 @@ export const CARD_SOURCES: Record<CardType, (device: string) => string> = {
   checkin: () => 'in-the-moment check-in',
   night_recall: () => 'end-of-day recall',
   precedent: () => 'an earlier moment from your days',
+  frame: () => 'the film',
+  clip: () => 'the film',
 };
+
+/** Seconds → "m:ss" (or "h:mm:ss"). */
+export function clockOf(sec: number): string {
+  const t = Math.max(0, Math.round(sec)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = String(t % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
+}
+
+/** "m:ss" / "h:mm:ss" / plain seconds → seconds, or null. */
+export function filmSeconds(at: unknown): number | null {
+  if (typeof at === 'number') return Number.isFinite(at) ? at : null;
+  if (typeof at !== 'string' || !at.trim()) return null;
+  const parts = at.trim().split(':').map(Number);
+  if (parts.some((n) => !Number.isFinite(n) || n < 0) || parts.length > 3) return null;
+  return parts.reduce((a, n) => a * 60 + n, 0);
+}
+
+/** The URL of a still or clip cut from the film at a film time (served by the pilot server). */
+export function cutUrl(ep: Pick<Episode, 'participantId' | 'date' | 'id'>, kind: 'frame' | 'clip', atS: number, durS = 20): string {
+  const q = new URLSearchParams({ pid: ep.participantId, date: ep.date, eid: ep.id, kind, at: String(Math.round(atS)) });
+  if (kind === 'clip') q.set('dur', String(durS));
+  return `/api/pilot/cut?${q}`;
+}
 
 export interface ToolResult {
   output: unknown;
   is_error: boolean;
-  card?: { type: CardType; episode_id: string; source: string };
+  card?: { type: CardType; episode_id: string; source: string; frame_index?: number; at_s?: number };
   safety?: { reason: string };
 }
 
@@ -286,6 +312,44 @@ export function executeTool(
       if ((type === 'checkin' && !ep.checkin) || (type === 'night_recall' && !ep.nightRecall))
         return err(`No ${type === 'checkin' ? 'check-in' : 'night recall'} exists for this episode, so the card was not shown.`);
       if (['heart_rate', 'skin_conductance', 'movement'].includes(type) && !sig) return err('No body signals for this episode.');
+      if (type === 'frame' || type === 'clip') {
+        const own = (session.sketch_note ?? '').trim() || session.turns.some((t) => t.role === 'user' && (t.text ?? '').trim().split(/\s+/).length >= 3);
+        if (!own) return err('Not yet: ask what they remember of the moment themselves first. The film can help only after their own account. The card was not shown.');
+        const source = CARD_SOURCES[type]('');
+        let atS: number | null = null;
+        if (input.at != null && input.at !== '') {
+          atS = filmSeconds(input.at);
+          const fp = ep.filmPosition;
+          if (!ep.canCut || !fp) return err('This film cannot be cut (copyrighted films keep none), so the card was not shown. Use frame_index stills instead, with at null.');
+          if (atS == null) return err('at must be a film time like "12:34". The card was not shown.');
+          if (atS < fp.start_s - 30 || atS > fp.end_s + 30)
+            return err(`That time is outside this moment (it runs ${clockOf(fp.start_s)}–${clockOf(fp.end_s)} into the film). The card was not shown.`);
+        }
+        if (type === 'clip') {
+          if (atS == null && !ep.clip) return err(ep.canCut ? 'There is no clip of the whole moment; give at (a film time from the timeline) to cut one. The card was not shown.' : 'There is no clip of this moment (copyrighted films keep none), so the card was not shown.');
+          return {
+            output: { shown: true, type, source, ...(atS != null ? { at: clockOf(atS), length_s: 20 } : { whole_moment: true }), note: 'They can play it now. You cannot see it: ask what comes back as they watch, and how it fits what they felt or said.' },
+            is_error: false,
+            card: { type, episode_id: ep.id, source, ...(atS != null ? { at_s: Math.round(atS) } : {}) },
+          };
+        }
+        if (atS != null) {
+          return {
+            output: { shown: true, type, source, at: clockOf(atS), note: 'You cannot see the picture: ask what they notice in it and how it connects to what they felt, rather than describing it.' },
+            is_error: false,
+            card: { type, episode_id: ep.id, source, at_s: Math.round(atS) },
+          };
+        }
+        const frames = ep.keyframes ?? [];
+        if (!frames.length) return err('There are no stills of the film for this moment (copyrighted films keep none), so the card was not shown.');
+        const raw = Number(input.frame_index);
+        const i = Number.isFinite(raw) ? Math.max(0, Math.min(frames.length - 1, Math.round(raw))) : Math.floor(frames.length / 2);
+        return {
+          output: { shown: true, type, source, frame_index: i, time: frames[i].time, of: frames.length, note: 'You cannot see the picture: ask what they notice in it and how it connects to what they felt, rather than describing it.' },
+          is_error: false,
+          card: { type, episode_id: ep.id, source, frame_index: i },
+        };
+      }
       const source = CARD_SOURCES[type](sig?.device ?? 'sensor');
       return { output: { shown: true, type, source }, is_error: false, card: { type, episode_id: ep.id, source } };
     }

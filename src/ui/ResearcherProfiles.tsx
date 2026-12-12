@@ -164,10 +164,11 @@ export function ResearcherProfiles() {
   return (
     <div className="app">
       <div className="topbar">
-        <div className="brand">Memory&nbsp;Palace</div>
+        <div className="brand">Film&nbsp;Study</div>
         <nav className="topbar-right researcher-nav">
-          <a href="?view=researcher">Study days</a>
+          <a href="?view=researcher">Participants &amp; films</a>
           <span className="muted" aria-current="page">Profiles</span>
+          <a href="?view=console">Console</a>
         </nav>
       </div>
       <main className="upload-page">
@@ -236,13 +237,13 @@ export function ResearcherProfiles() {
 
         <section className="upload-section">
           <h2 className="section-label">Profiles</h2>
-          {profiles && !profiles.length && <p className="muted">No participants yet: upload the survey, or add a study day.</p>}
+          {profiles && !profiles.length && <p className="muted">No participants yet: upload the survey, or add them on the console.</p>}
           {profiles?.map(({ pid, profile, days }) => (
             <div className="upload-group profile-card" key={pid}>
               <div className="upload-group-head">
                 <div>
                   <strong>{pid}</strong>
-                  <span className="muted small-text"> · {days} study day{days === 1 ? '' : 's'}
+                  <span className="muted small-text"> · {days} film day{days === 1 ? '' : 's'}
                     {profile?.baseline?.imported_at ? ` · survey from ${profile.baseline.source?.file ?? 'an export'}, saved ${profile.baseline.imported_at.slice(0, 10)}` : ''}</span>
                 </div>
                 {days > 0 && <a className="btn small ghost" href={`?${new URLSearchParams({ pid, ds: 'pilot' })}`} target="_blank" rel="noreferrer">Open as {pid} →</a>}

@@ -56,6 +56,8 @@ export function readParams() {
     date: q.get('date'),
     /** study manipulation override: similar | contrasting | none (default: rotates per participant) */
     precedent: q.get('precedent'),
+    /** pilot A/B override: agent | self (default: alternates per moment, counterbalanced by person) */
+    review: q.get('review'),
     /** ?dev=1 opens the agent activity viewer */
     dev: q.get('dev') === '1',
     /** ?debug=1 shows the researcher controls (study bar, data switch, participant picker). Off for participants. */
@@ -74,17 +76,19 @@ export function loadSessions(): SessionRecord[] {
   }
 }
 
-let pending: ReturnType<typeof setTimeout> | null = null;
+const pending = new Map<string, ReturnType<typeof setTimeout>>();
 export function saveSession(s: SessionRecord) {
   const all = loadSessions().filter((x) => x.session_id !== s.session_id);
   all.push(s);
   localStorage.setItem(KEY, JSON.stringify(all));
   // Debounced mirror to data/sessions/<id>.json; harmless if no server.
-  if (pending) clearTimeout(pending);
+  // (one timer per session, so a session saved right before the next one starts still gets there)
+  clearTimeout(pending.get(s.session_id));
   const snapshot = JSON.stringify(s);
-  pending = setTimeout(() => {
+  pending.set(s.session_id, setTimeout(() => {
+    pending.delete(s.session_id);
     fetch('/api/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: snapshot }).catch(() => {});
-  }, 300);
+  }, 300));
 }
 
 export function exportSessions(pid?: string) {

@@ -17,8 +17,13 @@ export const CONFIG = {
     maxPlanned: 4,
     /** planned count preselected on the "how many" screen */
     defaultPlanned: 2,
-    /** from this moment on, each finished moment asks "Recall another one?" */
+    /** from this moment on, each finished moment asks "Recall another one?" (study runs: after the last one only) */
     askAnotherFrom: 2,
+    /**
+     * Study design (within film): each reflection run is this many moments, half with the guide
+     * (condition A, 'agent') and half on their own (condition B, 'self'), in a random order.
+     */
+    studyMoments: 4,
   },
 
   /** One model for every LLM call (agent turns, language check, turn check). */
@@ -38,9 +43,9 @@ export const CONFIG = {
 
   /** §3 step 3 */
   /** Agent replies per session, reflection-only and closing replies included (flow v3: 6). */
-  maxAgentTurns: 6,
+  maxAgentTurns: 10, // pilot: room to break the moment down with evidence (was 6; the person can still end early)
   /** Evidence cards the agent may show per session (v0.4: body data at most twice). */
-  maxEvidenceCards: 2,
+  maxEvidenceCards: 4, // pilot: stills and signals carry the conversation (was 2)
   /** A reply that fails the turn check is regenerated this many times. */
   maxRegenerations: 1,
   wordLimit: 50,

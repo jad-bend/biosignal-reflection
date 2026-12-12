@@ -10,7 +10,7 @@ import { llmMode } from './env';
 
 const DIST = path.join(process.cwd(), 'dist');
 const PORT = Number(process.env.PORT ?? 8787);
-const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 
 http
   .createServer(async (req, res) => {

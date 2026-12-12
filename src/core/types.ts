@@ -86,6 +86,12 @@ export interface Episode {
   parentId?: string;
   /** The film this moment is from (pilot). */
   film?: FilmInfo;
+  /** Where the moment sits in the film, in seconds from its start (pilot). */
+  filmPosition?: { start_s: number; end_s: number };
+  /** A video clip of the whole moment (pilot, public-domain films only). */
+  clip?: string;
+  /** The film file is on hand, so a still or short clip can be cut at any film time in the moment (pilot). */
+  canCut?: boolean;
 }
 
 export interface FilmInfo {

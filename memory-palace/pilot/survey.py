@@ -117,7 +117,8 @@ STATE = {
 }
 YES_NO = ("caffeine_3h", "exercise_1h")
 PID = (r"^(pid|participant ?id|participant_id|participantid|prolific_pid)$", r"\bparticipant id\b")
-NONE_ANSWER = re.compile(r"^(no|none|nothing|n a|na|not really|no thanks|nope)$")
+NONE_ANSWER = re.compile(r"^(no|none|nothing|n a|na|not really|no thanks|nope)"
+                         r"( (that i can think of|i can think of|really|at the moment|right now|for now|comes? to mind))?$")
 LABELS = {  # choice text -> value, by the number of points on the scale
     7: {"disagree strongly": 1, "strongly disagree": 1, "disagree moderately": 2, "moderately disagree": 2, "disagree": 2,
         "disagree a little": 3, "somewhat disagree": 3, "slightly disagree": 3, "neither agree nor disagree": 4, "neutral": 4,
@@ -425,6 +426,33 @@ def _read_one(path: Path, columns: dict[str, str] | None = None) -> dict:
     return out
 
 
+ANSWER_KEYS = ([f"{inst}_{n}" for inst, spec in INSTRUMENTS.items() for n in range(1, len(spec["items"]) + 1)]
+               + list(OPEN) + list(STATE))
+
+
+def from_answers(pid: str, answers: dict) -> dict:
+    """The same read as from a Qualtrics export, for one participant's answers given in the app (the questionnaire
+    page): answers by key (tipi_1 ... iri_fs_7 on the published scales, the open questions, the state questions with
+    their options as text, e.g. caffeine_3h "Yes"). Scored by the same code as an export."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", pid or ""):
+        raise ValueError("no usable participant ID")
+    unknown = sorted(set(answers) - set(ANSWER_KEYS))
+    keys = [k for k in ANSWER_KEYS if k in answers or k in OPEN]
+    row = ["" if answers.get(k) is None else str(answers[k]) for k in keys]
+    cols = {k: i for i, k in enumerate(keys)}
+    base, traits, probs = score(row, cols, {})
+    st, sp = state(row, cols)
+    if st:
+        base["state"] = st
+    probs += sp + ([f"Unknown answers ignored: {', '.join(unknown)}"] if unknown else [])
+    known = {f.stem.lower(): f.stem for f in profiles_dir().glob("*.json")}
+    name = known.get(pid.lower(), pid)
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    base["source"] = {"file": "in-app questionnaire", "response_id": None, "recorded": now, "time_zone": None}
+    return {"file": "in-app questionnaire", "responses": 1, "skipped": [], "problems": [],
+            "participants": [{"pid": name, "existing": pid.lower() in known, "baseline": base, "traits": traits, "problems": probs}]}
+
+
 def write(result: dict) -> list[str]:
     """Each participant's baseline into their profile, keeping what else is there (the researcher's summary)."""
     profiles = profiles_dir()
@@ -442,13 +470,20 @@ def write(result: dict) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("exports", type=Path, nargs="+", help="the .zip or .csv from Qualtrics; both exports (choice text and numbers) if you have them")
+    ap.add_argument("exports", type=Path, nargs="*", help="the .zip or .csv from Qualtrics; both exports (choice text and numbers) if you have them")
+    ap.add_argument("--answers", type=Path, help="instead of an export: a JSON of one participant's answers from the app (with --pid)")
+    ap.add_argument("--pid", help="the participant the --answers are from")
     ap.add_argument("--columns", type=Path, help="JSON column map, for items worded differently")
     ap.add_argument("--write", action="store_true", help="write the profiles (otherwise only show what was read)")
     a = ap.parse_args(argv)
     try:
         cols = json.loads(a.columns.read_text(encoding="utf-8")) if a.columns else None
-        res = read(a.exports, cols)
+        if a.answers:
+            res = from_answers(a.pid or "", json.loads(a.answers.read_text(encoding="utf-8")))
+        elif a.exports:
+            res = read(a.exports, cols)
+        else:
+            raise ValueError("give a Qualtrics export, or --answers with --pid")
         if a.write:
             res["written"] = write(res)
     except (OSError, ValueError, csv.Error, zipfile.BadZipFile) as e:

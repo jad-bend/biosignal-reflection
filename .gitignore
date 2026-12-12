@@ -25,3 +25,6 @@ data/pilot/
 # emotion models trained in part on EmoWatch (unpublished): weights stay local
 data/models/
 data/movienet/
+
+# worktree link to the main checkout's node_modules
+node_modules

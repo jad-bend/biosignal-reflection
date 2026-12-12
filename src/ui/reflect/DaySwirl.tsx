@@ -80,7 +80,12 @@ export function DaySwirl({ episodes, signals, notes }: { episodes: Episode[]; si
   const hr = useMemo(() => series(signals, 'hr'), [signals]);
   const sc = useMemo(() => series(signals, 'sc'), [signals]);
   const synthetic = useMemo(() => (hr.length ? [] : Array.from({ length: PTS }, (_, i) => 0.8 * Math.sin(i / 9) + 0.4 * Math.sin(i / 3.7))), [hr.length]);
-  const moments = useMemo(() => [...episodes].sort((a, b) => toMinutes(a.start) - toMinutes(b.start)), [episodes]);
+  // Pilot: the moments are scenes of a film, so it speaks of the film (and film time), not of a day.
+  const isFilm = episodes.some((e) => e.film);
+  const moments = useMemo(
+    () => [...episodes].filter((e) => !(e.film && e.level === 'container')).sort((a, b) => toMinutes(a.start) - toMinutes(b.start)),
+    [episodes],
+  );
 
   // Moments on slow elliptical orbits; nearer ones (lower on screen) larger and clearer.
   const stage = useRef<HTMLDivElement>(null);
@@ -140,11 +145,11 @@ export function DaySwirl({ episodes, signals, notes }: { episodes: Episode[]; si
             }),
           )}
         </svg>
-        <div className="ds-hours" aria-hidden>
+        {!isFilm && <div className="ds-hours" aria-hidden>
           {[8, 12, 16, 20].map((h) => (
             <span key={h} style={{ left: `${hourX(h)}%` }}>{h <= 12 ? `${h}${h === 12 ? 'pm' : 'am'}` : `${h - 12}pm`}</span>
           ))}
-        </div>
+        </div>}
         <div className="ds-legend" aria-hidden>
           {hr.length > 0 && <span className="hr">heart rate</span>}
           {sc.length > 0 && <span className="sc">skin</span>}
@@ -153,15 +158,15 @@ export function DaySwirl({ episodes, signals, notes }: { episodes: Episode[]; si
         {moments.map((e, i) => (
           <div key={e.id} ref={(el) => { cards.current[i] = el; }} className={`ds-card kind-${e.kind}`}>
             <span className="ds-icon">{(Icon[e.kind as keyof typeof Icon] ?? Icon.recalled)(13)}</span>
-            <span className="ds-time">{e.start}</span>
+            <span className="ds-time">{e.filmPosition ? `${Math.floor(e.filmPosition.start_s / 60)}m` : e.start}</span>
             <span className="ds-title">{e.title.split(' · ')[0]}</span>
           </div>
         ))}
         <div className="ds-center">
-          <p className="swirl-now" key={notes.length}>{notes.at(-1) ?? 'Looking over your day'}</p>
+          <p className="swirl-now" key={notes.length}>{notes.at(-1) ?? (isFilm ? 'Going back through the film' : 'Looking over your day')}</p>
         </div>
       </div>
-      <p className="lede center">Finding a moment worth a second look, for you.</p>
+      <p className="lede center">{isFilm ? 'Finding a moment of the film worth a second look, for you.' : 'Finding a moment worth a second look, for you.'}</p>
     </section>
   );
 }

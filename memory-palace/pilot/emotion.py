@@ -36,6 +36,9 @@ class LRModel:
         self.classes = int(self.meta["classes"])
         self.class_index = np.asarray(self.meta["class_index"], int)
         self.window_s = int(self.meta.get("window_s", 300))
+        self.file = Path(path).name
+        # the rating (1..7) each class stands for: the file's own centres (5-class: 1-2, 3, 4, 5, 6-7), else class k = k + 1
+        self.centers = np.asarray(self.meta.get("class_rating_centers") or np.arange(1, self.classes + 1), float)
 
     def predict_proba(self, X) -> np.ndarray:
         Z = (np.nan_to_num(np.asarray(X, float)) - self.mean) / self.scale
@@ -54,7 +57,12 @@ class LRModel:
 
 def load_models(d: Path | None = None) -> dict[str, LRModel]:
     d = Path(d or C.EMOTION_MODELS_DIR)
-    return {k: LRModel(d / name) for k, name in C.EMOTION_MODELS.items() if (d / name).exists()}
+    out = {}
+    for k, names in C.EMOTION_MODELS.items():
+        found = next((d / n for n in ([names] if isinstance(names, str) else names) if (d / n).exists()), None)
+        if found:
+            out[k] = LRModel(found)
+    return out
 
 
 def read_ppg(d: Path) -> dict[str, tuple[np.ndarray, np.ndarray]]:
@@ -161,7 +169,7 @@ def estimate(dirs: list[Path], t0: float, t1: float, models: dict[str, LRModel] 
     exp = {}
     for k, m in models.items():
         P = m.predict_proba(norm[:, [col[f] for f in m.features]])
-        exp[k] = P @ np.arange(1, m.classes + 1)  # expected rating 1..7 (class 0..6 = -3..+3)
+        exp[k] = P @ m.centers  # expected rating on the 1..7 scale
     samples = []
     for i, e in enumerate(ends):
         if not usable[i]:
@@ -169,10 +177,10 @@ def estimate(dirs: list[Path], t0: float, t1: float, models: dict[str, LRModel] 
         five = {k: round(float(1 + (exp[k][i] - 1) * 4 / 6), 2) for k in exp}
         samples.append([int(e), five.get("arousal"), five.get("valence")])
     any_m = next(iter(models.values()))
-    return {"samples": samples, "minutes": len(samples), "scale": "1-5, like the ratings (from the model's 7 classes, -3..+3)",
+    return {"samples": samples, "minutes": len(samples), "scale": "1-5, like the ratings (the model's expected 1-7 rating, mapped onto 1-5)",
             "window_s": window, "step_s": C.EMOTION_STEP_S,
             "calibration": f"this day's {int(usable.sum())} usable minutes (median and IQR per feature, no ratings used)",
-            "ppg_channels": chans, "model": {k: {"file": C.EMOTION_MODELS[k], "features": m.features, "classes": m.classes}
+            "ppg_channels": chans, "model": {k: {"file": m.file, "features": m.features, "classes": m.classes}
                                              for k, m in models.items()} | {"kind": any_m.meta.get("kind")},
             "accuracy": C.EMOTION_ACCURACY, "note": C.EMOTION_NOTE}
 

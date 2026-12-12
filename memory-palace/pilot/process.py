@@ -841,8 +841,15 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
                 ep["audio"] = {"src": None, "transcript": said}
             if not f["masked"]:
                 kf = keyframes(pid, date, ep["id"], recs, regions, f, s, t)
-                if kf:
-                    ep["video"] = {"src": None, "keyframes": kf}
+                src = film_clip(pid, date, ep, f)
+                if kf or src:
+                    ep["video"] = {"src": src, "keyframes": kf}
+                ff = f["film_file"] if f["film_file"] and f["film_file"].get("video") else None
+                if ff and ep.get("film_position"):  # the app's server cuts stills and clips the agent asks for from here
+                    ep.setdefault("video", {"src": None, "keyframes": []})["cut"] = {"file": str(Path(ff["path"]).relative_to(C.RAW)), "offset_s": f["offset_s"],
+                                          "from_s": ep["film_position"]["start_s"], "to_s": ep["film_position"]["end_s"]}
+                if (tl := film_timeline(f, s, t, sp, fr or {})) and ep.get("film_scene") is not None:
+                    ep["film_scene"]["timeline"] = tl[:80]
             episodes.append(ep)
     doc = {"date": date, "label": " and ".join(f["title"] for f in films), "participant_id": pid, "tz_offset_min": tz,
            "day_start": int(local_unix(date, "00:00", tz)),
@@ -853,7 +860,7 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
            "mismatches": [{**x, "episode_id": next((e["id"] for e in episodes if e.get("level") == "event" and e["start"] <= x["t"] < e["end"]), None)}
                           for x in mism],
            "processing": {"models": {"events": C.LLM_MODEL, "frames": C.VLM_MODEL, "speech": C.ASR_MODEL,
-                                     **({"emotion": ", ".join(C.EMOTION_MODELS.values())} if est and est.get("samples") else {})}, "fake": AI.FAKE,
+                                     **({"emotion": ", ".join(v["file"] for k, v in est["model"].items() if k != "kind")} if est and est.get("samples") else {})}, "fake": AI.FAKE,
                           "viewings": [{"film": f["index"], "viewing_id": f["viewing"]["viewing_id"], "start": f["start_unix"], "end": f["end_unix"],
                                         "film_source": film_source(f)} for f in films],
                           "recordings": {k: [{"name": r["name"], "start": r["start"], "start_source": r["start_source"], "sound": r["sound"],
@@ -863,6 +870,46 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
     (C.EXPORT / "days" / pid / f"{date}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     update_manifest(pid, tz)
     return doc
+
+
+def film_clip(pid: str, date: str, ep: dict, f: dict) -> str | None:
+    """Public-domain films with their own video: the moment's stretch of the film as a playable clip (cached by its film
+    position, so a re-run reuses it), for re-watching it in the app. None otherwise."""
+    ff = f["film_file"] if f["film_file"] and f["film_file"].get("video") else None
+    fp = ep.get("film_position")
+    if not (C.CLIPS and ff and fp and fp["end_s"] > fp["start_s"]):
+        return None
+    a, b = fp["start_s"] + f["offset_s"], fp["end_s"] + f["offset_s"]
+    name = f"{ep['id']}_clip_{int(a)}_{int(b)}.mp4"
+    cache = C.INTERIM / pid / date / "clips" / name  # export clears media/<pid>/<date>, so clips are cut once into interim
+    if not (cache.exists() or M.clip(ff["path"], a, b - a, cache, C.CLIP_HEIGHT)):
+        return None
+    rel = f"media/{pid}/{date}/{name}"
+    out = C.EXPORT / rel
+    out.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.link(cache, out)
+    except OSError:
+        shutil.copyfile(cache, out)
+    return rel
+
+
+def film_timeline(f: dict, s: float, t: float, sp: dict, fr: dict) -> list[dict]:
+    """What was on screen (every SCREEN_EVERY_S) and said in the film during [s, t), by film time "m:ss", for the agent to
+    choose where to cut a still or a clip. Film data only."""
+    out = []
+    for x in fr.get("screen") or []:
+        if s <= x["t"] < t and (p := V.film_position(f["viewing"]["clock"], x["t"])[0]) is not None:
+            out.append((p, {"film": _mmss(p), "screen": x["text"]}))
+    for x in sp.get("film") or []:
+        if s <= x["t0"] < t and (p := V.film_position(f["viewing"]["clock"], x["t0"])[0]) is not None:
+            out.append((p, {"film": _mmss(p), "line": x["text"]}))
+    return [d for _, d in sorted(out, key=lambda x: x[0])]
+
+
+def _mmss(s: float) -> str:
+    s = int(round(s))
+    return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
 
 
 def keyframes(pid: str, date: str, eid: str, recs: dict, regions: dict, f: dict, s: float, t: float) -> list[dict]:

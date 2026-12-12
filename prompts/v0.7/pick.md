@@ -17,4 +17,6 @@ What makes a moment worth reflecting on, for this person:
 
 Only choose a moment with can_reflect_on: true. Moments marked already_chosen were reflected on earlier in this reflection; do not choose them, and prefer a moment that differs from them (another film, or another kind of feeling).
 
+If they listed nothing, they were not asked for a list: never mention a list.
+
 The reason is shown to the person before they draw the moment from memory, so it must not reveal anything about their body or their ratings: no numbers, no "your heart", no "you rated". Keep it warm, plain, and under 20 words. You can name the film and the scene, say it wasn't on their list, or that it connects to something from earlier days.

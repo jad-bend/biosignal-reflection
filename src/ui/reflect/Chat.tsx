@@ -5,6 +5,7 @@ import type { Orchestrator } from '../../core/orchestrator';
 import { agentTurns, type TurnLog } from '../../core/session';
 import type { DaySignals, Episode } from '../../core/types';
 import { EvidenceCard, Icon } from '../parts';
+import { useClipSync, SyncedClip, type ClipSync } from './ClipSync';
 import { CurveChart, Legend, revealSeries } from './Curves';
 
 /**
@@ -32,6 +33,21 @@ function GuideLine({ orch }: { orch: Orchestrator }) {
   );
 }
 
+/** The whole moment, to watch again any time during the conversation (the same clip condition B gets). */
+function PinnedClip({ orch, ep, sync }: { orch: Orchestrator; ep: Episode; sync: ClipSync }) {
+  const { open, setOpen } = sync;
+  const fp = ep.filmPosition;
+  const span = fp ? ` (${Math.floor(fp.start_s / 60)}:${String(Math.round(fp.start_s % 60)).padStart(2, '0')}–${Math.floor(fp.end_s / 60)}:${String(Math.round(fp.end_s % 60)).padStart(2, '0')} into the film)` : '';
+  return (
+    <div className="pinned-clip">
+      <button type="button" className="link" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? 'Hide the scene' : `▶ Watch this moment again${span}`}
+      </button>
+      {open && <SyncedClip src={ep.clip!} sync={sync} autoPlay onPlay={() => orch.logClipPlay()} />}
+    </div>
+  );
+}
+
 function AgentMessage({ turn, ep, signals, canCorrect, onCorrect, precedent }: {
   turn: TurnLog; ep: Episode; signals?: DaySignals; canCorrect: boolean; onCorrect: (note: string) => void; precedent?: Precedent | null;
 }) {
@@ -40,7 +56,7 @@ function AgentMessage({ turn, ep, signals, canCorrect, onCorrect, precedent }: {
   return (
     <div className="msg agent">
       {turn.evidence_cards.map((c, i) => (
-        <EvidenceCard key={i} type={c.type} ep={ep} signals={signals} compact precedent={precedent} />
+        <EvidenceCard key={i} type={c.type} ep={ep} signals={signals} compact precedent={precedent} frameIndex={c.frame_index} atS={c.at_s} />
       ))}
       {turn.text && <p className="agent-text">{turn.text}</p>}
       {turn.corrected_by_user ? (
@@ -77,6 +93,7 @@ export function Chat({ orch, ep, signals, onChange }: { orch: Orchestrator; ep: 
   const endRef = useRef<HTMLDivElement>(null);
   const agentCount = agentTurns(s).length;
   const left = CONFIG.maxAgentTurns - agentCount;
+  const sync = useClipSync(ep);
 
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
@@ -117,10 +134,14 @@ export function Chat({ orch, ep, signals, onChange }: { orch: Orchestrator; ep: 
             usual={s.body_curve_meta?.usual}
             shade={{ sketch: s.sketch_before, body: s.body_curve, largest: s.divergence_before?.largest_divergence }}
             height={132}
+            hover={!!ep.clip}
+            playhead={ep.clip && sync.open ? sync.at : null}
+            onSeek={ep.clip ? sync.seek : undefined}
             label="Your sketch and your body's record"
           />
         )}
         {s.sketch_before && s.body_curve && <Legend series={revealSeries(orch)} />}
+        {ep.clip && <PinnedClip orch={orch} ep={ep} sync={sync} />}
       </div>
 
       <div className="messages">

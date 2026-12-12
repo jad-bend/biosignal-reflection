@@ -31,8 +31,10 @@ export interface ToolAnswer {
 
 export interface SingleAgent {
   plan(req: Record<string, unknown>, onStep?: (s: AgentStep) => void): Promise<AgentMeta & { plan: PlanItem[] | null }>;
-  reply(req: Record<string, unknown>, runTool: (name: string, input: Record<string, unknown>) => ToolAnswer, onStep?: (s: AgentStep) => void): Promise<AgentMeta & { text: string | null; stopped?: string }>;
+  reply(req: Record<string, unknown>, runTool: (name: string, input: Record<string, unknown>) => ToolAnswer, onStep?: (s: AgentStep) => void): Promise<AgentMeta & { text: string | null; stopped?: string; user_model_version?: number | null }>;
   insight(req: Record<string, unknown>): Promise<AgentMeta & { insight: { insight: string; their_words: string; about: string } | null }>;
+  /** between films: revise the running user model from the reflections it hasn't seen (a no-op when there are none) */
+  updateModel?(req: { pid: string; date: string }): Promise<AgentMeta & { user_model: Record<string, unknown> | null; skipped?: string; new_sessions?: number }>;
 }
 
 type Line = { type: 'run'; run: string } | { type: 'step'; step: AgentStep } | { type: 'call'; id: number; name: string; input: Record<string, unknown> } | { type: 'result'; result: Record<string, unknown> };
@@ -82,6 +84,7 @@ export function httpSingleAgent(base = ''): SingleAgent {
     plan: (req, onStep) => runTask(base, 'plan', req, onStep),
     reply: (req, runTool, onStep) => runTask(base, 'reply', req, onStep, runTool),
     insight: (req) => runTask(base, 'insight', req),
+    updateModel: (req) => runTask(base, 'update_model', req),
   };
 }
 

@@ -437,35 +437,41 @@ export function ResearcherUpload() {
   return (
     <div className="app">
       <div className="topbar">
-        <div className="brand">Memory&nbsp;Palace</div>
+        <div className="brand">Film&nbsp;Study</div>
         <nav className="topbar-right researcher-nav">
-          <span className="muted" aria-current="page">Study days</span>
+          <span className="muted" aria-current="page">Participants &amp; films</span>
           <a href="?view=profiles">Profiles</a>
+          <a href="?view=console">Console</a>
         </nav>
       </div>
       <main className="upload-page">
-        <h1 className="step-title">Add a study day</h1>
-        <p className="lede">One participant, one day, one viewing export per film (with the film's own video if it is public domain, or its MovieNet data if not), and the Zoom recording. Everything uploads to this computer. Processing cuts out only what the study uses (Zoom's timestamp, the participant's thumbnail and the sound), then sends the speech, face frames and the viewing to the OpenAI API.</p>
+        <h1 className="step-title">Participants and their films</h1>
+        <p className="lede">Choose a participant, then add a film each time they watch one: its viewing export (with the film's own video if it is public domain, or its MovieNet data if not), and the Zoom recording. Everything uploads to this computer. Processing cuts out only what the study uses (Zoom's timestamp, the participant's thumbnail and the sound), then sends the speech, face frames and the viewing to the OpenAI API.</p>
 
         {overview && overview.participants.length > 0 && (
           <section className="upload-section">
-            <h2 className="section-label">Days so far</h2>
+            <h2 className="section-label">Participants</h2>
             <ul className="upload-days">
-              {overview.participants.flatMap((p) => p.days.map((d) => (
-                <li key={`${p.id}/${d.date}`}>
-                  <button type="button" className={`btn small ${p.id === pid && d.date === date ? 'primary' : ''}`} onClick={() => { setPid(p.id); setDate(d.date); }}>
-                    {p.id} · {d.date}
-                  </button>
-                  <span className="muted">{d.films.join(', ') || 'no films yet'}</span>
-                  <span className={`state-chip ${d.state ?? 'none'}`}>{d.state === 'done' ? `${d.events} event${d.events === 1 ? '' : 's'}` : d.state ?? 'not processed'}</span>
+              {overview.participants.map((p) => (
+                <li key={p.id}>
+                  <strong>{p.id}</strong>
+                  {p.days.length === 0 && <span className="muted">no films yet</span>}
+                  {p.days.map((d) => (
+                    <button key={d.date} type="button" className={`btn small ${p.id === pid && d.date === date ? 'primary' : ''}`} title={`watched ${d.date}`}
+                      onClick={() => { setPid(p.id); setDate(d.date); loaded.current = ''; }}>
+                      {d.films.join(', ') || 'film, no title yet'} · {d.state === 'done' ? `${d.events} moment${d.events === 1 ? '' : 's'}` : d.state ?? 'not processed'}
+                    </button>
+                  ))}
+                  <button type="button" className="btn small" onClick={() => { setPid(p.id); setDate(today()); setFilms([emptyFilm()]); loaded.current = ''; }}>+ Add a film</button>
                 </li>
-              )))}
+              ))}
             </ul>
+            <p className="muted small">New participant? Add them on the <a href="?view=console">console</a> first; they answer the questionnaire in the browser.</p>
           </section>
         )}
 
         <section className="upload-section">
-          <h2 className="section-label">Participant and day</h2>
+          <h2 className="section-label">Participant and film</h2>
           <div className="upload-row">
             <label className="field">
               <span>Participant ID</span>
@@ -473,7 +479,7 @@ export function ResearcherUpload() {
               <datalist id="pilot-pids">{overview?.participants.map((p) => <option key={p.id} value={p.id} />)}</datalist>
             </label>
             <label className="field">
-              <span>Study day</span>
+              <span>Watched on</span>
               <input type="date" value={date} onChange={(e) => { setDate(e.target.value); loaded.current = ''; }} />
             </label>
           </div>
@@ -776,7 +782,7 @@ function ViewingFacts({ v, file, pid, date }: { v: Viewing | null; file: ServerF
       {(() => {
         const notes = [...(v.problems ?? [])];
         if (v.pid && v.pid.toLowerCase() !== pid.toLowerCase()) notes.push(`The export is for participant ${v.pid}, not ${pid}.`);
-        if (watchedOn && watchedOn !== date) notes.push(`It was watched on ${watchedOn}, not on this study day.`);
+        if (watchedOn && watchedOn !== date) notes.push(`It was watched on ${watchedOn}, not on the date set above.`);
         if (v.recordings && hrMin < 30) notes.push(`Only ${hrMin} min of heart rate in this export: the participant needs 30 min on the day to reflect on it.`);
         return notes.length ? <ul className="status-warnings">{notes.map((n) => <li key={n}>{n}</li>)}</ul> : null;
       })()}

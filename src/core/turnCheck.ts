@@ -35,14 +35,44 @@ export function distressIn(text: string, flags: TextFlags | null): string | null
 
 // ---------------- planning ----------------
 
-export function planTurn(s: SessionRecord, latestUserText: string, latestFlags: TextFlags | null, requestedClose: boolean): { plan: TurnPlan; reason: string } {
+/** The person asked the guide something: a question mark, or a question word or "can you / tell me / show me" up front. */
+export function asksDirectly(text: string): boolean {
+  const t = text.trim().toLowerCase();
+  if (!t) return false;
+  return /\?\s*$/.test(t) || /^(yea(h)?|ok(ay)?|so|but|and|wait|hm+)?[\s,]*(what|who|why|how|when|where|which|did|does|do|is|was|were|are|can (you|u|we|i)|could (you|u|we|i)|tell me|show me)\b/.test(t)
+    || asksToSee(t);
+}
+
+/** They ask to see the film ("can u pull it up", "show me", "play it"): the reply must show it, not reflect. */
+export function asksToSee(text: string): boolean {
+  return /\b(pull (it|that|this|the \w+) up|show (it|me|us|that|the \w+)|play (it|that|this|the \w+)|let me see|can (i|we) see|re-?watch|watch (it|that) again|see (it|the scene|the clip) again)\b/i.test(text);
+}
+
+/** They do not remember the scene at all ("i dont even remember the scene", "not sure which scene"). Typos allowed. */
+export function forgotScene(text: string): boolean {
+  return /\b(do ?n[o'’]?t|can'?t|cannot|never|barely)\s+(even\s+|really\s+|quite\s+|actually\s+)?(re+m+e*m*be?r|recall|place)\b/i.test(text)
+    || /\bnot sure (which|what) (scene|part|moment|bit|one)\b/i.test(text)
+    || /\b(no|zero) (idea|clue|memory) (of |about )?(which|what)\b/i.test(text)
+    || /\bwhich (scene|part|moment) (is this|are we|was (this|that|it))\b/i.test(text);
+}
+
+/**
+ * opts.film: a film moment. Strong words there ("horrible", "gut wrenching") are about the film, so they do not plan a
+ * distress reply (the crisis check on every message still applies); not remembering the scene, or asking to see it,
+ * plans an open reply so the film can be shown.
+ */
+export function planTurn(s: SessionRecord, latestUserText: string, latestFlags: TextFlags | null, requestedClose: boolean, opts: { film?: boolean } = {}): { plan: TurnPlan; reason: string } {
   const done = agentTurns(s);
   const turnNo = done.length + 1;
   if (requestedClose) return { plan: 'closing', reason: 'the person chose to move on' };
   if (turnNo >= CONFIG.maxAgentTurns) return { plan: 'closing', reason: `reply ${turnNo} is the last allowed` };
   if (turnNo === 1) return { plan: 'first', reason: 'first reply: ask about the largest divergence' };
-  const d = distressIn(latestUserText, latestFlags);
+  const d = opts.film ? null : distressIn(latestUserText, latestFlags);
   if (d) return { plan: 'distress', reason: `strong distress: "${d}"` };
+  if (opts.film && asksToSee(latestUserText)) return { plan: 'open', reason: 'they asked to see the film' };
+  if (opts.film && forgotScene(latestUserText)) return { plan: 'open', reason: 'they do not remember the scene' };
+  // A direct question from the person ("what did he say") is answered, never met with reflection only.
+  if (asksDirectly(latestUserText)) return { plan: 'open', reason: 'the person asked a direct question' };
   const last2 = done.filter((t) => t.text).slice(-2);
   if (last2.length === 2 && last2.every((t) => t.has_question))
     return { plan: 'reflect_only', reason: 'the previous two replies both asked a question' };

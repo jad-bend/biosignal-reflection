@@ -27,7 +27,7 @@ import { agentSystemPrompt, sessionStartMessage, turnMessage, type PromptBundle 
 import { detectCrisis } from './safety';
 import { agentTurns, type EvidenceCardLog, type SessionRecord, type ToolCallLog, type TurnLog } from './session';
 import { bodyCurve, describeDivergence, divergence, textDiff, type Curve } from './sketch';
-import { cardsAllowed, checkTurn, isClosing, planTurn, questionCount, regenerateNote, type TurnCheck } from './turnCheck';
+import { asksToSee, cardsAllowed, checkTurn, forgotScene, isClosing, planTurn, questionCount, regenerateNote, type TurnCheck } from './turnCheck';
 import { summarizeSignals } from './signals';
 import type { SingleAgent } from './singleAgent';
 import { executeTool, TOOL_DEFS } from './tools';
@@ -79,6 +79,8 @@ export class Orchestrator {
   }
 
   private changed() {
+    const log = (this.session.step_log ??= []);
+    if (log[log.length - 1]?.step !== this.session.step) log.push({ step: this.session.step, ts: now() });
     this.session.updated_at = now();
     this.deps.onChange?.(this.session);
   }
@@ -133,6 +135,7 @@ export class Orchestrator {
     }
     this.busy = true;
     this.changed();
+    await this.catchUpUserModel();
     const { llm, prompts, store } = this.deps;
     const dayEpisodes = store.listEpisodes(s.pid, s.date);
     // With the single agent, patterns come from code only: the agent weighs them itself when it plans.
@@ -148,6 +151,28 @@ export class Orchestrator {
     emitActivity({ who: 'pattern agent', kind: 'step', title: 'patterns chosen', detail: `${patterns.chosen.length} chosen by ${patterns.by}${patterns.error ? ` (fallback: ${patterns.error})` : ''}: ${patterns.chosen.map((p) => p.suggested_name || p.statement).join(' · ') || 'none'}`, output: patterns.chosen });
     this.changed();
     await this.runPick((x) => onStep?.('pick', x));
+  }
+
+  /**
+   * Pilot, start of a run: fold any finished reflections the user model hasn't seen into it first (normally the end of
+   * the previous run already did; this catches a run that ended with the tab closed). Never blocks the run on failure.
+   */
+  /** End of a run (between films): update the user model in the background, once the last session has been saved. */
+  updateUserModelSoon(): void {
+    const s = this.session;
+    if (!this.single?.updateModel) return;
+    setTimeout(() => void this.single!.updateModel!({ pid: s.pid, date: s.date }).catch(() => {}), 1500);
+  }
+
+  private async catchUpUserModel(): Promise<void> {
+    const s = this.session;
+    if (!this.single?.updateModel) return;
+    try {
+      const got = await this.single.updateModel({ pid: s.pid, date: s.date });
+      emitActivity({ who: 'single agent', kind: 'step', title: 'user model', detail: got.skipped ?? `updated from ${got.new_sessions ?? 0} reflections`, output: got.user_model });
+    } catch (e) {
+      emitActivity({ who: 'single agent', kind: 'step', title: 'user model not updated', detail: (e as Error).message, is_error: true });
+    }
   }
 
   /**
@@ -284,9 +309,33 @@ export class Orchestrator {
    * ladder comes first (least suggestive first); otherwise the earlier moment,
    * then a pattern near the end.
    */
-  private contextNote(turnNo: number, plan: string, lastUser: string): { text?: string; cue?: { rung: CueRung; why: string } } {
+  private contextNote(turnNo: number, plan: string, lastUser: string): { text?: string; cue?: { rung: CueRung; why: string }; sceneHelp?: boolean } {
     if (plan !== 'open') return {};
     const s = this.session;
+    // Film moments: they cannot place the scene, or ask to see it. Code decides that the film comes back now (the
+    // stuck cue ladder is about feelings, and the model, left to itself, tends to reflect on not remembering instead).
+    const ep = s.episode_id ? this.deps.store.getEpisode(s.episode_id) : undefined;
+    if (ep?.film && turnNo >= 2 && (asksToSee(lastUser) || forgotScene(lastUser))) {
+      const helped = agentTurns(s).filter((t) => t.scene_help).length;
+      const show = ep.canCut
+        ? 'show_evidence_card type "clip" with at = the film time ("m:ss") from scene.timeline of the line or shot that best fits what they said or where their heart rose (20 seconds from just before it)'
+        : ep.clip ? 'show_evidence_card type "clip" with at null (the whole moment)' : 'show_evidence_card type "frame" with a still they have not seen yet';
+      const pinned = ep.clip ? ' The whole moment can also be played at the top of the chat; you may point them to it.' : '';
+      if (asksToSee(lastUser) || helped === 0)
+        return {
+          text: `They ${asksToSee(lastUser) ? 'asked to see the film' : 'do not remember this scene'}. In this reply, in this order: `
+            + `(1) call get_scene and tell them in one or two plain sentences what happens in the film at this point (the story in order, with the characters' names); `
+            + `(2) ${show};${pinned} (3) ask whether anything comes back as they watch: what it looked like, or how it felt. `
+            + 'Do not reflect on not remembering, and do not ask how the uncertainty feels.',
+          sceneHelp: true,
+        };
+      return {
+        text: 'They still do not remember the scene after your recap and the film. Say plainly that this is fine and worth knowing (a body response to a scene they '
+          + 'cannot recall is interesting in itself), ask one last question: whether it felt more like nothing happened then, or like they were not following. '
+          + 'Then let them move on. No more evidence.',
+        sceneHelp: true,
+      };
+    }
     const used = (tool: string) => agentTurns(s).some((t) => t.tool_calls.some((c) => c.name === tool && !c.is_error));
     const { prompts } = this.deps;
     const stuck = turnNo >= 2 ? stuckSignal(lastUser) : null;
@@ -379,7 +428,8 @@ export class Orchestrator {
         sketch_note: s.sketch_note ?? '', conversation: this.conversation(), app_tools: TOOL_DEFS,
         session: {
           drawing_vs_record: s.divergence_plain ?? null, feels_more_right: s.trust_choice ?? null, feeling_rating_1_to_5: s.valence_before ?? null,
-          earlier_moment_available: !!s.precedent, patterns: (s.patterns?.chosen ?? []).map((p) => p.statement), turns_left: this.turnsLeft,
+          earlier_moment_available: !!s.precedent,
+          whole_moment_clip_on_screen: !!(s.episode_id && this.deps.store.getEpisode(s.episode_id)?.clip), patterns: (s.patterns?.chosen ?? []).map((p) => p.statement), turns_left: this.turnsLeft,
         },
       },
       (name, input) => {
@@ -398,6 +448,7 @@ export class Orchestrator {
       emitActivity({ who: 'single agent', kind: 'tool', title: st.tool, input: st.input, output: st.output, is_error: st.is_error });
     }
     const text = got.text ?? '';
+    if (s.user_model_seen === undefined) s.user_model_seen = got.user_model_version ?? null;
     if (text) s.api_transcript.push({ role: 'assistant', content: [{ type: 'text', text }] } as ApiMessage);
     return {
       text, toolCalls, shown, stop: got.stopped ?? 'end_turn', model: got.model ?? 'single agent', safetyReason: safetyReason as string | null,
@@ -432,7 +483,10 @@ export class Orchestrator {
     const turnNo = agentTurns(s).length + 1;
     const lastUser = this.lastUserText();
     const planFlags = latestFlags ?? (turnNo === 1 ? s.reveal_features?.text_flags ?? null : null);
-    const { plan, reason: planReason } = planTurn(s, lastUser, planFlags, !!opts.close);
+    // Film moments: strong words there ("horrible", "gut wrenching") are about the film, not the person's state, so they
+    // do not switch the reply to reflection only. The crisis check on every message (sendUserMessage) still applies.
+    const filmMoment = !!(s.episode_id && this.deps.store.getEpisode(s.episode_id)?.film);
+    const { plan, reason: planReason } = planTurn(s, lastUser, filmMoment ? null : planFlags, !!opts.close, { film: filmMoment });
     const cards = cardsAllowed(s, plan);
     const rollback = s.api_transcript.length;
     const t0 = Date.now();
@@ -514,6 +568,7 @@ export class Orchestrator {
       validation_move: check?.validation_move ?? 'none',
       check,
       cue: extra.cue,
+      ...(extra.sceneHelp ? { scene_help: true } : {}),
       ungrounded_numbers: ungroundedNumbers(text, s.api_transcript),
     };
     s.turns.push(turn);
@@ -583,6 +638,20 @@ export class Orchestrator {
     return this.agentTurn(turn.text_flags);
   }
 
+  /** They played the clip of the whole moment (pinned in the chat, or on the self-review page). */
+  logClipPlay() {
+    (this.session.clip_plays ??= []).push(now());
+    this.changed();
+  }
+
+  /** Condition 'self': the review page (no guide) is done; log what they did there and go on to revise. */
+  finishSelfReview(log: NonNullable<SessionRecord['self_review']>) {
+    if (this.session.step !== 'chat') return;
+    this.session.self_review = log;
+    emitActivity({ who: 'measure', kind: 'measure', title: 'self review done', detail: `${Math.round(log.time_ms / 1000)} s · clip played ${log.clip_plays}×`, output: log });
+    this.finishChat();
+  }
+
   finishChat() {
     if (this.session.step === 'chat') {
       this.session.step = 'revise';
@@ -592,11 +661,16 @@ export class Orchestrator {
 
   // ---------------- Revise ----------------
 
-  /** Redrawn line, "Which feels more right" again, and the person's own description. */
-  submitRevision(entry: { sketch: Curve; trust: TrustChoice; description: string; redraws: number; time_ms: number }): boolean {
+  /**
+   * The second recall, from scratch (pilot): a new line, description and feeling rating, made without the first
+   * ones or the body's record in view, so before and after are the same task. "Which feels more right" is asked
+   * again on the before-and-after screen (setTrustAfter); older flows pass it here.
+   */
+  submitRevision(entry: { sketch: Curve; trust?: TrustChoice | null; valence?: number | null; description: string; redraws: number; time_ms: number }): boolean {
     const s = this.session;
     s.sketch_after = entry.sketch;
-    s.trust_choice_after = entry.trust;
+    if (entry.trust) s.trust_choice_after = entry.trust;
+    if (entry.valence != null) s.valence_after = entry.valence;
     s.description_after = entry.description.trim();
     s.description_diff = textDiff(s.description_before ?? '', s.description_after);
     s.interaction.revise_redraws = entry.redraws;
@@ -664,6 +738,12 @@ export class Orchestrator {
   }
 
   /** "Save to Memory Palace": the revised sketch and description go onto the episode. */
+  /** "Which feels more right" after the second recall, asked once the before and after are shown together. */
+  setTrustAfter(t: TrustChoice) {
+    this.session.trust_choice_after = t;
+    this.changed();
+  }
+
   complete() {
     const s = this.session;
     // An emptied description keeps the person's own earlier words (never the generated text).

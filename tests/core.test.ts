@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CONFIG } from '../src/core/config';
 import { computeDiscrepancy } from '../src/core/discrepancy';
 import { createDemoStore } from '../src/core/demoData';
 import { ScriptedProvider } from '../src/core/llm/scripted';
@@ -206,7 +207,7 @@ describe('orchestrator (flow v3)', () => {
     await o.submitTrust('memory', 1);
     await o.agentTurn();
     while (!s.chat_closed) await o.userMessage('The waiting was the worst part.');
-    expect(s.turns.filter((t) => t.role === 'agent')).toHaveLength(6);
+    expect(s.turns.filter((t) => t.role === 'agent')).toHaveLength(CONFIG.maxAgentTurns);
     o.finishChat();
     expect(s.step).toBe('revise');
     expect(s.description_before).toBe(ep.description); // no note → the generated text
@@ -255,11 +256,12 @@ describe('turn rules (v0.4 + v0.5)', () => {
     expect(o.session.api_transcript.some((m) => m.role === 'system' && String(m.content).includes('Reply type: REFLECT_ONLY'))).toBe(true);
     while (o.turnsLeft > 0 && !o.session.chat_closed) await o.userMessage('It was in my shoulders.');
     const agents = o.session.turns.filter((t) => t.role === 'agent');
-    expect(agents).toHaveLength(6);
+    expect(agents).toHaveLength(CONFIG.maxAgentTurns);
     for (let i = 2; i < agents.length; i++) expect(agents[i - 2].has_question && agents[i - 1].has_question && agents[i].has_question).toBe(false);
     expect(agents.at(-1)!.turn_plan).toBe('closing');
     expect(agents.at(-1)!.has_question).toBe(false);
-    expect(new Set(agents.map((t) => opening(t.text))).size).toBe(agents.length); // never the same opening twice
+    const first6 = agents.slice(0, 6); // the scripted provider has only 7 openings; a live model gets the turn check
+    expect(new Set(first6.map((t) => opening(t.text))).size).toBe(first6.length); // never the same opening twice
     expect(o.session.chat_closed).toBe(true);
   });
 
@@ -275,12 +277,11 @@ describe('turn rules (v0.4 + v0.5)', () => {
     expect(o.session.step).toBe('revise');
   });
 
-  it('limits evidence cards to two per session and none on reflection-only turns', async () => {
+  it('limits evidence cards per session (CONFIG.maxEvidenceCards) and none on reflection-only turns', async () => {
     const o = await toChat(newOrch(`${FRI}-e5`));
     expect(cardsAllowed(o.session, 'distress').ok).toBe(false);
     expect(cardsAllowed(o.session, 'first').ok).toBe(true);
-    o.session.turns.push({ index: 0, role: 'agent', text: 'x', tool_calls: [], correction: false, ts: '', evidence_cards: [
-      { type: 'heart_rate', episode_id: 'e', source: 's', ts: '' }, { type: 'checkin', episode_id: 'e', source: 's', ts: '' }] });
+    o.session.turns.push({ index: 0, role: 'agent', text: 'x', tool_calls: [], correction: false, ts: '', evidence_cards: Array.from({ length: CONFIG.maxEvidenceCards }, () => ({ type: 'heart_rate' as const, episode_id: 'e', source: 's', ts: '' })) });
     expect(cardsAllowed(o.session, 'open').ok).toBe(false);
     const r = executeTool('show_evidence_card', { type: 'heart_rate', episode_id: o.session.episode_id }, store, o.session, { cards: cardsAllowed(o.session, 'open') });
     expect(r.is_error).toBe(true);

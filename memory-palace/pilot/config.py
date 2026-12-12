@@ -51,6 +51,8 @@ FRAMES_PER_CALL = 8
 FRAME_WIDTH = 512
 KEYFRAMES_PER_EVENT = 3
 KEYFRAME_WIDTH = 480
+CLIPS = True  # public-domain films: a playable clip of each moment (its film position), for re-watching in the app
+CLIP_HEIGHT = 720
 
 # Zoom recording (pilot/zoom.py): only Zoom's timestamp, the participant's thumbnail and the sound are cut out of it.
 # Tuned on each researcher's own setup; a participant's layout file (LAYOUTS/<pid>.json, written by
@@ -70,15 +72,17 @@ ZOOM = {
 
 # Events
 WINDOW_S = 30  # the event agent reads the film in 30 s lines
-EVENT_MIN_S = 240  # the app reflects on moments of 4 to 30 min (manifest "reflect")
-EVENT_MAX_S = 900
+EVENT_MIN_S = 180  # film scenes: moments of 3 to 6 min (was 4 to 15); the app reflects on 3 to 30 min (manifest "reflect")
+EVENT_MAX_S = 360
 EVENTS_PER_FILM = (3, 8)
 SIGNAL_BIN_S = 10  # heart rate and movement are exported as 10 s means
 
 # Emotion estimate from the body (pilot/emotion.py): biosignal-live/model's best 7-class models (5 min window, every minute).
 # The weights stay out of git (trained in part on EmoWatch, unpublished).
 EMOTION_MODELS_DIR = Path(os.environ.get("EMOTION_MODELS_DIR") or DATA / "models" / "emotion")
-EMOTION_MODELS = {"arousal": "arousal_7class.lr.json", "valence": "valence_7class.lr.json"}
+# The first file found per target is used: the 1-minute 5-class models (emotion-models-1min.zip), else the 7-class ones.
+EMOTION_MODELS = {"arousal": ["arousal_5class_w60.lr.json", "arousal_7class.lr.json"],
+                  "valence": ["valence_5class_w60.lr.json", "valence_7class.lr.json"]}
 EMOTION_STEP_S = 60
 EMOTION_MIN_CALIBRATION_MIN = 10  # usable minutes needed to normalise the features for this person
 # biosignal-live/model/results/summary_lr.json "main": leave-one-subject-out (157 people) and the WESAD external test (PPG)
@@ -87,17 +91,24 @@ EMOTION_ACCURACY = {
                 "wesad_auroc_stress_vs_baseline": 0.885, "plain": "a little better than chance at telling calmer from more aroused minutes"},
     "valence": {"loso_auroc_7class": 0.519, "loso_auroc_high_vs_low": 0.505, "plain": "at chance: not used"},
 }
+# The 1-minute models' own evaluation (meta.evaluation in their files: 157 people leave-one-out, WESAD wrist PPG)
+if (EMOTION_MODELS_DIR / EMOTION_MODELS["arousal"][0]).exists():
+    EMOTION_ACCURACY = {
+        "arousal": {"loso_auroc_5class": 0.553, "loso_auroc_high_vs_low": 0.600, "wesad_auroc_stress_vs_baseline": 0.793,
+                    "window": "1 min", "plain": "a little better than chance at telling calmer from more aroused minutes"},
+        "valence": {"loso_auroc_5class": 0.513, "loso_auroc_high_vs_low": 0.503, "plain": "at chance: not used"},
+    }
 EMOTION_NOTE = ("An estimate from heart rate and heart rate variability, weak for one person: use it to ask, never to tell "
                 "them how they felt. Valence is at chance and is not used.")
 # A rating and the body disagree when the rating is at one end (1-5) and the body sits clearly at the other
 MISMATCH = {"rated_high": 4.0, "rated_low": 2.0, "hr_z": 0.5, "arousal_est_gap": 0.4, "around_s": 120}
 
 # awake_hours: the hours whose heart rate sets the participant's usual level; films are often watched late at night
-REFLECT = {"min_minutes": 4, "max_minutes": 30, "smoothing_min": 3, "awake_hours": [0, 24]}
+REFLECT = {"min_minutes": 3, "max_minutes": 30, "smoothing_min": 1, "awake_hours": [0, 24]}
 
 # The single reflection agent (memory-palace/agent): one smolagents agent per task (plan, reply, insight)
 AGENT_MODEL = os.environ.get("AGENT_MODEL") or os.environ.get("OPENAI_MODEL") or "gpt-5.5"
 AGENT_EFFORT = os.environ.get("AGENT_EFFORT") or "low"  # reasoning effort (the classic guide uses medium; replies must come back within seconds)
-AGENT_MAX_STEPS = {"plan": 8, "reply": 5, "insight": 3}
+AGENT_MAX_STEPS = {"plan": 8, "reply": 5, "insight": 3, "update_model": 3}
 AGENT_PLAN_MAX = 6  # moments in a plan
 AGENT_MAX_INSIGHTS = 50  # kept on the profile

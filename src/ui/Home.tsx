@@ -21,10 +21,10 @@ export function Home(props: { pid: string; date: string; episodes: Episode[]; ca
         <div className="home-choices">
           <button className="choice featured no-time" onClick={props.onReflect} disabled={!props.canReflect}>
             <span className="choice-main">
-              <span className="choice-title">Reflect on today</span>
+              <span className="choice-title">{films.length ? (films.length > 1 ? 'Reflect on the films' : 'Reflect on the film') : 'Reflect on today'}</span>
               <span className="choice-meta">
                 {props.canReflect
-                  ? 'Revisit a few moments from the films: draw how they felt, then talk them through.'
+                  ? 'Revisit a few moments from the film: draw how they felt, see what your body recorded, then look back at them.'
                   : 'No moment from today can be revisited yet.'}
               </span>
             </span>

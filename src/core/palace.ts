@@ -46,12 +46,13 @@ export interface PalaceEpisode {
   emotion_recalled?: PalaceEmotion | null;
   recall_gap?: (Partial<RecallFlags> & Record<string, unknown>) | null;
   physio?: { exertion?: boolean } | null;
-  video?: { src?: string | null; keyframes?: Array<{ t: number; src: string; caption?: string | null }> } | null;
+  video?: { src?: string | null; keyframes?: Array<{ t: number; src: string; caption?: string | null }>; cut?: unknown } | null;
   audio?: { src?: string | null; transcript?: Array<{ t: number; speaker: string; text: string }> } | null;
   /** memory hierarchy: 'container' (a whole film) holds 'event' moments */
   level?: 'container' | 'event';
   parent?: string | null;
   film?: FilmInfo | null;
+  film_position?: { start_s: number; end_s: number } | null;
 }
 
 export interface PalaceSignal {
@@ -170,6 +171,9 @@ export function mapEpisode(e: PalaceEpisode, day: PalaceDay, participantId: stri
     ...(e.level ? { level: e.level } : {}),
     ...(e.parent ? { parentId: e.parent } : {}),
     ...(e.film ? { film: e.film } : {}),
+    ...(e.film_position ? { filmPosition: e.film_position } : {}),
+    ...(e.video?.src ? { clip: mediaUrl(e.video.src, datasetKey) } : {}),
+    ...(e.video?.cut && e.film_position ? { canCut: true } : {}),
   };
 }
 

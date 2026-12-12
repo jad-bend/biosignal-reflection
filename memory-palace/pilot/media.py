@@ -384,3 +384,18 @@ def stamp(src: Path, size: list[int], t0: float, dur: float, year: int, fps: int
     y0f, y1f = box[1] + y0 - m, box[1] + y1 + m
     x0, y0f, x1, y1f = max(0, x0), max(0, y0f), min(W, x1), min(H, y1f)
     return {"reads": out, "area": [int(x0), int(y0f), int(x1 - x0) // 2 * 2, int(y1f - y0f) // 2 * 2]}
+
+
+def clip(src: Path, t0: float, dur: float, out: Path, height: int = 720) -> bool:
+    """A short playable clip of a film (H.264 + AAC, at most `height` px tall, 30 fps, fast start), for re-watching a
+    moment in the app. Cut from t0 seconds for dur seconds."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".part.mp4")
+    _run(["-y", "-v", "error", "-ss", f"{max(0.0, t0):.3f}", "-t", f"{dur:.3f}", "-i", str(src),
+          "-vf", f"scale=-2:'min({height},ih)',fps=30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
+          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(tmp)])
+    if tmp.exists() and tmp.stat().st_size > 0:
+        tmp.replace(out)
+        return True
+    tmp.unlink(missing_ok=True)
+    return False

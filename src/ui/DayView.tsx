@@ -41,6 +41,15 @@ function dayTitle(date: string) {
   return new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 }
 
+/** Film time as m:ss (or h:mm:ss). */
+function filmClock(s: number): string {
+  const t = Math.max(0, Math.round(s));
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const ss = String(t % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+
 export function DayView(props: {
   participant: ParticipantMeta;
   date: string;
@@ -67,23 +76,40 @@ export function DayView(props: {
     : null;
   const reflected = new Set(props.sessions.filter((x) => x.completed && x.episode_id).map((x) => x.episode_id));
 
+  // Film days (pilot): the page is about the films watched, not the clock of the day.
+  const films = episodes.filter((e) => e.level === 'container' && e.film);
+  const filmTitles = films.map((f) => f.film?.title ?? f.title);
+  const scenes = films.length ? episodes.filter((e) => e.level !== 'container') : episodes;
+
   return (
     <main className="day">
       <header className="day-head">
         <div>
-          <h1>{dayTitle(props.date).split(', ').slice(0, 2).join(', ')}</h1>
-          <p className="day-sub muted">
-            {dayTitle(props.date).split(', ')[2]} · {episodes.length} {episodes.length === 1 ? 'moment' : 'moments'}
-            {props.reflectableCount !== undefined && props.reflectableCount < episodes.length && ` · ${props.reflectableCount} you can reflect on`}
-          </p>
+          {films.length ? (
+            <>
+              <h1>{filmTitles.join(' · ')}</h1>
+              <p className="day-sub muted">
+                Watched {dayTitle(props.date).split(', ').slice(0, 2).join(', ')} · {scenes.length} {scenes.length === 1 ? 'moment' : 'moments'} from the film{films.length > 1 ? 's' : ''}
+                {props.reflectableCount !== undefined && props.reflectableCount < scenes.length && ` · ${props.reflectableCount} you can reflect on`}
+              </p>
+            </>
+          ) : (
+            <>
+              <h1>{dayTitle(props.date).split(', ').slice(0, 2).join(', ')}</h1>
+              <p className="day-sub muted">
+                {dayTitle(props.date).split(', ')[2]} · {episodes.length} {episodes.length === 1 ? 'moment' : 'moments'}
+                {props.reflectableCount !== undefined && props.reflectableCount < episodes.length && ` · ${props.reflectableCount} you can reflect on`}
+              </p>
+            </>
+          )}
         </div>
         <button
           className="btn primary"
           onClick={props.onReflectToday}
           disabled={!props.onReflectToday}
-          title={props.onReflectToday ? undefined : "No moment today has enough of a body record to reflect on"}
+          title={props.onReflectToday ? undefined : films.length ? 'No moment of the film has enough of a body record to reflect on' : 'No moment today has enough of a body record to reflect on'}
         >
-          Reflect on today
+          {films.length ? (films.length > 1 ? 'Reflect on the films' : 'Reflect on the film') : 'Reflect on today'}
         </button>
       </header>
       <nav className="day-tabs" aria-label="Day">
@@ -161,15 +187,19 @@ export function DayView(props: {
         <div className="list">
           {episodes.map((e) => {
             const dur = durationMinutes(e);
+            // film moments: where in the film (m:ss into it), and the title without the film's name when there is one film
+            const inFilm = films.length > 0 && e.level !== 'container';
+            const when = inFilm && e.filmPosition ? filmClock(e.filmPosition.start_s) : e.level === 'container' && films.length ? 'Whole film' : e.start;
+            const title = films.length === 1 && inFilm ? e.title.replace(/\s*·\s*[^·]+$/, '') : e.title;
             return (
               <button key={e.id} className={`moment ${props.selectedId === e.id ? 'selected' : ''}`} onClick={() => props.onSelect(e.id)}>
                 <div className="moment-time">
-                  <strong>{e.start}</strong>
-                  <span className="muted small">{dur >= 60 ? `${Math.floor(dur / 60)}h${dur % 60 ? ` ${dur % 60}m` : ''}` : `${dur}m`}</span>
+                  <strong>{when}</strong>
+                  <span className="muted small">{inFilm && e.filmPosition ? 'into the film · ' : ''}{dur >= 60 ? `${Math.floor(dur / 60)}h${dur % 60 ? ` ${dur % 60}m` : ''}` : `${dur}m`}</span>
                 </div>
                 <span className={`moment-icon src-${e.source} kind-${e.kind}`}>{kindIcon(e, 16)}</span>
                 <div className="moment-main">
-                  <div>{e.title}</div>
+                  <div>{title}</div>
                   {e.people.length > 0 && <div className="muted small">with {peoplePhrase(e.people)}</div>}
                 </div>
                 <div className="moment-chips">{reflected.has(e.id) && <span className="reflected">{Icon.spark(12)} Reflected</span>}</div>

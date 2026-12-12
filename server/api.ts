@@ -18,12 +18,13 @@ import OpenAI from 'openai';
 import type { LLMProvider } from '../src/core/llm/types';
 import { liveBackend, llmMode, loadLocalEnv } from './env';
 import { handleAgent } from './agent';
+import { handleAuth } from './auth';
+import { handleConsole, sessionsDir } from './console';
 import { handlePalace } from './palace';
 import { handlePilot } from './pilot';
 import { createLiveProvider } from './providers';
 
 loadLocalEnv();
-const SESSIONS_DIR = path.join(process.cwd(), 'data', 'sessions');
 let provider: (LLMProvider & { model: string }) | null = null;
 const liveModel = () => (provider ??= createLiveProvider()).model;
 
@@ -46,9 +47,11 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse): Prom
   if (!url.pathname.startsWith('/api/')) return false;
 
   try {
+    if (await handleAuth(req, res, url)) return true; // login, and refuses what this browser may not use (hosted only)
     if (await handlePalace(req, res, url)) return true;
     if (await handlePilot(req, res, url)) return true;
     if (await handleAgent(req, res, url)) return true;
+    if (await handleConsole(req, res, url)) return true;
 
     if (url.pathname === '/api/status' && req.method === 'GET') {
       const live = llmMode() === 'live';
@@ -71,15 +74,15 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse): Prom
     if (url.pathname === '/api/sessions' && req.method === 'POST') {
       const s = (await readJson(req)) as { session_id?: string };
       if (!s.session_id || !/^[\w.-]+$/.test(s.session_id)) return send(res, 400, { error: 'Bad session id' }), true;
-      fs.mkdirSync(SESSIONS_DIR, { recursive: true });
-      fs.writeFileSync(path.join(SESSIONS_DIR, `${s.session_id}.json`), JSON.stringify(s, null, 2));
+      fs.mkdirSync(sessionsDir(), { recursive: true });
+      fs.writeFileSync(path.join(sessionsDir(), `${s.session_id}.json`), JSON.stringify(s, null, 2));
       send(res, 200, { ok: true });
       return true;
     }
 
     if (url.pathname === '/api/sessions' && req.method === 'GET') {
-      const files = fs.existsSync(SESSIONS_DIR) ? fs.readdirSync(SESSIONS_DIR).filter((f) => f.endsWith('.json')) : [];
-      send(res, 200, files.map((f) => JSON.parse(fs.readFileSync(path.join(SESSIONS_DIR, f), 'utf8'))));
+      const files = fs.existsSync(sessionsDir()) ? fs.readdirSync(sessionsDir()).filter((f) => f.endsWith('.json')) : [];
+      send(res, 200, files.map((f) => JSON.parse(fs.readFileSync(path.join(sessionsDir(), f), 'utf8'))));
       return true;
     }
 

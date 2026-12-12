@@ -231,7 +231,7 @@ export async function pickMoment(args: {
       execute: (name, input) => {
         if (name === 'get_day')
           return {
-            note: 'Gathering every moment of your day',
+            note: episodes.some((e) => e.film) ? 'Gathering every moment of the film' : 'Gathering every moment of your day',
             output: episodes.map((e) => {
               const m = index.get(e.id);
               if (!m) return { id: e.id, time: `${e.start}–${e.end}`, title: e.title, whole_film: true, can_reflect_on: false };
@@ -247,7 +247,7 @@ export async function pickMoment(args: {
             }),
           };
         if (name === 'get_patterns')
-          return { note: 'Remembering your earlier days', output: patterns.map((p) => ({ id: p.id, statement: p.statement, exceptions: p.stats.counter.length })) };
+          return { note: episodes.some((e) => e.film) ? 'Remembering your earlier reflections' : 'Remembering your earlier days', output: patterns.map((p) => ({ id: p.id, statement: p.statement, exceptions: p.stats.counter.length })) };
         if (name === 'look_closer') {
           const m = index.get(String(input.episode_id));
           if (!m || m.date !== args.date) return { output: { error: 'Not a moment of this day.' }, is_error: true };

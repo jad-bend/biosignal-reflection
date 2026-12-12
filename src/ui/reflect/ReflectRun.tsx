@@ -19,7 +19,7 @@ import { singleAgentFor } from '../../core/singleAgent';
 import type { PrecedentMode } from '../../core/patterns';
 import type { PromptBundle } from '../../core/prompts';
 import { isSuggestible, suggestEpisodes } from '../../core/selector';
-import { createSession, newSessionId } from '../../core/session';
+import { createSession, newSessionId, shuffledConditions, type ReviewMode } from '../../core/session';
 import type { DaySignals, Episode, MemoryStore } from '../../core/types';
 import { saveSession } from '../runtime';
 import { DaySwirl } from './DaySwirl';
@@ -36,6 +36,8 @@ export function ReflectRun(props: {
   dayEpisodes: Episode[];
   signals?: DaySignals;
   precedentMode: () => PrecedentMode;
+  /** ?review=agent|self forces one condition for every moment (testing); otherwise the run's random order */
+  reviewOverride: ReviewMode | null;
   /** a session was saved (refresh the app's list) */
   onSaved: () => void;
   /** the run is over: go to the timeline */
@@ -48,6 +50,8 @@ export function ReflectRun(props: {
   const [, setTick] = useState(0);
   const orchRef = useRef<Orchestrator | null>(null);
   const runId = useRef(newSessionId(pid).replace(`${pid}-`, `${pid}-run-`));
+  /** this run's conditions, one per moment: half 'agent', half 'self', shuffled at the start */
+  const conditions = useRef<ReviewMode[]>([]);
   const refresh = () => {
     setTick((t) => t + 1);
     props.onSaved();
@@ -62,9 +66,11 @@ export function ReflectRun(props: {
   const left = available.filter((e) => !chosen.includes(e.id)).length;
 
   const newOrch = (index: number, exclude: string[], plan: number) => {
+    const review_mode = props.reviewOverride ?? conditions.current[index - 1] ?? 'agent';
     const sess = createSession({
       pid, date, entry_point: 'reflect_today', llm_provider: props.llm.kind, model: props.llm.model,
-      precedent_mode: props.precedentMode(), run: { id: runId.current, index, planned: plan, exclude },
+      precedent_mode: props.precedentMode(), review_mode,
+      run: { id: runId.current, index, planned: plan, exclude, conditions: props.reviewOverride ? undefined : conditions.current },
     });
     const pool = available.filter((e) => !exclude.includes(e.id));
     sess.suggested_episodes = suggestEpisodes(store, pool, CONFIG.selector.topK).map(({ id, score, rank, features, raw, reason }) => ({ id, score, rank, features, raw, reason }));
@@ -75,6 +81,7 @@ export function ReflectRun(props: {
   };
 
   const start = (n: number) => {
+    conditions.current = shuffledConditions(n);
     setPlanned(n);
     newOrch(1, [], n);
     refresh();
@@ -98,12 +105,12 @@ export function ReflectRun(props: {
     return (
       <div className="session" role="dialog" aria-label="Reflection">
         <header className="session-top">
-          <div className="session-ep"><span>Reflect on today</span></div>
+          <div className="session-ep"><span>Reflection</span></div>
           <span />
           <button className="btn ghost" onClick={props.onFinish}>Not now</button>
         </header>
         <div className="session-body">
-          <HowMany available={available.length} onChoose={start} />
+          <StudyIntro available={available.length} onStart={start} />
         </div>
       </div>
     );
@@ -111,22 +118,25 @@ export function ReflectRun(props: {
   if (preparing || !orch || !s)
     return (
       <div className="session" role="dialog" aria-label="Reflection">
-        <header className="session-top"><div className="session-ep"><span>Finding your next moment…</span></div></header>
+        <header className="session-top"><div className="session-ep"><span>Finding the next moment…</span></div></header>
         <div className="session-body"><DaySwirl episodes={props.dayEpisodes} signals={props.signals} notes={notes} /></div>
       </div>
     );
 
   const index = s.run?.index ?? 1;
-  const finish = props.onFinish;
+  const finish = () => {
+    orch.updateUserModelSoon(); // between films: fold this run into the user model
+    props.onFinish();
+  };
   let doneActions: React.ReactNode;
   if (!left)
     doneActions = (
       <>
-        <p className="lede">That was the last moment from today you can revisit.</p>
+        <p className="lede">That was the last moment of the film you can revisit.</p>
         <div className="step-actions center"><button className="btn primary" onClick={finish}>Go to your timeline</button></div>
       </>
     );
-  else if (index >= CONFIG.pilot.askAnotherFrom)
+  else if (index >= planned && index >= CONFIG.pilot.askAnotherFrom)
     doneActions = (
       <>
         <h2 className="ask-another">Recall another one?</h2>
@@ -163,7 +173,32 @@ export function ReflectRun(props: {
   );
 }
 
-function HowMany({ available, onChoose }: { available: number; onChoose: (n: number) => void }) {
+/** Study runs: a fixed number of moments (CONFIG.pilot.studyMoments), no choice of how many. */
+function StudyIntro({ available, onStart }: { available: number; onStart: (n: number) => void }) {
+  const n = Math.min(CONFIG.pilot.studyMoments, available);
+  if (!n)
+    return (
+      <section className="step">
+        <h1 className="step-title">Nothing to revisit yet</h1>
+        <p className="lede">None of the film's moments can be revisited yet.</p>
+      </section>
+    );
+  return (
+    <section className="step">
+      <h1 className="step-title">{n === 1 ? 'One moment' : `${n} moments`} from the film</h1>
+      <p className="lede">
+        For each one you draw how it felt and see what your body recorded. For some you'll talk it through with a
+        reflection guide; for others you'll look back at the film and your data on your own.
+      </p>
+      <div className="step-actions">
+        <button className="btn primary" onClick={() => onStart(n)}>Start</button>
+      </div>
+    </section>
+  );
+}
+
+/** Kept for non-study use: lets the person choose how many moments. */
+export function HowMany({ available, onChoose }: { available: number; onChoose: (n: number) => void }) {
   const max = Math.min(CONFIG.pilot.maxPlanned, available);
   const [n, setN] = useState(Math.min(CONFIG.pilot.defaultPlanned, max));
   if (!max)
@@ -176,7 +211,7 @@ function HowMany({ available, onChoose }: { available: number; onChoose: (n: num
   return (
     <section className="step">
       <h1 className="step-title">How many moments would you like to revisit?</h1>
-      <p className="lede">We'll pick moments from the films you watched today. For each one you draw how it felt, see what your body recorded, and talk it through. About 10 minutes each.</p>
+      <p className="lede">We'll pick moments from the films you watched today. For each one you draw how it felt, see what your body recorded, and talk it through. Going through one takes about 10 minutes.</p>
       <div className="count-choices" role="radiogroup" aria-label="Number of moments">
         {Array.from({ length: max }, (_, i) => i + 1).map((k) => (
           <button key={k} role="radio" aria-checked={k === n} className={`count-choice${k === n ? ' on' : ''}`} onClick={() => setN(k)}>{k}</button>

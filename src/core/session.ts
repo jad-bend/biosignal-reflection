@@ -20,6 +20,24 @@ import type { SignalsSummary } from './signals';
 import type { AffectReport } from './types';
 
 /** Remember · Pick · Sketch · Reveal · Talk · Revise ('final' is the last view of Revise). 'recall' only when starting from Reflect on today. */
+/**
+ * Pilot A/B (within-person): 'agent' = the reflection guide talks it through with the evidence;
+ * 'self' = no guide: they re-watch the clip and look at the same evidence on their own.
+ */
+export type ReviewMode = 'agent' | 'self';
+
+/** n moments, half 'agent' and half 'self' (an odd one out is a coin flip), in a random order. */
+export function shuffledConditions(n: number, rand: () => number = Math.random): ReviewMode[] {
+  const half = Math.floor(n / 2);
+  const odd: ReviewMode[] = n % 2 ? [rand() < 0.5 ? 'agent' : 'self'] : [];
+  const out: ReviewMode[] = [...Array<ReviewMode>(half).fill('agent'), ...Array<ReviewMode>(half).fill('self'), ...odd];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 export type Step = 'recall' | 'pick' | 'sketch' | 'reveal' | 'chat' | 'revise' | 'final' | 'done' | 'crisis';
 
 export interface Scales {
@@ -37,13 +55,17 @@ export interface ToolCallLog {
   ts: string;
 }
 
-export type CardType = 'heart_rate' | 'skin_conductance' | 'movement' | 'checkin' | 'night_recall' | 'precedent';
+export type CardType = 'heart_rate' | 'skin_conductance' | 'movement' | 'checkin' | 'night_recall' | 'precedent' | 'frame' | 'clip';
 
 export interface EvidenceCardLog {
   type: CardType;
   episode_id: string;
   /** "in-the-moment check-in" | "body sensor (Ring)" | … */
   source: string;
+  /** frame cards: which still of the moment (0 = earliest) */
+  frame_index?: number;
+  /** frame/clip cards the agent cut itself: the film time (seconds) it chose */
+  at_s?: number;
   ts: string;
 }
 
@@ -85,6 +107,8 @@ export interface TurnLog {
   ready_signal?: boolean;
   /** agent turns: the cue-ladder nudge this reply was given (the person seemed stuck), and why */
   cue?: { rung: CueRung; why: string };
+  /** film moments: this reply was told to bring the scene back (they could not place it, or asked to see it) */
+  scene_help?: boolean;
   /** agent turns: which agent wrote it (pilot: the single agent, or the classic guide when it failed: single_error) */
   agent?: 'single' | 'classic';
   single_error?: string;
@@ -127,7 +151,13 @@ export interface SessionRecord {
    * earlier in the run. Remember (free recall) happens once, in the run's first session; later
    * sessions carry its list and patterns over.
    */
-  run?: { id: string; index: number; planned: number; exclude: string[] };
+  run?: { id: string; index: number; planned: number; exclude: string[]; conditions?: ReviewMode[] };
+  /** pilot A/B condition (absent in older sessions = 'agent') */
+  review_mode?: ReviewMode;
+  /** when they played the clip of the whole moment (either condition) */
+  clip_plays?: string[];
+  /** condition 'self': what they did on the review page instead of the conversation */
+  self_review?: { time_ms: number; clip_plays: number; plays: Array<{ what: string; ts: string }> };
   /** names the person gave patterns, in their own words (recorded by the guide) */
   pattern_names: Array<{ pattern_id: string; name: string; agent_turn: number; ts: string }>;
   /** pilot: what the single agent learnt about the person after the chat (also saved to their profile) */
@@ -157,6 +187,8 @@ export interface SessionRecord {
   sketch_note: string;
   /** Feeling, 1 unpleasant … 5 pleasant, rated with the sketch */
   valence_before: number | null;
+  /** the same feeling rating, given again when they recall the moment a second time (from scratch) */
+  valence_after?: number | null;
   trust_choice: TrustChoice | null;
   trust_choice_after: TrustChoice | null;
   description_before: string | null;
@@ -182,6 +214,10 @@ export interface SessionRecord {
   llm_provider: 'live' | 'scripted';
   started_at: string;
   updated_at: string;
+  /** when each step began (time on task per step, the same for both conditions: chat time = revise.ts - chat.ts) */
+  step_log?: Array<{ step: string; ts: string }>;
+  /** the user model version (agent/usermodel.py) the guide's replies saw; null = none yet */
+  user_model_seen?: number | null;
   /** raw API transcript (thinking blocks included) for exact replay */
   api_transcript: ApiMessage[];
 }
@@ -198,6 +234,7 @@ export function createSession(args: {
   llm_provider: SessionRecord['llm_provider'];
   model?: string;
   precedent_mode?: PrecedentMode;
+  review_mode?: ReviewMode;
   run?: SessionRecord['run'];
 }): SessionRecord {
   const now = new Date().toISOString();
@@ -218,6 +255,7 @@ export function createSession(args: {
     precedent: null,
     pattern_fit: null,
     ...(args.run ? { run: args.run } : {}),
+    review_mode: args.review_mode ?? 'agent',
     pattern_names: [],
     claims_before: null,
     claims_after: null,

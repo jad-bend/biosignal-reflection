@@ -1,7 +1,7 @@
 /**
  * The single reflection agent (memory-palace/agent, Python + smolagents), for pilot days.
  *
- *   POST /api/agent/<plan|reply|insight>   body: the request (memory-palace/agent/single.py). Streams JSON lines back:
+ *   POST /api/agent/<plan|reply|insight|update_model>   body: the request (memory-palace/agent/single.py). Streams JSON lines back:
  *        {"type":"run","run":id} first, then the agent's {"type":"step"}, {"type":"call"} and finally {"type":"result"}.
  *   POST /api/agent/answer?run=<id>        body: {id, output, is_error, stop}: the app's answer to one "call" (its own
  *        tools, such as evidence cards and the safety flag, run in the browser where the session lives).
@@ -16,7 +16,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { liveBackend, llmMode } from './env';
 
-const TASKS = new Set(['plan', 'reply', 'insight']);
+const TASKS = new Set(['plan', 'reply', 'insight', 'update_model']);
 const AGENT_TIMEOUT_MS = 180_000;
 const runs = new Map<string, ChildProcessWithoutNullStreams>();
 

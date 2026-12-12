@@ -156,6 +156,35 @@ export function loadAllParticipants(ds: string = defaultDataset()): PalaceBundle
 
 const MEDIA_TYPES: Record<string, string> = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.m4a': 'audio/mp4' };
 
+/** A media file, with byte ranges (a <video> needs them to seek). */
+export function serveFile(req: IncomingMessage, res: ServerResponse, file: string): void {
+  const size = fs.statSync(file).size;
+  res.setHeader('Content-Type', MEDIA_TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream');
+  res.setHeader('Accept-Ranges', 'bytes');
+  res.setHeader('Cache-Control', 'max-age=3600');
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
+  if (m && (m[1] || m[2])) {
+    let a = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+    let b = m[1] && m[2] ? Number(m[2]) : size - 1;
+    a = Math.max(0, a);
+    b = Math.min(size - 1, b);
+    if (a > b) {
+      res.statusCode = 416;
+      res.setHeader('Content-Range', `bytes */${size}`);
+      res.end();
+      return;
+    }
+    res.statusCode = 206;
+    res.setHeader('Content-Range', `bytes ${a}-${b}/${size}`);
+    res.setHeader('Content-Length', String(b - a + 1));
+    fs.createReadStream(file, { start: a, end: b }).pipe(res);
+    return;
+  }
+  res.statusCode = 200;
+  res.setHeader('Content-Length', String(size));
+  fs.createReadStream(file).pipe(res);
+}
+
 async function readJson(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
   for await (const c of req) chunks.push(c as Buffer);
@@ -214,10 +243,7 @@ export async function handlePalace(req: IncomingMessage, res: ServerResponse, ur
     const file = path.resolve(root, decodeURIComponent(media[2]));
     const type = MEDIA_TYPES[path.extname(file).toLowerCase()];
     if (!type || !file.startsWith(path.resolve(root, 'media') + path.sep) || !fs.existsSync(file)) return send(res, 404, { error: 'Not found' }), true;
-    res.statusCode = 200;
-    res.setHeader('Content-Type', type);
-    res.setHeader('Cache-Control', 'max-age=3600');
-    fs.createReadStream(file).pipe(res);
+    serveFile(req, res, file);
     return true;
   }
 

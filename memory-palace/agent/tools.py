@@ -15,6 +15,7 @@ import numpy as np
 
 from pilot import config as C
 
+from . import usermodel as U
 from .data import Day
 
 # Nothing about the body or ratings before the sketch (the TS app's BEFORE_SKETCH_FORBIDDEN)
@@ -89,6 +90,7 @@ def get_profile(ctx: Ctx) -> tuple[dict, str]:
             "life_context": b.get("life_context"), "state_when_they_started": b.get("state"),
             "scales": {k: b[k] for k in ("personality", "emotion_regulation", "immersion") if b.get(k)},
             "insights_from_earlier_reflections": p.get("insights", [])[-8:],
+            "user_model": U.view(p.get("user_model")),
             "note": "From their baseline survey and earlier reflections. Traits are self-reports, not facts."}, "Remembering what you told us"
 
 
@@ -165,8 +167,21 @@ def get_scene(ctx: Ctx, episode_id: str) -> tuple[dict, str]:
             "characters": [c["name"] for c in film.get("characters", [])][:12] or (card or {}).get("characters", []),
             "scene": card or "nothing known about the film at this point beyond the event summary",
             "summary": e.get("summary"),
-            "note": "The film, not the person: never present it as what they felt. Ask about how they saw it then."}, \
+            "stills": [{"frame_index": i, "time": ctx.day.clock(k["t"]), "where": ("near the start", "in the middle", "near the end")[min(2, round(2 * i / max(1, len(kf) - 1)))]}
+                       for kf in [((e.get("video") or {}).get("keyframes") or [])] for i, k in enumerate(kf)],
+            "can_cut": bool((e.get("video") or {}).get("cut")),
+            "clip_of_whole_moment": bool((e.get("video") or {}).get("src")),
+            "note": "The film, not the person: never present it as what they felt. Ask about how they saw it then. "
+                    "A still can be shown with show_evidence_card (type frame, frame_index, at null)."
+                    + (" You can also cut the film yourself: show_evidence_card type frame or clip with at = a film time "
+                       "(\"m:ss\") from scene.timeline, to show exactly the line or shot that matters to what they said. "
+                       "A clip with at null plays the whole moment." if (e.get("video") or {}).get("cut") else "")}, \
         "Recalling the film" if ctx.episode_id is None else ""
+
+
+def _acc(est: dict) -> dict:
+    """The arousal model's accuracy as recorded when the day was processed (the model files need not be here)."""
+    return (est.get("accuracy") or {}).get("arousal") or C.EMOTION_ACCURACY["arousal"]
 
 
 def body_arousal(ctx: Ctx, episode_id: str) -> tuple[dict, str]:
@@ -187,8 +202,8 @@ def body_arousal(ctx: Ctx, episode_id: str) -> tuple[dict, str]:
         rows = [{"minute": ctx.day.clock(m * 60), "heart_rate": round(float(np.mean(v)), 1)} for m, v in sorted(by_min.items())]
     return {"episode_id": e["id"], "minutes": rows,
             "estimate": {"available": bool(est.get("samples")), "scale": "1 calm to 5 aroused, relative to this person's day",
-                         "how_far_to_trust": C.EMOTION_ACCURACY["arousal"]["plain"], "accuracy": C.EMOTION_ACCURACY["arousal"],
-                         "window": "each minute's estimate covers the 5 minutes before it, so it lags", "valence": "not estimated (at chance)"},
+                         "how_far_to_trust": _acc(est)["plain"], "accuracy": _acc(est),
+                         "window": f"each minute's estimate covers the {round((est.get('window_s') or 300) / 60)} minute(s) before it, so it lags", "valence": "not estimated (at chance)"},
             "note": C.EMOTION_NOTE}, "Reading your heart rate" if ctx.episode_id is None else ""
 
 

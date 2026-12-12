@@ -38,7 +38,7 @@ import { type ChildProcess, execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
-import { palaceConfig } from './palace';
+import { palaceConfig, serveFile } from './palace';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const DATE = /^\d{4}-\d\d-\d\d$/;
@@ -68,6 +68,17 @@ const running = new Map<string, ChildProcess>();
 const dataDir = () => palaceConfig().dataDir;
 const rawDir = (pid: string, date: string) => path.join(dataDir(), 'pilot', 'raw', pid, date);
 const interimDir = (pid: string, date: string) => path.join(dataDir(), 'pilot', 'interim', pid, date);
+/** The participant's id as stored (case-insensitive match on profiles, raw uploads and processed days), if known. */
+function knownPid(pid: string): string | null {
+  const want = pid.toLowerCase();
+  const dirs = [path.dirname(profileFile('x')), path.join(dataDir(), 'pilot', 'raw'), path.join(palaceConfig('pilot').root, 'days')];
+  for (const d of dirs) {
+    if (!fs.existsSync(d)) continue;
+    const hit = fs.readdirSync(d).map((x) => x.replace(/\.json$/, '')).find((x) => x.toLowerCase() === want && ID.test(x));
+    if (hit) return hit;
+  }
+  return null;
+}
 const profileFile = (pid: string) => path.join(dataDir(), 'datasets', 'pilot', 'profiles', `${pid}.json`);
 /** A participant's Zoom layout (pilot/zoom.py --save-layout), if their setup needs fixed boxes. */
 const surveyDir = () => path.join(dataDir(), 'pilot', 'surveys');
@@ -149,6 +160,55 @@ function status(pid: string, date: string): Status | null {
     if (!alive) return { ...s, state: 'stopped', error: 'Processing stopped before it finished (the server restarted?). Start it again.' };
   }
   return s;
+}
+
+/** ffmpeg: $FFMPEG, else the one imageio-ffmpeg installed in memory-palace/.venv, else the PATH's. */
+function ffmpegBin(): string {
+  if (process.env.FFMPEG) return process.env.FFMPEG;
+  const lib = path.join(repoRoot(), 'memory-palace', '.venv', 'lib');
+  try {
+    for (const py of fs.readdirSync(lib)) {
+      const bin = path.join(lib, py, 'site-packages', 'imageio_ffmpeg', 'binaries');
+      const exe = fs.existsSync(bin) ? fs.readdirSync(bin).find((f) => f.startsWith('ffmpeg')) : undefined;
+      if (exe) return path.join(bin, exe);
+    }
+  } catch {
+    /* no venv */
+  }
+  return 'ffmpeg';
+}
+
+interface FilmCut { file: string; offset_s: number; from_s: number; to_s: number }
+
+/**
+ * A still (kind frame) or a short clip (kind clip, dur s) of a public-domain film at film time `at` (s), inside the
+ * moment (± 30 s): what the agent chose to show. Cut once from the uploaded film and cached under media/cuts.
+ */
+async function cutFilm(pid: string, date: string, eid: string, kind: 'frame' | 'clip', at: number, dur: number): Promise<string | { error: string; status: number }> {
+  const root = palaceConfig('pilot').root;
+  const day = readJsonFile<{ episodes?: Array<{ id: string; video?: { cut?: FilmCut } | null }> }>(path.join(root, 'days', pid, `${date}.json`));
+  const cut = day?.episodes?.find((e) => e.id === eid)?.video?.cut;
+  if (!cut) return { error: 'No film to cut for this moment (copyrighted films keep none)', status: 404 };
+  if (at < cut.from_s - 30 || at > cut.to_s + 30) return { error: 'That time is outside the moment', status: 400 };
+  const rawRoot = path.resolve(dataDir(), 'pilot', 'raw');
+  const src = path.resolve(rawRoot, cut.file);
+  if (!src.startsWith(rawRoot + path.sep) || !fs.existsSync(src)) return { error: 'The film file is missing', status: 404 };
+  const dir = path.join(root, 'media', 'cuts', pid, date);
+  const out = path.join(dir, kind === 'clip' ? `${eid}_clip_${Math.round(at)}_${Math.round(dur)}.mp4` : `${eid}_frame_${Math.round(at)}.jpg`);
+  if (fs.existsSync(out)) return out;
+  fs.mkdirSync(dir, { recursive: true });
+  const tmp = `${out}.${process.pid}.${Date.now()}.part${path.extname(out)}`;
+  const t = Math.max(0, at + cut.offset_s - (kind === 'clip' ? 2 : 0)).toFixed(3);
+  const args = kind === 'clip'
+    ? ['-hide_banner', '-y', '-v', 'error', '-ss', t, '-t', String(dur), '-i', src, '-vf', "scale=-2:'min(720,ih)',fps=30", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', tmp]
+    : ['-hide_banner', '-y', '-v', 'error', '-ss', t, '-i', src, '-frames:v', '1', '-vf', "scale='min(960,iw)':-2", '-q:v', '4', tmp];
+  await new Promise<void>((resolve) => execFile(ffmpegBin(), args, { timeout: 180_000 }, () => resolve()));
+  if (!fs.existsSync(tmp) || fs.statSync(tmp).size === 0) {
+    fs.rmSync(tmp, { force: true });
+    return { error: 'Could not cut the film', status: 500 };
+  }
+  fs.renameSync(tmp, out);
+  return out;
 }
 
 function python(): string {
@@ -248,18 +308,33 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
   const date = q.get('date') ?? '';
   const dayOk = () => ID.test(pid) && DATE.test(date);
 
+  // GET /api/pilot/cut?pid&date&eid&kind=frame|clip&at=<film s>[&dur=<s>]: a still or clip the agent chose (see cutFilm).
+  if (url.pathname === '/api/pilot/cut' && req.method === 'GET') {
+    const eid = q.get('eid') ?? '';
+    const kind = q.get('kind') === 'clip' ? 'clip' : 'frame';
+    const at = Number(q.get('at'));
+    const dur = Math.min(60, Math.max(5, Number(q.get('dur')) || 20));
+    if (!dayOk() || !/^[\w.-]{1,120}$/.test(eid) || !Number.isFinite(at)) return send(res, 400, { error: 'Bad cut' }), true;
+    const got = await cutFilm(pid, date, eid, kind, at, dur);
+    if (typeof got !== 'string') return send(res, got.status, { error: got.error }), true;
+    serveFile(req, res, got);
+    return true;
+  }
+
   if (url.pathname === '/api/pilot/overview' && req.method === 'GET') {
     const root = path.join(dataDir(), 'pilot', 'raw');
-    const participants = fs.existsSync(root)
-      ? fs.readdirSync(root).filter((p) => ID.test(p)).sort().map((p) => ({
+    // Everyone registered (a profile) or with uploads, so someone just added shows up before their first film.
+    const profs = path.dirname(profileFile('x'));
+    const ids = new Set([...(fs.existsSync(root) ? fs.readdirSync(root) : []),
+      ...(fs.existsSync(profs) ? fs.readdirSync(profs).filter((x) => x.endsWith('.json')).map((x) => x.slice(0, -5)) : [])].filter((p) => ID.test(p)));
+    const participants = [...ids].sort().map((p) => ({
           id: p,
-          days: fs.readdirSync(path.join(root, p)).filter((d) => DATE.test(d)).sort().map((d) => {
+          days: (fs.existsSync(path.join(root, p)) ? fs.readdirSync(path.join(root, p)) : []).filter((d) => DATE.test(d)).sort().map((d) => {
             const form = readJsonFile<{ films?: Film[] }>(path.join(rawDir(p, d), 'day.json'));
             const s = status(p, d);
             return { date: d, films: form?.films?.map((f, i) => f.title || `Film ${i + 1}`) ?? [], state: s?.state ?? null, events: (s?.result as { events?: number } | null)?.events ?? null };
           }),
-        }))
-      : [];
+        }));
     send(res, 200, { participants });
     return true;
   }
@@ -462,6 +537,48 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
     const ids = surveyIds(body.ids ?? (body.id ? [body.id] : []));
     if (!ids) return send(res, 400, { error: 'Upload the survey export first' }), true;
     send(res, 200, await runPython(surveyArgs(ids, true), 60_000));
+    return true;
+  }
+
+  // The questionnaire in the app (instead of Qualtrics): GET says whether this person still needs to fill it in;
+  // POST {pid, answers} keeps the answers (pilot/surveys/<stamp>_app_<pid>.json) and scores them with the same code as
+  // a Qualtrics export (pilot/survey.py --answers), writing the profile's baseline. An existing baseline (e.g. imported
+  // from Qualtrics) is never replaced from here.
+  if (url.pathname === '/api/pilot/questionnaire' && req.method === 'GET') {
+    if (!ID.test(pid)) return send(res, 400, { error: 'bad participant' }), true;
+    const known = knownPid(pid);
+    const prof = known ? readJsonFile<{ baseline?: unknown }>(profileFile(known)) : null;
+    send(res, 200, { pid: known ?? pid, exists: !!known, has_baseline: !!prof?.baseline });
+    return true;
+  }
+
+  // Researcher: register a new participant (an empty profile), before they answer the questionnaire or watch anything.
+  if (url.pathname === '/api/pilot/participant' && req.method === 'POST') {
+    const body = (await readBody(req)) as { pid?: string };
+    const p = (body.pid ?? '').trim();
+    if (!ID.test(p)) return send(res, 400, { error: 'Use letters, digits, - or _ (up to 64)' }), true;
+    const known = knownPid(p);
+    if (known) return send(res, 409, { error: `${known} already exists` }), true;
+    fs.mkdirSync(path.dirname(profileFile(p)), { recursive: true });
+    const now = new Date().toISOString();
+    fs.writeFileSync(profileFile(p), JSON.stringify({ summary: '', created_at: now, updated_at: now }, null, 2));
+    send(res, 200, { pid: p, questionnaire: `/?view=questionnaire&pid=${encodeURIComponent(p)}`, reflect: `/?pid=${encodeURIComponent(p)}` });
+    return true;
+  }
+  if (url.pathname === '/api/pilot/questionnaire' && req.method === 'POST') {
+    const body = (await readBody(req)) as { pid?: string; answers?: Record<string, unknown> };
+    const p = body.pid ?? '';
+    const answers = body.answers;
+    if (!ID.test(p) || !answers || typeof answers !== 'object' || Array.isArray(answers)) return send(res, 400, { error: 'bad participant or answers' }), true;
+    if (Object.values(answers).some((v) => v != null && typeof v !== 'string' && typeof v !== 'number') || JSON.stringify(answers).length > 50_000)
+      return send(res, 400, { error: 'bad answers' }), true;
+    if (readJsonFile<{ baseline?: unknown }>(profileFile(p))?.baseline) return send(res, 409, { error: 'This participant already has a questionnaire on file' }), true;
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+    fs.mkdirSync(surveyDir(), { recursive: true });
+    const file = path.join(surveyDir(), `${stamp}_app_${p}.json`);
+    fs.writeFileSync(file, JSON.stringify(answers, null, 2));
+    const got = await runPython(['-m', 'pilot.survey', '--answers', file, '--pid', p, '--write'], 60_000);
+    send(res, got.error ? 500 : 200, got);
     return true;
   }
 

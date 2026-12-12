@@ -9,6 +9,7 @@ import type { Precedent } from '../core/patterns';
 import { describeShared } from '../core/patterns';
 import type { CardType, Scales } from '../core/session';
 import { sliceSignals, summarizeSignals } from '../core/signals';
+import { clockOf, cutUrl } from '../core/tools';
 import type { AffectReport, DaySignals, Episode } from '../core/types';
 import { fromMinutes, toMinutes } from '../core/types';
 
@@ -202,7 +203,43 @@ const SIG_META = {
   movement: { title: 'Movement', key: 'movement', color: 'var(--mv)', unit: 'm/s²', base: 'movement' },
 } as const;
 
-export function EvidenceCard({ type, ep, signals, compact, precedent }: { type: CardType; ep: Episode; signals?: DaySignals; compact?: boolean; precedent?: Precedent | null }) {
+export function EvidenceCard({ type, ep, signals, compact, precedent, frameIndex, atS, onPlay }: { type: CardType; ep: Episode; signals?: DaySignals; compact?: boolean; precedent?: Precedent | null; frameIndex?: number; atS?: number; onPlay?: () => void }) {
+  const intoFilm = (sec: number) => `${clockOf(sec)} into the film`;
+  if (type === 'clip') {
+    const src = atS != null ? cutUrl(ep, 'clip', atS) : ep.clip;
+    if (!src) return null;
+    const label = atS != null ? `· ${intoFilm(atS)}` : ep.filmPosition ? `· the whole moment, ${clockOf(ep.filmPosition.start_s)}–${clockOf(ep.filmPosition.end_s)}` : '· the whole moment';
+    return (
+      <div className={`evidence-card frame clip ${compact ? 'compact' : ''}`}>
+        <div className="evidence-title">From the film <span className="muted small">{label}</span></div>
+        <video className="keyframe-big" src={src} controls preload="metadata" playsInline onPlay={onPlay} />
+        <div className="evidence-foot"><SourceTag>Source: the film</SourceTag></div>
+      </div>
+    );
+  }
+  if (type === 'frame' && atS != null) {
+    return (
+      <div className={`evidence-card frame ${compact ? 'compact' : ''}`}>
+        <div className="evidence-title">From the film <span className="muted small">· {intoFilm(atS)}</span></div>
+        <img className="keyframe-big" src={cutUrl(ep, 'frame', atS)} alt="A still from the film at this point" />
+        <div className="evidence-foot"><SourceTag>Source: the film</SourceTag></div>
+      </div>
+    );
+  }
+  if (type === 'frame') {
+    const frames = ep.keyframes ?? [];
+    const k = Math.max(0, Math.min(frames.length - 1, frameIndex ?? 0));
+    const f = frames[k];
+    if (!f) return null;
+    const where = frames.length < 2 ? '' : k === 0 ? 'near the start of this moment' : k === frames.length - 1 ? 'near the end of this moment' : 'in the middle of this moment';
+    return (
+      <div className={`evidence-card frame ${compact ? 'compact' : ''}`}>
+        <div className="evidence-title">From the film {where && <span className="muted small">· {where}</span>}</div>
+        <img className="keyframe-big" src={f.src} alt={f.caption ?? 'A still from the film at this moment'} />
+        <div className="evidence-foot"><SourceTag>Source: the film</SourceTag></div>
+      </div>
+    );
+  }
   if (type === 'precedent') {
     if (!precedent) return null;
     const m = precedent.moment;

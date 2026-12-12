@@ -1,0 +1,12 @@
+# never in the image: data, keys, local environments
+data/
+.env
+.env.*
+**/.venv/
+node_modules/
+dist/
+.git/
+**/__pycache__/
+memory-palace/memory_palace.egg-info/
+extension/
+*.log
