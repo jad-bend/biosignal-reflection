@@ -254,7 +254,7 @@ describe('prompts & safety', () => {
 });
 
 describe('turn rules (v0.4 + v0.5)', () => {
-  it('plans validation only after distress, after two questions in a row, and a closing reply last', async () => {
+  it('v0.8: acknowledges distress without a question, probes feelings on most replies, one question each, closing last', async () => {
     const o = await toChat(newOrch(`${FRI}-e5`));
     await o.agentTurn();
     await o.userMessage("Honestly I feel like death and I'm gonna stammer");
@@ -262,14 +262,23 @@ describe('turn rules (v0.4 + v0.5)', () => {
     expect(afterDistress.turn_plan).toBe('distress');
     expect(afterDistress.has_question).toBe(false);
     expect(afterDistress.evidence_cards).toHaveLength(0);
-    expect(o.session.api_transcript.some((m) => m.role === 'system' && String(m.content).includes('Reply type: REFLECT_ONLY'))).toBe(true);
-    while (o.turnsLeft > 0 && !o.session.chat_closed) await o.userMessage('It was in my shoulders.');
+    expect(o.session.api_transcript.some((m) => m.role === 'system' && String(m.content).includes('Reply type: DISTRESS'))).toBe(true);
+    const says = ['The waiting before my name was called, my hands were shaking.', 'Mostly sad, I think.', 'When she looked away from me.', 'It was in my shoulders, a heavy kind of dread.'];
+    for (let i = 0; o.turnsLeft > 0 && !o.session.chat_closed; i++) await o.userMessage(says[i % says.length]);
     const agents = o.session.turns.filter((t) => t.role === 'agent');
     expect(agents).toHaveLength(CONFIG.maxAgentTurns);
-    for (let i = 2; i < agents.length; i++) expect(agents[i - 2].has_question && agents[i - 1].has_question && agents[i].has_question).toBe(false);
     expect(agents.at(-1)!.turn_plan).toBe('closing');
     expect(agents.at(-1)!.has_question).toBe(false);
-    const first6 = agents.slice(0, 6); // the scripted provider has only 7 openings; a live model gets the turn check
+    for (const t of agents) if (t.turn_plan !== 'closing' && t.turn_plan !== 'distress') expect(t.question_count).toBe(1);
+    const plans = agents.map((t) => t.turn_plan!);
+    for (let i = 2; i < plans.length; i++) expect(plans[i] === plans[i - 1] && plans[i] === plans[i - 2]).toBe(false); // never three of a kind in a row
+    const middle = plans.slice(2, -1);
+    expect(middle.filter((p) => p === 'feeling' || p === 'refine').length).toBeGreaterThanOrEqual(middle.length / 2);
+    const refines = agents.filter((t) => t.refine);
+    expect(refines.length).toBeGreaterThan(0);
+    expect(new Set(refines.map((t) => `${t.refine!.word}:${t.refine!.angle}`)).size).toBe(refines.length); // never the same angle on a word twice
+    for (const t of agents) expect(bannedIn(t.text).filter((b) => b.startsWith('counselling'))).toEqual([]);
+    const first6 = agents.slice(0, 6);
     expect(new Set(first6.map((t) => opening(t.text))).size).toBe(first6.length); // never the same opening twice
     expect(o.session.chat_closed).toBe(true);
   });
@@ -286,21 +295,26 @@ describe('turn rules (v0.4 + v0.5)', () => {
     expect(o.session.step).toBe('revise');
   });
 
-  it('limits evidence cards per session (CONFIG.maxEvidenceCards) and none on reflection-only turns', async () => {
+  it('limits evidence cards per session (CONFIG.maxEvidenceCards) and none on distress or closing replies', async () => {
     const o = await toChat(newOrch(`${FRI}-e5`));
     expect(cardsAllowed(o.session, 'distress').ok).toBe(false);
     expect(cardsAllowed(o.session, 'first').ok).toBe(true);
     o.session.turns.push({ index: 0, role: 'agent', text: 'x', tool_calls: [], correction: false, ts: '', evidence_cards: Array.from({ length: CONFIG.maxEvidenceCards }, () => ({ type: 'heart_rate' as const, episode_id: 'e', source: 's', ts: '' })) });
-    expect(cardsAllowed(o.session, 'open').ok).toBe(false);
-    const r = executeTool('show_evidence_card', { type: 'heart_rate', episode_id: o.session.episode_id }, store, o.session, { cards: cardsAllowed(o.session, 'open') });
+    expect(cardsAllowed(o.session, 'detail').ok).toBe(false);
+    const r = executeTool('show_evidence_card', { type: 'heart_rate', episode_id: o.session.episode_id }, store, o.session, { cards: cardsAllowed(o.session, 'detail') });
     expect(r.is_error).toBe(true);
   });
 
-  it('flags jargon, grading, advice, extra questions and missing validation', () => {
+  it('flags jargon, grading, counselling phrasing and advice', () => {
     expect(bannedIn('Your skin conductance shows activation.')).toHaveLength(1);
     expect(bannedIn('That sounds very specific.')[0]).toMatch(/grading/);
     expect(bannedIn('Your heart was racing for most of that meeting.')).toHaveLength(0);
-    expect(heuristicCheck('What happened next?').starts_with_validation).toBe(false);
+    expect(heuristicCheck('What happened next?').move).toBe('detail');
+    expect(heuristicCheck('Was it closer to dread or to tense waiting?').move).toBe('refine');
+    expect(heuristicCheck('It sounds like that was hard. What were you feeling?').counselling).toBe(true);
+    expect(bannedIn('That must have been hard.')[0]).toMatch(/counselling/);
+    expect(bannedIn('How did that make you feel?')[0]).toMatch(/counselling/);
+    expect(bannedIn('Right, the door scene. What were you feeling when it opened?')).toHaveLength(0);
     expect(heuristicCheck('That makes sense. Next time you could try to breathe first.').gives_advice).toBe(true);
     expect(opening('It sounds like the wait was hard.')).toBe(opening('It sounds like, the meeting...'));
   });

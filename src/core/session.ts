@@ -14,7 +14,8 @@ import type { RecallMatch } from './recallMatch';
 import type { ClaimCheck, DetailScore } from './recallMeasures';
 import type { PolicyFeatures, TextFlags, TrustChoice } from './policy';
 import type { Curve, Divergence } from './sketch';
-import type { TurnCheck, TurnPlan, ValidationMove } from './turnCheck';
+import type { RefineAsk } from './emotionWords';
+import type { ReplyMove, TurnCheck, TurnPlan, ValidationMove } from './turnCheck';
 import type { ScoredEpisode } from './selector';
 import type { SignalsSummary } from './signals';
 import type { AffectReport } from './types';
@@ -100,8 +101,12 @@ export interface TurnLog {
   /** v0.4 reply type chosen in code before the reply, and why */
   turn_plan?: TurnPlan;
   plan_reason?: string;
-  /** v0.4 main validation move in the reply (from the turn check) */
+  /** v0.4 to v0.7: main validation move in the reply (from the turn check) */
   validation_move?: ValidationMove;
+  /** v0.8: what the reply's question mainly asked for (from the turn check) */
+  move?: ReplyMove;
+  /** v0.8 refine replies: the feeling word code chose to sharpen, and the angle (and any words offered) */
+  refine?: RefineAsk;
   has_question?: boolean;
   /** v0.4 turn check on the reply that was shown */
   check?: TurnCheck | null;

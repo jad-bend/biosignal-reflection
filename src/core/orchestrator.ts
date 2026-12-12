@@ -27,7 +27,8 @@ import { agentSystemPrompt, sessionStartMessage, turnMessage, type PromptBundle 
 import { detectCrisis } from './safety';
 import { agentTurns, type EvidenceCardLog, type RatedPhase, type SessionRecord, type ToolCallLog, type TurnLog } from './session';
 import { bodyCurve, describeDivergence, divergence, textDiff, type Curve } from './sketch';
-import { asksToSee, cardsAllowed, checkTurn, forgotScene, isClosing, planTurn, questionCount, regenerateNote, type TurnCheck } from './turnCheck';
+import { asksDirectly, asksToSee, cardsAllowed, checkTurn, forgotScene, isClosing, planTurn, questionCount, regenerateNote, type TurnCheck, type TurnPlan } from './turnCheck';
+import { emotionNote, refineNote, type RefineAsk } from './emotionWords';
 import { summarizeSignals } from './signals';
 import type { SingleAgent } from './singleAgent';
 import { executeTool, TOOL_DEFS } from './tools';
@@ -305,17 +306,21 @@ export class Orchestrator {
   // ---------------- step 3 ----------------
 
   /**
-   * An extra note for this reply. If the person seems stuck, a cue from the cue
-   * ladder comes first (least suggestive first); otherwise the earlier moment,
-   * then a pattern near the end.
+   * What code adds to this reply's note (prompts v0.8). Scene help when they can't place a film scene or ask to see it;
+   * the cue ladder when they seem stuck (least suggestive first); the word and angle for a refine reply; whether a
+   * feeling reply may offer words; the earlier moment or a pattern on detail replies. Every asking reply also gets the
+   * feeling words they have used so far, and an "answer first" line when they asked something.
    */
-  private contextNote(turnNo: number, plan: string, lastUser: string): { text?: string; cue?: { rung: CueRung; why: string }; sceneHelp?: boolean } {
-    if (plan !== 'open') return {};
+  private contextNote(turnNo: number, plan: TurnPlan, lastUser: string, planned: { offer?: boolean; refine?: RefineAsk } = {}): { text?: string; cue?: { rung: CueRung; why: string }; sceneHelp?: boolean } {
+    if (plan === 'first' || plan === 'closing' || plan === 'distress') return {};
     const s = this.session;
+    const join = (...parts: Array<string | undefined>) => parts.filter(Boolean).join(' ');
+    const feelings = emotionNote(s, lastUser);
+    const answer = asksDirectly(lastUser) && !asksToSee(lastUser) ? 'They asked you something: answer it first, in a sentence, then ask your question.' : '';
     // Film moments: they cannot place the scene, or ask to see it. Code decides that the film comes back now (the
     // stuck cue ladder is about feelings, and the model, left to itself, tends to reflect on not remembering instead).
     const ep = s.episode_id ? this.deps.store.getEpisode(s.episode_id) : undefined;
-    if (ep?.film && turnNo >= 2 && (asksToSee(lastUser) || forgotScene(lastUser))) {
+    if (plan === 'detail' && ep?.film && turnNo >= 2 && (asksToSee(lastUser) || forgotScene(lastUser))) {
       const helped = agentTurns(s).filter((t) => t.scene_help).length;
       const show = ep.canCut
         ? 'show_evidence_card type "clip" with at = the film time ("m:ss") from scene.timeline of the line or shot that best fits what they said or where their heart rose (20 seconds from just before it)'
@@ -325,28 +330,34 @@ export class Orchestrator {
         return {
           text: `They ${asksToSee(lastUser) ? 'asked to see the film' : 'do not remember this scene'}. In this reply, in this order: `
             + `(1) call get_scene and tell them in one or two plain sentences what happens in the film at this point (the story in order, with the characters' names); `
-            + `(2) ${show};${pinned} (3) ask whether anything comes back as they watch: what it looked like, or how it felt. `
-            + 'Do not reflect on not remembering, and do not ask how the uncertainty feels.',
+            + `(2) ${show};${pinned} (3) ask whether anything comes back as they watch: what it looked like, or what they felt. `
+            + 'Do not dwell on not remembering.',
           sceneHelp: true,
         };
       return {
         text: 'They still do not remember the scene after your recap and the film. Say plainly that this is fine and worth knowing (a body response to a scene they '
-          + 'cannot recall is interesting in itself), ask one last question: whether it felt more like nothing happened then, or like they were not following. '
-          + 'Then let them move on. No more evidence.',
+          + 'cannot recall is interesting in itself), and ask one last question: whether it felt more like nothing happened then, or like they were not following. '
+          + 'No more evidence.',
         sceneHelp: true,
       };
     }
-    const used = (tool: string) => agentTurns(s).some((t) => t.tool_calls.some((c) => c.name === tool && !c.is_error));
     const { prompts } = this.deps;
-    const stuck = turnNo >= 2 ? stuckSignal(lastUser) : null;
-    if (stuck) {
+    if (plan === 'cue') {
       const given = agentTurns(s).flatMap((t) => (t.cue ? [t.cue.rung] : []));
       const rung = nextRung(given, { hasBody: !!s.body_curve });
-      return { text: fillCue(prompts['turn-cue'], rung), cue: { rung, why: stuck } };
+      return { text: join(fillCue(prompts['turn-cue'], rung), answer, feelings), cue: { rung, why: stuckSignal(lastUser) ?? 'stuck' } };
     }
-    if (s.precedent && turnNo >= 2 && !used('get_precedent')) return { text: prompts['turn-precedent'].trim() };
-    if (s.patterns?.chosen.length && turnNo >= CONFIG.maxAgentTurns - 2 && !s.pattern_names.length && !used('get_patterns')) return { text: prompts['turn-pattern'].trim() };
-    return {};
+    if (plan === 'refine' && planned.refine) return { text: join(answer, refineNote(planned.refine), feelings) };
+    if (plan === 'feeling')
+      return {
+        text: join(answer, planned.offer
+          ? 'They have not named a feeling yet: offer two or three words that could fit that point, from different kinds of feeling, plus "or something else?", as your question.'
+          : "Ask for their own words; don't offer any yet.", feelings),
+      };
+    const used = (tool: string) => agentTurns(s).some((t) => t.tool_calls.some((c) => c.name === tool && !c.is_error));
+    if (s.precedent && turnNo >= 2 && !used('get_precedent')) return { text: join(answer, prompts['turn-precedent'].trim(), feelings) };
+    if (s.patterns?.chosen.length && turnNo >= CONFIG.maxAgentTurns - 2 && !s.pattern_names.length && !used('get_patterns')) return { text: join(answer, prompts['turn-pattern'].trim(), feelings) };
+    return { text: join(answer, feelings) };
   }
 
   /** The text the next reply answers: the latest user message, or the sketch and note for the first reply. */
@@ -486,7 +497,7 @@ export class Orchestrator {
     // Film moments: strong words there ("horrible", "gut wrenching") are about the film, not the person's state, so they
     // do not switch the reply to reflection only. The crisis check on every message (sendUserMessage) still applies.
     const filmMoment = !!(s.episode_id && this.deps.store.getEpisode(s.episode_id)?.film);
-    const { plan, reason: planReason } = planTurn(s, lastUser, filmMoment ? null : planFlags, !!opts.close, { film: filmMoment });
+    const { plan, reason: planReason, offer, refine } = planTurn(s, lastUser, filmMoment ? null : planFlags, !!opts.close, { film: filmMoment });
     const cards = cardsAllowed(s, plan);
     const rollback = s.api_transcript.length;
     const t0 = Date.now();
@@ -497,12 +508,10 @@ export class Orchestrator {
         content: sessionStartMessage(this.deps.prompts, s.session_id, s.episode_id!, { divergence: s.divergence_plain, trust: s.trust_choice }),
       });
     const turnIdx = s.api_transcript.length;
-    // Ask for a different validation move than the last reply's, so the moves stay mixed.
     const earlier = agentTurns(s).filter((t) => t.text);
-    const lastMove = earlier.at(-1)?.validation_move;
-    const extra = this.contextNote(turnNo, plan, lastUser);
-    emitActivity({ who: 'orchestrator', kind: 'step', title: `reply ${turnNo}: ${plan}`, detail: [planReason === 'default' ? '' : planReason, extra.cue ? `cue ladder → ${extra.cue.rung} (${extra.cue.why})` : extra.text ? 'nudge: ' + extra.text.slice(0, 80) + '…' : ''].filter(Boolean).join(' · '), output: extra.text ? { note: extra.text } : undefined });
-    const turnText = turnMessage(this.deps.prompts, turnNo, CONFIG.maxAgentTurns, plan, lastMove !== 'none' ? lastMove : undefined, s.divergence_plain, extra.text);
+    const extra = this.contextNote(turnNo, plan, lastUser, { offer, refine });
+    emitActivity({ who: 'orchestrator', kind: 'step', title: `reply ${turnNo}: ${plan}`, detail: [planReason === 'default' ? '' : planReason, refine ? `sharpen "${refine.word}" (${refine.angle})` : '', extra.cue ? `cue ladder → ${extra.cue.rung} (${extra.cue.why})` : extra.text ? 'nudge: ' + extra.text.slice(0, 80) + '…' : ''].filter(Boolean).join(' · '), output: extra.text ? { note: extra.text } : undefined });
+    const turnText = turnMessage(this.deps.prompts, turnNo, CONFIG.maxAgentTurns, plan, s.divergence_plain, extra.text);
     s.api_transcript.push({ role: 'system', content: turnText } as ApiMessage);
 
     const regenerated: NonNullable<TurnLog['regenerated']> = [];
@@ -565,14 +574,15 @@ export class Orchestrator {
       word_count: wordCount(text),
       question_count: questionCount(text),
       has_question: questionCount(text) > 0,
-      validation_move: check?.validation_move ?? 'none',
+      move: check?.move,
       check,
       cue: extra.cue,
+      ...(refine ? { refine } : {}),
       ...(extra.sceneHelp ? { scene_help: true } : {}),
       ungrounded_numbers: ungroundedNumbers(text, s.api_transcript),
     };
     s.turns.push(turn);
-    emitActivity({ who: 'guide', kind: 'reply', title: `reply ${turnNo}`, detail: text, output: { check: check?.passed ?? null, problems: check?.problems ?? [], validation_move: turn.validation_move, regenerated: regenerated.length, tools: out!.toolCalls.map((c) => c.name) }, is_error: check ? !check.passed : false, ms: turn.latency_ms });
+    emitActivity({ who: 'guide', kind: 'reply', title: `reply ${turnNo}`, detail: text, output: { check: check?.passed ?? null, problems: check?.problems ?? [], move: turn.move, refine, regenerated: regenerated.length, tools: out!.toolCalls.map((c) => c.name) }, is_error: check ? !check.passed : false, ms: turn.latency_ms });
     if (isClosing(turn)) s.chat_closed = true;
     this.busy = false;
     this.changed();

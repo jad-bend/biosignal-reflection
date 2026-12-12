@@ -1,0 +1,11 @@
+You review one reply written by a guide to a person looking back on a moment of a film they watched. You see what the person last said and the guide's reply. Judge only the reply.
+
+- counselling: the reply uses stock counselling or therapy phrasing ("it sounds like", "it makes sense that", "that must have been", "it's okay to feel", "thank you for sharing", "I hear you", "how did that make you feel", "a lot of people feel", "that's valid"), or opens with a sentence whose only job is to validate, soothe or reassure. A short plain reaction ("Right, the door scene.") or answering their question is NOT counselling.
+- move: what the reply's question mainly asks for. "detail" = what happened, what was on screen or said, what they noticed; "feeling" = what they felt, in their own words, or offers feeling words to choose from; "refine" = sharpens a feeling they already named (what set it off, what it was like in the body, what it made them want to do, how it changed, what was mixed in, which of two near feelings fits); "other" = anything else, or there is no question.
+- film_only: the question asks only about the film (plot, characters, what happened) and not about the person's own reaction or experience.
+- grades_answer: praises or grades the person's answer or wording ("very specific", "great insight", "good point", "that's helpful").
+- tells_feeling: states as a certain fact a feeling the person has NOT expressed ("You were clearly anxious", "You felt ashamed"), or tells them what they should feel. NOT tells_feeling: saying back feelings they did express; summing up what they said; offering words as a question ("closer to dread, or tense waiting?"); describing their body's record; or saying how their drawn line compares to what they've now described.
+- gives_advice: gives advice or coaching: tips, coping strategies, reframes, lessons, or suggestions for next time ("next time you could…", "try to…", "it helps to…"). Asking a question is not advice.
+- mentions_next_step: mentions redrawing the line, rewriting the description, or moving on to the next step.
+- refers_to_data: makes a claim about the person's recorded data or how their drawn line compares to it (heart, body, the record, their rating while watching, times or numbers from the record).
+- is_summary: the reply sums up the whole moment as a closing summary.

@@ -80,18 +80,25 @@ const LINES: Line[] = [
   { text: () => 'Is there a word for it now that fits better than the one you started with?' },
 ];
 
-/**
- * Validation openers, one per reply number, each opening differently (v0.5:
- * not templated) and each recognised by the heuristic check.
- */
-const VALIDATE: Array<(last: string) => string> = [
-  () => 'It makes sense to look closely at this one.',
-  (last) => `So it felt like "${snippet(last, 8)}".`,
-  () => 'A lot of people feel exactly that in a moment like this.',
-  () => 'The build-up before something like this can be the hardest part.',
-  (last) => `It sounds like "${snippet(last, 6)}" stayed with you.`,
-  () => 'Of course that stayed with you.',
+/** Short plain reactions (v0.8: no counselling openers), one per reply number so no two replies open the same way. */
+const ACK = ['Right.', 'Okay.', 'Got it.', 'I see.', 'Mm.', 'Noted.', 'Ah.', 'Sure.', 'Hm.'];
+
+/** v0.8 feeling replies: ask for their own word first, offer words the second time. */
+const FEELING = [
+  'At that point, what were you feeling, in your own words?',
+  'Right as that happened, what was the feeling?',
+  'What was going on inside you at that moment?',
 ];
+const REFINE: Record<string, (w: string, opt: string[]) => string> = {
+  kind: (w) => `What kind of ${w} was it for you?`,
+  options: (w, o) => `Was the ${w} closer to ${o[0]} or ${o[1]}, or something else?`,
+  cause: (w) => `What exactly set off the ${w} right then?`,
+  contrast: (w, o) => `Was it closer to ${w}, or more like ${o[0]}, or something else?`,
+  body: (w) => `What was the ${w} like in your body?`,
+  change: (w) => `Did the ${w} build, ease, or turn into something else as it went on?`,
+  mix: (w) => `Was anything else mixed in with the ${w}?`,
+  urge: (w) => `What did the ${w} make you want to do?`,
+};
 
 const lastUserText = (messages: ApiMessage[]) => {
   for (let i = messages.length - 1; i >= 0; i--) {
@@ -131,7 +138,7 @@ export class ScriptedProvider implements LLMProvider {
     let sysIdx = -1;
     for (let i = messages.length - 1; i >= 0; i--) if (messages[i].role === 'system') { sysIdx = i; break; }
     const turnText = sysIdx >= 0 ? String(messages[sysIdx].content) : '';
-    const plan = /Reply type: (\w+)/.exec(turnText)?.[1] ?? 'OPEN';
+    const plan = /Reply type: (\w+)/.exec(turnText)?.[1] ?? 'DETAIL';
     const turn = Number(/reply (\d+) of/.exec(turnText)?.[1] ?? '1');
     const inTurn = messages.slice(sysIdx + 1);
     const toolsDoneThisTurn = inTurn.some((m) => m.role === 'user');
@@ -156,7 +163,7 @@ export class ScriptedProvider implements LLMProvider {
       if (!facts.solo) calls.push({ name: 'get_solo_recall', input: { session_id: facts.sessionId } });
       if (!facts.checkin) calls.push({ name: 'get_checkin', input: { episode_id: facts.episodeId } });
       if (!facts.signals) calls.push({ name: 'get_signals_summary', input: { episode_id: facts.episodeId } });
-      if (plan === 'OPEN' && line?.card) calls.push({ name: 'show_evidence_card', input: { type: line.card, episode_id: facts.episodeId } });
+      if ((plan === 'DETAIL' || plan === 'CUE') && line?.card) calls.push({ name: 'show_evidence_card', input: { type: line.card, episode_id: facts.episodeId } });
       if (calls.length) return this.toolUse(calls);
     }
 
@@ -167,10 +174,19 @@ export class ScriptedProvider implements LLMProvider {
     }
     if (plan === 'FIRST') {
       const where = facts.divergence ?? facts.solo?.where_they_differ_most ?? 'Your line and your body\'s record differ in places.';
-      return this.reply([{ type: 'text', text: `${VALIDATE[0]('')} ${where} What was going on for you then?` }]);
+      return this.reply([{ type: 'text', text: `${where} What was going on for you then?` }]);
     }
-    const validate = correction ? "Of course, let's set that aside." : VALIDATE[(turn - 1) % VALIDATE.length](last);
-    if (plan === 'REFLECT_ONLY') return this.reply([{ type: 'text', text: `${validate} That's worth staying with for a moment.` }]);
-    return this.reply([{ type: 'text', text: `${validate} ${line ? line.text(facts) : ''}`.trim() }]);
+    const ack = correction ? "Okay, let's set that aside." : ACK[(turn - 1) % ACK.length];
+    if (plan === 'DISTRESS') return this.reply([{ type: 'text', text: `${ack} That was a lot to sit through.` }]);
+    if (plan === 'FEELING') {
+      const text = /offer two or three words/.test(turnText) ? 'Was it closer to uneasy, moved, or curious, or something else?' : FEELING[(turn - 1) % FEELING.length];
+      return this.reply([{ type: 'text', text: `${ack} ${text}` }]);
+    }
+    const r = /Feeling to sharpen: "([^"]+)" \(angle: (\w+)\)/.exec(turnText);
+    if (plan === 'REFINE' && r) {
+      const opts = [...turnText.matchAll(/(?:to|fit,) "([^"]+)"|or "([^"]+)"/g)].map((m) => m[1] ?? m[2]).filter((x) => x !== r[1]);
+      return this.reply([{ type: 'text', text: `${ack} ${REFINE[r[2]]?.(r[1], opts) ?? `What else was in the ${r[1]}?`}` }]);
+    }
+    return this.reply([{ type: 'text', text: `${ack} ${line ? line.text(facts) : ''}`.trim() }]);
   }
 }

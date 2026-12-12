@@ -83,12 +83,12 @@ describe('film moments: not remembering, or asking to see it', () => {
     expect(asksDirectly('can u pull it up')).toBe(true);
   });
 
-  it('plans an open reply (evidence allowed) in a film moment, even after two questions in a row', () => {
+  it('plans a detail reply (evidence allowed) in a film moment when they ask to see it or cannot place it', () => {
     const s = withAccount();
     const agent = (i: number) => ({ index: i, role: 'agent' as const, text: 'What do you notice?', tool_calls: [], evidence_cards: [], correction: false, ts: '', has_question: true, agent_turn: i });
     s.turns = [agent(0), { ...agent(1), role: 'user' as const, text: 'hm' }, agent(2)];
-    expect(planTurn(s, 'can u pull it up', null, false, { film: true }).plan).toBe('open');
-    expect(planTurn(s, 'i dont even remember the scene', null, false, { film: true }).plan).toBe('open');
+    expect(planTurn(s, 'can u pull it up', null, false, { film: true }).plan).toBe('detail');
+    expect(planTurn(s, 'i dont even remember the scene', null, false, { film: true }).plan).toBe('detail');
     expect(planTurn(s, 'it was gut wrenching', null, false, { film: true }).plan).not.toBe('distress');
   });
 });

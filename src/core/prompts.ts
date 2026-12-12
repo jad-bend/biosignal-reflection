@@ -8,7 +8,7 @@ import type { TurnPlan } from './turnCheck';
 /** filename without .md → contents */
 export type PromptBundle = Record<string, string>;
 
-const REQUIRED = ['system', 'session-start', 'turn', 'last-turn', 'turn-first', 'turn-open', 'turn-reflect', 'turn-distress', 'turn-vary', 'turn-precedent', 'turn-pattern', 'turn-cue', 'classify', 'check', 'patterns', 'pick', 'match', 'claims', 'granularity'];
+const REQUIRED = ['system', 'session-start', 'turn', 'last-turn', 'turn-first', 'turn-detail', 'turn-feeling', 'turn-refine', 'turn-distress', 'turn-precedent', 'turn-pattern', 'turn-cue', 'classify', 'check', 'patterns', 'pick', 'match', 'claims', 'granularity'];
 
 export function checkBundle(b: PromptBundle): PromptBundle {
   const missing = REQUIRED.filter((k) => !(k in b));
@@ -45,21 +45,19 @@ export function sessionStartMessage(
   }).trim();
 }
 
-const PLAN_NOTE: Record<TurnPlan, string> = { first: 'turn-first', open: 'turn-open', reflect_only: 'turn-reflect', distress: 'turn-distress', closing: 'last-turn' };
-const PLAN_NAME: Record<TurnPlan, string> = { first: 'FIRST', open: 'OPEN', reflect_only: 'REFLECT_ONLY', distress: 'REFLECT_ONLY', closing: 'CLOSING' };
+// The cue reply's note is the cue ladder's (turn-cue, filled in by the orchestrator), so its base note is the detail one.
+const PLAN_NOTE: Record<TurnPlan, string> = { first: 'turn-first', detail: 'turn-detail', feeling: 'turn-feeling', refine: 'turn-refine', cue: '', distress: 'turn-distress', closing: 'last-turn' };
+const PLAN_NAME: Record<TurnPlan, string> = { first: 'FIRST', detail: 'DETAIL', feeling: 'FEELING', refine: 'REFINE', cue: 'CUE', distress: 'DISTRESS', closing: 'CLOSING' };
 
-const MOVE_NAME: Record<string, string> = { reflection: 'saying back what they felt', unspoken: "naming what's unspoken", 'make-sense': 'making sense of the feeling', normalize: 'normalizing' };
-
-/** The system message before each reply. lastMove: the previous reply's validation move, if any (the note asks for a different one). */
+/** The system message before each reply: the reply type, its note, and what code adds for this reply (extra). */
 export function turnMessage(
-  b: PromptBundle, turn: number, maxTurns: number, plan: TurnPlan = 'open', lastMove?: string, divergence?: string | null, extra?: string,
+  b: PromptBundle, turn: number, maxTurns: number, plan: TurnPlan = 'detail', divergence?: string | null, extra?: string,
 ): string {
-  const vary = lastMove && plan !== 'closing' ? ` ${fill(b['turn-vary'].trim(), { MOVE: MOVE_NAME[lastMove] ?? lastMove })}` : '';
-  const note = fill(b[PLAN_NOTE[plan]].trim(), { DIVERGENCE: divergence ?? 'not available' }) + (extra ? ` ${extra}` : '');
+  const base = PLAN_NOTE[plan] ? fill(b[PLAN_NOTE[plan]].trim(), { DIVERGENCE: divergence ?? 'not available' }) : '';
   return fill(b.turn, {
     TURN: turn,
     MAX_TURNS: maxTurns,
     PLAN: PLAN_NAME[plan],
-    PLAN_NOTE: note + vary,
+    PLAN_NOTE: [base, extra].filter(Boolean).join(' '),
   }).trim();
 }

@@ -57,5 +57,5 @@ export const RUNG_NOTE: Record<CueRung, string> = {
   senses:
     'Ask about one sense: what they could see or hear (if get_egocentric_context has something, use one detail from it and ask what they remember beyond it).',
   stop:
-    "They've had several cues. Don't offer another. Say warmly that it's fine not to remember every part, and follow whatever they do remember.",
+    "They've had several cues. Don't offer another. Say plainly that it's fine not to remember every part, and ask about whatever they do remember.",
 };
