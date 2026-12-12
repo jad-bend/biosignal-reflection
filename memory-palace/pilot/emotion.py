@@ -170,19 +170,22 @@ def estimate(dirs: list[Path], t0: float, t1: float, models: dict[str, LRModel] 
     for k, m in models.items():
         P = m.predict_proba(norm[:, [col[f] for f in m.features]])
         exp[k] = P @ m.centers  # expected rating on the 1..7 scale
-    samples = []
+    samples, z = [], []
+    za = [col[f] for f in models["arousal"].features] if "arousal" in models else []
     for i, e in enumerate(ends):
         if not usable[i]:
             continue
         five = {k: round(float(1 + (exp[k][i] - 1) * 4 / 6), 2) for k in exp}
         samples.append([int(e), five.get("arousal"), five.get("valence")])
+        z.append(norm[i, za].tolist())
     any_m = next(iter(models.values()))
     return {"samples": samples, "minutes": len(samples), "scale": "1-5, like the ratings (the model's expected 1-7 rating, mapped onto 1-5)",
             "window_s": window, "step_s": C.EMOTION_STEP_S,
             "calibration": f"this day's {int(usable.sum())} usable minutes (median and IQR per feature, no ratings used)",
             "ppg_channels": chans, "model": {k: {"file": m.file, "features": m.features, "classes": m.classes}
                                              for k, m in models.items()} | {"kind": any_m.meta.get("kind")},
-            "accuracy": C.EMOTION_ACCURACY, "note": C.EMOTION_NOTE}
+            "accuracy": C.EMOTION_ACCURACY, "note": C.EMOTION_NOTE,
+            "_z": z}  # the arousal model's normalised features per sample, for pilot/personal.py; never exported
 
 
 def at(est: dict | None, s: float, t: float) -> dict | None:

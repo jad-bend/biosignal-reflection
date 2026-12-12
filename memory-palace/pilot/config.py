@@ -100,6 +100,8 @@ if (EMOTION_MODELS_DIR / EMOTION_MODELS["arousal"][0]).exists():
     }
 EMOTION_NOTE = ("An estimate from heart rate and heart rate variability, weak for one person: use it to ask, never to tell "
                 "them how they felt. Valence is at chance and is not used.")
+# Each person's own arousal model (pilot/personal.py): ridge towards the general model, from their earlier films' ratings
+PERSONAL = {"min_pairs": 10, "ridge": 10.0, "around_s": 60}
 # A rating and the body disagree when the rating is at one end (1-5) and the body sits clearly at the other
 MISMATCH = {"rated_high": 4.0, "rated_low": 2.0, "hr_z": 0.5, "arousal_est_gap": 0.4, "around_s": 120}
 

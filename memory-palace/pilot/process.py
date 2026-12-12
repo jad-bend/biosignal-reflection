@@ -47,6 +47,7 @@ from . import film as F
 from . import media as M
 from . import movienet as MN
 from . import emotion as E
+from . import personal as P
 from . import openai_api as AI
 from . import reactions as R
 from . import viewing as V
@@ -978,8 +979,9 @@ def ratings(films: list[dict]) -> list[dict]:
     return sorted(out, key=lambda x: x["t"])
 
 
-def body_estimate(films: list[dict], st: Status) -> dict | None:
-    """The emotion model's per-minute arousal over the films (pilot/emotion.py), or None (no weights or no PPG)."""
+def body_estimate(films: list[dict], labs: list[dict], st: Status, pid: str, date: str, interim: Path) -> dict | None:
+    """The emotion model's per-minute arousal over the films (pilot/emotion.py), adjusted to this person's ratings from
+    earlier films (pilot/personal.py), or None (no weights or no PPG)."""
     models = E.load_models()
     if not models:
         st.warn(f"No emotion model weights in {C.EMOTION_MODELS_DIR}: no arousal estimate from the body (see pilot/emotion.py)")
@@ -988,6 +990,9 @@ def body_estimate(films: list[dict], st: Status) -> dict | None:
     est = E.estimate(dirs, 0, float("inf"), models)  # all of each recording: more minutes to learn the person's usual level from
     if est and est.get("skipped"):
         st.warn(f"No arousal estimate from the body: {est['skipped']}")
+    z = est.pop("_z", None) if est else None
+    if est and est.get("samples") and z and "arousal" in est["model"]:
+        P.personalise(est, z, labs, films, pid, date, interim)
     return est
 
 
@@ -1028,10 +1033,15 @@ def run(pid: str, date: str) -> int:
         st.step("labels", "done", f"{n_(len(labs), 'rating')}, {sum(x['source'] == 'mark' for x in labs)} of them moments the participant marked")
 
         st.step("body")
-        est = body_estimate(films, st)
+        est = body_estimate(films, labs, st, pid, date, interim)
         n_mm = len(R.mismatches(labs, signals, est))
         if est and est.get("samples"):
             got = f"{est['minutes']} min of arousal estimates"
+            for r in (est.get("personal") or {}).get("films", []):
+                c = r["check"]
+                got += (f"; film {r['film']} personalised from {r['trained_on']} earlier ratings (follows its {c['n']} ratings: "
+                        f"general r={c.get('r_general')}, personal r={c.get('r_personal')})" if r["used"] else
+                        f"; film {r['film']} general model ({r['trained_on']} earlier ratings, {C.PERSONAL['min_pairs']} needed)")
         elif est:
             got = est["skipped"]
         else:
