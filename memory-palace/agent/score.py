@@ -2,6 +2,8 @@
 session (data/sessions/<id>.json, written by the app) and the day file. No agent grades its own work here.
 
     drawing vs body    the app's accuracy profile of the sketch before and after the chat, and the change
+    drawing vs estimate  (two lines) each line, calm to excited and unpleasant to pleasant, against the emotion
+                       models' estimate before and after, and how far the second recall moved toward it
     granularity        internal details in their own words before and after (the app's detail score), and in the chat
     feeling recall     their feeling rating at the sketch (1-5) against their ratings while watching; their drawn
                        intensity against their rated arousal
@@ -60,6 +62,23 @@ def drawing_vs_body(s: dict) -> dict:
     return {"before": pick(a), "after": pick(b), "change": s.get("accuracy_change")}
 
 
+def drawing_vs_estimate(s: dict) -> dict | None:
+    """Two lines (pilot): each line against its estimate from the heart, before and after; change > 0 = the second
+    recall sits closer to the estimate. None when the session had one line or no estimate."""
+    est = s.get("emotion_curves")
+    if s.get("sketch_scale") != "arousal" or not est:
+        return None
+    b, a = s.get("emotion_compare_before") or {}, s.get("emotion_compare_after") or {}
+    pick = lambda c: {"mean_abs_gap": c["divergence"]["mean_abs_gap"], "mean_signed_gap": c["divergence"]["mean_signed_gap"],  # noqa: E731
+                      "shape_r": (c.get("accuracy") or {}).get("shape_r"),
+                      "peak_timing_error_min": ((c.get("accuracy") or {}).get("peak") or {}).get("timing_error_min")} if c else None
+    out = {"personal_models": bool(est.get("personal"))}
+    for k in ("arousal", "valence"):
+        pb, pa = pick(b.get(k)), pick(a.get(k))
+        out[k] = {"before": pb, "after": pa, "change": _r(pb["mean_abs_gap"] - pa["mean_abs_gap"], 3) if pb and pa else None}
+    return out
+
+
 def granularity(s: dict) -> dict:
     b, a = s.get("details_before") or {}, s.get("details_after") or {}
     chat = [t.get("details", {}).get("total_internal", 0) for t in s.get("turns", []) if t.get("role") == "user" and t.get("details")]
@@ -77,6 +96,12 @@ def feeling_recall(s: dict, ep: dict | None) -> dict:
     if sk and rated.get("arousal") is not None:
         drawn = 1 + 4 * float(np.mean(sk))  # the sketch is 0 calm to 1 very intense
         out.update({"intensity_drawn_1_5": _r(drawn), "arousal_rated_while_watching": rated["arousal"], "arousal_error": _r(abs(drawn - rated["arousal"]))})
+        if s.get("sketch_scale") == "arousal":
+            out["first_line"] = "calm to excited"
+    vl = [y for _, y in (s.get("sketch_valence_before") or []) if y is not None]
+    if vl and rated.get("valence") is not None:  # the second line, 0 unpleasant to 1 pleasant
+        drawn = 1 + 4 * float(np.mean(vl))
+        out.update({"valence_line_drawn_1_5": _r(drawn), "valence_line_error": _r(abs(drawn - rated["valence"]))})
     return out
 
 
@@ -152,7 +177,7 @@ def score_session(s: dict, use_llm: bool = True) -> dict | None:
             "completed": bool(s.get("completed")), "ended": s.get("ended_reason"), "trust_before": s.get("trust_choice"),
             "trust_after": s.get("trust_choice_after"), "condition": s.get("review_mode") or "agent",
             "recall_ratings": s.get("recall_ratings") or {},
-            "drawing_vs_body": drawing_vs_body(s), "granularity": granularity(s), "feeling_recall": feeling_recall(s, ep),
+            "drawing_vs_body": drawing_vs_body(s), "drawing_vs_estimate": drawing_vs_estimate(s), "granularity": granularity(s), "feeling_recall": feeling_recall(s, ep),
             "film_recall": film_recall(s, ep, use_llm), "agent": agent_eval(s, day, load_profile(pid))}
 
 
@@ -166,6 +191,8 @@ def summary(scores: list[dict]) -> dict:
                     "detail_gain": m(lambda x: x["granularity"]["gain"]),
                     "accuracy_change_overall": m(lambda x: (x["drawing_vs_body"]["change"] or {}).get("overall")),
                     "valence_error": m(lambda x: x["feeling_recall"].get("valence_error")),
+                    "toward_estimate_arousal": m(lambda x: ((x.get("drawing_vs_estimate") or {}).get("arousal") or {}).get("change")),
+                    "toward_estimate_valence": m(lambda x: ((x.get("drawing_vs_estimate") or {}).get("valence") or {}).get("change")),
                     "film_recall_accuracy": m(lambda x: x["film_recall"].get("accuracy")),
                     "avoided_topic_violations": sum(len(x["agent"]["avoided_topic_violations"]) for x in g),
                     "user_override_rate": m(lambda x: None if x["agent"]["user_override"] is None else float(x["agent"]["user_override"])),

@@ -365,7 +365,7 @@ textarea:focus, input:focus { outline: 3px solid rgba(29, 78, 216, 0.16); border
 .chat-meta .link.quiet { font-size: 13.5px; }
 
 /* sketch, reveal, revise (flow v3). Sketch #c2410c, body #1d4ed8 on white: both pass 4.5:1 and differ in lightness. */
-:root { --sketch: #c2410c; --body: #1d4ed8; }
+:root { --sketch: #c2410c; --body: #1d4ed8; --model: #0d9488; }
 .step.wide { max-width: 820px; }
 .curve-chart { position: relative; width: 100%; background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); }
 .curve-chart svg { display: block; overflow: visible; }
@@ -379,6 +379,9 @@ textarea:focus, input:focus { outline: 3px solid rgba(29, 78, 216, 0.16); border
 .line-sketch.live { stroke-width: 3; }
 .line-body { stroke: var(--body); }
 .line-first { stroke: var(--sketch); opacity: .38; stroke-dasharray: 5 5; }
+/* pilot: the emotion estimate (#0d9488 passes the palette checks with the two above), and heart rate dashed beside it */
+.line-model { stroke: var(--model); stroke-width: 2.5; }
+.line-heart { stroke: var(--body); stroke-width: 1.75; stroke-dasharray: 6 4; }
 .usual { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 3 4; }
 .shade { stroke: none; }
 .shade-above { fill: var(--sketch); opacity: .12; }
@@ -388,7 +391,7 @@ textarea:focus, input:focus { outline: 3px solid rgba(29, 78, 216, 0.16); border
 .hover circle { stroke: var(--card); stroke-width: 2; }
 .playhead line { stroke: var(--ink, #111); stroke-width: 2; }
 .playhead circle { fill: var(--ink, #111); stroke: var(--card); stroke-width: 2; }
-.dot-sketch { fill: var(--sketch); } .dot-body { fill: var(--body); } .dot-first { fill: #e9a888; }
+.dot-sketch { fill: var(--sketch); } .dot-body { fill: var(--body); } .dot-first { fill: #e9a888; } .dot-model { fill: var(--model); } .dot-heart { fill: var(--body); }
 .curve-tip { position: absolute; top: 8px; transform: translateX(-50%); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: 12.5px; display: grid; gap: 2px; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .08); white-space: nowrap; }
 .curve-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); }
 .curve-legend span, .curve-tip span { display: inline-flex; align-items: center; gap: 7px; }
@@ -396,6 +399,16 @@ textarea:focus, input:focus { outline: 3px solid rgba(29, 78, 216, 0.16); border
 .sw-sketch { border-color: var(--sketch); }
 .sw-body { border-color: var(--body); }
 .sw-first { border-top-style: dashed; border-color: #e9a888; }
+.sw-model { border-color: var(--model); }
+.sw-heart { border-top-style: dashed; border-color: var(--body); }
+.emotion-charts { display: grid; gap: 18px; }
+.head-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.head-charts .emotion-chart h3 { font-size: 13px; margin: 0 0 4px; }
+@media (max-width: 640px) { .head-charts { grid-template-columns: 1fr; } }
+.pad-title { font-size: 16px; font-weight: 600; margin: 14px 0 6px; }
+.emotion-chart h3 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+.emotion-chart .reveal-sentence { margin-top: 8px; }
+.emotion-chart .trust-note { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
 .sw-usual { border-top: 1.5px dashed var(--faint); }
 .sw-above, .sw-below { height: 10px; border: 0; border-radius: 3px; }
 .sw-above { background: rgba(194, 87, 43, .24); }

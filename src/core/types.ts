@@ -159,6 +159,22 @@ export interface DaySignals {
   smoothMinutes?: number;
   /** Minutes of the day whose heart rate counts as the person's usual (default 07:00 to 23:00). */
   awakeMinutes?: [number, number];
+  /** Arousal and valence per minute estimated from the heart (pilot: the emotion models), 1..5, NaN where none. */
+  emotion?: EmotionEstimate;
+}
+
+/** The emotion models' per-minute estimate on the day's grid (same startMinute and stepMinutes as the heart rate). */
+export interface EmotionEstimate {
+  /** 1 calm … 5 excited */
+  arousal: number[];
+  /** 1 unpleasant … 5 pleasant (NaN throughout unless the person has their own models) */
+  valence: number[];
+  /** the person's own models (fitted to their earlier ratings), not the general one */
+  personal: boolean;
+  /** how far to trust each, in words, from processing */
+  trust: { arousal: string; valence: string };
+  /** model files, for the record */
+  models: string;
 }
 
 export interface ParticipantMeta {

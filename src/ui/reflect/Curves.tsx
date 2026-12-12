@@ -1,11 +1,12 @@
 /**
  * The sketch pad and the sketch-vs-body chart (flow v3). One frame for both:
- * x = time across the episode window, y = intensity (bottom calm, top very
- * intense). Rendered at the measured pixel width so text stays readable on a phone.
+ * x = time across the episode window, y = the line's scale (intensity: calm to
+ * very intense; pilot: arousal, calm to excited, or valence, unpleasant to
+ * pleasant). Rendered at the measured pixel width so text stays readable on a phone.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Orchestrator } from '../../core/orchestrator';
-import { gapRuns, levelWord, N_POINTS, type Curve, type Divergence } from '../../core/sketch';
+import { gapRuns, levelWord, levelWordFor, N_POINTS, SCALES, type Curve, type Dim, type Divergence, type Scale } from '../../core/sketch';
 import type { Episode } from '../../core/types';
 import { durationMinutes, fromMinutes, toMinutes } from '../../core/types';
 
@@ -115,16 +116,17 @@ function timeTicks(ep: Pick<Episode, 'start' | 'end' | 'filmPosition'>): Array<{
   return ticks;
 }
 
-function Frame({ g, ep }: { g: Geo; ep: Pick<Episode, 'start' | 'end' | 'filmPosition'> }) {
+function Frame({ g, ep, scale = 'intensity' }: { g: Geo; ep: Pick<Episode, 'start' | 'end' | 'filmPosition'>; scale?: Scale }) {
   const ticks = timeTicks(ep);
+  const sc = SCALES[scale];
   return (
     <g className="frame" aria-hidden>
       {[0, 0.5, 1].map((v) => (
         <line key={v} x1={M.left} x2={g.W - M.right} y1={g.y(v)} y2={g.y(v)} className={v === 0 ? 'axis' : 'grid'} />
       ))}
-      <text x={M.left - 8} y={g.y(1) + 4} className="ylab" textAnchor="end">very</text>
-      <text x={M.left - 8} y={g.y(1) + 16} className="ylab" textAnchor="end">intense</text>
-      <text x={M.left - 8} y={g.y(0)} className="ylab" textAnchor="end">calm</text>
+      <text x={M.left - 8} y={g.y(1) + 4} className="ylab" textAnchor="end">{sc.top[0]}</text>
+      {sc.top[1] && <text x={M.left - 8} y={g.y(1) + 16} className="ylab" textAnchor="end">{sc.top[1]}</text>}
+      <text x={M.left - 8} y={g.y(0)} className="ylab" textAnchor="end">{sc.bottom}</text>
       {ticks.map((t, k) => (
         <g key={t.label}>
           <line x1={g.x(t.i)} x2={g.x(t.i)} y1={g.y(0)} y2={g.y(0) + 4} className="axis" />
@@ -163,21 +165,22 @@ function Shading({ g, sketch, body, largest, className }: { g: Geo; sketch: Curv
 export interface Series {
   key: string;
   curve: Curve;
-  /** sketch | body | first (faded first sketch) */
-  kind: 'sketch' | 'body' | 'first';
+  /** sketch | body (heart-rate record) | first (faded first sketch) | model (pilot: the emotion estimate) | heart (the heart-rate record beside an estimate, dashed) */
+  kind: 'sketch' | 'body' | 'first' | 'model' | 'heart';
   label: string;
   animate?: boolean;
 }
 
-export function Legend({ series, usual, shade }: { series: Series[]; usual?: boolean; shade?: Array<'above' | 'below'> }) {
+export function Legend({ series, usual, shade, scale = 'intensity' }: { series: Series[]; usual?: boolean; shade?: Array<'above' | 'below'>; scale?: Scale }) {
+  const sc = SCALES[scale];
   return (
     <div className="curve-legend">
       {series.map((s) => (
         <span key={s.key}><i className={`sw sw-${s.kind}`} /> {s.label}</span>
       ))}
       {usual && <span><i className="sw sw-usual" /> Your usual</span>}
-      {shade?.includes('above') && <span><i className="sw sw-above" /> Remembered as more intense</span>}
-      {shade?.includes('below') && <span><i className="sw sw-below" /> Remembered as calmer</span>}
+      {shade?.includes('above') && <span><i className="sw sw-above" /> Remembered as {sc.above}</span>}
+      {shade?.includes('below') && <span><i className="sw sw-below" /> Remembered as {sc.below}</span>}
     </div>
   );
 }
@@ -193,6 +196,8 @@ export function CurveChart(props: {
   series: Series[];
   height?: number;
   usual?: number | null;
+  /** what the y axis measures (default: intensity) */
+  scale?: Scale;
   /** shade between these two series keys */
   shade?: { sketch: Curve; body: Curve; largest?: Divergence['largest_divergence'] };
   /** the body line draws in over the sketch */
@@ -219,7 +224,7 @@ export function CurveChart(props: {
     <div className="curve-chart" ref={ref} style={{ height: H }}>
       {W > 0 && (
         <svg width={W} height={H} role="img" aria-label={props.label}>
-          <Frame g={g} ep={props.ep} />
+          <Frame g={g} ep={props.ep} scale={props.scale} />
           {props.shade && <Shading g={g} {...props.shade} className={props.reveal ? 'fade-late' : ''} />}
           {props.usual != null && <line x1={M.left} x2={W - M.right} y1={g.y(props.usual)} y2={g.y(props.usual)} className="usual" />}
           {props.series.map((s) => (
@@ -256,7 +261,7 @@ export function CurveChart(props: {
         <div className="curve-tip" style={{ left: Math.min(Math.max(g.x(hi), 70), W - 70) }}>
           <strong>{when(hi)}</strong>
           {props.series.map((s) => (
-            <span key={s.key}><i className={`sw sw-${s.kind}`} /> {s.label}: {levelWord(s.curve[hi][1])}</span>
+            <span key={s.key}><i className={`sw sw-${s.kind}`} /> {s.label}: {s.kind === 'body' || s.kind === 'heart' ? levelWord(s.curve[hi][1]) : levelWordFor(props.scale ?? 'intensity', s.curve[hi][1])}</span>
           ))}
           {props.onSeek && <span className="muted">Click to watch from here</span>}
         </div>
@@ -279,6 +284,8 @@ export function SketchPad(props: {
   background?: Series[];
   usual?: number | null;
   height?: number;
+  /** what the line measures (default: intensity) */
+  scale?: Scale;
 }) {
   const [ref, W] = useWidth();
   const H = props.height ?? 260;
@@ -316,7 +323,7 @@ export function SketchPad(props: {
           width={W}
           height={H}
           role="img"
-          aria-label="Drawing area: drag from left to right; higher is more intense"
+          aria-label={`Drawing area: drag from left to right; higher is ${SCALES[props.scale ?? 'intensity'].above}`}
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
             last.current = null;
@@ -331,7 +338,7 @@ export function SketchPad(props: {
           }}
           onPointerCancel={() => (last.current = null)}
         >
-          <Frame g={g} ep={props.ep} />
+          <Frame g={g} ep={props.ep} scale={props.scale} />
           {props.usual != null && <line x1={M.left} x2={W - M.right} y1={g.y(props.usual)} y2={g.y(props.usual)} className="usual" />}
           {props.background?.map((s) => <path key={s.key} d={curvePath(g, s.curve)} className={`line line-${s.kind}`} />)}
           <path d={binsPath(g, props.bins)} className="line line-sketch live" />
@@ -353,4 +360,101 @@ export function revealSeries(o: Orchestrator, animate = false): Series[] {
     { key: 'sketch', curve: s.sketch_before!, kind: 'sketch', label: 'Your sketch' },
     ...(s.body_curve ? [{ key: 'body', curve: s.body_curve, kind: 'body' as const, label: "Your body's record", animate }] : []),
   ];
+}
+
+/** Pilot: whether the session has the two emotion lines and an estimate to show them against. */
+export const hasEmotion = (o: Orchestrator) => o.session.sketch_scale === 'arousal' && !!o.session.emotion_curves && !!o.session.sketch_before;
+
+/**
+ * Pilot: one emotion chart's lines. Their line, the estimate from their heart and, on the arousal chart, the
+ * heart-rate record (dashed). which = 'before' (the first lines) or 'after' (the second recall's).
+ */
+export function emotionSeries(o: Orchestrator, dim: Dim, animate = false, which: 'before' | 'after' = 'before'): Series[] {
+  const s = o.session;
+  const line = dim === 'arousal' ? (which === 'after' ? s.sketch_after : s.sketch_before) : which === 'after' ? s.sketch_valence_after : s.sketch_valence_before;
+  const est = s.emotion_curves?.[dim];
+  return [
+    ...(line ? [{ key: 'sketch', curve: line, kind: 'sketch' as const, label: 'Your line' }] : []),
+    ...(est ? [{ key: 'model', curve: est, kind: 'model' as const, label: 'Estimate from your heart', animate }] : []),
+    ...(dim === 'arousal' && s.body_curve ? [{ key: 'heart', curve: s.body_curve, kind: 'heart' as const, label: 'Heart rate (your day, low to high)', animate }] : []),
+  ];
+}
+
+/** Pilot: the shading for one emotion chart (their line vs the estimate), if both exist. */
+export function emotionShade(o: Orchestrator, dim: Dim): { sketch: Curve; body: Curve; largest?: Divergence['largest_divergence'] } | undefined {
+  const s = o.session;
+  const line = dim === 'arousal' ? s.sketch_before : s.sketch_valence_before;
+  const est = s.emotion_curves?.[dim];
+  if (!line || !est) return undefined;
+  return { sketch: line, body: est, largest: s.emotion_compare_before?.[dim]?.divergence.largest_divergence };
+}
+
+export const EMOTION_TITLE: Record<Dim, string> = { arousal: 'How calm or excited', valence: 'How unpleasant or pleasant' };
+/** Shown once under the emotion charts: what the estimates are, without saying which to believe. */
+export const EMOTION_CAVEAT = 'The estimates are rough guesses from your heart alone, and they can be wrong.';
+
+/** Pilot: one emotion chart (their line, the estimate and, for arousal, heart rate) with its legend and sentence. */
+export function EmotionChart(props: { orch: Orchestrator; ep: Pick<Episode, 'start' | 'end' | 'filmPosition'>; dim: Dim; reveal?: boolean; compact?: boolean; height?: number }) {
+  const { orch, dim } = props;
+  const s = orch.session;
+  const series = emotionSeries(orch, dim, props.reveal);
+  const shade = emotionShade(orch, dim);
+  const sentence = s.emotion_compare_before?.[dim]?.plain ?? (s.emotion_curves?.[dim] ? null : 'There is no estimate of this from your heart, so only your line is shown.');
+  return (
+    <div className="emotion-chart">
+      <h3>{EMOTION_TITLE[dim]}</h3>
+      <CurveChart
+        ep={props.ep}
+        scale={dim}
+        series={series}
+        shade={shade}
+        reveal={props.reveal}
+        hover
+        height={props.height ?? (props.compact ? 170 : 220)}
+        label={`Your ${dim === 'arousal' ? 'calm to excited' : 'unpleasant to pleasant'} line with the estimate from your heart${dim === 'arousal' ? ' and your heart rate' : ''}`}
+      />
+      <Legend series={series} scale={dim} shade={shade ? shadeKinds(shade.sketch, shade.body) : undefined} />
+      {!props.compact && sentence && <p className={`reveal-sentence ${props.reveal ? 'fade-late' : ''}`}>{sentence}</p>}
+    </div>
+  );
+}
+
+/**
+ * The chart(s) pinned above the chat and the look back: the two emotion charts side by side (pilot), or the line
+ * against the body's record. The clip's playhead and click-to-seek work on each.
+ */
+export function HeadCharts(props: { orch: Orchestrator; ep: Pick<Episode, 'start' | 'end' | 'filmPosition'>; hover?: boolean; playhead?: number | null; onSeek?: (f: number) => void }) {
+  const s = props.orch.session;
+  if (hasEmotion(props.orch))
+    return (
+      <div className="head-charts">
+        {(['arousal', 'valence'] as const).map((dim) => {
+          const series = emotionSeries(props.orch, dim);
+          return (
+            <div className="emotion-chart" key={dim}>
+              <h3>{EMOTION_TITLE[dim]}</h3>
+              <CurveChart ep={props.ep} scale={dim} series={series} shade={emotionShade(props.orch, dim)} height={118} hover={props.hover} playhead={props.playhead} onSeek={props.onSeek} label={`Your ${dim} line and the estimate from your heart`} />
+              <Legend series={series} scale={dim} />
+            </div>
+          );
+        })}
+      </div>
+    );
+  if (!s.sketch_before || !s.body_curve) return null;
+  return (
+    <>
+      <CurveChart
+        ep={props.ep}
+        series={revealSeries(props.orch)}
+        usual={s.body_curve_meta?.usual}
+        shade={{ sketch: s.sketch_before, body: s.body_curve, largest: s.divergence_before?.largest_divergence }}
+        height={132}
+        hover={props.hover}
+        playhead={props.playhead}
+        onSeek={props.onSeek}
+        label="Your sketch and your body's record"
+      />
+      <Legend series={revealSeries(props.orch)} />
+    </>
+  );
 }

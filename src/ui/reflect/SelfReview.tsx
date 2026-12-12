@@ -3,7 +3,7 @@ import type { Orchestrator } from '../../core/orchestrator';
 import type { DaySignals, Episode } from '../../core/types';
 import { EvidenceCard } from '../parts';
 import { SyncedClip, useClipSync } from './ClipSync';
-import { CurveChart, Legend, revealSeries } from './Curves';
+import { HeadCharts } from './Curves';
 
 /**
  * Pilot condition B ('self'): no guide. In place of the conversation, the person re-watches the
@@ -11,7 +11,6 @@ import { CurveChart, Legend, revealSeries } from './Curves';
  * their check-in), on their own and in any order. Time here and clip plays are logged.
  */
 export function SelfReview({ orch, ep, signals, onChange }: { orch: Orchestrator; ep: Episode; signals?: DaySignals; onChange: () => void }) {
-  const s = orch.session;
   const t0 = useRef(Date.now());
   const plays = useRef<Array<{ what: string; ts: string }>>([]);
   const played = (what: string) => {
@@ -37,22 +36,7 @@ export function SelfReview({ orch, ep, signals, onChange }: { orch: Orchestrator
   return (
     <div className="chat self-review">
       <div className="chat-head">
-        {s.sketch_before && s.body_curve && (
-          <>
-            <CurveChart
-              ep={ep}
-              series={revealSeries(orch)}
-              usual={s.body_curve_meta?.usual}
-              shade={{ sketch: s.sketch_before, body: s.body_curve, largest: s.divergence_before?.largest_divergence }}
-              height={132}
-              hover={!!ep.clip}
-              playhead={ep.clip ? sync.at : null}
-              onSeek={ep.clip ? seek : undefined}
-              label="Your sketch and your body's record"
-            />
-            <Legend series={revealSeries(orch)} />
-          </>
-        )}
+        <HeadCharts orch={orch} ep={ep} hover={!!ep.clip} playhead={ep.clip ? sync.at : null} onSeek={ep.clip ? seek : undefined} />
         {/* Re-watching is the condition: the clip of the whole moment, right under the chart and on its timeline.
             Stills only stand in when there is no clip (a day processed before clips existed: process it again). */}
         {ep.clip && (

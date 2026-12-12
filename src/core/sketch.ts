@@ -1,10 +1,16 @@
 /**
- * Sketch vs body (flow v3): the person draws how intense a moment felt, then
- * sees their body's record over it. Everything here is pure and shared by the
- * UI, the orchestrator, the simulator and the tests.
+ * Sketch vs body (flow v3): the person draws how a moment felt, then sees the
+ * records over it. Everything here is pure and shared by the UI, the
+ * orchestrator, the simulator and the tests.
  *
  * Curves are 60 points [t_sec, v] over the episode window, t from 0 (start)
- * to the episode's length in seconds, v on 0..1 (0 = calm, 1 = very intense).
+ * to the episode's length in seconds, v on 0..1.
+ *
+ * Pilot (emotion curves): two lines, arousal (0 calm … 1 excited) and valence
+ * (0 unpleasant … 1 pleasant), compared with the emotion models' estimates on
+ * the same scales (1..5 mapped onto 0..1), with the heart-rate record beside
+ * them. Without an estimate, one line (0 calm … 1 very intense) against the
+ * heart-rate record, as before.
  */
 import { sliceSignals } from './signals';
 import type { DaySignals, Episode } from './types';
@@ -12,6 +18,17 @@ import { durationMinutes, fromMinutes, toMinutes } from './types';
 
 export const N_POINTS = 60;
 export type Curve = Array<[t_sec: number, v: number]>;
+
+/** What a line measures: the two emotion dimensions, or (no estimate) how intense it felt. */
+export type Dim = 'arousal' | 'valence';
+export type Scale = Dim | 'intensity';
+
+/** The words at each end of a scale, its plain name, and the words for drawing it above or below a record. */
+export const SCALES: Record<Scale, { top: [string, string]; bottom: string; name: string; above: string; below: string }> = {
+  intensity: { top: ['very', 'intense'], bottom: 'calm', name: 'how intense it felt', above: 'more intense', below: 'calmer' },
+  arousal: { top: ['excited,', 'keyed up'], bottom: 'calm', name: 'how calm or excited you felt', above: 'more excited', below: 'calmer' },
+  valence: { top: ['pleasant', ''], bottom: 'unpleasant', name: 'how unpleasant or pleasant it felt', above: 'more pleasant', below: 'more unpleasant' },
+};
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -106,6 +123,48 @@ export function bodyCurve(ep: Episode, sig: DaySignals | undefined): BodyCurve |
   };
   const curve: Curve = Array.from({ length: N_POINTS }, (_, i) => [tAt(ep, i), r3(scale(at(a + (i / (N_POINTS - 1)) * dur)))]);
   return { curve, usual: r3(scale(0)), uses_skin: usesSkin, scale: { lo: r3(lo), hi: r3(hi), smoothing_min: smoothMin } };
+}
+
+// ---------------- the emotion models' estimate ----------------
+
+export interface EmotionCurve {
+  curve: Curve;
+  /** share of the episode's minutes with an estimate */
+  coverage: number;
+  /** the person's own models */
+  personal: boolean;
+  /** how far to trust it, in words (from processing) */
+  trust: string;
+}
+
+/**
+ * The emotion models' estimate over the episode on 0..1 ((v − 1) / 4 from the 1..5 scale: the estimate's own level,
+ * not stretched), interpolated by time. Null without an estimate for at least half of the episode's minutes.
+ */
+export function emotionCurve(ep: Episode, sig: DaySignals | undefined, dim: Dim): EmotionCurve | null {
+  const xs = sig?.emotion?.[dim];
+  if (!sig || !xs) return null;
+  const a = toMinutes(ep.start);
+  const dur = durationMinutes(ep);
+  if (dur <= 0) return null;
+  const pts: Array<[number, number]> = [];
+  xs.forEach((v, i) => {
+    const m = sig.startMinute + i * sig.stepMinutes;
+    if (Number.isFinite(v) && m >= a - 5 && m <= a + dur + 5) pts.push([m, v]);
+  });
+  const inside = pts.filter(([m]) => m >= a && m < a + dur).length;
+  const coverage = inside / Math.max(1, dur / sig.stepMinutes);
+  if (!pts.length || coverage < MIN_BODY_COVERAGE) return null;
+  const at = (minute: number) => {
+    const hi = pts.findIndex(([m]) => m >= minute);
+    if (hi === -1) return pts[pts.length - 1][1];
+    if (hi === 0) return pts[0][1];
+    const [m0, v0] = pts[hi - 1];
+    const [m1, v1] = pts[hi];
+    return v0 + ((v1 - v0) * (minute - m0)) / (m1 - m0);
+  };
+  const curve: Curve = Array.from({ length: N_POINTS }, (_, i) => [tAt(ep, i), r3(clamp01((at(a + (i / (N_POINTS - 1)) * dur) - 1) / 4))]);
+  return { curve, coverage: r3(Math.min(1, coverage)), personal: !!sig.emotion?.personal, trust: sig.emotion?.trust[dim] ?? '' };
 }
 
 // ---------------- divergence ----------------
@@ -228,6 +287,19 @@ export function describeDivergence(ep: Pick<Episode, 'start' | 'end' | 'activity
   return `You drew ${where} as even more intense than your body's record, and your heart ${heart} then too.`;
 }
 
+/** One plain sentence on how a drawn emotion line compares with the estimate from the heart. No technical terms. */
+export function describeEmotionGap(ep: Pick<Episode, 'start' | 'end' | 'activity'>, d: Divergence, dim: Dim): string {
+  const { start_sec: a, end_sec: b, sign } = d.largest_divergence;
+  const sc = SCALES[dim];
+  const line = dim === 'arousal' ? 'Your calm-to-excited line' : 'Your unpleasant-to-pleasant line';
+  const where = stretchName(ep, a, b);
+  const way = sign === 'above' ? sc.above : sc.below;
+  if (d.mean_abs_gap < 0.05) return `${line} follows the estimate from your heart closely.`;
+  if (d.mean_abs_gap < 0.12) return `${line} follows the estimate from your heart fairly closely. The biggest difference is ${where}, where you drew it a little ${way}.`;
+  const overall = Math.abs(d.mean_signed_gap) >= 0.12 ? ` Overall you drew it ${d.mean_signed_gap > 0 ? sc.above : sc.below} than the estimate.` : '';
+  return `${line} differs most from the estimate from your heart ${where}, where you drew it ${way}.${overall}`;
+}
+
 // ---------------- the description edit ----------------
 
 /** Word-level diff: what was added and removed (joined with " … " between separate edits). */
@@ -266,3 +338,10 @@ export function textDiff(before: string, after: string): { added: string; remove
 
 /** Level words for hover read-outs (no numbers). */
 export const levelWord = (v: number) => (v < 0.2 ? 'calm' : v < 0.45 ? 'a little stirred' : v < 0.7 ? 'stirred up' : 'very intense');
+
+/** Level words for a scale (hover read-outs). */
+export function levelWordFor(scale: Scale, v: number): string {
+  if (scale === 'valence') return v < 0.2 ? 'unpleasant' : v < 0.4 ? 'a little unpleasant' : v < 0.6 ? 'neither' : v < 0.8 ? 'a little pleasant' : 'pleasant';
+  if (scale === 'arousal') return v < 0.2 ? 'calm' : v < 0.4 ? 'fairly calm' : v < 0.6 ? 'a little stirred' : v < 0.8 ? 'stirred up' : 'excited';
+  return levelWord(v);
+}

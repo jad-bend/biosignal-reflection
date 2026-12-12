@@ -25,14 +25,14 @@ import { textOf } from './llm/types';
 import { classifyText, computeFeatures, type TextFlags, type TrustChoice } from './policy';
 import { agentSystemPrompt, sessionStartMessage, turnMessage, type PromptBundle } from './prompts';
 import { detectCrisis } from './safety';
-import { agentTurns, type EvidenceCardLog, type RatedPhase, type SessionRecord, type ToolCallLog, type TurnLog } from './session';
-import { bodyCurve, describeDivergence, divergence, textDiff, type Curve } from './sketch';
+import { agentTurns, type EmotionCompare, type EmotionCurves, type EvidenceCardLog, type RatedPhase, type SessionRecord, type ToolCallLog, type TurnLog } from './session';
+import { bodyCurve, describeDivergence, describeEmotionGap, divergence, emotionCurve, textDiff, type Curve, type Dim } from './sketch';
 import { asksDirectly, asksToSee, cardsAllowed, checkTurn, forgotScene, isClosing, planTurn, questionCount, regenerateNote, type TurnCheck, type TurnPlan } from './turnCheck';
 import { emotionNote, refineNote, type RefineAsk } from './emotionWords';
 import { summarizeSignals } from './signals';
 import type { SingleAgent } from './singleAgent';
 import { executeTool, TOOL_DEFS } from './tools';
-import type { MemoryStore } from './types';
+import type { DaySignals, Episode, MemoryStore } from './types';
 
 export interface OrchestratorDeps {
   llm: LLMProvider;
@@ -47,6 +47,28 @@ export interface OrchestratorDeps {
 const now = () => new Date().toISOString();
 const wordCount = (t: string) => (t.match(/\S+/g) ?? []).length;
 const fillCue = (tpl: string, rung: CueRung) => tpl.trim().replace('{{RUNG}}', RUNG_NOTE[rung]);
+
+/** Pilot: the emotion models' estimates for the moment, or null without an arousal estimate. */
+export function emotionCurves(ep: Episode, sig: DaySignals | undefined): EmotionCurves | null {
+  const a = emotionCurve(ep, sig, 'arousal');
+  if (!a) return null;
+  const v = emotionCurve(ep, sig, 'valence');
+  return { arousal: a.curve, valence: v?.curve ?? null, personal: a.personal, trust: { arousal: a.trust, valence: v?.trust ?? '' }, coverage: a.coverage };
+}
+
+/** Pilot: each drawn line vs its estimate (lines or estimates that are missing are skipped). */
+export function compareEmotion(ep: Episode, est: EmotionCurves | null, lines: Record<Dim, Curve | null>): EmotionCompare | null {
+  if (!est) return null;
+  const out: EmotionCompare = {};
+  for (const k of ['arousal', 'valence'] as const) {
+    const line = lines[k];
+    const e = est[k];
+    if (!line || !e) continue;
+    const d = divergence(line, e);
+    out[k] = { divergence: d, accuracy: accuracyProfile(line, e), plain: describeEmotionGap(ep, d, k) };
+  }
+  return Object.keys(out).length ? out : null;
+}
 
 /** Numbers in the agent's text that appear in no tool output or user message. */
 export function ungroundedNumbers(text: string, transcript: ApiMessage[]): string[] {
@@ -239,6 +261,9 @@ export class Orchestrator {
       emitActivity({ who: 'orchestrator', kind: 'step', title: 'earlier moment', detail: s.precedent ? `${s.precedent_mode}: ${s.precedent.moment.date} ${s.precedent.moment.title} (${s.precedent.relation})` : `${s.precedent_mode}: none`, output: { precedent: s.precedent, pattern_fit: s.pattern_fit } });
     }
     s.user_override = s.pick ? s.pick.episode_id !== episodeId : !s.suggested_episodes.some((e) => e.id === episodeId);
+    // Pilot: two lines (calm … excited, unpleasant … pleasant) when the emotion models have an estimate for the moment.
+    const ep = this.deps.store.getEpisode(episodeId);
+    s.sketch_scale = ep && emotionCurve(ep, this.deps.store.getDaySignals(ep.participantId, ep.date), 'arousal') ? 'arousal' : 'intensity';
     s.step = 'sketch';
     this.changed();
   }
@@ -247,11 +272,14 @@ export class Orchestrator {
 
   /**
    * The sketch is submitted before anything about the body is computed into the
-   * record, so nothing can leak into it. Returns false if stopped for safety.
+   * record, so nothing can leak into it. Returns false if stopped for safety. With an emotion estimate (pilot), sketch
+   * is the calm … excited line and valenceSketch the unpleasant … pleasant one; each is compared with its estimate, and
+   * the first also with the heart-rate record as before.
    */
-  submitSketch(entry: { sketch: Curve; note: string; valence: number; redraws: number; time_ms: number }): boolean {
+  submitSketch(entry: { sketch: Curve; valenceSketch?: Curve | null; note: string; valence: number; redraws: number; time_ms: number }): boolean {
     const s = this.session;
     s.sketch_before = entry.sketch;
+    s.sketch_valence_before = entry.valenceSketch ?? null;
     s.sketch_note = entry.note.trim();
     s.valence_before = entry.valence;
     s.interaction.sketch_redraws = entry.redraws;
@@ -274,6 +302,12 @@ export class Orchestrator {
       s.divergence_plain = describeDivergence(ep, s.divergence_before, entry.sketch, body.curve, body.usual);
       const a = s.accuracy_before;
       emitActivity({ who: 'measure', kind: 'measure', title: 'drawing vs record', detail: `shape r ${a.shape_r ?? '–'} · peak off by ${a.peak.timing_error_min} min · end ${a.end_gap} · intense share ${a.intense_share.drawn} vs ${a.intense_share.body}${a.moving.length ? ` · moving ${a.moving.length}×` : ''}${a.focus?.skipped_moving ? ' · skipped a moving gap' : ''}`, output: { accuracy: a, sentence: s.divergence_plain } });
+    }
+    if (s.sketch_scale === 'arousal') {
+      s.emotion_curves = emotionCurves(ep, sig);
+      s.emotion_compare_before = compareEmotion(ep, s.emotion_curves, { arousal: entry.sketch, valence: entry.valenceSketch ?? null });
+      s.emotion_plain = (['arousal', 'valence'] as const).map((k) => s.emotion_compare_before?.[k]?.plain).filter(Boolean).join(' ') || null;
+      if (s.emotion_curves) emitActivity({ who: 'measure', kind: 'measure', title: 'lines vs emotion estimate', detail: `${s.emotion_curves.personal ? 'own models' : 'general model'} · ${s.emotion_plain ?? 'no comparison'}`, output: { compare: s.emotion_compare_before } });
     }
     s.description_before = s.sketch_note || ep.userMemory?.description || ep.description;
     s.step = 'reveal';
@@ -365,7 +399,18 @@ export class Orchestrator {
     const s = this.session;
     const u = [...s.turns].reverse().find((t) => t.role === 'user');
     if (u) return u.text;
-    return [`(The person drew their line. ${s.divergence_plain ?? ''})`, s.sketch_note].filter(Boolean).join('\n');
+    const drew = s.emotion_plain ? 'drew their two lines' : 'drew their line';
+    return [`(The person ${drew}. ${this.comparisonText() ?? ''})`, s.sketch_note].filter(Boolean).join('\n');
+  }
+
+  /**
+   * What the guide is told about the drawing: one line vs the heart-rate record, or (pilot, with an emotion estimate)
+   * each line vs its estimate and then the first line vs the heart-rate record.
+   */
+  private comparisonText(): string | null {
+    const s = this.session;
+    if (!s.emotion_plain) return s.divergence_plain;
+    return [s.emotion_plain, s.divergence_plain ? `Against the heart-rate record alone: ${s.divergence_plain}` : ''].filter(Boolean).join(' ');
   }
 
   /** One model reply with its tool rounds, appended to the transcript. */
@@ -438,7 +483,7 @@ export class Orchestrator {
         pid: s.pid, date: s.date, session_id: s.session_id, episode_id: s.episode_id, system: this.system, turn_note: turnNote,
         sketch_note: s.sketch_note ?? '', conversation: this.conversation(), app_tools: TOOL_DEFS,
         session: {
-          drawing_vs_record: s.divergence_plain ?? null, feels_more_right: s.trust_choice ?? null, feeling_rating_1_to_5: s.valence_before ?? null,
+          drawing_vs_record: s.divergence_plain ?? null, drawing_vs_estimate: s.emotion_plain ?? null, feels_more_right: s.trust_choice ?? null, feeling_rating_1_to_5: s.valence_before ?? null,
           earlier_moment_available: !!s.precedent,
           whole_moment_clip_on_screen: !!(s.episode_id && this.deps.store.getEpisode(s.episode_id)?.clip), patterns: (s.patterns?.chosen ?? []).map((p) => p.statement), turns_left: this.turnsLeft,
         },
@@ -505,13 +550,13 @@ export class Orchestrator {
     if (turnNo === 1)
       s.api_transcript.push({
         role: 'user',
-        content: sessionStartMessage(this.deps.prompts, s.session_id, s.episode_id!, { divergence: s.divergence_plain, trust: s.trust_choice }),
+        content: sessionStartMessage(this.deps.prompts, s.session_id, s.episode_id!, { divergence: this.comparisonText(), trust: s.trust_choice, two: s.emotion_plain && s.emotion_curves ? { personal: s.emotion_curves.personal } : null }),
       });
     const turnIdx = s.api_transcript.length;
     const earlier = agentTurns(s).filter((t) => t.text);
     const extra = this.contextNote(turnNo, plan, lastUser, { offer, refine });
     emitActivity({ who: 'orchestrator', kind: 'step', title: `reply ${turnNo}: ${plan}`, detail: [planReason === 'default' ? '' : planReason, refine ? `sharpen "${refine.word}" (${refine.angle})` : '', extra.cue ? `cue ladder → ${extra.cue.rung} (${extra.cue.why})` : extra.text ? 'nudge: ' + extra.text.slice(0, 80) + '…' : ''].filter(Boolean).join(' · '), output: extra.text ? { note: extra.text } : undefined });
-    const turnText = turnMessage(this.deps.prompts, turnNo, CONFIG.maxAgentTurns, plan, s.divergence_plain, extra.text);
+    const turnText = turnMessage(this.deps.prompts, turnNo, CONFIG.maxAgentTurns, plan, this.comparisonText(), extra.text);
     s.api_transcript.push({ role: 'system', content: turnText } as ApiMessage);
 
     const regenerated: NonNullable<TurnLog['regenerated']> = [];
@@ -684,9 +729,12 @@ export class Orchestrator {
    * ones or the body's record in view, so before and after are the same task. "Which feels more right" is asked
    * again on the before-and-after screen (setTrustAfter); older flows pass it here.
    */
-  submitRevision(entry: { sketch: Curve; trust?: TrustChoice | null; valence?: number | null; description: string; redraws: number; time_ms: number }): boolean {
+  submitRevision(entry: { sketch: Curve; valenceSketch?: Curve | null; trust?: TrustChoice | null; valence?: number | null; description: string; redraws: number; time_ms: number }): boolean {
     const s = this.session;
     s.sketch_after = entry.sketch;
+    if (entry.valenceSketch) s.sketch_valence_after = entry.valenceSketch;
+    const ep0 = this.deps.store.getEpisode(s.episode_id!);
+    if (ep0 && s.emotion_curves) s.emotion_compare_after = compareEmotion(ep0, s.emotion_curves, { arousal: entry.sketch, valence: entry.valenceSketch ?? null });
     if (entry.trust) s.trust_choice_after = entry.trust;
     if (entry.valence != null) s.valence_after = entry.valence;
     s.description_after = entry.description.trim();
@@ -719,7 +767,7 @@ export class Orchestrator {
       episode: ep,
       signals: s.evidence?.signals_summary ?? null,
       neighbors: [day[i - 1], day[i + 1]].filter(Boolean).map((e) => ({ start: e.start, end: e.end, title: e.title, people: e.people, place: e.place })),
-      divergence: s.divergence_plain,
+      divergence: this.comparisonText(),
     };
   }
 

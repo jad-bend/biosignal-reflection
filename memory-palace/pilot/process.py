@@ -979,9 +979,64 @@ def ratings(films: list[dict]) -> list[dict]:
     return sorted(out, key=lambda x: x["t"])
 
 
+def trust_words(test: dict) -> str:
+    """How far this person's own model can be trusted, from its held-out test (high-vs-low AUROC), in words."""
+    hl = test.get("high_low")
+    if hl is None:
+        return "not tested on this person's own ratings"
+    if hl < 0.55:
+        return "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+    if hl < 0.65:
+        return "a little better than chance for this person"
+    return "better than chance for this person, though tested on few ratings and mostly between films, so it may follow a film's overall level more than moment-to-moment changes"
+
+
+def personal_estimate(films: list[dict], models: dict, st: Status, pid: str) -> dict | None:
+    """This participant's own models (pilot/emotion.load_personal), one film at a time: each film's recording is
+    normalised on its own, centred on the film's resting baseline when the model asks for it, as in training."""
+    merged, per_film, first = {}, [], None
+    for f in sorted(films, key=lambda f: f["start_unix"]):
+        b = f["viewing"].get("baseline") or {}
+        base = (b["from"] / 1000, b["to"] / 1000) if b.get("from") and b.get("to") else None
+        dirs = [Path(d) for d in f["viewing"]["recordings"]]
+        est = E.estimate(dirs, 0, float("inf"), models, baseline=base) if dirs else None
+        if not est or not est.get("samples"):
+            st.warn(f"Film {f['index']}: no estimate from {pid}'s own models" + (f" ({est['skipped']})" if est and est.get("skipped") else ""))
+            continue
+        first = first or est
+        lo, hi = f["start_unix"] - C.MARGIN_S, f["end_unix"] + C.MARGIN_S + 60
+        kept = [x for x in est["samples"] if lo <= x[0] <= hi and x[0] not in merged]
+        merged.update({x[0]: x for x in kept})
+        per_film.append({"film": f["index"], "minutes": len(kept), "baseline": bool(base), "normalised": est.get("normalised"),
+                         "calibration": est.get("calibration")})
+        if not base and any(m.meta.get("norm_mode") == "baseline" for m in models.values()):
+            st.warn(f"Film {f['index']} has no resting baseline: {pid}'s model is centred on the film's own median instead")
+    if not first:
+        return None
+    est = first | {"samples": [merged[t] for t in sorted(merged)], "minutes": len(merged), "per_film": per_film}
+    info = {k: m.meta.get("personal", {}) for k, m in models.items()}
+    est["model"] = {k: {"file": f"personal/{pid}/{m.file}", "features": m.features, "classes": m.classes} for k, m in models.items()} | {
+        "kind": next(iter(models.values())).meta.get("kind")}
+    est["accuracy"] = {k: {"personal_test_auroc_7class": i.get("test", {}).get("macro"),
+                           "personal_test_auroc_high_vs_low": i.get("test", {}).get("high_low"),
+                           "tested_on": f"{i.get('labels')} of this person's ratings ({i.get('test', {}).get('how', '')})",
+                           "plain": trust_words(i.get("test", {}))} for k, i in info.items()}
+    est["personal_model"] = {"pid": pid, "models": {k: {"variant": i.get("variant"), "method": i.get("method"), "test": i.get("test"),
+                                                        "labels": i.get("labels"), "films": i.get("films")} for k, i in info.items()},
+                             "plain": f"This person's own arousal and valence models, fitted to their ratings from earlier films"}
+    est["note"] = ("Estimates from heart rate and heart rate variability with this person's own models, still weak: use them to "
+                   "ask, never to tell them how they felt.")
+    est["scale"] = "1-5, like the ratings (the model's expected 1-7 rating, mapped onto 1-5)"
+    return est
+
+
 def body_estimate(films: list[dict], labs: list[dict], st: Status, pid: str, date: str, interim: Path) -> dict | None:
-    """The emotion model's per-minute arousal over the films (pilot/emotion.py), adjusted to this person's ratings from
-    earlier films (pilot/personal.py), or None (no weights or no PPG)."""
+    """The emotion model's per-minute arousal and valence over the films (pilot/emotion.py): this participant's own models
+    when they have them, else the general model adjusted to their ratings from earlier films (pilot/personal.py), or None
+    (no weights or no PPG)."""
+    own = E.load_personal(pid)
+    if own:
+        return personal_estimate(films, own, st, pid)
     models = E.load_models()
     if not models:
         st.warn(f"No emotion model weights in {C.EMOTION_MODELS_DIR}: no arousal estimate from the body (see pilot/emotion.py)")
@@ -1037,6 +1092,9 @@ def run(pid: str, date: str) -> int:
         n_mm = len(R.mismatches(labs, signals, est))
         if est and est.get("samples"):
             got = f"{est['minutes']} min of arousal estimates"
+            if pm := est.get("personal_model"):
+                got = (f"{est['minutes']} min of arousal and valence estimates from {pid}'s own models ("
+                       + ", ".join(f"{k}: {v['variant']}, tested high vs low {(v.get('test') or {}).get('high_low')}" for k, v in pm["models"].items()) + ")")
             for r in (est.get("personal") or {}).get("films", []):
                 c = r["check"]
                 got += (f"; film {r['film']} personalised from {r['trained_on']} earlier ratings (follows its {c['n']} ratings: "

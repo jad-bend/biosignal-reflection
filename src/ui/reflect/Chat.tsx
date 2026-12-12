@@ -6,7 +6,7 @@ import { agentTurns, type TurnLog } from '../../core/session';
 import type { DaySignals, Episode } from '../../core/types';
 import { EvidenceCard, Icon } from '../parts';
 import { useClipSync, SyncedClip, type ClipSync } from './ClipSync';
-import { CurveChart, Legend, revealSeries } from './Curves';
+import { HeadCharts } from './Curves';
 
 /**
  * One identity for everyone (flow v3): "Reflection guide". The approach the
@@ -26,7 +26,7 @@ function GuideLine({ orch }: { orch: Orchestrator }) {
       </span>
       {why && (
         <p className="why">
-          {picked ? picked.reason : 'You chose this moment yourself.'} {s.divergence_plain}
+          {picked ? picked.reason : 'You chose this moment yourself.'} {s.emotion_plain ?? s.divergence_plain}
         </p>
       )}
     </div>
@@ -127,20 +127,7 @@ export function Chat({ orch, ep, signals, onChange }: { orch: Orchestrator; ep: 
     <div className="chat">
       <div className="chat-head">
         <GuideLine orch={orch} />
-        {s.sketch_before && s.body_curve && (
-          <CurveChart
-            ep={ep}
-            series={revealSeries(orch)}
-            usual={s.body_curve_meta?.usual}
-            shade={{ sketch: s.sketch_before, body: s.body_curve, largest: s.divergence_before?.largest_divergence }}
-            height={132}
-            hover={!!ep.clip}
-            playhead={ep.clip && sync.open ? sync.at : null}
-            onSeek={ep.clip ? sync.seek : undefined}
-            label="Your sketch and your body's record"
-          />
-        )}
-        {s.sketch_before && s.body_curve && <Legend series={revealSeries(orch)} />}
+        <HeadCharts orch={orch} ep={ep} hover={!!ep.clip} playhead={ep.clip && sync.open ? sync.at : null} onSeek={ep.clip ? sync.seek : undefined} />
         {ep.clip && <PinnedClip orch={orch} ep={ep} sync={sync} />}
       </div>
 

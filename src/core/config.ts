@@ -4,7 +4,7 @@
  */
 export const CONFIG = {
   /** Folder under prompts/ that is loaded. Freeze before the study (§5.4). */
-  promptVersion: 'v0.8',
+  promptVersion: 'v0.9',
 
   /**
    * Pilot (movie-watching days). The site opens on a participant-ID screen and looks the ID up

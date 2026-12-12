@@ -43,7 +43,7 @@ export const TOOL_DEFS: ApiTool[] = [
   },
   {
     name: 'get_solo_recall',
-    description: "The person's sketch of how intense the moment felt (drawn before seeing any data) next to their body's record, both 0 calm to 1 very intense at 12 times across the moment; where the two differ most, in plain words; the comparison part by part (shape, most intense point, ending, how long the intense part lasted, and when they were moving, where the heart rate may be from moving); their optional note; their feeling rating (1 unpleasant to 5 pleasant); and which they said feels more right, their memory or the record.",
+    description: "The person's sketch of how intense the moment felt (drawn before seeing any data) next to their body's record, both 0 calm to 1 very intense at 12 times across the moment; where the two differ most, in plain words; the comparison part by part (shape, most intense point, ending, how long the intense part lasted, and when they were moving, where the heart rate may be from moving); their optional note; their feeling rating (1 unpleasant to 5 pleasant); and which they said feels more right, their memory or the record. In the pilot with an emotion estimate, the sketch is a calm (0) to excited (1) line and there is a second line, unpleasant (0) to pleasant (1); each comes with the estimate from their heart on the same scale (from their own models when they have them), how they differ, and how far to trust the estimate.",
     strict: true,
     input_schema: {
       type: 'object',
@@ -159,6 +159,32 @@ export function cutUrl(ep: Pick<Episode, 'participantId' | 'date' | 'id'>, kind:
   return `/api/pilot/cut?${q}`;
 }
 
+/** Pilot: the two emotion lines next to the estimates from the heart (nothing without an estimate). */
+function emotionLines(s: SessionRecord, every: (c: Array<[number, number]>) => Array<{ time: string; level: number }>, at: (t: number) => string) {
+  const est = s.emotion_curves;
+  if (!est || s.sketch_scale !== 'arousal') return {};
+  const cmp = s.emotion_compare_before ?? {};
+  const one = (k: 'arousal' | 'valence', line: Array<[number, number]> | null | undefined, scale: string) => {
+    const d = cmp[k]?.divergence;
+    return {
+      scale,
+      their_line: line ? every(line) : null,
+      estimate_from_heart: est[k] ? every(est[k]!) : null,
+      how_they_differ: cmp[k]?.plain ?? null,
+      largest_difference: d ? { from: at(d.largest_divergence.start_sec), to: at(d.largest_divergence.end_sec), drawn: d.largest_divergence.sign } : null,
+      how_far_to_trust_the_estimate: est.trust[k] || (est[k] ? null : 'no estimate for this person'),
+    };
+  };
+  return {
+    emotion_lines: {
+      note: 'sketch above is the calm-to-excited line; estimates are weak guesses from the heart alone, a reason to ask, never a verdict',
+      whose_models: est.personal ? 'their own (calibrated on their earlier ratings)' : 'general (not calibrated on them)',
+      arousal: one('arousal', s.sketch_before, '0 calm to 1 excited'),
+      valence: one('valence', s.sketch_valence_before, '0 unpleasant to 1 pleasant'),
+    },
+  };
+}
+
 export interface ToolResult {
   output: unknown;
   is_error: boolean;
@@ -204,6 +230,7 @@ export function executeTool(
         what_they_wrote_vs_records: session.claims_before?.claims.filter((c) => c.verdict !== 'unverifiable').map((c) => ({ claim: c.text, verdict: c.verdict, record: c.evidence })) ?? null,
         feeling_rating: session.valence_before,
         feels_more_right: session.trust_choice,
+        ...emotionLines(session, every, at),
         source: "the person's own sketch and note, made before seeing any body data",
       },
       is_error: false,

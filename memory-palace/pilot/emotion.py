@@ -9,7 +9,12 @@ The weights are not in git (EmoWatch is unpublished): copy biosignal-live/model/
 to config.EMOTION_MODELS_DIR. Without them the step is skipped and nothing else changes.
 
 How far to trust it is in config.EMOTION_ACCURACY and goes with every estimate: arousal is a little better than chance
-across people, valence is at chance (so the app's valence comes from the person's own ratings only).
+across people, valence is at chance.
+
+Personal models (tools/personalize_emotion.py): when config.EMOTION_PERSONAL_DIR/<PID>/ holds {arousal,valence}_7class.lr.json,
+that participant's films use them, one film at a time. Their meta.norm_mode says how to normalise: 'day' (as above, over
+the film's recording) or 'baseline' (centred on the film's resting baseline before it, scaled by the recording's IQR).
+Their meta.personal.test is how well they did on that person's held-out ratings, which then goes with the estimate.
 """
 
 from __future__ import annotations
@@ -65,6 +70,34 @@ def load_models(d: Path | None = None) -> dict[str, LRModel]:
     return out
 
 
+def load_personal(pid: str, d: Path | None = None) -> dict[str, LRModel]:
+    """This participant's own models (both targets, or none: a half pair would mix personal and general)."""
+    d = Path(d or C.EMOTION_PERSONAL_DIR) / str(pid).upper()
+    paths = {k: d / n for k, n in C.EMOTION_PERSONAL_MODELS.items()}
+    if not all(p.exists() for p in paths.values()):
+        return {}
+    return {k: LRModel(p) for k, p in paths.items()}
+
+
+def baseline_rows(ends: np.ndarray, window: int, baseline: tuple[float, float] | None, slack: float = 30.0) -> np.ndarray:
+    """Rows whose window lies inside the resting baseline [from, to] (unix s), give or take `slack` for the minute grid."""
+    if not baseline:
+        return np.zeros(len(ends), bool)
+    b0, b1 = baseline
+    return (ends <= b1 + slack) & (ends - window >= b0 - slack)
+
+
+def normalise(rows: np.ndarray, usable: np.ndarray, base_rows: np.ndarray | None = None) -> np.ndarray:
+    """(x - median) / IQR per feature over the usable rows; centred on the median of base_rows instead when given
+    (usable baseline rows, which may include one that is not output)."""
+    med = np.nanmedian(rows[usable], 0)
+    iqr = np.nanpercentile(rows[usable], 75, 0) - np.nanpercentile(rows[usable], 25, 0)
+    iqr[~(iqr > 0)] = 1.0
+    if base_rows is not None and base_rows.any():
+        med = np.nanmedian(rows[base_rows], 0)
+    return (rows - med) / iqr
+
+
 def read_ppg(d: Path) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     """channel -> (unix seconds, raw counts), from a Biosignal Live recording's ppg.csv."""
     c = W._table(W._files(d, "ppg"))
@@ -74,8 +107,10 @@ def read_ppg(d: Path) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     return {k: (t, c[k]) for k in ("ppg", "ppg_b", "ppg_c") if k in c and np.isfinite(c[k]).mean() > 0.9}
 
 
-def beats(t: np.ndarray, x: np.ndarray, fs: float = 25.0) -> np.ndarray:
-    """Beat times (unix s) from one PPG channel: resampled to an even fs grid, each stretch between gaps (> 2 s) on its own."""
+def beats(t: np.ndarray, x: np.ndarray, fs: float = 25.0, chunk_s: float = 120.0, pad_s: float = 10.0) -> np.ndarray:
+    """Beat times (unix s) from one PPG channel: resampled to an even fs grid, each stretch between gaps (> 2 s) on its own,
+    detected in chunk_s pieces (with pad_s either side). The detector's threshold follows the signal's size, so over a whole
+    recording one stretch of movement hid the beats of quieter minutes (about 30% of film minutes lost)."""
     order = np.argsort(t)
     t, x = t[order], x[order]
     ok = np.isfinite(x)
@@ -86,7 +121,13 @@ def beats(t: np.ndarray, x: np.ndarray, fs: float = 25.0) -> np.ndarray:
         if t[b - 1] - t[a] < 30:
             continue
         g = np.arange(t[a], t[b - 1], 1 / fs)
-        out.append(H.ppg_beats(g, np.interp(g, t[a:b], x[a:b]), fs, invert=True))
+        xi = np.interp(g, t[a:b], x[a:b])
+        for s0 in np.arange(g[0], g[-1], chunk_s):
+            m = (g >= s0 - pad_s) & (g < s0 + chunk_s + pad_s)
+            if m.sum() < fs * 20:
+                continue
+            bt = H.ppg_beats(g[m], xi[m], fs, invert=True)
+            out.append(bt[(bt >= s0) & (bt < s0 + chunk_s)])
     return np.concatenate(out) if out else np.array([])
 
 
@@ -123,11 +164,12 @@ def best_channel(ppg: dict, hr: tuple[np.ndarray, np.ndarray] | None) -> tuple[s
     return best, best_bt
 
 
-def estimate(dirs: list[Path], t0: float, t1: float, models: dict[str, LRModel] | None = None) -> dict | None:
-    """The day's per-minute estimate between t0 and t1 (unix s), or None without models or PPG.
+def estimate(dirs: list[Path], t0: float, t1: float, models: dict[str, LRModel] | None = None,
+             baseline: tuple[float, float] | None = None) -> dict | None:
+    """The per-minute estimate between t0 and t1 (unix s) from these recordings, or None without models or PPG.
 
     {"samples": [[t, arousal 1-5, valence 1-5]], "minutes", "calibration", "ppg_channels", "model", "accuracy", "note"}
-    Valence is kept for completeness; it is at chance and is not shown as the body's valence anywhere."""
+    baseline: the resting baseline (unix s) for models whose meta.norm_mode is 'baseline'."""
     models = models if models is not None else load_models()
     if not models:
         return None
@@ -155,25 +197,38 @@ def estimate(dirs: list[Path], t0: float, t1: float, models: dict[str, LRModel] 
     ends = np.arange(np.ceil(first / C.EMOTION_STEP_S) * C.EMOTION_STEP_S, min(t1, float(bt[-1])) + 1, C.EMOTION_STEP_S)
     if not len(ends):
         return None
+    # one more row ending exactly when the resting baseline ends, so a rest as long as the window is covered whole
+    # (the minute grid's first full window can end after it); used to centre the features only, never output
+    extra = np.zeros(len(ends), bool)
+    if baseline and baseline[1] - window >= float(bt[0]) - 30 and not (np.abs(ends - baseline[1]) < 1).any():
+        ends = np.r_[ends, baseline[1]]
+        extra = np.r_[extra, True]
+        order = np.argsort(ends, kind="stable")
+        ends, extra = ends[order], extra[order]
     hr_t, hr_v = (hr_all[0].astype(float), hr_all[1].astype(float)) if hr_all is not None else (None, None)
     rows = H.window_rows(iv_t, iv_ms, ends, window, hr_t, hr_v)
-    usable = np.isfinite(rows).all(1)
-    if usable.sum() < C.EMOTION_MIN_CALIBRATION_MIN:
-        return {"samples": [], "minutes": int(usable.sum()), "skipped": f"only {int(usable.sum())} usable minutes of beats "
-                f"(at least {C.EMOTION_MIN_CALIBRATION_MIN} are needed to know this person's usual level)", "ppg_channels": chans}
-    med = np.nanmedian(rows[usable], 0)
-    iqr = np.nanpercentile(rows[usable], 75, 0) - np.nanpercentile(rows[usable], 25, 0)
-    iqr[~(iqr > 0)] = 1.0
-    norm = (rows - med) / iqr
     col = {k: i for i, k in enumerate(H.FEATURES)}
-    exp = {}
+    used = sorted({col[f] for m in models.values() for f in m.features})
+    usable = np.isfinite(rows[:, used]).all(1)  # the models' own features (the spectral ones are often missing and unused)
+    out_rows = usable & ~extra
+    if out_rows.sum() < C.EMOTION_MIN_CALIBRATION_MIN:
+        return {"samples": [], "minutes": int(out_rows.sum()), "skipped": f"only {int(out_rows.sum())} usable minutes of beats "
+                f"(at least {C.EMOTION_MIN_CALIBRATION_MIN} are needed to know this person's usual level)", "ppg_channels": chans}
+    norm = normalise(rows, out_rows)
+    base = baseline_rows(ends, window, baseline)
+    n_base = int((base & usable).sum())
+    norm_base = normalise(rows, out_rows, base & usable) if n_base else None
+    exp, how = {}, {}
     for k, m in models.items():
-        P = m.predict_proba(norm[:, [col[f] for f in m.features]])
+        want = m.meta.get("norm_mode", "day")
+        X = norm_base if want == "baseline" and norm_base is not None else norm
+        how[k] = "baseline" if X is norm_base else "day" + (" (no usable baseline minutes)" if want == "baseline" else "")
+        P = m.predict_proba(X[:, [col[f] for f in m.features]])
         exp[k] = P @ m.centers  # expected rating on the 1..7 scale
     samples, z = [], []
     za = [col[f] for f in models["arousal"].features] if "arousal" in models else []
     for i, e in enumerate(ends):
-        if not usable[i]:
+        if not out_rows[i]:
             continue
         five = {k: round(float(1 + (exp[k][i] - 1) * 4 / 6), 2) for k in exp}
         samples.append([int(e), five.get("arousal"), five.get("valence")])
@@ -181,7 +236,10 @@ def estimate(dirs: list[Path], t0: float, t1: float, models: dict[str, LRModel] 
     any_m = next(iter(models.values()))
     return {"samples": samples, "minutes": len(samples), "scale": "1-5, like the ratings (the model's expected 1-7 rating, mapped onto 1-5)",
             "window_s": window, "step_s": C.EMOTION_STEP_S,
-            "calibration": f"this day's {int(usable.sum())} usable minutes (median and IQR per feature, no ratings used)",
+            "calibration": f"{int(out_rows.sum())} usable minutes (median and IQR per feature, no ratings used)"
+                           + (f"; centred on {n_base} resting-baseline minute(s) for " + ", ".join(k for k, h in how.items() if h == "baseline")
+                              if any(h == "baseline" for h in how.values()) else ""),
+            "normalised": how,
             "ppg_channels": chans, "model": {k: {"file": m.file, "features": m.features, "classes": m.classes}
                                              for k, m in models.items()} | {"kind": any_m.meta.get("kind")},
             "accuracy": C.EMOTION_ACCURACY, "note": C.EMOTION_NOTE,

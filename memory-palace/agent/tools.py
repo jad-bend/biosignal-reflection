@@ -148,7 +148,7 @@ def get_their_reaction(ctx: Ctx, episode_id: str) -> tuple[dict, str]:
         rx["heart_rate"] = {**rx["heart_rate"], "peak_time": ctx.day.clock(rx["heart_rate"]["peak_t"])}
         rx["heart_rate"].pop("peak_t", None)
     if "arousal_estimate" in rx:
-        rx["arousal_estimate"] = {**rx["arousal_estimate"], "how_far_to_trust": C.EMOTION_ACCURACY["arousal"]["plain"]}
+        rx["arousal_estimate"] = {**rx["arousal_estimate"], "how_far_to_trust": _acc(ctx.day.doc.get("emotion_est") or {})["plain"]}
     rx["sources"] = {"said": "speech-to-text of their own microphone", "heard": "the room's sound (film and them mixed)",
                      "face": "descriptions of their webcam or Zoom thumbnail", "ratings": "1-5, given while watching (mark: their own, asked: prompted)"}
     return {"episode_id": e["id"], "time": f"{ctx.day.clock(e['start'])}-{ctx.day.clock(e['end'])}", **rx}, \
@@ -179,21 +179,25 @@ def get_scene(ctx: Ctx, episode_id: str) -> tuple[dict, str]:
         "Recalling the film" if ctx.episode_id is None else ""
 
 
-def _acc(est: dict) -> dict:
-    """The arousal model's accuracy as recorded when the day was processed (the model files need not be here)."""
-    return (est.get("accuracy") or {}).get("arousal") or C.EMOTION_ACCURACY["arousal"]
+def _acc(est: dict, target: str = "arousal") -> dict:
+    """The model's accuracy as recorded when the day was processed (the model files need not be here): the person's own
+    held-out test when they have their own models, else the general model's."""
+    return (est.get("accuracy") or {}).get(target) or C.EMOTION_ACCURACY[target]
 
 
 def body_arousal(ctx: Ctx, episode_id: str) -> tuple[dict, str]:
-    """Minute by minute: heart rate and the emotion model's arousal estimate (1-5) through the event."""
+    """Minute by minute: heart rate and the emotion model's arousal estimate (1-5) through the event, and the valence
+    estimate when the person has their own models (the general valence model is at chance and is left out)."""
     e = _event(ctx, episode_id)
     est = ctx.day.doc.get("emotion_est") or {}
     hr = (ctx.day.doc.get("signals", {}).get("hr") or {}).get("samples", [])
+    personal = bool(est.get("personal_model"))
     rows = []
-    for u, a, _ in est.get("samples", []):
+    for u, a, v in est.get("samples", []):
         if e["start"] < u <= e["end"] + 60:
-            h = [v for t, v in hr if u - 60 <= t < u]
-            rows.append({"minute_ending": ctx.day.clock(u), "arousal_estimate": a, "heart_rate": round(float(np.mean(h)), 1) if h else None})
+            h = [x for t, x in hr if u - 60 <= t < u]
+            rows.append({"minute_ending": ctx.day.clock(u), "arousal_estimate": a, **({"valence_estimate": v} if personal else {}),
+                         "heart_rate": round(float(np.mean(h)), 1) if h else None})
     if not rows:
         h = [(t, v) for t, v in hr if e["start"] <= t < e["end"]]
         by_min = {}
@@ -203,8 +207,11 @@ def body_arousal(ctx: Ctx, episode_id: str) -> tuple[dict, str]:
     return {"episode_id": e["id"], "minutes": rows,
             "estimate": {"available": bool(est.get("samples")), "scale": "1 calm to 5 aroused, relative to this person's day",
                          "how_far_to_trust": _acc(est)["plain"], "accuracy": _acc(est),
-                         "window": f"each minute's estimate covers the {round((est.get('window_s') or 300) / 60)} minute(s) before it, so it lags", "valence": "not estimated (at chance)"},
-            "note": C.EMOTION_NOTE}, "Reading your heart rate" if ctx.episode_id is None else ""
+                         "window": f"each minute's estimate covers the {round((est.get('window_s') or 300) / 60)} minute(s) before it, so it lags",
+                         "valence": ({"scale": "1 unpleasant to 5 pleasant", "how_far_to_trust": _acc(est, "valence")["plain"], "accuracy": _acc(est, "valence")}
+                                     if personal else "not estimated (at chance)"),
+                         **({"whose_model": est["personal_model"]["plain"]} if personal else {})},
+            "note": est.get("note") or C.EMOTION_NOTE}, "Reading your heart rate" if ctx.episode_id is None else ""
 
 
 def find_mismatches(ctx: Ctx, episode_id: str | None = None) -> tuple[dict, str]:
@@ -232,7 +239,7 @@ def processing_digest(ctx: Ctx, episode_id: str) -> dict:
     if h := rx.get("heart_rate"):
         out["heart_rate"] = {"mean": h["mean"], "peak": h["peak"], "peak_time": ctx.day.clock(h["peak_t"]), "vs_their_day": h.get("z")}
     if a := rx.get("arousal_estimate"):
-        out["arousal_estimate"] = {**a, "peak_time": ctx.day.clock(a["peak_t"]), "how_far_to_trust": C.EMOTION_ACCURACY["arousal"]["plain"]}
+        out["arousal_estimate"] = {**a, "peak_time": ctx.day.clock(a["peak_t"]), "how_far_to_trust": _acc(ctx.day.doc.get("emotion_est") or {})["plain"]}
         out["arousal_estimate"].pop("peak_t", None)
     if m := rx.get("mismatches"):
         out["mismatches"] = [{"time": ctx.day.clock(x["t"]), "kind": x["kind"]} for x in m]

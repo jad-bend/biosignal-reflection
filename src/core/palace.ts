@@ -17,7 +17,7 @@
 import type { StoreDump } from './jsonStore';
 import { createJsonStore } from './jsonStore';
 import { affectLabel } from './discrepancy';
-import type { AffectReport, DaySignals, Episode, EpisodeKind, EpisodeSource, FilmInfo, MemoryStore, ParticipantMeta, ParticipantProfile, RecallFlags, UserMemory } from './types';
+import type { AffectReport, DaySignals, EmotionEstimate, Episode, EpisodeKind, EpisodeSource, FilmInfo, MemoryStore, ParticipantMeta, ParticipantProfile, RecallFlags, UserMemory } from './types';
 import { fromMinutes } from './types';
 
 // ---------- Memory Palace format (the fields used here) ----------
@@ -63,6 +63,16 @@ export interface PalaceSignal {
   samples: Array<[number, number]>;
 }
 
+/** Processing's per-minute estimate from the emotion models (memory-palace/docs/DATA_FORMAT.md, emotion_est). */
+export interface PalaceEmotionEst {
+  /** [minute end (unix s), arousal 1-5, valence 1-5] */
+  samples: Array<[number, number | null, number | null]>;
+  window_s?: number;
+  accuracy?: Record<string, { plain?: string } | undefined>;
+  model?: Record<string, { file?: string } | string | undefined>;
+  personal_model?: { pid: string } | null;
+}
+
 export interface PalaceDay {
   date: string;
   day_start: number;
@@ -71,6 +81,7 @@ export interface PalaceDay {
   label?: string;
   episodes: PalaceEpisode[];
   signals: Record<string, PalaceSignal>;
+  emotion_est?: PalaceEmotionEst | null;
 }
 
 export interface PalaceParticipant {
@@ -207,6 +218,37 @@ export function fillShortGaps(xs: number[], maxGap = GAP_FILL_MIN): number[] {
   return out;
 }
 
+/**
+ * The emotion estimate on the day's minute grid. Each sample stamps the end of its window, so it goes on the minute that
+ * just ended. Valence is kept only from the person's own models (the general valence model is at chance).
+ */
+export function mapEmotion(day: PalaceDay): EmotionEstimate | undefined {
+  const est = day.emotion_est;
+  if (!est?.samples?.length) return undefined;
+  const personal = !!est.personal_model;
+  const arousal = new Array<number>(N_MIN).fill(NaN);
+  const valence = new Array<number>(N_MIN).fill(NaN);
+  for (const [t, a, v] of est.samples) {
+    const m = Math.round((t - day.day_start) / 60) - 1;
+    if (m < 0 || m >= N_MIN) continue;
+    if (a != null && Number.isFinite(a)) arousal[m] = a;
+    if (personal && v != null && Number.isFinite(v)) valence[m] = v;
+  }
+  const words = (k: string) => est.accuracy?.[k]?.plain ?? '';
+  const files = Object.entries(est.model ?? {})
+    .filter(([k]) => k !== 'kind')
+    .map(([, v]) => (typeof v === 'object' && v?.file) || '')
+    .filter(Boolean)
+    .join(', ');
+  return {
+    arousal: fillShortGaps(arousal, 2),
+    valence: fillShortGaps(valence, 2),
+    personal,
+    trust: { arousal: words('arousal'), valence: personal ? words('valence') : 'not estimated (the general valence model is at chance)' },
+    models: files,
+  };
+}
+
 function robust(values: number[], floor: number): { mean: number; sd: number } {
   if (!values.length) return { mean: 0, sd: 0 };
   const s = [...values].sort((a, b) => a - b);
@@ -221,6 +263,7 @@ export function mapSignals(day: PalaceDay, participantId: string, device: string
   const ah = reflect.awake_hours;
   const awake: [number, number] = ah && ah[1] > ah[0] ? [ah[0] * 60, ah[1] * 60] : [AWAKE[0], AWAKE[1]];
   if (!day.signals.hr?.samples.length) return undefined;
+  const emotion = mapEmotion(day);
   const hr = fillShortGaps(toGrid(day.signals.hr, day.day_start));
   const hasSc = !!day.signals.eda?.samples.length;
   const sc = fillShortGaps(toGrid(day.signals.eda, day.day_start));
@@ -256,6 +299,7 @@ export function mapSignals(day: PalaceDay, participantId: string, device: string
     ...(simulated || day.signals.hr.simulated ? { simulated: true } : {}),
     ...(smoothMinutes ? { smoothMinutes } : {}),
     ...(ah ? { awakeMinutes: awake } : {}),
+    ...(emotion ? { emotion } : {}),
   };
 }
 

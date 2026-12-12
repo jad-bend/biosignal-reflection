@@ -171,7 +171,14 @@ Signals: `hr` (and `motion`) from the Galaxy Watch, as for any dataset.
 
 `emotion_est` (when the emotion model weights are present): `{ "samples": [[t, arousal 1-5, valence 1-5]], "minutes",
 "window_s": 300, "step_s": 60, "calibration", "ppg_channels", "model", "accuracy", "note" }`, one estimate per minute
-from the PPG (each covers the 5 minutes before `t`). Valence is kept for completeness; it is at chance and unused.
+from the PPG (each covers the 5 minutes before `t`). With the general models valence is kept for completeness; it is at
+chance and unused. A participant with their own models (`data/models/emotion/personal/<PID>/{arousal,valence}_7class.lr.json`,
+made by `tools/personalize_emotion.py`; the ID is matched uppercased) gets estimates from those instead, run one film at a
+time and normalised as each model was trained (`meta.norm_mode`: `baseline` centres on the film's resting baseline, `day`
+on the recording), and then `personal_model: {pid, models: {arousal|valence: {variant, method, test, labels, films}}, plain}`,
+`per_film: [{film, minutes, baseline, normalised, calibration}]`, `model.<k>.file: personal/<PID>/<file>` and
+`accuracy.<k>` from the held-out test on their own ratings; the app then shows valence too. The general-model ridge
+adjustment (`personal`, `general_arousal`) is skipped for them.
 `mismatches`: `[{ t, episode_id, kind: "rated aroused, body calm" | "rated calm, body aroused", source, rated: {arousal, valence},
 body: {hr_z, arousal_est, arousal_est_vs_day}, agree }]`, ratings at one end of the scale while the body sat at the
 other (`agree` 2: heart rate and the estimate both).

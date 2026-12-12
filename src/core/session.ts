@@ -13,7 +13,7 @@ import type { PickResult } from './pickAgent';
 import type { RecallMatch } from './recallMatch';
 import type { ClaimCheck, DetailScore } from './recallMeasures';
 import type { PolicyFeatures, TextFlags, TrustChoice } from './policy';
-import type { Curve, Divergence } from './sketch';
+import type { Curve, Dim, Divergence } from './sketch';
 import type { RefineAsk } from './emotionWords';
 import type { ReplyMove, TurnCheck, TurnPlan, ValidationMove } from './turnCheck';
 import type { ScoredEpisode } from './selector';
@@ -192,6 +192,22 @@ export interface SessionRecord {
   divergence_after: Divergence | null;
   /** the plain sentence shown under the reveal chart (and given to the guide) */
   divergence_plain: string | null;
+  /**
+   * Pilot: what the first line measures. 'arousal' (calm … excited) when the emotion models have an estimate for the
+   * moment, and then a second line, valence (unpleasant … pleasant), is drawn too; 'intensity' (calm … very intense)
+   * otherwise. Set when the moment is picked (it says only whether an estimate exists, nothing about it).
+   */
+  sketch_scale?: 'arousal' | 'intensity';
+  /** pilot: the unpleasant … pleasant line, 60 points [t_sec, 0..1], drawn before and on the second recall */
+  sketch_valence_before?: Curve | null;
+  sketch_valence_after?: Curve | null;
+  /** pilot: the emotion models' estimates over the moment on 0..1, shown beside the lines (and the heart-rate record) */
+  emotion_curves?: EmotionCurves | null;
+  /** pilot: each line vs its estimate, before and after */
+  emotion_compare_before?: EmotionCompare | null;
+  emotion_compare_after?: EmotionCompare | null;
+  /** pilot: the plain sentences under the two charts, joined (also given to the guide) */
+  emotion_plain?: string | null;
   /** the optional note under the sketch */
   sketch_note: string;
   /** Feeling, 1 unpleasant … 5 pleasant, rated with the sketch */
@@ -237,6 +253,21 @@ export interface SessionRecord {
   /** raw API transcript (thinking blocks included) for exact replay */
   api_transcript: ApiMessage[];
 }
+
+/** The emotion models' estimates for the moment (see sketch.ts emotionCurve). */
+export interface EmotionCurves {
+  arousal: Curve | null;
+  valence: Curve | null;
+  /** the participant's own models */
+  personal: boolean;
+  /** how far to trust each, in plain words */
+  trust: { arousal: string; valence: string };
+  /** share of the moment's minutes with an estimate */
+  coverage: number;
+}
+
+/** One line vs its estimate: the gap measures, the part-by-part accuracy, and the sentence shown. */
+export type EmotionCompare = Partial<Record<Dim, { divergence: Divergence; accuracy: AccuracyProfile; plain: string }>>;
 
 export function newSessionId(pid: string): string {
   const rand = Math.random().toString(36).slice(2, 8);
@@ -287,6 +318,13 @@ export function createSession(args: {
     divergence_before: null,
     divergence_after: null,
     divergence_plain: null,
+    sketch_scale: 'intensity',
+    sketch_valence_before: null,
+    sketch_valence_after: null,
+    emotion_curves: null,
+    emotion_compare_before: null,
+    emotion_compare_after: null,
+    emotion_plain: null,
     sketch_note: '',
     valence_before: null,
     trust_choice: null,

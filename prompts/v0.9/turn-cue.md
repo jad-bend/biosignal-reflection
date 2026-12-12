@@ -1,0 +1,1 @@
+They seem to be having trouble bringing more of it back. Say in a few plain words that it's fine not to remember everything, or skip that, then offer one cue, and only this kind: {{RUNG}} One cue, as a question they can say no to.

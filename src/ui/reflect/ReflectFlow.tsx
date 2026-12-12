@@ -13,7 +13,7 @@ import type { TrustChoice } from '../../core/policy';
 import { CRISIS_RESOURCES } from '../../core/safety';
 import type { ScoredEpisode } from '../../core/selector';
 import { pendingRating, type RatedPhase, type Step } from '../../core/session';
-import { coverage, fillSketch, N_POINTS } from '../../core/sketch';
+import { coverage, fillSketch, N_POINTS, type Dim, type Scale } from '../../core/sketch';
 import type { DaySignals, Episode } from '../../core/types';
 import { durationMinutes, toMinutes } from '../../core/types';
 import { durationPhrase, peoplePhrase } from '../../core/phrases';
@@ -21,7 +21,7 @@ import { Dots, Icon } from '../parts';
 import { Chat } from './Chat';
 import { SelfReview } from './SelfReview';
 import { DaySwirl } from './DaySwirl';
-import { CurveChart, Legend, revealSeries, shadeKinds, SketchPad, type Series } from './Curves';
+import { CurveChart, EMOTION_CAVEAT, EMOTION_TITLE, EmotionChart, hasEmotion, Legend, revealSeries, shadeKinds, SketchPad, type Series } from './Curves';
 
 const STEPS: Array<{ key: Step[]; label: string }> = [
   // No "Remember" step: the list of what they remember is skipped (SKIP_RECALL_LIST), so recall counts as Pick.
@@ -168,16 +168,38 @@ function PickStep({ suggestions, episodes, onPick }: { suggestions: ScoredEpisod
 
 // ---------------- Sketch ----------------
 
-function SketchStep({ ep, onSubmit }: { ep: Episode; onSubmit: (e: Parameters<Orchestrator['submitSketch']>[0]) => void }) {
-  const [bins, setBins] = useState<Array<number | null>>(() => new Array(N_POINTS).fill(null));
+const emptyBins = () => new Array<number | null>(N_POINTS).fill(null);
+
+/** One drawing pad with its "keep going" hint and Clear. */
+function Pad({ ep, scale, title, bins, setBins, onStroke, onClear }: {
+  ep: Episode; scale: Scale; title?: string; bins: Array<number | null>; setBins: (b: Array<number | null>) => void; onStroke: () => void; onClear: () => void;
+}) {
+  const cov = coverage(bins);
+  return (
+    <>
+      {title && <h2 className="pad-title">{title}</h2>}
+      <SketchPad ep={ep} scale={scale} bins={bins} onBins={setBins} onStroke={onStroke} />
+      <div className="pad-row">
+        <span className="muted small">{cov === 0 ? '' : cov < COVER_MIN ? 'Keep going, across most of the moment.' : ''}</span>
+        <button type="button" className="link quiet" disabled={cov === 0} onClick={() => { onClear(); setBins(emptyBins()); }}>Clear</button>
+      </div>
+    </>
+  );
+}
+
+/** Pilot (two): how calm or excited, then how unpleasant or pleasant. Otherwise one line, how intense. */
+const PAD_TITLES = { arousal: '1. How calm or excited you felt', valence: '2. How unpleasant or pleasant it felt' };
+
+function SketchStep({ ep, two, onSubmit }: { ep: Episode; two: boolean; onSubmit: (e: Parameters<Orchestrator['submitSketch']>[0]) => void }) {
+  const [bins, setBins] = useState<Array<number | null>>(emptyBins);
+  const [vbins, setVbins] = useState<Array<number | null>>(emptyBins);
   const [note, setNote] = useState('');
   const [valence, setValence] = useState<number | null>(null);
   const strokes = useRef(0);
   const clears = useRef(0);
   const t0 = useRef(Date.now());
-  const cov = coverage(bins);
   // Writing is optional and has no minimum: how much people write is part of what we measure.
-  const ready = cov >= COVER_MIN && valence !== null;
+  const ready = coverage(bins) >= COVER_MIN && (!two || coverage(vbins) >= COVER_MIN) && valence !== null;
   return (
     <form
       className="step"
@@ -186,32 +208,27 @@ function SketchStep({ ep, onSubmit }: { ep: Episode; onSubmit: (e: Parameters<Or
         if (!ready) return;
         onSubmit({
           sketch: fillSketch(ep, bins),
+          valenceSketch: two ? fillSketch(ep, vbins) : null,
           note,
           valence: valence!,
-          redraws: clears.current + Math.max(0, strokes.current - 1),
+          redraws: clears.current + Math.max(0, strokes.current - (two ? 2 : 1)),
           time_ms: Date.now() - t0.current,
         });
       }}
     >
-      <h1 className="step-title">Draw how intense this moment felt, from start to end.</h1>
-      <p className="lede">Drag across with your mouse or finger. Higher is more intense. Draw over any part to change it.</p>
-      <SketchPad ep={ep} bins={bins} onBins={setBins} onStroke={() => (strokes.current += 1)} />
-      <div className="pad-row">
-        <span className="muted small">
-          {cov === 0 ? '' : cov < COVER_MIN ? 'Keep going, across most of the moment.' : ''}
-        </span>
-        <button
-          type="button"
-          className="link quiet"
-          disabled={cov === 0}
-          onClick={() => {
-            clears.current += 1;
-            setBins(new Array(N_POINTS).fill(null));
-          }}
-        >
-          Clear
-        </button>
-      </div>
+      {two ? (
+        <>
+          <h1 className="step-title">Draw how you felt through this moment, from start to end.</h1>
+          <p className="lede">Two lines: first how calm or excited you felt, then how unpleasant or pleasant it felt. Drag across with your mouse or finger, and draw over any part to change it.</p>
+        </>
+      ) : (
+        <>
+          <h1 className="step-title">Draw how intense this moment felt, from start to end.</h1>
+          <p className="lede">Drag across with your mouse or finger. Higher is more intense. Draw over any part to change it.</p>
+        </>
+      )}
+      <Pad ep={ep} scale={two ? 'arousal' : 'intensity'} title={two ? PAD_TITLES.arousal : undefined} bins={bins} setBins={setBins} onStroke={() => (strokes.current += 1)} onClear={() => (clears.current += 1)} />
+      {two && <Pad ep={ep} scale="valence" title={PAD_TITLES.valence} bins={vbins} setBins={setVbins} onStroke={() => (strokes.current += 1)} onClear={() => (clears.current += 1)} />}
       <label className="field">
         <span>What happened, and how did it feel?</span>
         <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="In your own words" />
@@ -224,7 +241,7 @@ function SketchStep({ ep, onSubmit }: { ep: Episode; onSubmit: (e: Parameters<Or
           <span className="rate-end">pleasant</span>
         </span>
       </div>
-      <p className="note">{Icon.lock(12)} Your body's record stays hidden until you've drawn this.</p>
+      <p className="note">{Icon.lock(12)} {two ? "The estimates from your heart and your heart rate stay hidden until you've drawn both lines." : "Your body's record stays hidden until you've drawn this."}</p>
       <div className="step-actions">
         <button className="btn primary" type="submit" disabled={!ready}>Show me</button>
       </div>
@@ -272,10 +289,17 @@ function RevealStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; o
   const [busy, setBusy] = useState(false);
   const t0 = useRef(Date.now());
   const series = revealSeries(orch, true);
+  const two = hasEmotion(orch);
   return (
     <section className="step wide">
-      <h1 className="step-title">Your line, and what your body recorded</h1>
-      {s.body_curve ? (
+      <h1 className="step-title">{two ? 'Your lines, and what your heart suggests' : 'Your line, and what your body recorded'}</h1>
+      {two ? (
+        <div className="emotion-charts">
+          <EmotionChart orch={orch} ep={ep} dim="arousal" reveal />
+          <EmotionChart orch={orch} ep={ep} dim="valence" reveal />
+          <p className="note">{EMOTION_CAVEAT}</p>
+        </div>
+      ) : s.body_curve ? (
         <>
           <CurveChart
             ep={ep}
@@ -338,10 +362,10 @@ function Likert7({ name, value, onChange }: { name: string; value: number | null
 }
 
 /** The two 7-point questions, asked when the reveal, the chat (or look back) and the second recall end. */
-function RatingStep({ phase, self, onSubmit }: { phase: RatedPhase; self: boolean; onSubmit: (accurate: number, granular: number, ms: number) => void }) {
+function RatingStep({ phase, self, two, onSubmit }: { phase: RatedPhase; self: boolean; two?: boolean; onSubmit: (accurate: number, granular: number, ms: number) => void }) {
   const [v, setV] = useState<{ accurate: number | null; granular: number | null }>({ accurate: null, granular: null });
   const t0 = useRef(Date.now());
-  const lede = phase === 'reveal' ? 'About seeing your line next to what your body recorded.'
+  const lede = phase === 'reveal' ? (two ? 'About seeing your lines next to the estimates from your heart.' : 'About seeing your line next to what your body recorded.')
     : phase === 'chat' ? (self ? 'About looking back at the moment on your own.' : 'About the conversation you just had.')
     : 'About remembering the moment a second time.';
   return (
@@ -374,31 +398,33 @@ function RatingStep({ phase, self, onSubmit }: { phase: RatedPhase; self: boolea
  * neither the first attempt nor the body's record in view, so the two can be compared as two recalls.
  */
 function ReviseStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; onChange: () => void }) {
-  const [bins, setBins] = useState<Array<number | null>>(() => new Array(N_POINTS).fill(null));
+  const two = orch.session.sketch_scale === 'arousal';
+  const [bins, setBins] = useState<Array<number | null>>(emptyBins);
+  const [vbins, setVbins] = useState<Array<number | null>>(emptyBins);
   const [valence, setValence] = useState<number | null>(null);
   const [text, setText] = useState('');
   const strokes = useRef(0);
   const t0 = useRef(Date.now());
-  const cov = coverage(bins);
-  const ready = cov >= COVER_MIN && valence !== null;
+  const ready = coverage(bins) >= COVER_MIN && (!two || coverage(vbins) >= COVER_MIN) && valence !== null;
   return (
     <form
       className="step wide"
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready) return;
-        orch.submitRevision({ sketch: fillSketch(ep, bins), valence, description: text, redraws: strokes.current, time_ms: Date.now() - t0.current });
+        orch.submitRevision({ sketch: fillSketch(ep, bins), valenceSketch: two ? fillSketch(ep, vbins) : null, valence, description: text, redraws: strokes.current, time_ms: Date.now() - t0.current });
         void orch.measureAfter().then(onChange);
         onChange();
       }}
     >
       <h1 className="step-title">Now remember it once more, from scratch.</h1>
-      <p className="lede">Draw how intense this moment felt, from start to end, as you remember it now. Higher is more intense.</p>
-      <SketchPad ep={ep} bins={bins} onBins={setBins} onStroke={() => (strokes.current += 1)} />
-      <div className="pad-row">
-        <span className="muted small">{cov === 0 ? '' : cov < COVER_MIN ? 'Keep going, across most of the moment.' : ''}</span>
-        <button type="button" className="link quiet" disabled={cov === 0} onClick={() => setBins(new Array(N_POINTS).fill(null))}>Clear</button>
-      </div>
+      <p className="lede">
+        {two
+          ? 'Draw both lines again as you remember the moment now: first how calm or excited you felt, then how unpleasant or pleasant it felt.'
+          : 'Draw how intense this moment felt, from start to end, as you remember it now. Higher is more intense.'}
+      </p>
+      <Pad ep={ep} scale={two ? 'arousal' : 'intensity'} title={two ? PAD_TITLES.arousal : undefined} bins={bins} setBins={setBins} onStroke={() => (strokes.current += 1)} onClear={() => {}} />
+      {two && <Pad ep={ep} scale="valence" title={PAD_TITLES.valence} bins={vbins} setBins={setVbins} onStroke={() => (strokes.current += 1)} onClear={() => {}} />}
       <label className="field">
         <span>What happened, and how did it feel?</span>
         <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="In your own words" />
@@ -426,11 +452,38 @@ function FinalStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; on
     { key: 'revised', curve: s.sketch_after!, kind: 'sketch', label: 'Second time' },
     ...(s.body_curve ? [{ key: 'body', curve: s.body_curve, kind: 'body' as const, label: 'Body' }] : []),
   ];
+  const two = hasEmotion(orch);
+  // Pilot: per dimension, the first and second lines with the estimate (and heart rate for arousal).
+  const both = (dim: Dim): Series[] => {
+    const first = dim === 'arousal' ? s.sketch_before : s.sketch_valence_before;
+    const second = dim === 'arousal' ? s.sketch_after : s.sketch_valence_after;
+    const est = s.emotion_curves?.[dim];
+    return [
+      ...(first ? [{ key: 'first', curve: first, kind: 'first' as const, label: 'First time' }] : []),
+      ...(second ? [{ key: 'revised', curve: second, kind: 'sketch' as const, label: 'Second time' }] : []),
+      ...(est ? [{ key: 'model', curve: est, kind: 'model' as const, label: 'Estimate from your heart' }] : []),
+      ...(dim === 'arousal' && s.body_curve ? [{ key: 'heart', curve: s.body_curve, kind: 'heart' as const, label: 'Heart rate' }] : []),
+    ];
+  };
   return (
     <section className="step wide">
       <h1 className="step-title">This moment, before and after</h1>
-      <CurveChart ep={ep} series={series} usual={s.body_curve_meta?.usual} hover label="Your first line, your second line and your body's record" />
-      <Legend series={series} usual />
+      {two ? (
+        <div className="emotion-charts">
+          {(['arousal', 'valence'] as const).map((dim) => (
+            <div className="emotion-chart" key={dim}>
+              <h3>{EMOTION_TITLE[dim]}</h3>
+              <CurveChart ep={ep} scale={dim} series={both(dim)} hover height={200} label={`Your first and second ${dim === 'arousal' ? 'calm to excited' : 'unpleasant to pleasant'} lines with the estimate from your heart`} />
+              <Legend series={both(dim)} scale={dim} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          <CurveChart ep={ep} series={series} usual={s.body_curve_meta?.usual} hover label="Your first line, your second line and your body's record" />
+          <Legend series={series} usual />
+        </>
+      )}
       <figure className="in-words">
         <figcaption>First time</figcaption>
         <blockquote>{s.description_before || s.sketch_note || '–'}</blockquote>
@@ -519,8 +572,8 @@ export function ReflectSession(props: {
   else if (s.step === 'pick')
     body = <AgentPick orch={orch} episodes={props.episodes} suggestions={props.suggestions} onPick={(id) => { orch.pickEpisode(id); onChange(); }} />;
   else if (!ep) body = null;
-  else if (owed) body = <RatingStep key={`${s.session_id}-${owed}`} phase={owed} self={s.review_mode === 'self'} onSubmit={(a, g, ms) => { orch.rateRecall(owed, a, g, ms); onChange(); }} />;
-  else if (s.step === 'sketch') body = <SketchStep ep={ep} onSubmit={(e) => { orch.submitSketch(e); onChange(); }} />;
+  else if (owed) body = <RatingStep key={`${s.session_id}-${owed}`} phase={owed} self={s.review_mode === 'self'} two={s.sketch_scale === 'arousal'} onSubmit={(a, g, ms) => { orch.rateRecall(owed, a, g, ms); onChange(); }} />;
+  else if (s.step === 'sketch') body = <SketchStep ep={ep} two={s.sketch_scale === 'arousal'} onSubmit={(e) => { orch.submitSketch(e); onChange(); }} />;
   else if (s.step === 'reveal') body = <RevealStep orch={orch} ep={ep} onChange={onChange} />;
   else if (s.step === 'chat')
     body = s.review_mode === 'self'
