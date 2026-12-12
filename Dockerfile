@@ -10,8 +10,9 @@ RUN apt-get update \
 
 WORKDIR /app
 
-# Python: only what the agent and the questionnaire scorer need
-RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir "smolagents[openai]>=1.26" "numpy>=1.26"
+# Python: the agent, the questionnaire scorer, and the body step of processing (HRV features: neurokit2 + scipy)
+RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir "smolagents[openai]>=1.26" "numpy>=1.26" \
+    "scipy>=1.11" "neurokit2>=0.2.10"
 
 COPY package.json package-lock.json ./
 RUN npm ci
