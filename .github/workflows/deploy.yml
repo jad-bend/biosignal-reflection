@@ -1,0 +1,29 @@
+# Every push to `pilot` rebuilds the app and deploys it to Cloud Run (film-study, project biosignal-reflection).
+# Signs in with workload identity federation: no key is stored. Google only trusts pushes to refs/heads/pilot of
+# jad-bend/biosignal-reflection (provider github-oidc), as the deploy-only account github-deployer.
+# The service's settings (bucket mount, secrets, env, limits) stay as deploy/cloudrun.sh set them; only the code changes.
+# A deploy restarts the server: anyone mid-reflection loses the reply in progress, so avoid pushing during study runs.
+name: Deploy to Cloud Run
+on:
+  push:
+    branches: [pilot]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+concurrency:
+  group: deploy-film-study
+  cancel-in-progress: false
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/732050773022/locations/global/workloadIdentityPools/github/providers/github-oidc
+          service_account: github-deployer@biosignal-reflection.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Deploy
+        run: gcloud run deploy film-study --source . --region us-central1 --project biosignal-reflection --quiet
