@@ -26,6 +26,10 @@ import type { AffectReport } from './types';
  */
 export type ReviewMode = 'agent' | 'self';
 
+/** Where the two 7-point recall questions are asked: when the reveal, the chat (or look back) and the second recall end. */
+export type RatedPhase = 'reveal' | 'chat' | 'revise';
+export interface RecallRating { accurate: number; granular: number; time_ms: number; ts: string }
+
 /** n moments, half 'agent' and half 'self' (an odd one out is a coin flip), in a random order. */
 export function shuffledConditions(n: number, rand: () => number = Math.random): ReviewMode[] {
   const half = Math.floor(n / 2);
@@ -216,6 +220,13 @@ export interface SessionRecord {
   updated_at: string;
   /** when each step began (time on task per step, the same for both conditions: chat time = revise.ts - chat.ts) */
   step_log?: Array<{ step: string; ts: string }>;
+  /**
+   * The two 7-point questions (1 not at all … 7 very much) asked when a phase ends: "Do you think the reflection helped
+   * you recall the event more accurately?" and "... more granularly?". Phases: after the reveal, after the chat (or
+   * look back, in condition 'self'), after the second recall. time_ms is time on the questions (the reveal's falls
+   * inside the chat step in step_log).
+   */
+  recall_ratings?: Partial<Record<RatedPhase, RecallRating>>;
   /** the user model version (agent/usermodel.py) the guide's replies saw; null = none yet */
   user_model_seen?: number | null;
   /** raw API transcript (thinking blocks included) for exact replay */
@@ -296,6 +307,15 @@ export function createSession(args: {
 }
 
 export const agentTurns = (s: SessionRecord) => s.turns.filter((t) => t.role === 'agent');
+
+/** The phase whose ratings are still owed; the next step's screen waits for them (so a reload asks again). */
+export function pendingRating(s: SessionRecord): RatedPhase | null {
+  const r = s.recall_ratings ?? {};
+  if (s.step === 'chat' && !r.reveal) return 'reveal';
+  if (s.step === 'revise' && !r.chat) return 'chat';
+  if (s.step === 'final' && !r.revise) return 'revise';
+  return null;
+}
 
 /** Every top-level field the handoff's §7 record and flow v3 §6 list (v0.6: no condition, route, routing or disclosure). Used by tests and the simulator. */
 export const SPEC_FIELDS = [

@@ -23,6 +23,7 @@ interface Line {
   tools_used: number;
   cards: string[];
   self_review: { seconds: number; clip_plays: number } | null;
+  recall_ratings: SessionRecord['recall_ratings'] | null;
   clip_plays: number;
   details: { before: number | null; after: number | null };
   has_insight: boolean;
@@ -313,6 +314,15 @@ function Trace({ id, updated }: { id: string; updated: string }) {
             </div>
           )}
           <Block label="After (rewritten)" text={s.description_after} />
+          <div className="console-block">
+            <div className="section-label">Helped recall more accurately / in more detail (1 to 7)</div>
+            <p className="small">
+              {(['reveal', 'chat', 'revise'] as const).map((k) => {
+                const r = s.recall_ratings?.[k];
+                return `${k === 'chat' && s.review_mode === 'self' ? 'look back' : k}: ${r ? `${r.accurate} / ${r.granular}` : '–'}`;
+              }).join(' · ')}
+            </p>
+          </div>
           {insight && <Block label="Insight saved" text={`${insight.insight} (“${insight.their_words}”)`} />}
           <p className="muted small">
             Internal details {s.details_before?.total_internal ?? '–'} → {s.details_after?.total_internal ?? '–'}

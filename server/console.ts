@@ -91,7 +91,9 @@ function summary(s: SessionRecord, d: DayFile[]) {
     tools_used: agent.reduce((n, t) => n + t.tool_calls.length, 0),
     cards: s.turns.flatMap((t) => t.evidence_cards.map((c) => c.type)),
     clip_plays: s.clip_plays?.length ?? 0,
-    review_seconds: stepSeconds(s.step_log, 'chat', 'revise'),
+    // the questions after the reveal are answered inside the chat step: not part of the review time
+    review_seconds: (({ v, r }) => (v == null ? null : v - Math.round((r ?? 0) / 1000)))({ v: stepSeconds(s.step_log, 'chat', 'revise'), r: s.recall_ratings?.reveal?.time_ms }),
+    recall_ratings: s.recall_ratings ?? null,
     self_review: s.self_review ? { seconds: Math.round(s.self_review.time_ms / 1000), clip_plays: s.self_review.clip_plays } : null,
     details: { before: s.details_before?.total_internal ?? null, after: s.details_after?.total_internal ?? null },
     has_insight: !!(s.insight && 'insight' in s.insight),

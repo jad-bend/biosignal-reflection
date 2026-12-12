@@ -9,7 +9,7 @@ import { computeFeatures, lexicalFlags, type TrustChoice } from '../src/core/pol
 import { agentSystemPrompt } from '../src/core/prompts';
 import { detectCrisis } from '../src/core/safety';
 import { scoreEpisodes } from '../src/core/selector';
-import { createSession, missingSpecFields } from '../src/core/session';
+import { createSession, missingSpecFields, pendingRating } from '../src/core/session';
 import { executeTool } from '../src/core/tools';
 import { bannedIn, cardsAllowed, distressIn, heuristicCheck, opening } from '../src/core/turnCheck';
 import { bodyCurve, coverage, describeDivergence, divergence, fillSketch, N_POINTS, textDiff } from '../src/core/sketch';
@@ -205,15 +205,24 @@ describe('orchestrator (flow v3)', () => {
     const ep = local.getEpisode(`${FRI}-e5`)!;
     o.submitSketch({ sketch: fillSketch(ep, early()), note: '', valence: 4, redraws: 0, time_ms: 1 });
     await o.submitTrust('memory', 1);
+    expect(pendingRating(s)).toBe('reveal');
+    o.rateRecall('reveal', 3, 4, 900);
+    expect(pendingRating(s)).toBeNull();
     await o.agentTurn();
     while (!s.chat_closed) await o.userMessage('The waiting was the worst part.');
     expect(s.turns.filter((t) => t.role === 'agent')).toHaveLength(CONFIG.maxAgentTurns);
     o.finishChat();
     expect(s.step).toBe('revise');
+    expect(pendingRating(s)).toBe('chat');
+    o.rateRecall('chat', 6, 5, 700);
     expect(s.description_before).toBe(ep.description); // no note → the generated text
     const after = fillSketch(ep, s.body_curve!.map(([, v]) => v));
     o.submitRevision({ sketch: after, trust: 'between', description: 'Tense while waiting, then relieved.', redraws: 2, time_ms: 1 });
     expect(s.step).toBe('final');
+    expect(pendingRating(s)).toBe('revise');
+    o.rateRecall('revise', 5, 5, 600);
+    expect(pendingRating(s)).toBeNull();
+    expect(s.recall_ratings?.chat).toMatchObject({ accurate: 6, granular: 5, time_ms: 700 });
     expect(s.divergence_after!.mean_abs_gap).toBeLessThan(s.divergence_before!.mean_abs_gap);
     expect(s.description_diff?.added).toContain('relieved');
     o.complete();

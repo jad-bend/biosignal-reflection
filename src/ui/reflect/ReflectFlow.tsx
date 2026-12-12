@@ -3,6 +3,7 @@
  *   Remember (list what you remember; the agents look over the day while it swirls)
  *   → Pick (the agent's moment, or another) → Sketch (draw it, then write about it)
  *   → Reveal (body's record over it) → Talk (one guide) → Revise (redraw, rewrite) → save
+ * Reveal, Talk (or Look back) and Revise each end with the two 7-point recall questions (RatingStep).
  * Nothing about the body is on screen, or in the record, until the sketch is submitted.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -11,7 +12,7 @@ import type { Orchestrator } from '../../core/orchestrator';
 import type { TrustChoice } from '../../core/policy';
 import { CRISIS_RESOURCES } from '../../core/safety';
 import type { ScoredEpisode } from '../../core/selector';
-import type { Step } from '../../core/session';
+import { pendingRating, type RatedPhase, type Step } from '../../core/session';
 import { coverage, fillSketch, N_POINTS } from '../../core/sketch';
 import type { DaySignals, Episode } from '../../core/types';
 import { durationMinutes, toMinutes } from '../../core/types';
@@ -314,6 +315,58 @@ function RevealStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; o
   );
 }
 
+// ---------------- Ratings (end of each phase) ----------------
+
+const RATING_QUESTIONS: Array<{ k: 'accurate' | 'granular'; text: string }> = [
+  { k: 'accurate', text: 'Do you think the reflection helped you recall the event more accurately?' },
+  { k: 'granular', text: 'Do you think the reflection helped you recall the event more granularly (i.e. more detailed)?' },
+];
+
+function Likert7({ name, value, onChange }: { name: string; value: number | null; onChange: (v: number) => void }) {
+  return (
+    <div className="likert">
+      <div className="segmented" role="radiogroup" aria-label={name}>
+        {[1, 2, 3, 4, 5, 6, 7].map((v) => (
+          <button key={v} type="button" role="radio" aria-checked={value === v} aria-label={`${v} of 7`} className={value === v ? 'on' : ''} onClick={() => onChange(v)}>
+            {v}
+          </button>
+        ))}
+      </div>
+      <div className="likert-ends"><span className="rate-end">Not at all</span><span className="rate-end">Very much</span></div>
+    </div>
+  );
+}
+
+/** The two 7-point questions, asked when the reveal, the chat (or look back) and the second recall end. */
+function RatingStep({ phase, self, onSubmit }: { phase: RatedPhase; self: boolean; onSubmit: (accurate: number, granular: number, ms: number) => void }) {
+  const [v, setV] = useState<{ accurate: number | null; granular: number | null }>({ accurate: null, granular: null });
+  const t0 = useRef(Date.now());
+  const lede = phase === 'reveal' ? 'About seeing your line next to what your body recorded.'
+    : phase === 'chat' ? (self ? 'About looking back at the moment on your own.' : 'About the conversation you just had.')
+    : 'About remembering the moment a second time.';
+  return (
+    <form
+      className="step"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (v.accurate && v.granular) onSubmit(v.accurate, v.granular, Date.now() - t0.current);
+      }}
+    >
+      <h1 className="step-title">Two quick questions</h1>
+      <p className="lede">{lede}</p>
+      {RATING_QUESTIONS.map((q) => (
+        <fieldset key={q.k} className="trust">
+          <legend>{q.text}</legend>
+          <Likert7 name={q.text} value={v[q.k]} onChange={(x) => setV({ ...v, [q.k]: x })} />
+        </fieldset>
+      ))}
+      <div className="step-actions">
+        <button className="btn primary" type="submit" disabled={!v.accurate || !v.granular}>Continue →</button>
+      </div>
+    </form>
+  );
+}
+
 // ---------------- Revise ----------------
 
 /**
@@ -457,6 +510,8 @@ export function ReflectSession(props: {
     }
   });
 
+  // The ratings owed for the phase that just ended come before the next step's screen.
+  const owed = pendingRating(s);
   let body: React.ReactNode = null;
   if (s.step === 'crisis') body = <CrisisPanel onClose={props.onClose} />;
   else if (s.step === 'recall') body = working || SKIP_RECALL_LIST ? <DaySwirl episodes={props.dayEpisodes} signals={signals} notes={notes} /> : <RecallStep onSubmit={submitRecall} />;
@@ -464,6 +519,7 @@ export function ReflectSession(props: {
   else if (s.step === 'pick')
     body = <AgentPick orch={orch} episodes={props.episodes} suggestions={props.suggestions} onPick={(id) => { orch.pickEpisode(id); onChange(); }} />;
   else if (!ep) body = null;
+  else if (owed) body = <RatingStep key={`${s.session_id}-${owed}`} phase={owed} self={s.review_mode === 'self'} onSubmit={(a, g, ms) => { orch.rateRecall(owed, a, g, ms); onChange(); }} />;
   else if (s.step === 'sketch') body = <SketchStep ep={ep} onSubmit={(e) => { orch.submitSketch(e); onChange(); }} />;
   else if (s.step === 'reveal') body = <RevealStep orch={orch} ep={ep} onChange={onChange} />;
   else if (s.step === 'chat')
@@ -484,12 +540,12 @@ export function ReflectSession(props: {
     );
 
   return (
-    <div className={`session ${s.step === 'chat' ? 'is-chat' : ''}`} role="dialog" aria-label="Reflection">
+    <div className={`session ${s.step === 'chat' && !owed ? 'is-chat' : ''}`} role="dialog" aria-label="Reflection">
       <header className="session-top">
         <div className="session-ep">
           {ep && s.step !== 'pick' && s.step !== 'recall' ? <><span>{ep.filmPosition ? `${Math.floor(ep.filmPosition.start_s / 60)}m into the film` : ep.start}</span> {ep.title}</> : <span>{props.label ?? 'Reflect on today'}</span>}
         </div>
-        <Progress step={s.step} self={s.review_mode === 'self'} />
+        <Progress step={owed ?? s.step} self={s.review_mode === 'self'} />
         <button className="btn ghost icon" onClick={props.onClose} aria-label="Close">{Icon.close(16)}</button>
       </header>
       <div className="session-body">{body}</div>

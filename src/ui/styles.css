@@ -423,6 +423,11 @@ input:not([type]) { font: inherit; color: var(--ink); border: 1px solid var(--li
 .segmented button { border: 1px solid var(--line); background: rgba(255,255,255,.55); border-radius: var(--radius-sm); padding: 9px 16px; cursor: pointer; font-size: 14px; color: var(--moss); }
 .segmented button:hover { background: #fff; }
 .segmented button.on { background: var(--moss); border-color: var(--moss); color: #fff; }
+.likert { display: inline-grid; gap: 6px; }
+.likert .segmented { flex-wrap: nowrap; }
+.likert .segmented button { min-width: 44px; padding: 9px 0; }
+.likert-ends { display: flex; justify-content: space-between; }
+.likert-ends .rate-end:first-child { text-align: left; }
 .chat-head .curve-chart { margin-top: 16px; }
 .chat-head .curve-legend { margin-top: 8px; font-size: 12px; }
 figure { margin: 0; }

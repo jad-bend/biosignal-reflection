@@ -25,7 +25,7 @@ import { textOf } from './llm/types';
 import { classifyText, computeFeatures, type TextFlags, type TrustChoice } from './policy';
 import { agentSystemPrompt, sessionStartMessage, turnMessage, type PromptBundle } from './prompts';
 import { detectCrisis } from './safety';
-import { agentTurns, type EvidenceCardLog, type SessionRecord, type ToolCallLog, type TurnLog } from './session';
+import { agentTurns, type EvidenceCardLog, type RatedPhase, type SessionRecord, type ToolCallLog, type TurnLog } from './session';
 import { bodyCurve, describeDivergence, divergence, textDiff, type Curve } from './sketch';
 import { asksToSee, cardsAllowed, checkTurn, forgotScene, isClosing, planTurn, questionCount, regenerateNote, type TurnCheck } from './turnCheck';
 import { summarizeSignals } from './signals';
@@ -153,10 +153,6 @@ export class Orchestrator {
     await this.runPick((x) => onStep?.('pick', x));
   }
 
-  /**
-   * Pilot, start of a run: fold any finished reflections the user model hasn't seen into it first (normally the end of
-   * the previous run already did; this catches a run that ended with the tab closed). Never blocks the run on failure.
-   */
   /** End of a run (between films): update the user model in the background, once the last session has been saved. */
   updateUserModelSoon(): void {
     const s = this.session;
@@ -164,6 +160,10 @@ export class Orchestrator {
     setTimeout(() => void this.single!.updateModel!({ pid: s.pid, date: s.date }).catch(() => {}), 1500);
   }
 
+  /**
+   * Pilot, start of a run: fold any finished reflections the user model hasn't seen into it first (normally the end of
+   * the previous run already did; this catches a run that ended with the tab closed). Never blocks the run on failure.
+   */
   private async catchUpUserModel(): Promise<void> {
     const s = this.session;
     if (!this.single?.updateModel) return;
@@ -652,6 +652,14 @@ export class Orchestrator {
     this.finishChat();
   }
 
+  /** The two 7-point questions at the end of a phase (reveal, chat or look back, second recall), 1 … 7. */
+  rateRecall(phase: RatedPhase, accurate: number, granular: number, timeMs: number) {
+    const r = (this.session.recall_ratings ??= {});
+    r[phase] = { accurate, granular, time_ms: timeMs, ts: now() };
+    emitActivity({ who: 'measure', kind: 'measure', title: `ratings after ${phase}`, detail: `helped recall more accurately ${accurate}/7 · in more detail ${granular}/7`, output: r[phase] });
+    this.changed();
+  }
+
   finishChat() {
     if (this.session.step === 'chat') {
       this.session.step = 'revise';
@@ -737,13 +745,13 @@ export class Orchestrator {
     }
   }
 
-  /** "Save to Memory Palace": the revised sketch and description go onto the episode. */
   /** "Which feels more right" after the second recall, asked once the before and after are shown together. */
   setTrustAfter(t: TrustChoice) {
     this.session.trust_choice_after = t;
     this.changed();
   }
 
+  /** "Save to Memory Palace": the revised sketch and description go onto the episode. */
   complete() {
     const s = this.session;
     // An emptied description keeps the person's own earlier words (never the generated text).

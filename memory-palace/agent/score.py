@@ -150,7 +150,8 @@ def score_session(s: dict, use_llm: bool = True) -> dict | None:
     ep = day.event(s.get("episode_id") or "")
     return {"session_id": s.get("session_id"), "pid": pid, "date": date, "episode_id": s.get("episode_id"),
             "completed": bool(s.get("completed")), "ended": s.get("ended_reason"), "trust_before": s.get("trust_choice"),
-            "trust_after": s.get("trust_choice_after"),
+            "trust_after": s.get("trust_choice_after"), "condition": s.get("review_mode") or "agent",
+            "recall_ratings": s.get("recall_ratings") or {},
             "drawing_vs_body": drawing_vs_body(s), "granularity": granularity(s), "feeling_recall": feeling_recall(s, ep),
             "film_recall": film_recall(s, ep, use_llm), "agent": agent_eval(s, day, load_profile(pid))}
 
@@ -174,6 +175,17 @@ def summary(scores: list[dict]) -> dict:
     return out
 
 
+def ratings_by_condition(scores: list[dict]) -> dict:
+    """Mean answers (1 to 7) to "did the reflection help you recall more accurately / in more detail", per A/B condition
+    and phase (after the reveal, the chat or look back, the second recall)."""
+    out = {}
+    for cond in sorted({x["condition"] for x in scores}):
+        g = [x["recall_ratings"] for x in scores if x["condition"] == cond]
+        out[cond] = {ph: {q: (_r(np.mean(v)) if (v := [r[ph][q] for r in g if (r.get(ph) or {}).get(q) is not None]) else None) for q in ("accurate", "granular")}
+                     | {"n": sum(1 for r in g if r.get(ph))} for ph in ("reveal", "chat", "revise")}
+    return out
+
+
 def score_all(sessions_dir: Path, out_dir: Path = SCORES, use_llm: bool = True) -> dict:
     scores = []
     for f in sorted(Path(sessions_dir).glob("*.json")):
@@ -186,7 +198,7 @@ def score_all(sessions_dir: Path, out_dir: Path = SCORES, use_llm: bool = True) 
             scores.append(got)
             out_dir.mkdir(parents=True, exist_ok=True)
             (out_dir / f"{got['session_id']}.json").write_text(json.dumps(got, indent=1, ensure_ascii=False), encoding="utf-8")
-    summ = {"sessions": len(scores), "by_pick": summary(scores)}
+    summ = {"sessions": len(scores), "by_pick": summary(scores), "recall_ratings_by_condition": ratings_by_condition(scores)}
     if scores:
         (out_dir / "summary.json").write_text(json.dumps(summ, indent=1, ensure_ascii=False), encoding="utf-8")
     return summ
