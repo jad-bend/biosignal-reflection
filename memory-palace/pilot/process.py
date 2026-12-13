@@ -980,15 +980,20 @@ def ratings(films: list[dict]) -> list[dict]:
 
 
 def trust_words(test: dict) -> str:
-    """How far this person's own model can be trusted, from its held-out test (high-vs-low AUROC), in words."""
+    """How far this person's own model can be trusted, in words, from its held-out test: the lower of the high-vs-low
+    AUROC and the same within each film (the estimate is shown within one moment of one film, where a difference
+    between the films' overall levels does not help)."""
     hl = test.get("high_low")
     if hl is None:
         return "not tested on this person's own ratings"
-    if hl < 0.55:
-        return "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
-    if hl < 0.65:
+    within = test.get("hl_film")
+    worst = min(hl, within) if within is not None else hl
+    if worst < 0.55:
+        why = " within a film" if within is not None and within < hl and within < 0.55 <= hl else ""
+        return f"no better than chance at telling this person's higher and lower ratings apart{why}: do not rely on it"
+    if worst < 0.65:
         return "a little better than chance for this person"
-    return "better than chance for this person, though tested on few ratings and mostly between films, so it may follow a film's overall level more than moment-to-moment changes"
+    return "better than chance for this person, though tested on few ratings, so it may follow a film's overall level more than moment-to-moment changes"
 
 
 def personal_estimate(films: list[dict], models: dict, st: Status, pid: str) -> dict | None:
@@ -1019,6 +1024,7 @@ def personal_estimate(films: list[dict], models: dict, st: Status, pid: str) -> 
         "kind": next(iter(models.values())).meta.get("kind")}
     est["accuracy"] = {k: {"personal_test_auroc_7class": i.get("test", {}).get("macro"),
                            "personal_test_auroc_high_vs_low": i.get("test", {}).get("high_low"),
+                           "personal_test_auroc_high_vs_low_within_film": i.get("test", {}).get("hl_film"),
                            "tested_on": f"{i.get('labels')} of this person's ratings ({i.get('test', {}).get('how', '')})",
                            "plain": trust_words(i.get("test", {}))} for k, i in info.items()}
     est["personal_model"] = {"pid": pid, "models": {k: {"variant": i.get("variant"), "method": i.get("method"), "test": i.get("test"),

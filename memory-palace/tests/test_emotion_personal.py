@@ -86,3 +86,12 @@ def test_each_film_uses_the_participants_models_centred_on_its_own_baseline(tmp_
     assert est["accuracy"]["arousal"]["personal_test_auroc_high_vs_low"] == 0.88
     assert "better than chance" in est["accuracy"]["arousal"]["plain"] and "chance" in est["accuracy"]["valence"]["plain"]
     assert not (tmp_path / "interim" / "body_pairs.json").exists()
+
+
+def test_trust_words_use_the_weaker_of_overall_and_within_film():
+    # MANASI's 7-class arousal: above chance overall, at chance within a film
+    assert P.trust_words({"high_low": 0.615, "hl_film": 0.518}).startswith("no better than chance at telling this person's higher and lower ratings apart within a film")
+    assert P.trust_words({"high_low": 0.875, "hl_film": 0.756}).startswith("better than chance")
+    assert P.trust_words({"high_low": 0.687, "hl_film": 0.632}) == "a little better than chance for this person"
+    assert P.trust_words({"high_low": 0.6}) == "a little better than chance for this person"
+    assert P.trust_words({}) == "not tested on this person's own ratings"

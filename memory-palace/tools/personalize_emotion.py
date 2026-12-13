@@ -73,12 +73,21 @@ def _num(s):
         return None
 
 
+FILM_ALIASES = {"the-deadly-companions": "the-deadly-companion"}
+
+
+def film_key(name: str) -> str:
+    """One name per film across exports ("charade-final" and "charade" are the same film)."""
+    name = re.sub(r"-final$", "", name.lower())
+    return FILM_ALIASES.get(name, name)
+
+
 def load_viewing(path: Path, shifts: list[tuple[str, str, str, int]]) -> dict:
     z = zipfile.ZipFile(path)
     names = z.namelist()
     log = json.loads(z.read(next(n for n in names if n.endswith("watcher_log.json"))))
     m = re.match(r"([A-Za-z0-9]+)_(.+?)_(\d{12})", Path(path).stem)
-    pid, film = m.group(1).upper(), m.group(2)
+    pid, film = m.group(1).upper(), film_key(m.group(2))
     ppg_t, ppg = [], {"ppg": [], "ppg_b": [], "ppg_c": []}
     hr_t, hr_v = [], []
     for n in sorted(x for x in names if x.endswith("/ppg.csv") and "biosignal-live/" in x):
