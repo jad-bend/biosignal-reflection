@@ -52,7 +52,8 @@ class Day:
         rx = e.get("reaction", {})
         return {"id": e["id"], "time": f"{self.clock(e['start'])}-{self.clock(e['end'])}", "minutes": round((e["end"] - e["start"]) / 60),
                 "title": e["title"].split(" · ")[0], "film": (e.get("film") or {}).get("title"), "summary": e.get("summary", ""),
-                "has": [k for k in ("said", "face", "ratings", "heart_rate", "arousal_estimate", "mismatches") if k in rx]}
+                "has": [k for k in ("said", "others_said", "face", "ratings", "heart_rate", "arousal_estimate", "mismatches") if k in rx],
+                **({"watched_with": e["film"]["watched_with"]} if (e.get("film") or {}).get("watched_with") else {})}
 
 
 def merge(docs: list[dict]) -> dict:

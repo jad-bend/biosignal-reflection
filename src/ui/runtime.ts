@@ -58,6 +58,8 @@ export function readParams() {
     precedent: q.get('precedent'),
     /** pilot A/B override: agent | self (default: alternates per moment, counterbalanced by person) */
     review: q.get('review'),
+    /** pilot: reflect on this one film (its container id), chosen by the researcher on the console */
+    film: q.get('film'),
     /** ?dev=1 opens the agent activity viewer */
     dev: q.get('dev') === '1',
     /** ?debug=1 shows the researcher controls (study bar, data switch, participant picker). Off for participants. */

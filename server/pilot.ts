@@ -10,6 +10,11 @@
  *   GET    /api/pilot/zoom?pid&date&name&tz            → what pilot/zoom.py finds in an uploaded Zoom recording: its
  *                                                        layout, Zoom's timestamp and when it started
  *   GET    /api/pilot/zoom/preview?pid&date&name       → that check's preview.jpg (the boxes drawn on one frame)
+ *                                                        (both take &from=<pid>/<date> for a recording used from another upload)
+ *   GET    /api/pilot/transcript?pid&date&name[&from]  → what pilot/transcript.py reads in a call's transcript: its
+ *                                                        speakers, span, and which speaker is likely the participant
+ *   GET    /api/pilot/shared?pid&date                  → Zoom recordings and transcripts in other uploads, to use here
+ *                                                        too (a group call recorded once, under one participant)
  *   GET    /api/pilot/upload?pid&date&kind&name&size   → { received }: how much of a file is already here (resume)
  *   POST   /api/pilot/upload?pid&date&kind&name&size&offset   body = the next chunk → { received }
  *   DELETE /api/pilot/file?pid&date&kind&name          → remove a file uploaded by mistake
@@ -29,8 +34,9 @@
  *   POST   /api/pilot/survey/save                      → { ids }: write those participants' profiles
  *   POST   /api/pilot/profile                          → { pid, summary }: the researcher's own notes on a participant
  *
- * Kinds: viewing1..viewing4 (each film's viewing export: the .zip, or its files one by one), zoom (the Zoom recording)
- * and webcam (optional). Files go to <data>/pilot/raw/<pid>/<date>/<kind>/<name> (a ".part" file until complete); processing state is
+ * Kinds: viewing1..viewing4 (each film's viewing export: the .zip, or its files one by one), zoom (the Zoom recording),
+ * transcript (the call's transcript from Zoom, .txt or .vtt) and webcam (optional). The form's shared list names files
+ * of another upload this one uses too ({ kind, from: '<pid>/<date>', name }); processing reads them where they are. Files go to <data>/pilot/raw/<pid>/<date>/<kind>/<name> (a ".part" file until complete); processing state is
  * <data>/pilot/interim/<pid>/<date>/status.json, written by the Python side. The participant profile goes to
  * <data>/datasets/pilot/profiles/<pid>.json, where the pick agent reads it: the researcher's notes ("summary") and the
  * baseline survey's scores ("baseline", "traits"). Survey exports are kept in <data>/pilot/surveys/; a column map for
@@ -50,6 +56,8 @@ const NAME = /^[\w .()+,-]{1,200}$/;
 const KINDS: Record<string, RegExp> = {
   zoom: /\.(mp4|mov|m4v|mkv|webm|avi|m4a|mp3|wav|aac|ogg|opus|flac)$/i,
   webcam: /\.(mp4|mov|m4v|mkv|webm|avi|m4a|mp3|wav|aac|ogg|opus|flac)$/i,
+  // the call's transcript, from Zoom: the saved .txt ("[Name] HH:MM:SS" blocks) or the cloud recording's .vtt
+  transcript: /\.(txt|vtt)$/i,
   viewing1: /\.(zip|json|jsonl|csv)$/i,
   viewing2: /\.(zip|json|jsonl|csv)$/i,
   viewing3: /\.(zip|json|jsonl|csv)$/i,
@@ -265,9 +273,17 @@ async function inspectViewing(pid: string, date: string, n: number): Promise<Rec
   return src ? { file: src.file, ...(await runPython(['-m', 'pilot.viewing', src.path], 60_000)) } : null;
 }
 
+/** A file of this upload, or of the upload `from` ("<pid>/<date>") when it is used from there. */
+function sourceFile(pid: string, date: string, kind: string, name: string, from?: string | null): string | null {
+  if (!from) return path.join(rawDir(pid, date), kind, name);
+  const [p, d, extra] = from.split('/');
+  return extra === undefined && ID.test(p ?? '') && DATE.test(d ?? '') ? path.join(rawDir(p, d), kind, name) : null;
+}
+
 /** pilot/zoom.py's check of an uploaded Zoom recording, reused while the recording and the time zone stay the same. */
-async function inspectZoom(pid: string, date: string, name: string, tz: number): Promise<Record<string, unknown>> {
-  const src = path.join(rawDir(pid, date), 'zoom', name);
+async function inspectZoom(pid: string, date: string, name: string, tz: number, from?: string | null): Promise<Record<string, unknown>> {
+  const src = sourceFile(pid, date, 'zoom', name, from);
+  if (!src) return { error: 'bad upload to use it from' };
   if (!fs.existsSync(src)) return { error: 'not uploaded yet' };
   const out = path.join(interimDir(pid, date), 'zoom', path.parse(name).name);
   const done = readJsonFile<Record<string, unknown>>(path.join(out, 'zoom.json'));
@@ -290,8 +306,29 @@ function inspectMovienet(pid: string, date: string, n: number, id: string): Prom
   return runPython(args, 120_000);
 }
 
+/** Complete Zoom recordings and transcripts in every other upload: { kind, from, name, size }. */
+function sharedList(pid: string, date: string) {
+  const root = path.join(dataDir(), 'pilot', 'raw');
+  const out: Array<{ kind: string; from: string; name: string; size: number }> = [];
+  for (const p of fs.existsSync(root) ? fs.readdirSync(root).filter((x) => ID.test(x)) : []) {
+    for (const d of fs.readdirSync(path.join(root, p)).filter((x) => DATE.test(x))) {
+      if (p === pid && d === date) continue;
+      for (const kind of ['zoom', 'transcript']) {
+        const dir = path.join(root, p, d, kind);
+        for (const n of fs.existsSync(dir) ? fs.readdirSync(dir).sort() : []) {
+          if (!n.endsWith('.part') && KINDS[kind].test(n)) out.push({ kind, from: `${p}/${d}`, name: n, size: size(path.join(dir, n)) });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+interface Shared { kind?: string; from?: string; name?: string }
+
 function validForm(f: unknown, pid: string, date: string): string | null {
-  const x = f as { films?: Film[]; tz_offset_min?: number; recordings?: Record<string, { start?: string; sound?: string }> };
+  const x = f as { films?: Film[]; tz_offset_min?: number; shared?: Shared[];
+    recordings?: Record<string, { start?: string; sound?: string; group?: number; self_name?: string }> };
   if (!x || typeof x !== 'object') return 'form missing';
   if (!Number.isInteger(x.tz_offset_min) || Math.abs(x.tz_offset_min!) > 900) return 'time zone missing';
   if (!Array.isArray(x.films) || x.films.length < 1 || x.films.length > 4) return 'one to four films';
@@ -304,8 +341,16 @@ function validForm(f: unknown, pid: string, date: string): string | null {
     if (!Number.isFinite(off) || Math.abs(off) > 4 * 3600) return `Film ${i + 1}: the time offset is a number of seconds`;
   }
   for (const [k, v] of Object.entries(x.recordings ?? {})) {
-    if (!/^(zoom|webcam)\//.test(k) || (v.start && !clock.test(v.start))) return `recording start time for ${k}: HH:MM:SS`;
+    if (!/^(zoom|webcam|transcript)\//.test(k) || (v.start && !clock.test(v.start))) return `recording start time for ${k}: HH:MM:SS`;
     if (v.sound && !['mixed', 'participant', 'film'].includes(v.sound)) return `what the sound of ${k} holds`;
+    if (v.group !== undefined && v.group !== 0 && (!Number.isInteger(v.group) || v.group < 2 || v.group > 30)) return `${k}: a group call has 2 to 30 people`;
+    if (v.self_name !== undefined && (typeof v.self_name !== 'string' || v.self_name.length > 120)) return `${k}: the participant's name in Zoom is too long`;
+  }
+  if (x.shared !== undefined && (!Array.isArray(x.shared) || x.shared.length > 8)) return 'files used from other uploads: at most 8';
+  for (const s of x.shared ?? []) {
+    const file = s && typeof s.name === 'string' && NAME.test(s.name) && !s.name.startsWith('.') && (s.kind === 'zoom' || s.kind === 'transcript')
+      && s.from && s.from !== `${pid}/${date}` ? sourceFile(pid, date, s.kind, s.name, s.from) : null;
+    if (!file || !fs.existsSync(file)) return `${s?.name ?? 'a file'} is no longer in the upload it was used from`;
   }
   return null;
 }
@@ -421,7 +466,22 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
     if (!dayOk() || !NAME.test(name) || name.startsWith('.') || !Number.isInteger(tz) || Math.abs(tz) > 900) {
       return send(res, 400, { error: 'bad pid, date, file or time zone' }), true;
     }
-    send(res, 200, { zoom: await inspectZoom(pid, date, name, tz) });
+    send(res, 200, { zoom: await inspectZoom(pid, date, name, tz, q.get('from')) });
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/shared' && req.method === 'GET') {
+    if (!dayOk()) return send(res, 400, { error: 'bad pid or date' }), true;
+    send(res, 200, { shared: sharedList(pid, date) });
+    return true;
+  }
+
+  if (url.pathname === '/api/pilot/transcript' && req.method === 'GET') {
+    const name = q.get('name') ?? '';
+    const src = dayOk() && NAME.test(name) && !name.startsWith('.') && KINDS.transcript.test(name) ? sourceFile(pid, date, 'transcript', name, q.get('from')) : null;
+    if (!src) return send(res, 400, { error: 'bad pid, date or file' }), true;
+    if (!fs.existsSync(src)) return send(res, 200, { transcript: { error: 'not uploaded yet' } }), true;
+    send(res, 200, { transcript: await runPython(['-m', 'pilot.transcript', 'inspect', src, '--pid', pid], 30_000) });
     return true;
   }
 

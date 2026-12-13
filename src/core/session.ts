@@ -29,7 +29,10 @@ export type ReviewMode = 'agent' | 'self';
 
 /** Where the two 7-point recall questions are asked: when the reveal, the chat (or look back) and the second recall end. */
 export type RatedPhase = 'reveal' | 'chat' | 'revise';
-export interface RecallRating { accurate: number; granular: number; time_ms: number; ts: string }
+/** granular: semantic granularity (recalled what happened in more detail); emotional: emotional vocabulary granularity
+ * (described the feeling in more specific words). Sessions saved before the split have no emotional, and their
+ * granular asked "more granularly (i.e. more detailed)". */
+export interface RecallRating { accurate: number; granular: number; emotional?: number; time_ms: number; ts: string }
 
 /** n moments, half 'agent' and half 'self' (an odd one out is a coin flip), in a random order. */
 export function shuffledConditions(n: number, rand: () => number = Math.random): ReviewMode[] {
@@ -242,8 +245,9 @@ export interface SessionRecord {
   /** when each step began (time on task per step, the same for both conditions: chat time = revise.ts - chat.ts) */
   step_log?: Array<{ step: string; ts: string }>;
   /**
-   * The two 7-point questions (1 not at all … 7 very much) asked when a phase ends: "Do you think the reflection helped
-   * you recall the event more accurately?" and "... more granularly?". Phases: after the reveal, after the chat (or
+   * The 7-point questions (1 not at all … 7 very much) asked when a phase ends: whether the reflection helped them recall
+   * the event more accurately, what happened in more detail (semantic granularity), and how they felt in more specific
+   * words (emotional vocabulary granularity). Phases: after the reveal, after the chat (or
    * look back, in condition 'self'), after the second recall. time_ms is time on the questions (the reveal's falls
    * inside the chat step in step_log).
    */

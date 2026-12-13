@@ -225,3 +225,22 @@ def test_the_agent_reads_every_upload_and_offers_only_the_films_the_app_offers(d
     assert [e["id"] for e in T.get_candidates(ctx)[0]["events"]] == [later["episodes"][0]["id"]]
     with pytest.raises(FileNotFoundError):
         Day.load_all("../" + PID)
+
+
+def test_semantic_and_emotional_granularity_are_scored_apart():
+    """What happened (the detail score without its emotion and thought details) and how it felt (those details, and the
+    emotion words in their own words) are separate measures; a word the guide used first counts as adopted."""
+    s = {"sketch_note": "It was a good scene. I felt bad about the pier.",
+         "details_before": {"total_internal": 4, "internal": {"event": 2, "time": 0, "place": 1, "perceptual": 0, "emotion_thought": 1}},
+         "details_after": {"total_internal": 9, "internal": {"event": 3, "time": 1, "place": 1, "perceptual": 1, "emotion_thought": 3}},
+         "description_after": "The waves hit the pier and I was uneasy, almost dread, then relieved when he got out. My heart was racing.",
+         "turns": [{"role": "agent", "text": "Was it more like dread, or more like sadness?"},
+                   {"role": "user", "text": "Dread, I think. Uneasy the whole time.", "details": {"total_internal": 2, "internal": {"emotion_thought": 2}}},
+                   {"role": "user", "text": "Ready", "ready_signal": True}]}
+    g = SC.granularity(s)
+    assert g["gain"] == 5 and g["semantic"] == {"before": 3, "after": 6, "gain": 3, "in_chat": 0}
+    e = g["emotional"]
+    assert (e["details_before"], e["details_after"], e["details_gain"]) == (1, 3, 2)
+    assert e["vocabulary_before"]["list"] == ["bad"] and e["vocabulary_before"]["specific"] == 0  # "a good scene" is not a feeling
+    assert e["vocabulary_after"]["specific"] == 3 and e["vocabulary_after"]["families"] == ["fear", "relief"] and e["vocabulary_after"]["bodily"] == 1
+    assert e["specific_gain"] == 3 and e["adopted_words"] == ["dread"] and e["own"] == 2  # uneasy and relieved were theirs

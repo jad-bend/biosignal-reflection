@@ -50,6 +50,7 @@ interface Person {
   questionnaire: boolean;
   user_model: UserModel | null;
   films: Array<{ date: string; processed_at: string | null; film: string | null; moments: number }>;
+  film_list?: Array<{ id: string; date: string; title: string; moments: number; reflected: number }>;
   sessions: Line[];
 }
 
@@ -134,6 +135,7 @@ export function ResearcherConsole() {
                 <a className="small" href={`/api/console/export?pid=${encodeURIComponent(p.pid)}`} download>export {p.pid}</a>
                 <RemoveParticipant pid={p.pid} onRemoved={load} />
               </div>
+              {links[p.pid] && p.questionnaire && !!p.film_list?.length && <FilmPick films={p.film_list} reflect={links[p.pid].reflect} />}
               <UserModelView pid={p.pid} model={p.user_model} date={p.films[p.films.length - 1]?.date} onUpdated={load} />
               {rows.length === 0 ? (
                 <p className="muted small">No reflections yet.</p>
@@ -177,6 +179,31 @@ export function ResearcherConsole() {
           );
         })}
       </main>
+    </div>
+  );
+}
+
+/** Start a reflection on one film of the participant's: their link with ?film=, opened here or copied for them. Only
+ * that film's moments are offered, whether or not it has been reflected on already. */
+function FilmPick({ films, reflect }: { films: NonNullable<Person['film_list']>; reflect: string }) {
+  const [id, setId] = useState('');
+  const url = id ? `${location.origin}${reflect}${reflect.includes('?') ? '&' : '?'}film=${encodeURIComponent(id)}` : '';
+  return (
+    <div className="console-film-pick">
+      <label className="start-input">
+        <span className="muted small">reflect on one film</span>
+        <select value={id} onChange={(e) => setId(e.target.value)}>
+          <option value="">choose a film…</option>
+          {films.map((f) => (
+            <option key={f.id} value={f.id} disabled={!f.moments}>
+              {f.title} ({f.date}) · {f.moments} moments{f.reflected ? ` · reflected on ${f.reflected}×` : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      <a className={`btn small ${id ? 'primary' : 'disabled'}`} href={url || undefined} target="_blank" rel="noreferrer" aria-disabled={!id}
+        onClick={(e) => { if (!id) e.preventDefault(); }}>Start reflecting</a>
+      {id && <CopyLink label="link for this film" url={url} />}
     </div>
   );
 }
@@ -315,17 +342,18 @@ function Trace({ id, updated }: { id: string; updated: string }) {
           )}
           <Block label="After (rewritten)" text={s.description_after} />
           <div className="console-block">
-            <div className="section-label">Helped recall more accurately / in more detail (1 to 7)</div>
+            <div className="section-label">Helped recall more accurately / what happened in more detail / feelings in more specific words (1 to 7)</div>
             <p className="small">
               {(['reveal', 'chat', 'revise'] as const).map((k) => {
                 const r = s.recall_ratings?.[k];
-                return `${k === 'chat' && s.review_mode === 'self' ? 'look back' : k}: ${r ? `${r.accurate} / ${r.granular}` : '–'}`;
+                return `${k === 'chat' && s.review_mode === 'self' ? 'look back' : k}: ${r ? `${r.accurate} / ${r.granular} / ${r.emotional ?? '–'}` : '–'}`;
               }).join(' · ')}
             </p>
           </div>
           {insight && <Block label="Insight saved" text={`${insight.insight} (“${insight.their_words}”)`} />}
           <p className="muted small">
             Internal details {s.details_before?.total_internal ?? '–'} → {s.details_after?.total_internal ?? '–'}
+            {' '}(what happened {semantic(s.details_before)} → {semantic(s.details_after)}, feelings and thoughts {s.details_before?.internal.emotion_thought ?? '–'} → {s.details_after?.internal.emotion_thought ?? '–'})
             {' · '}claims supported {s.claims_before?.counts.supported ?? '–'} → {s.claims_after?.counts.supported ?? '–'},
             contradicted {s.claims_before?.counts.contradicted ?? '–'} → {s.claims_after?.counts.contradicted ?? '–'}
             {s.divergence_before && <> · sketch vs body (before) {JSON.stringify(s.divergence_before.largest_divergence ?? null)}</>}
@@ -335,6 +363,10 @@ function Trace({ id, updated }: { id: string; updated: string }) {
     </div>
   );
 }
+
+/** Semantic granularity: the internal details about what happened (event, time, place, perceptual), without the
+ * emotion and thought details, which count toward emotional granularity. */
+const semantic = (d: SessionRecord['details_before']) => (d ? d.total_internal - d.internal.emotion_thought : '–');
 
 function Block({ label, text }: { label: string; text: string | null | undefined }) {
   return (

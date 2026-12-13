@@ -233,7 +233,8 @@ def _grey(src: Path, t0: float, dur: float, crop: list[int], fps: float | None =
 
 def zoom_tile(src: Path, size: list[int], dur: float, samples: int = 6) -> list[int] | None:
     """Where Zoom put the video of the person speaking when it records it next to the shared screen: a 16:9 thumbnail
-    at the top right, above a black strip. [x, y, w, h] in the recording's pixels, or None for any other layout."""
+    at the top right, above a black strip (or, when the shared screen reaches under it, a black gap). [x, y, w, h] in the
+    recording's pixels, or None for any other layout."""
     W, H = size
     black, aspect = C.ZOOM["strip_black"], C.ZOOM["tile_aspect"]
     fr = np.stack([g[0] for t in np.linspace(dur * 0.1, dur * 0.9, samples)
@@ -250,9 +251,12 @@ def zoom_tile(src: Path, size: list[int], dur: float, samples: int = 6) -> list[
     w = int(round(h * aspect))
     if h < H * 0.04 or w > W * 0.35:
         return None
-    # below the thumbnail, Zoom's strip stays black in every frame
+    # below the thumbnail, Zoom's strip stays black in every frame; when the shared screen reaches under the thumbnail's
+    # left part (a wide screen in a call), at least a gap of black right under it (a thin divider line may cross it)
     if mx[y1 + max(4, H // 100): int(H * 0.9), W - w + 2:].max(initial=0) > black:
-        return None
+        gap = mx[y1 + max(4, H // 100): y1 + max(8, H // 30), W - w + 2:]
+        if not gap.size or (gap > black).mean() > 0.02:
+            return None
     return [W - w, y0, w, h]
 
 

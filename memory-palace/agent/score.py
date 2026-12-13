@@ -4,7 +4,11 @@ session (data/sessions/<id>.json, written by the app) and the day file. No agent
     drawing vs body    the app's accuracy profile of the sketch before and after the chat, and the change
     drawing vs estimate  (two lines) each line, calm to excited and unpleasant to pleasant, against the emotion
                        models' estimate before and after, and how far the second recall moved toward it
-    granularity        internal details in their own words before and after (the app's detail score), and in the chat
+    granularity        semantic and emotional granularity kept apart. Semantic: the internal details about what happened
+                       (event, time, place, perceptual; the app's Autobiographical Interview detail score) before and
+                       after, and in the chat. Emotional: the detail score's emotion and thought details, and the emotion
+                       vocabulary of their own words (agent/emotion_words.py: different and specific emotion words, their
+                       level, and which words they took from the guide)
     feeling recall     their feeling rating at the sketch (1-5) against their ratings while watching; their drawn
                        intensity against their rated arousal
     film recall        each film detail in their own words checked against the film card, by one fixed model call
@@ -26,6 +30,7 @@ import numpy as np
 from pilot import config as C
 from pilot import openai_api as AI
 
+from . import emotion_words as EW
 from . import tools as T
 from .data import Day, load_profile
 
@@ -79,12 +84,31 @@ def drawing_vs_estimate(s: dict) -> dict | None:
     return out
 
 
+def _gain(b, a):
+    return a - b if a is not None and b is not None else None
+
+
 def granularity(s: dict) -> dict:
+    """All internal details (as before), then semantic granularity (what happened) and emotional granularity (how it
+    felt) apart. Before is their first account (the note under the sketch), after the rewrite."""
     b, a = s.get("details_before") or {}, s.get("details_after") or {}
-    chat = [t.get("details", {}).get("total_internal", 0) for t in s.get("turns", []) if t.get("role") == "user" and t.get("details")]
+    users = [t for t in s.get("turns", []) if t.get("role") == "user" and not t.get("ready_signal")]
+    chat = [t.get("details", {}).get("total_internal", 0) for t in users if t.get("details")]
+    emo = lambda d: (d.get("internal") or {}).get("emotion_thought") if d else None  # noqa: E731
+    sem = lambda d: d["total_internal"] - (emo(d) or 0) if d and d.get("total_internal") is not None else None  # noqa: E731
+    vb = EW.vocabulary(s.get("description_before") or s.get("sketch_note") or "")
+    va = EW.vocabulary(s.get("description_after") or "")
+    vc = EW.vocabulary("\n".join(t.get("text") or "" for t in users))
     return {"internal_before": b.get("total_internal"), "internal_after": a.get("total_internal"),
-            "gain": (a["total_internal"] - b["total_internal"]) if a.get("total_internal") is not None and b.get("total_internal") is not None else None,
-            "density_before": b.get("density"), "density_after": a.get("density"), "internal_in_chat": int(sum(chat))}
+            "gain": _gain(b.get("total_internal"), a.get("total_internal")),
+            "density_before": b.get("density"), "density_after": a.get("density"), "internal_in_chat": int(sum(chat)),
+            "semantic": {"before": sem(b), "after": sem(a), "gain": _gain(sem(b), sem(a)),
+                         "in_chat": int(sum(sem(t["details"]) or 0 for t in users if t.get("details")))},
+            "emotional": {"details_before": emo(b), "details_after": emo(a), "details_gain": _gain(emo(b), emo(a)),
+                          "vocabulary_before": vb, "vocabulary_after": va, "vocabulary_in_chat": vc,
+                          "distinct_gain": _gain(vb["distinct"], va["distinct"]) if s.get("description_after") else None,
+                          "specific_gain": _gain(vb["specific"], va["specific"]) if s.get("description_after") else None,
+                          **EW.own_and_adopted(s)}}
 
 
 def feeling_recall(s: dict, ep: dict | None) -> dict:
@@ -190,6 +214,10 @@ def summary(scores: list[dict]) -> dict:
         m = lambda f: _r(np.mean(v)) if (v := [y for y in map(f, g) if y is not None]) else None  # noqa: E731
         out[who] = {"sessions": len(g), "completed": sum(x["completed"] for x in g),
                     "detail_gain": m(lambda x: x["granularity"]["gain"]),
+                    "semantic_detail_gain": m(lambda x: x["granularity"]["semantic"]["gain"]),
+                    "emotion_detail_gain": m(lambda x: x["granularity"]["emotional"]["details_gain"]),
+                    "emotion_words_specific_gain": m(lambda x: x["granularity"]["emotional"]["specific_gain"]),
+                    "emotion_words_adopted": m(lambda x: x["granularity"]["emotional"]["adopted"]),
                     "accuracy_change_overall": m(lambda x: (x["drawing_vs_body"]["change"] or {}).get("overall")),
                     "valence_error": m(lambda x: x["feeling_recall"].get("valence_error")),
                     "toward_estimate_arousal": m(lambda x: ((x.get("drawing_vs_estimate") or {}).get("arousal") or {}).get("change")),
@@ -204,12 +232,13 @@ def summary(scores: list[dict]) -> dict:
 
 
 def ratings_by_condition(scores: list[dict]) -> dict:
-    """Mean answers (1 to 7) to "did the reflection help you recall more accurately / in more detail", per A/B condition
-    and phase (after the reveal, the chat or look back, the second recall)."""
+    """Mean answers (1 to 7) to "did the reflection help you recall more accurately / what happened in more detail
+    (granular: semantic) / how you felt in more specific words (emotional: emotional vocabulary)", per A/B condition and
+    phase (after the reveal, the chat or look back, the second recall). Sessions from before the split have no emotional."""
     out = {}
     for cond in sorted({x["condition"] for x in scores}):
         g = [x["recall_ratings"] for x in scores if x["condition"] == cond]
-        out[cond] = {ph: {q: (_r(np.mean(v)) if (v := [r[ph][q] for r in g if (r.get(ph) or {}).get(q) is not None]) else None) for q in ("accurate", "granular")}
+        out[cond] = {ph: {q: (_r(np.mean(v)) if (v := [r[ph][q] for r in g if (r.get(ph) or {}).get(q) is not None]) else None) for q in ("accurate", "granular", "emotional")}
                      | {"n": sum(1 for r in g if r.get(ph))} for ph in ("reveal", "chat", "revise")}
     return out
 

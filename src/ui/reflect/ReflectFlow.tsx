@@ -3,7 +3,7 @@
  *   Remember (list what you remember; the agents look over the day while it swirls)
  *   → Pick (the agent's moment, or another) → Sketch (draw it, then write about it)
  *   → Reveal (body's record over it) → Talk (one guide) → Revise (redraw, rewrite) → save
- * Reveal, Talk (or Look back) and Revise each end with the two 7-point recall questions (RatingStep).
+ * Reveal, Talk (or Look back) and Revise each end with the three 7-point recall questions (RatingStep).
  * Nothing about the body is on screen, or in the record, until the sketch is submitted.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -341,9 +341,11 @@ function RevealStep({ orch, ep, onChange }: { orch: Orchestrator; ep: Episode; o
 
 // ---------------- Ratings (end of each phase) ----------------
 
-const RATING_QUESTIONS: Array<{ k: 'accurate' | 'granular'; text: string }> = [
+// granular: semantic granularity (what happened); emotional: emotional vocabulary granularity (how it felt)
+const RATING_QUESTIONS: Array<{ k: 'accurate' | 'granular' | 'emotional'; text: string }> = [
   { k: 'accurate', text: 'Do you think the reflection helped you recall the event more accurately?' },
-  { k: 'granular', text: 'Do you think the reflection helped you recall the event more granularly (i.e. more detailed)?' },
+  { k: 'granular', text: 'Do you think the reflection helped you recall what happened in more detail (what you saw and heard, and what happened in the film)?' },
+  { k: 'emotional', text: 'Do you think the reflection helped you describe how you felt in more specific words (for example "dread" or "unease" instead of "bad")?' },
 ];
 
 function Likert7({ name, value, onChange }: { name: string; value: number | null; onChange: (v: number) => void }) {
@@ -361,9 +363,9 @@ function Likert7({ name, value, onChange }: { name: string; value: number | null
   );
 }
 
-/** The two 7-point questions, asked when the reveal, the chat (or look back) and the second recall end. */
-function RatingStep({ phase, self, two, onSubmit }: { phase: RatedPhase; self: boolean; two?: boolean; onSubmit: (accurate: number, granular: number, ms: number) => void }) {
-  const [v, setV] = useState<{ accurate: number | null; granular: number | null }>({ accurate: null, granular: null });
+/** The three 7-point questions, asked when the reveal, the chat (or look back) and the second recall end. */
+function RatingStep({ phase, self, two, onSubmit }: { phase: RatedPhase; self: boolean; two?: boolean; onSubmit: (accurate: number, granular: number, ms: number, emotional: number) => void }) {
+  const [v, setV] = useState<{ accurate: number | null; granular: number | null; emotional: number | null }>({ accurate: null, granular: null, emotional: null });
   const t0 = useRef(Date.now());
   const lede = phase === 'reveal' ? (two ? 'About seeing your lines next to the estimates from your heart.' : 'About seeing your line next to what your body recorded.')
     : phase === 'chat' ? (self ? 'About looking back at the moment on your own.' : 'About the conversation you just had.')
@@ -373,10 +375,10 @@ function RatingStep({ phase, self, two, onSubmit }: { phase: RatedPhase; self: b
       className="step"
       onSubmit={(e) => {
         e.preventDefault();
-        if (v.accurate && v.granular) onSubmit(v.accurate, v.granular, Date.now() - t0.current);
+        if (v.accurate && v.granular && v.emotional) onSubmit(v.accurate, v.granular, Date.now() - t0.current, v.emotional);
       }}
     >
-      <h1 className="step-title">Two quick questions</h1>
+      <h1 className="step-title">Three quick questions</h1>
       <p className="lede">{lede}</p>
       {RATING_QUESTIONS.map((q) => (
         <fieldset key={q.k} className="trust">
@@ -385,7 +387,7 @@ function RatingStep({ phase, self, two, onSubmit }: { phase: RatedPhase; self: b
         </fieldset>
       ))}
       <div className="step-actions">
-        <button className="btn primary" type="submit" disabled={!v.accurate || !v.granular}>Continue →</button>
+        <button className="btn primary" type="submit" disabled={!v.accurate || !v.granular || !v.emotional}>Continue →</button>
       </div>
     </form>
   );
@@ -572,7 +574,7 @@ export function ReflectSession(props: {
   else if (s.step === 'pick')
     body = <AgentPick orch={orch} episodes={props.episodes} suggestions={props.suggestions} onPick={(id) => { orch.pickEpisode(id); onChange(); }} />;
   else if (!ep) body = null;
-  else if (owed) body = <RatingStep key={`${s.session_id}-${owed}`} phase={owed} self={s.review_mode === 'self'} two={s.sketch_scale === 'arousal'} onSubmit={(a, g, ms) => { orch.rateRecall(owed, a, g, ms); onChange(); }} />;
+  else if (owed) body = <RatingStep key={`${s.session_id}-${owed}`} phase={owed} self={s.review_mode === 'self'} two={s.sketch_scale === 'arousal'} onSubmit={(a, g, ms, e) => { orch.rateRecall(owed, a, g, ms, e); onChange(); }} />;
   else if (s.step === 'sketch') body = <SketchStep ep={ep} two={s.sketch_scale === 'arousal'} onSubmit={(e) => { orch.submitSketch(e); onChange(); }} />;
   else if (s.step === 'reveal') body = <RevealStep orch={orch} ep={ep} onChange={onChange} />;
   else if (s.step === 'chat')

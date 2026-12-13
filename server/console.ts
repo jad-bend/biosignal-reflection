@@ -49,7 +49,7 @@ function loadSessions(): SessionRecord[] {
 interface DayFile {
   date: string;
   processed_at?: string;
-  episodes?: Array<{ id: string; title?: string; summary?: string; level?: string; film?: { title?: string; year?: number }; film_position?: { start_s: number; end_s: number } }>;
+  episodes?: Array<{ id: string; title?: string; summary?: string; level?: string; parent?: string; film?: { title?: string; year?: number }; film_position?: { start_s: number; end_s: number } }>;
 }
 
 function days(pid: string): DayFile[] {
@@ -122,6 +122,12 @@ function overview() {
           processed_at: day.processed_at ?? null,
           film: day.episodes?.find((e) => e.film)?.film?.title ?? null,
           moments: (day.episodes ?? []).filter((e) => e.level !== 'container').length,
+        })),
+        // each film on its own, for the researcher to start a reflection on one of them
+        film_list: d.flatMap((day) => (day.episodes ?? []).filter((e) => e.level === 'container').map((c) => {
+          const ids = new Set((day.episodes ?? []).filter((e) => e.parent === c.id).map((e) => e.id));
+          return { id: c.id, date: day.date, title: c.film?.title ?? c.title ?? c.id, moments: ids.size,
+            reflected: mine.filter((s) => s.episode_id && ids.has(s.episode_id)).length };
         })),
         sessions: mine.map((s) => summary(s, d)),
       };

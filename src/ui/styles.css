@@ -726,6 +726,13 @@ button.brand { background: none; border: 0; padding: 0; font: inherit; font-weig
 .console-person-head h2 { margin: 0; font-size: 18px; }
 .console-person-head .ok { color: var(--ok, #2f7d4f); font-size: 13px; }
 .console-person-head .warn { color: var(--warn, #a15c00); font-size: 13px; }
+.console-film-pick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
+.console-film-pick select { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); max-width: 32em; }
+.console-film-pick a.btn { text-decoration: none; }
+.console-film-pick .btn.disabled { opacity: 0.45; cursor: default; pointer-events: none; }
+.upload-page .group-call { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.upload-page .group-call input[type="checkbox"] { width: auto; margin: 0; }
+.upload-page .shared-pick { margin: 6px 0 4px; }
 .console-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .console-table th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line, #e5e5e5); padding: 6px 8px; }
 .console-table td { border-bottom: 1px solid var(--line, #eee); padding: 6px 8px; vertical-align: top; }

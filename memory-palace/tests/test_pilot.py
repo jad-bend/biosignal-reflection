@@ -660,3 +660,77 @@ def test_heart_rate_only_redoes_the_body_and_keeps_the_moments_without_openai(pi
         f.unlink()
     assert P.run(pid, date, only="body") == 1
     assert "Save and process again" in json.loads((interim / "status.json").read_text(encoding="utf-8"))["error"]
+
+
+def test_zoom_transcripts_are_read_with_their_speakers(tmp_path):
+    from pilot import transcript as T
+    txt = tmp_path / "transcript.txt"
+    txt.write_text("﻿[Pat Nine] 23:59:50\nWait, who is that?\n\n[Ana Other] 23:59:58\nHer sister, I think.\nShe was at the party.\n\n"
+                   "[Pat Nine] 00:00:20\nOh no.\n", encoding="utf-8")
+    p = T.parse(txt)
+    assert p["format"] == "zoom-txt" and [x["who"] for x in p["lines"]] == ["Pat Nine", "Ana Other", "Pat Nine"]
+    assert p["lines"][1]["text"] == "Her sister, I think. She was at the party." and p["lines"][2]["a"] == 86400 + 20  # past midnight
+    day0 = P.local_unix("2026-12-11", "00:00", TZ)
+    lines = T.to_unix(p, day0, (day0 + 86400 - 600, day0 + 86400 + 600))
+    assert lines[0]["t0"] == day0 + 86390 and lines[0]["t1"] <= lines[1]["t0"]
+    assert T.guess_self(["Ana Other", "Pat Nine"], "PAT") == "Pat Nine" and T.guess_self(["Ana Other"], "P09") is None
+    assert T.shown(lines, "Pat Nine", lines[0]["t0"] + 3) and not T.shown(lines, "Pat Nine", lines[1]["t0"] + 1)
+    vtt = tmp_path / "call.vtt"
+    vtt.write_text("WEBVTT\n\n1\n00:00:01.500 --> 00:00:03.000\nPat Nine: Wait, who is that?\n\n2\n00:00:04.000 --> 00:00:06.000\n"
+                   "<v Ana Other>Her sister.</v>\n\n3\n00:00:06.000 --> 00:00:07.000\nI think.\n", encoding="utf-8")
+    q = T.parse(vtt)
+    assert q["format"] == "vtt" and [(x["who"], x["text"]) for x in q["lines"]] == [("Pat Nine", "Wait, who is that?"), ("Ana Other", "Her sister."), ("Ana Other", "I think.")]
+    assert T.to_unix(q, day0, rec_start=1000.0)[1]["t0"] == 1004.0 and T.to_unix(q, day0) == []
+    assert T.inspect(txt, "pat")["self_guess"] == "Pat Nine"
+
+
+def test_a_group_call_uses_its_transcript_and_a_recording_from_another_upload(pilot_day):
+    """A call of three recorded under another participant's upload: the transcript tells the participant's words from
+    the others', the recording is not sent to speech-to-text, and the moments carry what the others said."""
+    pid, date, zoom0 = pilot_day
+    raw = C.RAW / pid / date
+    other = C.RAW / "P07" / date / "zoom"
+    other.mkdir(parents=True)
+    for f in (raw / "zoom").iterdir():
+        f.rename(other / f.name)
+    (raw / "transcript").mkdir()
+    (raw / "transcript" / "transcript.txt").write_text(
+        "[Pat Nine] 14:02:10\nWait, is that the lighthouse keeper?\n\n[Ana Other] 14:02:20\nYes, he was in the first scene.\n\n"
+        "[Bo Third] 14:03:05\nThis part always scares me.\n\n[Pat Nine] 14:06:00\nI did not see that coming.\n", encoding="utf-8")
+    form = json.loads((raw / "day.json").read_text(encoding="utf-8"))
+    form["recordings"] = {"zoom/zoom_recording.mp4": {"sound": "mixed", "group": 3, "self_name": "pat nine", "start": "13:58:00"},
+                          "zoom/audio_only.m4a": {"sound": "mixed"}}
+    form["shared"] = [{"kind": "zoom", "from": f"P07/{date}", "name": n} for n in ("zoom_recording.mp4", "audio_only.m4a")]
+    (raw / "day.json").write_text(json.dumps(form), encoding="utf-8")
+    sent = []
+    real = AI.transcribe
+    AI.transcribe = lambda wav: sent.append(wav) or real(wav)
+    try:
+        assert P.run(pid, date) == 0
+    finally:
+        AI.transcribe = real
+    assert not sent  # the transcript covers the call: nothing of it goes to speech-to-text
+    status = json.loads((C.INTERIM / pid / date / "status.json").read_text(encoding="utf-8"))
+    steps = {s["id"]: s["detail"] for s in status["steps"]}
+    assert "a call of 3 people, transcript of 4 lines (Pat Nine is the participant)" in steps["check"]
+    assert steps["speech"].startswith("2 lines from the participant") and "2 from the others in the call" in steps["speech"]
+    doc = json.loads((C.EXPORT / "days" / pid / f"{date}.json").read_text(encoding="utf-8"))
+    rec = {r["name"]: r for r in doc["processing"]["recordings"]["zoom"]}
+    assert rec["zoom_recording.mp4"]["shared_from"] == f"P07/{date}" and rec["zoom_recording.mp4"]["group"] == 3
+    assert rec["zoom_recording.mp4"]["start_source"] == "entered on the upload page"
+    assert doc["processing"]["call"] == {"people": 3, "participant_in_zoom": True, "transcripts": ["transcript.txt"], "lines": 4, "others_lines": 2}
+    film1 = next(e for e in doc["episodes"] if e["level"] == "container")
+    assert film1["film"]["watched_with"] == {"people": 3, "others": ["Ana", "Bo"]}
+    events = [e for e in doc["episodes"] if e["level"] == "event" and e["parent"] == film1["id"]]
+    rx = [e["reaction"] for e in events if "others_said" in e.get("reaction", {})]
+    assert rx and {x["who"] for r in rx for x in r["others_said"]} <= {"Ana", "Bo"}
+    assert not any("scares" in x["text"] for e in events for x in e.get("reaction", {}).get("said", []))  # never as their words
+    said = [x for e in events for x in (e.get("audio") or {}).get("transcript", [])]
+    assert {x["speaker"] for x in said} <= {"You", "Ana", "Bo"} and any(x["speaker"] == "You" for x in said)
+    # the event model was told who they watched with
+    cache = json.loads((C.INTERIM / pid / date / "events_1.json").read_text(encoding="utf-8"))
+    assert cache["value"]  # (the canned answer)
+    lines = P.film_lines(P.read_viewings(form, pid, raw, C.INTERIM / pid / date, P.Status(C.INTERIM / pid / date / "s.json"))[0],
+                         {"you": [], "film": [], "heard": [], "others": [{"t0": film1["start"] + 70, "t1": film1["start"] + 72, "text": "Look!", "who": "Ana"}]},
+                         {"screen": [], "face": []}, {}, [])
+    assert any("OTHERS Ana: Look!" in x for x in lines)

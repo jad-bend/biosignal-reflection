@@ -8,7 +8,7 @@ import { buildMemoryIndex } from '../src/core/memorySearch';
 import { Orchestrator } from '../src/core/orchestrator';
 import { createPalaceStore, type PalaceBundle, type PalaceDay, type PalaceEpisode } from '../src/core/palace';
 import { pickMoment, rulePick, touchesAvoided } from '../src/core/pickAgent';
-import { openFilmMoments } from '../src/core/pool';
+import { chosenFilmMoments, openFilmMoments } from '../src/core/pool';
 import { canReveal, isSuggestible } from '../src/core/selector';
 import { createSession } from '../src/core/session';
 import { bodyCurve } from '../src/core/sketch';
@@ -164,6 +164,9 @@ describe('pilot: films from any upload, each reflected on once', () => {
     expect(openFilmMoments(store, p)!.map((e) => e.id)).toEqual(['f2', 'f2-e1', 'f2-e2', 'f2-e3']);
     store.saveUserMemory('f2-e1', { description: 'the train', sketch: [], session_id: 's2', saved_at: '2026-12-12T00:00:00Z' });
     expect(openFilmMoments(store, p)).toEqual([]);
+    // the researcher can still start a run on one film of their choice (the console's ?film=), reflected on or not
+    expect(chosenFilmMoments(store, p, 'f1')!.map((e) => e.id)).toEqual(['f1', 'f1-e1', 'f1-e2', 'f1-e3', 'f1-e4']);
+    expect(chosenFilmMoments(store, p, 'nope')).toEqual([]);
   });
 
   it('a run picks from the films on offer across uploads, and the session takes the day of the moment it reflects on', async () => {

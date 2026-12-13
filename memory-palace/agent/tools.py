@@ -142,7 +142,7 @@ def get_their_reaction(ctx: Ctx, episode_id: str) -> tuple[dict, str]:
     """What the person said, showed and rated during the event, with their heart rate and the estimate."""
     e = _event(ctx, episode_id)
     rx = dict(e.get("reaction", {}))
-    for k in ("said", "heard", "face", "ratings"):
+    for k in ("said", "heard", "others_said", "face", "ratings"):
         if k in rx:
             rx[k] = [{**x, "time": ctx.day.clock(x["t"])} for x in rx[k]]
             for x in rx[k]:
@@ -154,6 +154,10 @@ def get_their_reaction(ctx: Ctx, episode_id: str) -> tuple[dict, str]:
         rx["arousal_estimate"] = {**rx["arousal_estimate"], "how_far_to_trust": _acc(ctx.day.doc.get("emotion_est") or {})["plain"]}
     rx["sources"] = {"said": "speech-to-text of their own microphone", "heard": "the room's sound (film and them mixed)",
                      "face": "descriptions of their webcam or Zoom thumbnail", "ratings": "1-5, given while watching (mark: their own, asked: prompted)"}
+    if "others_said" in rx:
+        rx["sources"]["others_said"] = ("what the others watching with them in the Zoom call said (Zoom's transcript, by first name): "
+                                        "never their own words or feelings, only what they heard")
+        rx["sources"]["face"] += " (in a group call, only while they were speaking)"
     return {"episode_id": e["id"], "time": f"{ctx.day.clock(e['start'])}-{ctx.day.clock(e['end'])}", **rx}, \
         "Looking at how you reacted" if ctx.episode_id is None else ""
 

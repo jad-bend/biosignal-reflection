@@ -4,7 +4,7 @@ import type { LLMProvider } from '../core/llm/types';
 import { dataSource, getMemoryStore } from '../core/memoryPalace';
 import { Orchestrator } from '../core/orchestrator';
 import { singleAgentFor } from '../core/singleAgent';
-import { openFilmMoments } from '../core/pool';
+import { chosenFilmMoments, openFilmMoments } from '../core/pool';
 import { canReveal, isSuggestible, suggestEpisodes } from '../core/selector';
 import { createSession, type ReviewMode, type SessionRecord } from '../core/session';
 import { activityOpenSaved, AgentActivity, saveActivityOpen, startConsoleLog } from './AgentActivity';
@@ -138,7 +138,8 @@ export function App() {
   const suggestions = useMemo(() => suggestEpisodes(store, episodes, CONFIG.selector.topK), [episodes]);
   const revealable = useMemo(() => episodes.filter((e) => canReveal(e, store)), [episodes]);
   // Pilot: a reflection run draws on every film not yet reflected on, from any upload; other data, on the day shown.
-  const pool = useMemo(() => (participant ? openFilmMoments(store, participant) : null), [participant, sessions]);
+  const pool = useMemo(() => (participant ? (params.film ? chosenFilmMoments(store, participant, params.film) : openFilmMoments(store, participant)) : null),
+    [participant, sessions]);
   const runEpisodes = pool ?? episodes;
   const runSignals = pool?.length && participant ? store.getDaySignals(participant.id, pool[pool.length - 1].date) : signals;
   const canRun = useMemo(() => runEpisodes.some((e) => isSuggestible(e, store)), [runEpisodes]);
@@ -268,6 +269,7 @@ export function App() {
           date={date}
           episodes={runEpisodes}
           pooled={!!pool}
+          chosen={!!pool && !!params.film}
           canReflect={!!llm && canRun}
           onReflect={() => setMode('reflect')}
           onTimeline={() => setMode('timeline')}

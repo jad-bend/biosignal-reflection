@@ -24,6 +24,14 @@ only redoes what changed (new files, other times, other models).
   9 events   the film's emotional events for this participant (OpenAI)
   10 export  the day file (with each event's reaction and film card), keyframes, manifest
 
+A group call (a Zoom recording marked on the upload page with how many people watched together, and the participant's
+name in Zoom): the call's transcript (pilot/transcript.py, Zoom's .txt or .vtt, uploaded as "transcript") says who said
+what. The participant's lines are their words, the others' lines go to the moments as what the others said, and the
+recording is not run through speech-to-text. Zoom's thumbnail shows whoever speaks, so the participant's face is
+described only when they speak. Without a transcript the call's voices are kept as heard (no one's in particular) and
+no face is described. A recording or transcript can come from another participant's upload of the same call
+(form["shared"]), so one call recorded once serves everyone in it.
+
 Heart rate only (only="body", "Redo heart rate" on the researcher page): steps 2 to 4 again with the current rules, and the
 day file written again. The recordings' starts and the moments are kept from the last run, so reflections saved on those
 moments still fit them, and nothing is sent to OpenAI (anything missing from the last run is an error: process in full).
@@ -54,6 +62,7 @@ from . import emotion as E
 from . import personal as P
 from . import openai_api as AI
 from . import reactions as R
+from . import transcript as T
 from . import viewing as V
 from . import watch as W
 from . import zoom as Z
@@ -292,6 +301,21 @@ def film_sources(f: dict, entered_title: str, raw: Path, interim: Path, st: Stat
         f["year"] = str(c["year"])
 
 
+SHARED_FROM = re.compile(r"^[A-Za-z0-9_-]{1,64}/\d{4}-\d\d-\d\d$")
+
+
+def files_of(form: dict, raw: Path, kind: str) -> list[Path]:
+    """The upload's files of a kind, and those it uses from another upload (form["shared"]: the same call's recording
+    or transcript, uploaded once under one participant)."""
+    own = [p for p in sorted((raw / kind).glob("*")) if p.is_file() and not p.name.endswith(".part")] if (raw / kind).exists() else []
+    for s in form.get("shared") or []:
+        if s.get("kind") == kind and SHARED_FROM.match(str(s.get("from", ""))) and "/" not in str(s.get("name", "")) and "\\" not in str(s.get("name", "")):
+            p = C.RAW / s["from"] / kind / s["name"]
+            if p.is_file() and p.name not in {q.name for q in own}:
+                own.append(p)
+    return own
+
+
 def check(form: dict, films: list[dict], raw: Path, interim: Path, st: Status) -> dict:
     """recordings {kind: [{name, path, start, start_source, duration_s, tile, ...}]}. A Zoom recording's start comes
     from Biosignal Live's sync flashes seen in it, or else from Zoom's timestamp in its corner; a Zoom sound-only file
@@ -302,16 +326,19 @@ def check(form: dict, films: list[dict], raw: Path, interim: Path, st: Status) -
     recs: dict[str, list[dict]] = {k: [] for k in C.KINDS}
     overrides = form.get("recordings") or {}
     for kind in C.KINDS:
-        for p in sorted((raw / kind).glob("*")) if (raw / kind).exists() else []:
-            if p.suffix.lower() not in M.VIDEO_EXT | M.AUDIO_EXT or p.name.endswith(".part"):
+        for p in files_of(form, raw, kind):
+            if p.suffix.lower() not in M.VIDEO_EXT | M.AUDIO_EXT:
                 continue
             stat = p.stat()
             key = _key(p.name, stat.st_size, int(stat.st_mtime))
             info = _cached(interim / "probe" / f"{kind}_{p.name}.json", key) or _store(interim / "probe" / f"{kind}_{p.name}.json", key, M.probe(p))
             o = overrides.get(f"{kind}/{p.name}") or {}
             # Zoom records the voices in the call, and the film's sound only if "Share sound" was on
+            group = int(o.get("group") or 0) if kind == "zoom" and str(o.get("group") or "").isdigit() else 0
             recs[kind].append({"name": p.name, "path": p, "key": key, "sound": o.get("sound") or "participant",
-                               "given": o.get("start"), "start": None, "start_source": None, "tile": None, **info})
+                               "given": o.get("start"), "start": None, "start_source": None, "tile": None, **info,
+                               **({"group": group, "self_name": (o.get("self_name") or "").strip()} if group >= 2 else {}),
+                               **({"shared_from": p.parent.parent.relative_to(C.RAW).as_posix()} if p.parent.parent != raw else {})})
     # videos first, so a sound-only Zoom file can take its video's start
     for kind in C.KINDS:
         for r in sorted(recs[kind], key=lambda r: not r["video"]):
@@ -333,7 +360,8 @@ def check(form: dict, films: list[dict], raw: Path, interim: Path, st: Status) -
                 r["start"], r["start_source"] = typed_start(r["given"], form["day_start"], films, tz), "entered on the upload page"
             elif stamp is not None:
                 r["start"], r["start_source"] = stamp, f"Zoom's timestamp ({r['zoom']['start_note']})"
-            elif zoom_video and known and (m := flash_start(r, known, guess, interim, st)):
+            elif zoom_video and known and not r.get("group") and (m := flash_start(r, known, guess, interim, st)):
+                # (a group call's shared screen shows the sharer's flashes, which need not be the participant's)
                 r["start"], r["start_source"] = m[0], f"Biosignal Live's sync flash{'es' if m[1] > 1 else ''} ({m[1]} of {len(known)} found)"
             elif not r["video"] and twin:
                 r["start"], r["start_source"] = twin["start"], f"same length as {twin['name']}"
@@ -356,10 +384,61 @@ def check(form: dict, films: list[dict], raw: Path, interim: Path, st: Status) -
         r["transcribe"] = r["audio"]
     if not recs["zoom"]:
         st.warn("No Zoom recording: events rely on the ratings, the heart rate and the films' titles only")
-    if not any(r["sound"] == "participant" for k in C.KINDS for r in recs[k]):
+    if not any(r["sound"] == "participant" for k in C.KINDS for r in recs[k]) and not files_of(form, raw, "transcript"):
         st.warn("No recording of the participant's own voice (a webcam recording, or a Zoom file marked as the participant only): "
                 "speech is kept for finding events, but none is shown to them as their own words")
     return recs
+
+
+def group_call(form: dict, films: list[dict], recs: dict, raw: Path, st: Status) -> dict | None:
+    """The call the films were watched in, from the Zoom recordings marked as a group call and the call's transcript:
+    {people, self (the participant's name in Zoom), others (the other speakers' names), lines [{who, t0, t1, text}] in
+    unix seconds, files}. None without either. Zoom recordings the transcript covers are not run through speech-to-text
+    (the transcript says who spoke); a group recording without one is kept as the call's voices mixed."""
+    zooms = [r for r in recs["zoom"] if r.get("group")]
+    files = files_of(form, raw, "transcript")
+    if not zooms and not files:
+        return None
+    pid = form.get("participant") or ""
+    tz = int(form["tz_offset_min"])
+    near = (min(f["start_unix"] for f in films), max(f["end_unix"] for f in films))
+    rec = next((r for r in zooms if r["video"]), None) or next((r for r in recs["zoom"] if r["video"]), None)
+    lines, used = [], []
+    for p in files:
+        try:
+            got = T.parse(p)
+        except (OSError, ValueError) as e:
+            st.warn(f"transcript/{p.name}: could not be read ({e})")
+            continue
+        if not got["lines"]:
+            st.warn(f"transcript/{p.name}: no lines found (Zoom's saved transcript .txt, or a .vtt, is expected)")
+            continue
+        if got["format"] == "vtt" and rec is None:
+            st.warn(f"transcript/{p.name}: a .vtt counts from the recording's start, and there is no Zoom video to give it")
+            continue
+        lines += T.to_unix(got, form["day_start"], near, rec["start"] if rec else None)
+        used.append(p.name)
+    lines.sort(key=lambda x: x["t0"])
+    names = [s["name"] for s in T.speakers(lines)]
+    typed = next((r["self_name"] for r in zooms if r.get("self_name")), "")
+    me = next((n for n in names if n.lower() == typed.lower()), None) if typed else T.guess_self(names, pid)
+    if names and me is None:
+        st.warn((f"No one in the transcript is called {typed!r}" if typed else f"Could not tell which speaker in the transcript is {pid}")
+                + f" (speakers: {', '.join(names)}): enter the participant's name in Zoom on the upload page. Until then every line counts as someone else's")
+    people = max([r["group"] for r in zooms] or [len(names)])
+    if zooms and len(names) > people:
+        st.warn(f"The transcript has {len(names)} speakers, but the call is marked as {people} people: check the number")
+    if lines and not any(near[0] - C.MARGIN_S <= x["t0"] <= near[1] + C.MARGIN_S for x in lines):
+        st.warn(f"The transcript ({_clock(lines[0]['t0'], tz)}–{_clock(lines[-1]['t0'], tz)}) is not during any film: check it is this call's")
+    for r in recs["zoom"]:
+        covered = lines and r["start"] is not None and lines[0]["t0"] < r["start"] + r["duration_s"] and lines[-1]["t0"] > r["start"]
+        if covered:
+            r["transcribe"] = False  # the transcript says who said what; speech-to-text of the call would mix everyone
+        elif r.get("group"):
+            r["sound"] = "mixed"
+            st.warn(f"zoom/{r['name']} is a group call with no transcript of it: its voices are kept as heard, not as the participant's, "
+                    "and no face is described (Zoom's thumbnail shows whoever speaks). Upload the call's transcript to tell them apart")
+    return {"people": people, "self": me, "others": [n for n in names if n != me], "lines": lines, "files": used}
 
 
 def zoom_check(r: dict, pid: str, date: str, tz: int, interim: Path, st: Status) -> dict:
@@ -481,11 +560,12 @@ def screen(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
 
 # ---------------------------------------------------------------- 5 speech
 
-def speech(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
-    """{"you": [{t0, t1, text}], "film": [...], "heard": [...]} in unix seconds, by what each recording's sound holds
-    (set on the upload page): the participant only (Zoom's local recording, which leaves out the computer's sound, or a
-    webcam), the film only, or both mixed. A participant line that matches the film's sound at the same moment is
-    the speakers, not them; a mixed line that matches it is the film."""
+def speech(films: list[dict], recs: dict, interim: Path, st: Status, call: dict | None = None) -> dict:
+    """{"you": [{t0, t1, text}], "film": [...], "heard": [...], "others": [{t0, t1, text, who}]} in unix seconds, by
+    what each recording's sound holds (set on the upload page): the participant only (Zoom's local recording, which
+    leaves out the computer's sound, or a webcam), the film only, or both mixed. A participant line that matches the
+    film's sound at the same moment is the speakers, not them; a mixed line that matches it is the film. In a group
+    call the transcript's lines are the participant's (you) or someone else's (others, by first name)."""
     jobs = []  # (where from, audio file, from second, seconds, unix time of that second, what the sound holds, cache name, key)
     for kind in C.KINDS:
         for r in recs[kind]:
@@ -532,10 +612,21 @@ def speech(films: list[dict], recs: dict, interim: Path, st: Status) -> dict:
     film = sorted(by["film"] + subs, key=lambda s: s["t0"])  # MovieNet's subtitles are the film's dialogue too
     you = [s for s in by["participant"] if not _from_film(s, film)]
     heard = [s for s in by["mixed"] if not _from_film(s, film + you)]  # already counted as the film or the participant
+    others, removed, mic = [], len(by["participant"]) - len(you), list(you)
+    for x in (call or {}).get("lines", []):
+        s = {"t0": x["t0"], "t1": x["t1"], "text": x["text"]}
+        if _from_film(s, film):  # Zoom transcribed the shared film's sound
+            removed += 1
+        elif x["who"] == call["self"]:
+            if not _from_film(s, mic):  # not already heard by their own microphone
+                you.append({**s, "src": "transcript"})
+        else:
+            others.append({**s, "who": T.first_name(x["who"])})
+    you.sort(key=lambda s: s["t0"])
     room_mic = any(sound == "participant" and where != "zoom" for where, _, _, _, _, sound, _, _ in jobs)  # Zoom leaves out the computer's sound
     if by["participant"] and not film and room_mic:
         st.warn("No recording of the film's sound alone to compare with: the webcam's lines may include the film's dialogue")
-    return {"you": you, "film": film, "heard": heard, "removed_as_film": len(by["participant"]) - len(you), "subtitles": len(subs)}
+    return {"you": you, "film": film, "heard": heard, "others": others, "removed_as_film": removed, "subtitles": len(subs)}
 
 
 def transcribe_voiced(x: np.ndarray, db: np.ndarray, wav: Path, st: Status) -> list[dict]:
@@ -609,8 +700,19 @@ FRAMES_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["
                                "properties": {"frame": {"type": "integer"}, "text": {"type": "string"}}}}}}
 
 
-def describe_frames(films: list[dict], recs: dict, regions: dict, interim: Path, st: Status) -> dict:
-    """{"screen": [{t, text}], "face": [{t, text}]} in unix seconds."""
+def speaking_times(call: dict | None, a: float, b: float) -> list[float]:
+    """When the participant starts each of their lines in [a, b) (unix), at least FACE_EVERY_S / 3 apart: the moments a
+    group call's thumbnail shows them (Zoom's active speaker switches to whoever talks)."""
+    out: list[float] = []
+    for x in (call or {}).get("lines", []):
+        if call.get("self") and x["who"] == call["self"] and a <= x["t0"] < b and (not out or x["t0"] - out[-1] >= C.FACE_EVERY_S / 3):
+            out.append(x["t0"])
+    return out
+
+
+def describe_frames(films: list[dict], recs: dict, regions: dict, interim: Path, st: Status, call: dict | None = None) -> dict:
+    """{"screen": [{t, text}], "face": [{t, text}]} in unix seconds. In a group call Zoom's thumbnail shows whoever
+    speaks, so only the frames where the participant has just started speaking are described (none without a transcript)."""
     batches = []  # (what, cache file, key, [(unix t, jpg)])
     # faces from a webcam recording, or else from the thumbnail cut out of the Zoom recording (its name blacked out)
     faces = [(r, r["path"]) for r in recs["webcam"] if r["video"]] or [(r, Path(r["face"])) for r in recs["zoom"] if r.get("face")]
@@ -626,7 +728,16 @@ def describe_frames(films: list[dict], recs: dict, regions: dict, interim: Path,
                 crop = regions.get((r["name"], f["index"])) if what == "screen" else None
                 d = interim / "frames" / what / f"{Path(r['name']).stem}_{f['index']}"
                 key = _key(r["name"], src.name, r["duration_s"], r["start"], span, crop, every, C.VLM_MODEL, AI.FAKE)
-                if _cached(d / "frames.json", key) is None:
+                if what == "face" and r.get("group"):  # only while the participant speaks
+                    ts = speaking_times(call, r["start"] + span[0], r["start"] + span[1])
+                    key = _key(key, ts)
+                    if _cached(d / "frames.json", key) is None:
+                        d.mkdir(parents=True, exist_ok=True)
+                        for old in d.glob("*.jpg"):
+                            old.unlink()
+                        got = [[t, f"{k:05d}.jpg"] for k, t in enumerate(ts) if M.frame_at(src, t - r["start"] + 0.5, d / f"{k:05d}.jpg", C.FRAME_WIDTH)]
+                        _store(d / "frames.json", key, got)
+                elif _cached(d / "frames.json", key) is None:
                     shots = M.frames(src, span[0], span[1] - span[0], every, d, C.FRAME_WIDTH, crop)
                     _store(d / "frames.json", key, [[r["start"] + t, p.name] for t, p in shots])
                 shots = [(t, d / n) for t, n in _cached(d / "frames.json", key)]
@@ -698,12 +809,17 @@ For each, give:
   their ratings, heart rate, face or words, and never say how they felt.
 - why: for the researchers, the evidence that the moment was emotional for this participant (ratings, marks, heart rate, face, words).
 Also film_summary: one or two factual sentences about the film's story as watched.
-{masked}"""
+{masked}{group}"""
 MASKED_NOTE = """The film's picture was not recorded for this film (copyright), so there are no SCREEN lines: rely on the dialogue,
 the researcher's notes and the participant's reactions. Where you cannot tell what was on screen, describe what was heard."""
 MOVIENET_NOTE = """The film's picture was not recorded for this film (copyright), so there are no SCREEN lines. Its FILM lines are the
 film's subtitles and its STORY lines a synopsis of the scene playing then (both from the MovieNet dataset, placed where the
 participant was in the film): use them for what happened, and name characters as the synopsis does."""
+GROUP_NOTE = """
+They watched together with {others} in a Zoom call ({people} people in all), hearing each other. OTHERS lines are what
+the others said (from Zoom's transcript, by first name): never the participant's own words or feelings, but part of what
+they heard, and a strong reaction from the group can mark a moment worth looking at. Judge the moments by the participant's
+own signals first."""
 EVENTS_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["film_summary", "events"], "properties": {
     "film_summary": {"type": "string"},
     "events": {"type": "array", "items": {"type": "object", "additionalProperties": False,
@@ -738,6 +854,8 @@ def film_lines(f: dict, sp: dict, fr: dict, signals: dict, labs: list[dict]) -> 
                 parts.append("STORY " + " ".join(new)[:500] + (f" (characters: {', '.join(who[:8])})" if who else ""))
         if s := inside(sp["you"], "t0"):
             parts.append("YOU " + " ".join(x["text"] for x in s)[:200])
+        if s := inside(sp.get("others", []), "t0"):
+            parts.append("OTHERS " + " / ".join(f"{x['who']}: {x['text']}" for x in s)[:260])
         if s := inside(sp.get("heard", []), "t0"):
             parts.append("HEARD " + " ".join(x["text"] for x in s)[:220])
         if s := inside(fr["face"]):
@@ -756,6 +874,19 @@ def film_lines(f: dict, sp: dict, fr: dict, signals: dict, labs: list[dict]) -> 
     return lines
 
 
+def _company(call: dict | None) -> bool:
+    return bool(call) and call["people"] >= 2
+
+
+def _names(call: dict) -> str:
+    """The others in the call by first name ("Ana and Bo"), or how many of them when the transcript names no one."""
+    n = [T.first_name(x) for x in call["others"]]
+    k = call["people"] - 1
+    if not n:
+        return f"{k} other {'person' if k == 1 else 'people'}"
+    return n[0] if len(n) == 1 else ", ".join(n[:-1]) + " and " + n[-1]
+
+
 def _player(e: dict) -> str:
     if e["type"] == "seek":
         return f"skipped to {hmmss(e['film_s'])}" if e.get("film_s") is not None else "skipped"
@@ -767,7 +898,7 @@ def hmmss(s: float | None) -> str:
     return f"{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}"
 
 
-def find_events(f: dict, lines: list[str], interim: Path, st: Status, keep: bool = False) -> dict:
+def find_events(f: dict, lines: list[str], interim: Path, st: Status, keep: bool = False, call: dict | None = None) -> dict:
     length = f["end_unix"] - f["start_unix"]
     v = f["viewing"]
     head = [f"Film: {f['title']}" + (f" ({f['year']})" if f.get("year") else "") + (f", watched on {v['host']}" if v.get("host") else "")
@@ -781,7 +912,8 @@ def find_events(f: dict, lines: list[str], interim: Path, st: Status, keep: bool
     head = [x for x in head if x]
     user = "\n".join([*head, "", *lines] if lines else [*head, "", "(nothing was recorded during the film)"])
     system = EVENTS_PROMPT.format(lo=C.EVENTS_PER_FILM[0], hi=C.EVENTS_PER_FILM[1], min_m=C.EVENT_MIN_S // 60, max_m=C.EVENT_MAX_S // 60,
-                                  masked=(MOVIENET_NOTE if f.get("movienet") else MASKED_NOTE) if f["masked"] else "")
+                                  masked=(MOVIENET_NOTE if f.get("movienet") else MASKED_NOTE) if f["masked"] else "",
+                                  group=GROUP_NOTE.format(others=_names(call), people=call["people"]) if _company(call) else "")
     key = _key(system, user, C.LLM_MODEL, AI.FAKE)
     cache = interim / f"events_{f['index']}.json"
     got = _cached(cache, key)
@@ -824,7 +956,7 @@ def tidy_events(events: list[dict], length: float) -> list[dict]:
 # ---------------------------------------------------------------- 8 export
 
 def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, sp: dict, signals: dict, labs: list[dict],
-           found: dict, st: Status, fr: dict | None = None, est: dict | None = None) -> dict:
+           found: dict, st: Status, fr: dict | None = None, est: dict | None = None, call: dict | None = None) -> dict:
     date, tz = form["date"], int(form["tz_offset_min"])
     media_dir = C.EXPORT / "media" / pid / date
     shutil.rmtree(media_dir, ignore_errors=True)
@@ -840,6 +972,8 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
                 film[k] = val
         if f["offset_s"]:
             film["offset_s"] = f["offset_s"]
+        if _company(call):  # watched together in a call: who with, by first name
+            film["watched_with"] = {"people": call["people"], "others": [T.first_name(x) for x in call["others"]]}
         if c := f.get("movienet"):
             film.update({k: c[k] for k in ("genres", "director", "overview") if c.get(k)})
             film["characters"] = [{"name": x["character"], "actor": x["name"]} for x in c["cast"] if x.get("character")][:20]
@@ -872,7 +1006,9 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
             rated = [x for x in labs if s <= x["t"] < t]
             if rated:
                 ep["emotion_momentary"] = {k: round(float(np.mean([x[k] for x in rated])), 2) for k in ("valence", "arousal")}
-            said = [{"t": int(x["t0"]), "speaker": "You", "text": x["text"]} for x in sp["you"] if s <= x["t0"] < t]
+            said = sorted([{"t": int(x["t0"]), "speaker": "You", "text": x["text"]} for x in sp["you"] if s <= x["t0"] < t]
+                          + [{"t": int(x["t0"]), "speaker": x["who"], "text": x["text"]} for x in sp.get("others", []) if s <= x["t0"] < t],
+                          key=lambda x: x["t"])
             if said:
                 ep["audio"] = {"src": None, "transcript": said}
             if not f["masked"]:
@@ -901,7 +1037,11 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
                                         "film_source": film_source(f)} for f in films],
                           "recordings": {k: [{"name": r["name"], "start": r["start"], "start_source": r["start_source"], "sound": r["sound"],
                                               "duration_s": r["duration_s"], **({"participant_tile": r["tile"]} if r.get("tile") else {}),
-                                              **({"cut": {k: bool(r.get(k)) for k in ("face", "voice")}} if r.get("zoom") else {})} for r in v] for k, v in recs.items() if v}}}
+                                              **({"cut": {k: bool(r.get(k)) for k in ("face", "voice")}} if r.get("zoom") else {}),
+                                              **({"group": r["group"]} if r.get("group") else {}),
+                                              **({"shared_from": r["shared_from"]} if r.get("shared_from") else {})} for r in v] for k, v in recs.items() if v},
+                          **({"call": {"people": call["people"], "participant_in_zoom": bool(call["self"]), "transcripts": call["files"],
+                                       "lines": len(call["lines"]), "others_lines": len(sp.get("others", []))}} if call else {})}}
     (C.EXPORT / "days" / pid).mkdir(parents=True, exist_ok=True)
     (C.EXPORT / "days" / pid / f"{date}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     update_manifest(pid, tz)
@@ -1127,9 +1267,12 @@ def run(pid: str, date: str, only: str | None = None) -> int:
         tz = int(form["tz_offset_min"])
         form["day_start"] = anchor(films, date, tz)  # the date is only the upload's name: films from any day are fine
         recs = check(form, films, raw, interim, st)
+        call = group_call(form, films, recs, raw, st)
         st.step("check", "done", f"{n_(len(films), 'film')} (" + "; ".join(f"{f['title']}, {_clock(f['start_unix'], tz)}–{_clock(f['end_unix'], tz)}, "
                                                                      f"from {film_source(f)}" for f in films)
-                + f"); {n_(len(recs['zoom']), 'Zoom file')}, {n_(len(recs['webcam']), 'webcam file')}")
+                + f"); {n_(len(recs['zoom']), 'Zoom file')}, {n_(len(recs['webcam']), 'webcam file')}"
+                + (f"; a call of {call['people']} people" + (f", transcript of {n_(len(call['lines']), 'line')}"
+                   + (f" ({call['self']} is the participant)" if call["self"] else "") if call["lines"] else ", no transcript") if call else ""))
 
         st.step("watch")
         signals = watch_signals(films, raw, form["day_start"], st)
@@ -1178,24 +1321,25 @@ def run(pid: str, date: str, only: str | None = None) -> int:
                 else "no public-domain film: nothing is taken from the shared screen")
 
         st.step("speech")
-        sp = speech(films, recs, interim, st)
+        sp = speech(films, recs, interim, st, call)
         st.step("speech", "done", f"{n_(len(sp['you']), 'line')} from the participant, {len(sp['film'])} from the film, {len(sp['heard'])} mixed"
+                + (f", {len(sp['others'])} from the others in the call" if call else "")
                 + (f" ({sp['subtitles']} of the film's from MovieNet's subtitles)" if sp["subtitles"] else "")
                 + (f" ({n_(sp['removed_as_film'], 'line')} turned out to be the film's sound)" if sp["removed_as_film"] else ""))
 
         st.step("frames")
-        fr = describe_frames(films, recs, regions, interim, st)
+        fr = describe_frames(films, recs, regions, interim, st, call)
         st.step("frames", "done", f"{len(fr['screen'])} screen and {len(fr['face'])} face descriptions")
 
         st.step("events")
         found = {}
         for f in films:
             st.step("events", "running", f"film {f['index']}: {f['title']}")
-            found[f["index"]] = find_events(f, film_lines(f, sp, fr, signals, labs), interim, st, keep=only == "body")
+            found[f["index"]] = find_events(f, film_lines(f, sp, fr, signals, labs), interim, st, keep=only == "body", call=call)
         st.step("events", "done", ("kept from the last run: " if only == "body" else "") + ", ".join(f"{n_(len(found[f['index']]['events']), 'event')} in {f['title']}" for f in films))
 
         st.step("export")
-        doc = export(pid, form, films, recs, regions, sp, signals, labs, found, st, fr, est)
+        doc = export(pid, form, films, recs, regions, sp, signals, labs, found, st, fr, est, call)
         st.step("export", "done", f"data/datasets/pilot/days/{pid}/{date}.json")
         st.doc["result"] = {"events": sum(e.get("level") == "event" for e in doc["episodes"]), "has_hr": "hr" in doc["signals"],
                             "dataset": "pilot", "seconds": round(time.time() - t_start), **({"only": only} if only else {})}

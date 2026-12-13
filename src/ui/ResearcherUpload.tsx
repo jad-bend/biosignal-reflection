@@ -3,7 +3,9 @@
  * viewing export (the .zip saved after the session, or its files one by one: watcher log, Film Clock, ratings and the
  * Biosignal Live recording), which fills in the participant, the day and the film; then the Zoom recording, which is
  * checked right away (pilot/zoom.py: where its timestamp and the participant's thumbnail are, and when it started),
- * and, if there is one, a webcam recording. Each film also gets what processing knows about the film itself: a
+ * and, if there is one, a webcam recording. A group call (several people watching together in one Zoom call) is marked
+ * on its recording with how many people and the participant's name in Zoom, and its transcript is uploaded too; one
+ * recording or transcript of the call can be used from another participant's upload instead of uploading it again. Each film also gets what processing knows about the film itself: a
  * public-domain film's own video, or a copyrighted film's MovieNet data (its synopsis, cast and subtitles; uploaded, or
  * found by its IMDb ID in the local MovieNet copy). The server processes the day (memory-palace/tools/process_pilot_day.py) into
  * the pilot dataset, where the participant's reflection picks its moments. Not for participants: it lists every
@@ -11,7 +13,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-type MediaKind = 'zoom' | 'webcam';
+type MediaKind = 'zoom' | 'webcam' | 'transcript';
 type N = 1 | 2 | 3 | 4;
 type Kind = MediaKind | `viewing${N}` | `film${N}` | `movienet${N}`;
 type Source = 'public-domain' | 'movienet';
@@ -57,14 +59,21 @@ interface Movienet {
 type ViewMode = 'zip' | 'files';
 interface Overview { participants: Array<{ id: string; days: Array<{ date: string; films: string[]; state: Status['state'] | null; events: number | null; waiting?: boolean; processed?: boolean }> }> }
 interface Pending { file: File; received: number }
-interface RecOpts { start?: string; sound?: Sound }
+/** group: people in the call (a group call when 2 or more); self_name: the participant's name in Zoom's transcript */
+interface RecOpts { start?: string; sound?: Sound; group?: number; self_name?: string }
+/** a file of another upload used here too (the same call's recording or transcript) */
+interface SharedFile { kind: 'zoom' | 'transcript'; from: string; name: string; size?: number }
+/** pilot/transcript.py inspect */
+interface Transcript { error?: string; format?: string; lines?: number; speakers?: Array<{ name: string; lines: number }>; self_guess?: string | null; span?: { from: string; to: string; clock: boolean } }
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CHUNK = 8 * 1024 * 1024;
 const MAX_FILMS = 4;
 const MEDIA: Array<{ kind: MediaKind; label: string; hint: string; sound: Sound; accept: string; multiple: boolean }> = [
   { kind: 'zoom', label: 'Zoom recording', sound: 'participant', accept: 'video/*,.mkv', multiple: false,
-    hint: "The mp4 from Zoom's local recording. Only three parts of it are cut out and used: Zoom's timestamp (to sync it), the participant's thumbnail (their name blacked out) and the sound. It is checked as soon as it uploads." },
+    hint: "The mp4 from Zoom's local recording. Only three parts of it are cut out and used: Zoom's timestamp (to sync it), the participant's thumbnail (their name blacked out) and the sound. It is checked as soon as it uploads. If several people watched together in the call, mark it as a group call and upload the call's transcript below." },
+  { kind: 'transcript', label: 'Call transcript (for a group call)', sound: 'participant', accept: '.txt,.vtt,text/plain,text/vtt', multiple: true,
+    hint: "Zoom's transcript of the call: the saved .txt (\"[Name] 12:05:02\" blocks) or the cloud recording's .vtt. It tells the participant's words from the others', and when Zoom's thumbnail shows them; the call's sound is then not sent to speech-to-text." },
   { kind: 'webcam', label: 'Webcam recording (optional)', sound: 'participant', accept: 'video/*,audio/*,.mkv,.m4a', multiple: true,
     hint: "The participant's face and voice, if recorded separately: it replaces Zoom's small thumbnail for face descriptions." },
 ];
@@ -95,7 +104,7 @@ const vkind = (i: number) => `viewing${i + 1}` as Kind;
 const fkind = (i: number) => `film${i + 1}` as Kind;
 const mkind = (i: number) => `movienet${i + 1}` as Kind;
 const noFiles = (): Record<Kind, ServerFile[]> => Object.fromEntries(
-  ['zoom', 'webcam', ...[1, 2, 3, 4].flatMap((n) => [`viewing${n}`, `film${n}`, `movienet${n}`])].map((k) => [k, []])) as unknown as Record<Kind, ServerFile[]>;
+  ['zoom', 'webcam', 'transcript', ...[1, 2, 3, 4].flatMap((n) => [`viewing${n}`, `film${n}`, `movienet${n}`])].map((k) => [k, []])) as unknown as Record<Kind, ServerFile[]>;
 const IMDB = /^tt\d{6,10}$/;
 
 /** The name a MovieNet file is uploaded under, from what it holds (as pilot/movienet.py classify() reads it). */
@@ -178,6 +187,9 @@ export function ResearcherUpload() {
   const [viewMode, setViewMode] = useState<Record<number, ViewMode>>({});
   const [mediaUp, setMediaUp] = useState<Partial<Record<MediaKind, Pending>>>({});
   const [zooms, setZooms] = useState<Record<string, Zoom | 'checking'>>({});
+  const [shared, setShared] = useState<SharedFile[]>([]);
+  const [sharable, setSharable] = useState<SharedFile[]>([]);
+  const [transcripts, setTranscripts] = useState<Record<string, Transcript | 'checking'>>({});
   const [filmUp, setFilmUp] = useState<Record<string, Pending>>({}); // by kind (film1, movienet2, ...)
   const [movienets, setMovienets] = useState<Record<number, Movienet | 'checking'>>({});
   const [status, setStatus] = useState<Status | null>(null);
@@ -201,10 +213,18 @@ export function ResearcherUpload() {
     vs.find((v) => v?.tz_offset_min != null)?.tz_offset_min ?? -new Date(`${d}T12:00:00`).getTimezoneOffset(), []);
 
   /** pilot/zoom.py's check of an uploaded Zoom recording (about 10 s the first time; the server keeps it). */
-  const checkZoom = useCallback(async (p: string, d: string, name: string, tz: number) => {
+  const checkZoom = useCallback(async (p: string, d: string, name: string, tz: number, from?: string) => {
     setZooms((z) => ({ ...z, [name]: 'checking' }));
-    const r = await api<{ zoom: Zoom }>(`/api/pilot/zoom?${qs({ pid: p, date: d, name, tz })}`).catch((e) => ({ zoom: { error: (e as Error).message } }));
+    const r = await api<{ zoom: Zoom }>(`/api/pilot/zoom?${qs({ pid: p, date: d, name, tz, ...(from ? { from } : {}) })}`).catch((e) => ({ zoom: { error: (e as Error).message } }));
     setZooms((z) => ({ ...z, [name]: r.zoom }));
+  }, []);
+
+  /** Who speaks in a call's transcript, and which of them is likely the participant. */
+  const checkTranscript = useCallback(async (p: string, d: string, name: string, from?: string) => {
+    setTranscripts((t) => ({ ...t, [name]: 'checking' }));
+    const r = await api<{ transcript: Transcript }>(`/api/pilot/transcript?${qs({ pid: p, date: d, name, ...(from ? { from } : {}) })}`)
+      .catch((e) => ({ transcript: { error: (e as Error).message } as Transcript }));
+    setTranscripts((t) => ({ ...t, [name]: r.transcript }));
   }, []);
 
   /** What film i's MovieNet data holds: the files uploaded for it, or else the local MovieNet copy's files for its ID. */
@@ -236,10 +256,15 @@ export function ResearcherUpload() {
           loaded.current = key;
           setProfile(d.profile?.summary ?? '');
           setBaseline(d.profile?.baseline ?? null);
-          const f = d.form as { films?: Film[]; recordings?: Record<string, RecOpts> } | null;
+          const f = d.form as { films?: Film[]; recordings?: Record<string, RecOpts>; shared?: SharedFile[] } | null;
           const n = Math.max(f?.films?.length ?? 0, ...[1, 2, 3, 4].map((k) => (d.files[`viewing${k}` as Kind]?.length ? k : 0)), 1);
           setFilms(Array.from({ length: n }, (_, k) => ({ ...emptyFilm(), ...(f?.films?.[k] ?? {}) })));
           setRecOpts(f?.recordings ?? {});
+          setShared(f?.shared ?? []);
+          setTranscripts({});
+          void api<{ shared: SharedFile[] }>(`/api/pilot/shared?${qs({ pid, date })}`).then((r) => setSharable(r.shared)).catch(() => setSharable([]));
+          for (const t of d.files.transcript ?? []) if (t.complete) void checkTranscript(pid, date, t.name);
+          for (const s of f?.shared ?? []) if (s.kind === 'transcript') void checkTranscript(pid, date, s.name, s.from);
           setViewings([]);
           setZooms({});
           setMovienets({});
@@ -252,13 +277,14 @@ export function ResearcherUpload() {
           setViewMode(Object.fromEntries(Array.from({ length: n }, (_, k) => [k, (d.files[vkind(k)] ?? []).some((x) => !isZip(x.name)) ? 'files' : 'zip'])));
           const vs = await Promise.all(Array.from({ length: n }, (_, k) => (d.files[vkind(k)]?.length ? loadViewing(pid, date, k) : Promise.resolve(null))));
           for (const z of d.files.zoom ?? []) if (z.complete && isVideo(z.name)) void checkZoom(pid, date, z.name, tzNow(vs, date));
+          for (const s of f?.shared ?? []) if (s.kind === 'zoom' && isVideo(s.name)) void checkZoom(pid, date, s.name, tzNow(vs, date), s.from);
         }
       } catch (e) {
         setError(String((e as Error).message));
       }
     }, 300);
     return () => clearTimeout(t);
-  }, [pid, date, dayOk, loadViewing, checkZoom, checkMovienet, tzNow]);
+  }, [pid, date, dayOk, loadViewing, checkZoom, checkMovienet, checkTranscript, tzNow]);
 
   // follow processing
   useEffect(() => {
@@ -359,6 +385,7 @@ export function ResearcherUpload() {
         await upload(pid, date, kind, file, (n) => setMediaUp((u) => ({ ...u, [kind]: { file, received: n } })));
         await refreshFiles(pid, date);
         if (kind === 'zoom' && isVideo(file.name)) void checkZoom(pid, date, file.name, tzNow(viewings, date));
+        if (kind === 'transcript') void checkTranscript(pid, date, file.name);
       }
     } catch (e) {
       setError(`${(e as Error).message}. Choose the file again to resume.`);
@@ -435,14 +462,15 @@ export function ResearcherUpload() {
     setError(p ?? '');
     if (p) return;
     const tz = tzNow(viewings, date);
-    const recordings = Object.fromEntries(Object.entries(recOpts).filter(([, v]) => v.start || v.sound));
+    const recordings = Object.fromEntries(Object.entries(recOpts).filter(([, v]) => v.start || v.sound || v.group || v.self_name));
     try {
       setBusy('uploading');
       await api('/api/pilot/day', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          form: { participant: pid, date, tz_offset_min: tz, films: films.map((f) => ({ ...f, offset_s: f.offset_s ? Number(f.offset_s) : 0 })), recordings },
+          form: { participant: pid, date, tz_offset_min: tz, films: films.map((f) => ({ ...f, offset_s: f.offset_s ? Number(f.offset_s) : 0 })), recordings,
+            shared: shared.map(({ kind, from, name }) => ({ kind, from, name })) },
           profile: { summary: profile },
         }),
       });
@@ -461,6 +489,8 @@ export function ResearcherUpload() {
 
   const running = status?.state === 'running';
   const processedHere = !!overview?.participants.find((p) => p.id === pid)?.days.find((d) => d.date === date)?.processed;
+  // the speakers in the call's transcripts, for the participant's name in Zoom
+  const speakers = [...new Set(Object.values(transcripts).flatMap((t) => (t !== 'checking' ? t.speakers?.map((s) => s.name) ?? [] : [])))];
   const uploading = Object.keys(viewingUp).length > 0 || Object.keys(filmUp).length > 0 || Object.values(mediaUp).some(Boolean);
   const lastFilmEmpty = films.length > 1 && !server[vkind(films.length - 1)].length && !viewingUp[films.length - 1];
 
@@ -643,8 +673,18 @@ export function ResearcherUpload() {
                       <span className={x.complete ? 'ok' : 'partial'}>{x.complete ? '✓' : '…'}</span>
                       <span className="name">{x.name}</span>
                       <span className="muted">{mb(x.size)}{x.complete ? '' : ' (incomplete: choose it again to resume)'}</span>
-                      <RecOptions k={`${g.kind}/${x.name}`} opts={recOpts} setOpt={setOpt} dflt={g.sound} />
+                      {g.kind !== 'transcript' && <RecOptions k={`${g.kind}/${x.name}`} opts={recOpts} setOpt={setOpt} dflt={g.sound} group={g.kind === 'zoom' && isVideo(x.name)} speakers={speakers} />}
                       <button type="button" className="btn ghost small" disabled={running || !!busy} onClick={() => removeServer(g.kind, x.name)}>Remove</button>
+                    </li>
+                  ))}
+                  {shared.filter((s) => s.kind === g.kind).map((s) => (
+                    <li key={`${s.from}/${s.name}`}>
+                      <span className="ok">↗</span>
+                      <span className="name">{s.name}</span>
+                      <span className="muted">from {s.from.replace('/', "'s upload of ")}</span>
+                      {g.kind === 'zoom' && <RecOptions k={`zoom/${s.name}`} opts={recOpts} setOpt={setOpt} dflt={g.sound} group={isVideo(s.name)} speakers={speakers} />}
+                      <button type="button" className="btn ghost small" disabled={running || !!busy} title="Stop using it here (the file stays in the other upload)"
+                        onClick={() => setShared((xs) => xs.filter((y) => y !== s))}>Remove</button>
                     </li>
                   ))}
                   {up && (
@@ -655,9 +695,31 @@ export function ResearcherUpload() {
                     </li>
                   )}
                 </ul>
-                {g.kind === 'zoom' && server.zoom.filter((x) => x.complete && isVideo(x.name) && zooms[x.name]).map((x) => (
-                  <ZoomFacts key={x.name} z={zooms[x.name]} name={x.name} pid={pid} date={date} viewings={viewings} />
-                ))}
+                {(g.kind === 'zoom' || g.kind === 'transcript') && (() => {
+                  const have = new Set([...server[g.kind].map((x) => x.name), ...shared.filter((s) => s.kind === g.kind).map((s) => s.name)]);
+                  const options = sharable.filter((s) => s.kind === g.kind && !have.has(s.name));
+                  if (!options.length) return null;
+                  return (
+                    <label className="start-input shared-pick">
+                      <span className="muted">or use one already uploaded</span>
+                      <select value="" disabled={running || !!busy} onChange={(e) => {
+                        const s = options[Number(e.target.value)];
+                        if (!s) return;
+                        setShared((xs) => [...xs, s]);
+                        if (s.kind === 'zoom' && isVideo(s.name)) void checkZoom(pid, date, s.name, tzNow(viewings, date), s.from);
+                        if (s.kind === 'transcript') void checkTranscript(pid, date, s.name, s.from);
+                      }}>
+                        <option value="">choose…</option>
+                        {options.map((s, k) => <option key={`${s.from}/${s.name}`} value={k}>{s.name} ({s.from.replace('/', ', ')}{s.size ? `, ${mb(s.size)}` : ''})</option>)}
+                      </select>
+                    </label>
+                  );
+                })()}
+                {g.kind === 'zoom' && [...server.zoom.filter((x) => x.complete).map((x) => x.name), ...shared.filter((s) => s.kind === 'zoom').map((s) => s.name)]
+                  .filter((n) => isVideo(n) && zooms[n]).map((n) => (
+                    <ZoomFacts key={n} z={zooms[n]} name={n} pid={pid} date={date} viewings={viewings} group={(recOpts[`zoom/${n}`]?.group ?? 0) >= 2} />
+                  ))}
+                {g.kind === 'transcript' && Object.entries(transcripts).map(([n, t]) => <TranscriptFacts key={n} name={n} t={t} />)}
               </div>
             );
           })}
@@ -835,7 +897,7 @@ function ViewingFacts({ v, file, pid, date }: { v: Viewing | null; file: ServerF
 }
 
 /** What pilot/zoom.py found in an uploaded Zoom recording, with the boxes drawn on one frame. */
-function ZoomFacts({ z, name, pid, date, viewings }: { z: Zoom | 'checking'; name: string; pid: string; date: string; viewings: Array<Viewing | null> }) {
+function ZoomFacts({ z, name, pid, date, viewings, group }: { z: Zoom | 'checking'; name: string; pid: string; date: string; viewings: Array<Viewing | null>; group?: boolean }) {
   if (z === 'checking') return <p className="muted small-text">Checking {name}: finding Zoom's timestamp and the participant's video (about 10 s)…</p>;
   if (z.error) return <p className="form-error">{name}: {z.error}</p>;
   const tz = z.tz_offset_min ?? 0;
@@ -854,7 +916,8 @@ function ZoomFacts({ z, name, pid, date, viewings }: { z: Zoom | 'checking'; nam
         <dt>Started</dt>
         <dd>{z.start != null ? <>{clockAt(z.start, tz)}, {z.duration_s ? dur(z.duration_s) : ''} long <span className="muted">· from Zoom's timestamp ({z.start_note})</span></> : <span className="muted">not found: {z.start_note}</span>}</dd>
         <dt>Participant</dt>
-        <dd>{z.tile ? <>their thumbnail, {w}×{h} pixels, name blacked out</> : <span className="muted">no thumbnail beside the shared screen</span>}</dd>
+        <dd>{z.tile ? <>{group ? "the active speaker's thumbnail (described only while the participant speaks, from the transcript)" : 'their thumbnail'}, {w}×{h} pixels, name blacked out</>
+          : <span className="muted">no thumbnail beside the shared screen</span>}</dd>
         <dt>Sound</dt>
         <dd>{z.audio ? 'cut out as mono speech audio' : <span className="muted">none</span>}{z.layout_source && z.layout_source !== 'found' ? <span className="muted"> · boxes from the {z.layout_source}</span> : null}</dd>
       </dl>
@@ -871,20 +934,65 @@ function ZoomFacts({ z, name, pid, date, viewings }: { z: Zoom | 'checking'; nam
   );
 }
 
-function RecOptions({ k, opts, setOpt, dflt }: { k: string; opts: Record<string, RecOpts>; setOpt: (k: string, p: RecOpts) => void; dflt: Sound }) {
+function RecOptions({ k, opts, setOpt, dflt, group, speakers = [] }: {
+  k: string; opts: Record<string, RecOpts>; setOpt: (k: string, p: RecOpts) => void; dflt: Sound; group?: boolean; speakers?: string[];
+}) {
+  const n = opts[k]?.group ?? 0;
   return (
     <>
-      <label className="start-input" title="What this file's sound holds">
+      {group && (
+        <span className="group-call">
+          <label className="start-input" title="Several people watched the film together in this Zoom call">
+            <input type="checkbox" checked={n >= 2} onChange={(e) => setOpt(k, { group: e.target.checked ? 3 : 0 })} />
+            <span className="muted">group call</span>
+          </label>
+          {n >= 2 && (
+            <>
+              <label className="start-input" title="How many people were in the call, the participant included">
+                <span className="muted">people</span>
+                <input type="number" min={2} max={30} value={n} style={{ width: '4em' }}
+                  onChange={(e) => setOpt(k, { group: Math.max(2, Math.min(30, Number(e.target.value) || 2)) })} />
+              </label>
+              <label className="start-input" title="The participant's name as Zoom shows it in the transcript (guessed from their ID when left empty)">
+                <span className="muted">their name in Zoom</span>
+                <input list={`speakers-${k}`} value={opts[k]?.self_name ?? ''} placeholder={speakers.length ? 'guess from the ID' : 'as in the transcript'}
+                  onChange={(e) => setOpt(k, { self_name: e.target.value })} />
+                <datalist id={`speakers-${k}`}>{speakers.map((s) => <option key={s} value={s} />)}</datalist>
+              </label>
+            </>
+          )}
+        </span>
+      )}
+      {n < 2 && <label className="start-input" title="What this file's sound holds">
         <span className="muted">sound</span>
         <select value={opts[k]?.sound ?? dflt} onChange={(e) => setOpt(k, { sound: e.target.value as Sound })}>
           {SOUNDS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
         </select>
-      </label>
+      </label>}
       <label className="start-input" title="When this recording started, only if processing cannot find it">
         <span className="muted">started</span>
         <input type="time" step={1} value={opts[k]?.start ?? ''} onChange={(e) => setOpt(k, { start: e.target.value })} />
       </label>
     </>
+  );
+}
+
+/** Who speaks in an uploaded call transcript, and who processing will take for the participant. */
+function TranscriptFacts({ name, t }: { name: string; t: Transcript | 'checking' }) {
+  if (t === 'checking') return <p className="muted small-text">Reading {name}…</p>;
+  if (t.error) return <p className="form-error">{name}: {t.error}</p>;
+  return (
+    <div className="viewing-facts">
+      <dl>
+        <dt>{name}</dt>
+        <dd>{t.lines ?? 0} lines{t.span ? `, ${t.span.from} to ${t.span.to}${t.span.clock ? '' : ' into the recording'}` : ''}</dd>
+        <dt>Speakers</dt>
+        <dd>{t.speakers?.length ? t.speakers.map((s) => `${s.name} (${s.lines})`).join(', ') : <span className="muted">none found</span>}</dd>
+        <dt>Participant</dt>
+        <dd>{t.self_guess ?? <span className="muted">not found from the ID: enter their name in Zoom on the recording</span>}</dd>
+      </dl>
+      {!t.lines && <ul className="status-warnings"><li>No lines found: Zoom's saved transcript (.txt) or a .vtt is expected.</li></ul>}
+    </div>
   );
 }
 

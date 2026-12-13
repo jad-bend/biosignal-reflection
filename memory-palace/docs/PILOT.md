@@ -194,6 +194,19 @@ Before a participant's first study day, upload the baseline survey on `?view=pro
      off, a webcam, or Zoom's separate audio file of the participant), *film and voice* (Zoom with *Share sound*
      on), or *film only*. Only lines from a *participant's voice* file are shown to the participant as their own
      words; mixed lines are used to find events.
+   - **Group calls.** When several participants watched together in one Zoom call, tick *group call* next to the
+     recording, give the number of people (the participant included) and, if it cannot be guessed from their ID,
+     their name as Zoom shows it (the field offers the transcript's speakers). Upload the call's transcript under
+     **Call transcript**: Zoom's saved transcript (.txt, blocks of "[Name] 12:05:02") or the cloud recording's .vtt.
+     The page lists its speakers and who it takes for the participant. With it, the participant's lines are their
+     words, everyone else's are kept as what the others said (by first name), the call's sound is not sent to
+     speech-to-text, and their face is described only right after they start speaking, since Zoom's thumbnail
+     shows whoever speaks (on the 2026-12-13 call the thumbnail told the speaker apart at 153 of 167 transcript
+     lines). Without a transcript the call's voices are kept as heard and no face is described. The call's sync
+     flashes are not used, since the shared screen shows the sharer's.
+   - **One call, several participants.** Upload the recording and transcript once, under one participant. For the
+     others, pick them under *or use one already uploaded*: processing reads them where they are (the upload's
+     `day.json` `shared`), and the recording is checked and cut again for each participant.
    - Uploads come in 8 MB pieces and resume where they stopped: if the connection drops, choose the file again.
 5. Processing runs in the background; the page shows each step. When it is done, **Open as the participant**
    shows the day as they will see it. Check the warnings, fix what they point to, and **Save and process again**:
@@ -220,10 +233,11 @@ Before a participant's first study day, upload the baseline survey on `?view=pro
 | Cut out Zoom's timestamp, face and voice | One pass over each Zoom recording writes `stamp.mp4` (the timestamp, grey), `face.mp4` (the participant's thumbnail, name blacked out) and `voice.mp3` (mono 16 kHz). Nothing else of the shared screen is kept | `pilot/zoom.py` `cut` |
 | The film itself | Which stretches of the film played when (pauses end a stretch, skips start a new one). A public-domain film's uploaded video is probed; a copyrighted film's MovieNet data (uploaded, or found by its ID in the local copy) becomes a film card: title, cast with characters, synopsis paragraphs with who is in them, subtitles and scene tags, in seconds of MovieNet's copy | `pilot/film.py`, `pilot/movienet.py`, `pilot/process.py` `film_sources` |
 | Film on the shared screen (public-domain films without their video only) | Finds where the film plays on the shared screen (the area that keeps changing), for its descriptions and keyframes. Skipped for copyrighted films and for films whose video was uploaded | `pilot/media.py` `film_region` |
+| A group call | The call's transcript (pilot/transcript.py): clock times read on the films' night, a .vtt counted from the recording's start; the participant's lines (their Zoom name, or guessed from their ID) and the others' (`others`), lines that match the film's dialogue dropped. Zoom recordings the transcript covers skip speech-to-text | `pilot/process.py` `group_call`, `pilot/transcript.py` |
 | Speech to text | Each recording's sound (Zoom's from its cut-out `voice.mp3`), from 2 min before each film to 2 min after. Only the audible parts are sent, and lines over silence, repeated lines and stock phrases ("thanks for watching") are dropped, because speech-to-text invents them. Participant lines that match the film's sound at the same moment are the speakers, not the participant. A public-domain film's own sound is transcribed at the positions that played; a copyrighted film's dialogue is MovieNet's subtitles, placed on the clock the same way | `pilot/process.py` `speech` |
-| Describe frames | One film frame per 20 s for public-domain films, from their own video at the positions that played, or else from the shared screen (never for MovieNet films), one webcam frame per 30 s (visible expression only), or, without a webcam recording, one frame per 30 s of the cut-out `face.mp4` | `pilot/process.py` `describe_frames` |
+| Describe frames | One film frame per 20 s for public-domain films, from their own video at the positions that played, or else from the shared screen (never for MovieNet films), one webcam frame per 30 s (visible expression only), or, without a webcam recording, one frame per 30 s of the cut-out `face.mp4` (in a group call, one frame as each of the participant's lines starts) | `pilot/process.py` `describe_frames` |
 | Find emotional events | Per film, the model reads 30 s lines of the viewing (clock time since they pressed play, and where the film was, since pauses and skips separate the two) with the player's pauses and skips, screen, dialogue, MovieNet's synopsis (STORY lines, with the characters; and the film's genres, director, cast and overview), speech, face, heart rate, ratings and marks, and picks 3–8 moments of 4–15 min that were emotional for this participant. Events are kept in clock time (what the heart rate needs), with the film position as `film_position`. Each gets a title, a factual summary (no body data, which the participant only sees at the reveal) and, for the researchers, the evidence (`processing_note`) | `pilot/process.py` `find_events` |
-| Write the day | `data/datasets/pilot/days/<pid>/<date>.json`, keyframes (public-domain films: from their video, or else the shared screen), the manifest. Each event gets its `reaction` (what the participant said and showed, their ratings, heart rate peak, the arousal estimate and the mismatches inside it) and its `film_scene` (film data only: MovieNet's synopsis of the scenes that played, or the frame descriptions and the film's own dialogue) | `pilot/process.py` `export`, `pilot/reactions.py` |
+| Write the day | `data/datasets/pilot/days/<pid>/<date>.json`, keyframes (public-domain films: from their video, or else the shared screen), the manifest. Each event gets its `reaction` (what the participant said and showed, what the others in a group call said (`others_said`; the film gets `watched_with`), their ratings, heart rate peak, the arousal estimate and the mismatches inside it) and its `film_scene` (film data only: MovieNet's synopsis of the scenes that played, or the frame descriptions and the film's own dialogue) | `pilot/process.py` `export`, `pilot/reactions.py` |
 
 Status, warnings and token use: `data/pilot/interim/<pid>/<date>/status.json`; the full log is `log.txt` next to it.
 To process by hand: `python tools/process_pilot_day.py --pid P01 --date 2026-12-11` (add `PILOT_FAKE_OPENAI=1`
@@ -252,7 +266,10 @@ Python process per task.
 
 Scoring outside the agent: `python tools/score_pilot_sessions.py` scores every saved session of a pilot day into
 `data/pilot/scores/` (drawing vs body before and after, details gained, feeling recall against the ratings while
-watching, film recall against the film card by one fixed model call, and the agent: its order against the rule's
+watching, film recall against the film card by one fixed model call, semantic granularity (the detail score's
+details about what happened) apart from emotional vocabulary granularity (its emotion and thought details, and the
+emotion words in their own words: different and specific words, their level, and which they took from the guide;
+`agent/emotion_words.py`), and the agent: its order against the rule's
 and the film's, avoided-topic violations, tools used, fallbacks, turn checks and reply time), with
 `summary.json` comparing sessions by which agent picked. `--no-llm` skips the film recall check.
 
@@ -288,7 +305,11 @@ and the film's, avoided-topic violations, tools used, fallbacks, turn checks and
   cover at most two days.
 - A reflection run offers every film not reflected on yet, from any upload. A film is used up once one of its
   moments has been reflected on and saved (the participant's `data/user-memories/pilot/<pid>.json`, and a copy
-  in that browser's storage), so a test run under a participant's ID uses up films too.
+  in that browser's storage), so a test run under a participant's ID uses up films too. To run one film of your
+  choice (again, or out of order), use *reflect on one film* on the console: it opens the participant's link with
+  `&film=<film id>`, which offers only that film's moments.
+- A transcript's speakers are Zoom's display names: a participant renamed mid-call shows up as two speakers. Lines
+  Zoom transcribed from the shared film's sound are dropped only when they match the film's known dialogue.
 - The resting baseline (`watcher_log.json` `baseline`) is not used yet.
 - With *Share sound* off nothing of the film is heard, so the event model knows a copyrighted film only from its
   title, the researcher's notes and the participant's reactions: a short synopsis in Notes helps it.

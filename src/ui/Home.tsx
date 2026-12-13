@@ -1,20 +1,26 @@
 /**
  * Pilot home: after the participant ID, the person chooses to reflect or to look at their timeline.
  * Reflecting goes straight into the run (ReflectRun) and ends on the timeline. With films (pooled),
- * the run offers every film not yet reflected on, whichever day it was uploaded for.
+ * the run offers every film not yet reflected on, whichever day it was uploaded for, or the one film the researcher
+ * chose on the console (chosen).
  */
 import type { Episode } from '../core/types';
 
 const dayName = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
-export function Home(props: { pid: string; date: string; episodes: Episode[]; pooled?: boolean; canReflect: boolean; onReflect: () => void; onTimeline: () => void }) {
+export function Home(props: { pid: string; date: string; episodes: Episode[]; pooled?: boolean; chosen?: boolean; canReflect: boolean; onReflect: () => void; onTimeline: () => void }) {
   const films = props.episodes.filter((e) => e.level === 'container');
   const titles = films.map((f) => f.film?.title ?? f.title).join(' and ');
   return (
     <main className="landing">
       <div className="landing-card wide">
         <p className="eyebrow">Participant {props.pid}</p>
-        {props.pooled ? (
+        {props.chosen ? (
+          <>
+            <h1 className="step-title">{films.length ? 'A film to revisit' : 'This film is not here'}</h1>
+            <p className="lede">{films.length ? `Today: ${titles}.` : 'The film in this link is not among your films. Ask the researcher for a new link.'}</p>
+          </>
+        ) : props.pooled ? (
           <>
             <h1 className="step-title">{films.length ? (films.length > 1 ? 'Films to revisit' : 'A film to revisit') : 'Nothing new to revisit'}</h1>
             <p className="lede">

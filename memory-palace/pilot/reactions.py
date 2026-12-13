@@ -2,8 +2,8 @@
 
     body_level    heart rate against the day's own level (z, from median and IQR)
     mismatches    ratings that disagree with the body (heart rate and the emotion model's arousal estimate)
-    reaction      per event: what the participant said, their face, what was heard in the room, their ratings, heart
-                  rate peak, the arousal estimate, and the mismatches inside it
+    reaction      per event: what the participant said, their face, what was heard in the room, what the others in a group
+                  call said, their ratings, heart rate peak, the arousal estimate, and the mismatches inside it
     film_card     per event: what the film showed and said then (film data only, never the participant's)
 """
 
@@ -79,6 +79,8 @@ def reaction(s: float, t: float, sp: dict, fr: dict, labs: list[dict], signals: 
         out["said"] = [{"t": int(x["t0"]), "text": x["text"]} for x in said]
     if heard := inside(sp.get("heard", []), "t0"):
         out["heard"] = [{"t": int(x["t0"]), "text": x["text"]} for x in heard][:20]
+    if others := inside(sp.get("others", []), "t0"):  # a group call: never the participant's own words
+        out["others_said"] = [{"t": int(x["t0"]), "who": x["who"], "text": x["text"]} for x in others][:30]
     if face := inside(fr.get("face", [])):
         out["face"] = [{"t": int(x["t"]), "text": x["text"]} for x in face]
     if rated := inside(labs):

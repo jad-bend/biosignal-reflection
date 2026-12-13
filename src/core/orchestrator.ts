@@ -712,11 +712,13 @@ export class Orchestrator {
     this.finishChat();
   }
 
-  /** The two 7-point questions at the end of a phase (reveal, chat or look back, second recall), 1 … 7. */
-  rateRecall(phase: RatedPhase, accurate: number, granular: number, timeMs: number) {
+  /** The 7-point questions at the end of a phase (reveal, chat or look back, second recall), 1 … 7: more accurately,
+   * what happened in more detail (granular), how they felt in more specific words (emotional). */
+  rateRecall(phase: RatedPhase, accurate: number, granular: number, timeMs: number, emotional?: number) {
     const r = (this.session.recall_ratings ??= {});
-    r[phase] = { accurate, granular, time_ms: timeMs, ts: now() };
-    emitActivity({ who: 'measure', kind: 'measure', title: `ratings after ${phase}`, detail: `helped recall more accurately ${accurate}/7 · in more detail ${granular}/7`, output: r[phase] });
+    r[phase] = { accurate, granular, ...(emotional !== undefined ? { emotional } : {}), time_ms: timeMs, ts: now() };
+    emitActivity({ who: 'measure', kind: 'measure', title: `ratings after ${phase}`,
+      detail: `helped recall more accurately ${accurate}/7 · what happened in more detail ${granular}/7${emotional !== undefined ? ` · feelings in more specific words ${emotional}/7` : ''}`, output: r[phase] });
     this.changed();
   }
 
