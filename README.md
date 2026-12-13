@@ -164,7 +164,7 @@ Memory Palace is the data side and lives in [memory-palace/](memory-palace/), a 
 - the ring service, which streams and records heart rate;
 - the data format ([memory-palace/docs/DATA_FORMAT.md](memory-palace/docs/DATA_FORMAT.md)).
 
-Data lives in `data/`. Everything there is gitignored except `data/samples/`:
+Data lives in `data/`. Everything there is gitignored except `data/samples/` and the participants' personal 7-class emotion models in `data/models/emotion/personal/<PID>/` (the population models stay local):
 
 - **`data/samples/dapper-sample/`** (committed): 3 DAPPER participants copied verbatim, one per cohort week (1001, 2026, 3002), in the app's format plus the pipeline's processed files. DAPPER is open access on Synapse (syn22418021) and was shared with the participants' consent; cite Shui et al. (2021). Regenerate with `python memory-palace/tools/make_samples.py`.
 - **`data/datasets/dapper/`** (local): the full build. When it's there, the app uses it instead of the sample.

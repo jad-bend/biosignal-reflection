@@ -109,7 +109,9 @@ rule fallback skips moments whose title or summary shares a word with an avoided
    from `imageio-ffmpeg` (or set `FFMPEG`).
 2b. The emotion models, for arousal from the body: copy `arousal_7class.lr.json` and `valence_7class.lr.json` from
    `biosignal-live/model/models/` to `data/models/emotion/` (or set `EMOTION_MODELS_DIR`). They are not in git,
-   since they were trained in part on EmoWatch (unpublished); without them that step is skipped.
+   since they were trained in part on EmoWatch (unpublished); without them that step is skipped. The participants' own
+   7-class models in `data/models/emotion/personal/<PID>/` are committed (tools/personalize_emotion.py) and are used
+   instead for those participants.
 3. Optional, in `.env.local`: `PILOT_LLM_MODEL` (events), `PILOT_VLM_MODEL` (frame descriptions), both
    defaulting to `OPENAI_MODEL` or `gpt-5.5`; `PILOT_ASR_MODEL` (default `whisper-1`, which gives the timestamps
    the pipeline needs); `PILOT_ASR_LANGUAGE` (default `en`).

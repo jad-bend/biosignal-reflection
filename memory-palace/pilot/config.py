@@ -83,7 +83,7 @@ EMOTION_MODELS_DIR = Path(os.environ.get("EMOTION_MODELS_DIR") or DATA / "models
 # The first file found per target is used: the 1-minute 5-class models (emotion-models-1min.zip), else the 7-class ones.
 EMOTION_MODELS = {"arousal": ["arousal_5class_w60.lr.json", "arousal_7class.lr.json"],
                   "valence": ["valence_5class_w60.lr.json", "valence_7class.lr.json"]}
-# Each participant's own 7-class models, by participant id (tools/personalize_emotion.py; not in git either)
+# Each participant's own 7-class models, by participant id (tools/personalize_emotion.py; these are committed)
 EMOTION_PERSONAL_DIR = Path(os.environ.get("EMOTION_PERSONAL_DIR") or EMOTION_MODELS_DIR / "personal")
 EMOTION_PERSONAL_MODELS = {"arousal": "arousal_7class.lr.json", "valence": "valence_7class.lr.json"}
 EMOTION_STEP_S = 60

@@ -19,8 +19,9 @@ is reported, plus the spread over many random splits (both stratified: each film
 other (neighbouring ratings share heart data when split at random). Final models: per person and model, the variant with the best mean of macro and high-vs-low AUROC over the random
 splits, refitted on every label (meta.norm_mode: 'day' or 'baseline'; pilot/emotion.py loads them by participant id).
 
-The base weights are trained in part on EmoWatch (unpublished): the personal models go to data/models/emotion/personal/
-(gitignored), never to git.
+The base weights are trained in part on EmoWatch (unpublished). The personal models go to data/models/emotion/personal/;
+only each participant's 7-class arousal and valence files are committed (the researchers' decision, 2026-12-12), and the
+5-class files and results.json stay local.
 """
 
 from __future__ import annotations
