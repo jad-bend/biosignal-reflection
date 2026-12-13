@@ -400,7 +400,7 @@ textarea:focus, input:focus { outline: 3px solid rgba(29, 78, 216, 0.16); border
 .sw-body { border-color: var(--body); }
 .sw-first { border-top-style: dashed; border-color: #e9a888; }
 .sw-model { border-color: var(--model); }
-.sw-heart { border-top-style: dashed; border-color: var(--body); }
+.sw-heart { width: 20px; border-top: 2px dashed var(--body); }
 .emotion-charts { display: grid; gap: 18px; }
 .head-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
 .head-charts .emotion-chart h3 { font-size: 13px; margin: 0 0 4px; }

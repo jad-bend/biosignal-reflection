@@ -376,7 +376,8 @@ export function emotionSeries(o: Orchestrator, dim: Dim, animate = false, which:
   return [
     ...(line ? [{ key: 'sketch', curve: line, kind: 'sketch' as const, label: 'Your line' }] : []),
     ...(est ? [{ key: 'model', curve: est, kind: 'model' as const, label: 'Estimate from your heart', animate }] : []),
-    ...(dim === 'arousal' && s.body_curve ? [{ key: 'heart', curve: s.body_curve, kind: 'heart' as const, label: 'Heart rate (your day, low to high)', animate }] : []),
+    // not drawn in: the draw-in animation uses the dash pattern, and this line is dashed
+    ...(dim === 'arousal' && s.body_curve ? [{ key: 'heart', curve: s.body_curve, kind: 'heart' as const, label: 'Heart rate (your day, low to high)' }] : []),
   ];
 }
 

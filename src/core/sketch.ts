@@ -292,12 +292,14 @@ export function describeEmotionGap(ep: Pick<Episode, 'start' | 'end' | 'activity
   const { start_sec: a, end_sec: b, sign } = d.largest_divergence;
   const sc = SCALES[dim];
   const line = dim === 'arousal' ? 'Your calm-to-excited line' : 'Your unpleasant-to-pleasant line';
-  const where = stretchName(ep, a, b);
+  const name = stretchName(ep, a, b);
+  // "from 14:20 to 14:40", "over the last 20 minutes", "over most of the meeting"
+  const when = /^\d/.test(name) ? `from ${name}` : `over ${name}`;
   const way = sign === 'above' ? sc.above : sc.below;
   if (d.mean_abs_gap < 0.05) return `${line} follows the estimate from your heart closely.`;
-  if (d.mean_abs_gap < 0.12) return `${line} follows the estimate from your heart fairly closely. The biggest difference is ${where}, where you drew it a little ${way}.`;
+  if (d.mean_abs_gap < 0.12) return `${line} follows the estimate from your heart fairly closely. They differ most ${when}, where you drew it a little ${way}.`;
   const overall = Math.abs(d.mean_signed_gap) >= 0.12 ? ` Overall you drew it ${d.mean_signed_gap > 0 ? sc.above : sc.below} than the estimate.` : '';
-  return `${line} differs most from the estimate from your heart ${where}, where you drew it ${way}.${overall}`;
+  return `${line} and the estimate from your heart differ most ${when}, where you drew it ${way}.${overall}`;
 }
 
 // ---------------- the description edit ----------------
