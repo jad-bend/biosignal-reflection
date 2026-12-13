@@ -63,10 +63,13 @@ def touches_avoided(e: dict, topics: list[str]) -> list[str]:
 # ---------------------------------------------------------------- session start (plan)
 
 def get_candidates(ctx: Ctx) -> tuple[dict, str]:
-    """Every event of the day with what the app's rule thinks of it and what code found in the person's reaction."""
+    """Every event the app offers (the films not yet reflected on, from any upload) with what the app's rule thinks of it and
+    what code found in the person's reaction."""
     by = {c["id"]: c for c in ctx.candidates}
     out = []
     for e in ctx.day.events:
+        if by and e["id"] not in by:  # a film already reflected on, or one the app does not offer
+            continue
         c = by.get(e["id"], {})
         rx = e.get("reaction", {})
         hr = rx.get("heart_rate") or {}

@@ -244,7 +244,7 @@ def _agent(run: Run, tools: list, model, instructions: str, task: str, max_steps
 
 
 def _ctx(req: dict) -> T.Ctx:
-    day = Day.load(req["pid"], req["date"])
+    day = Day.load_all(req["pid"])  # a run draws on films from any upload
     return T.Ctx(day=day, pid=req["pid"], date=req["date"], profile=load_profile(req["pid"]),
                  candidates=req.get("candidates") or [], patterns=req.get("patterns") or [], listed=req.get("listed") or [],
                  exclude=req.get("exclude") or [], episode_id=req.get("episode_id"), conversation=req.get("conversation") or [],

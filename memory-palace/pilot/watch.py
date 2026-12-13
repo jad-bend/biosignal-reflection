@@ -134,11 +134,11 @@ def _blank_off_wrist(out: dict) -> dict:
     return out
 
 
-def on_day(series: tuple[np.ndarray, np.ndarray], day_start: int) -> np.ndarray:
-    """A 86400-long array for one local day (NaN where there is no reading)."""
+def on_day(series: tuple[np.ndarray, np.ndarray], day_start: int, n: int = 86400) -> np.ndarray:
+    """An n-long array of seconds from day_start, a day by default (NaN where there is no reading)."""
     t, v = series
-    x = np.full(86400, np.nan)
+    x = np.full(n, np.nan)
     i = t - day_start
-    ok = (i >= 0) & (i < 86400)
+    ok = (i >= 0) & (i < n)
     x[i[ok]] = v[ok]
     return x

@@ -102,7 +102,7 @@ def measured(sessions: list[dict]) -> dict:
 
 def _title(s: dict) -> str:
     try:
-        e = Day.load(s["pid"], s["date"]).event(s.get("episode_id") or "") or {}
+        e = Day.load_all(s["pid"]).event(s.get("episode_id") or "") or {}
         return f"{(e.get('film') or {}).get('title') or s['date']}: {e.get('title', s.get('episode_id'))}".split(" · ")[0]
     except (OSError, ValueError, KeyError):
         return s.get("episode_id") or "?"

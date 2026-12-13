@@ -197,7 +197,17 @@ Before a participant's first study day, upload the baseline survey on `?view=pro
    - Uploads come in 8 MB pieces and resume where they stopped: if the connection drops, choose the file again.
 5. Processing runs in the background; the page shows each step. When it is done, **Open as the participant**
    shows the day as they will see it. Check the warnings, fix what they point to, and **Save and process again**:
-   finished steps are reused, so a re-run only redoes what changed.
+   finished steps are reused, so a re-run only redoes what changed. Heart rate is part of what the event model
+   reads, so a full re-run after a change to it may find different moments.
+6. **Redo heart rate only** (per upload) and **Redo heart rate for all films** (per participant, one upload after
+   another in date order) read the heart rate, movement and emotion estimates again with the current rules, and
+   recompute what follows from them: each moment's heart-rate summary and the ratings that disagree with the body.
+   The moments, the recordings' starts, the speech and the frames are kept from the last run, so reflections already
+   saved on those moments still fit, and nothing is sent to OpenAI (if part of the last run is missing, it says so:
+   use Save and process again). Use it on uploads processed before films could span midnight or another date. A
+   recording start typed on the upload page that would now fall on another night is kept, with a warning: only
+   **Save and process again** moves its speech and frames. Same from the command line:
+   `python tools/process_pilot_day.py --pid P01 --date 2026-12-11 --date 2026-12-12 --only body`.
 
 ## What processing does
 
@@ -272,7 +282,13 @@ and the film's, avoided-topic violations, tools used, fallbacks, turn checks and
   overlap any film.
 - Zoom's thumbnail is small (224x126 in a 2784x1440 recording) and shows whoever is speaking, so the researcher's
   camera is best left off. A webcam recording of the participant gives better face descriptions.
-- A film watched past midnight loses the heart rate after midnight on its day.
+- An upload's date is only its name. Its clock starts at the local midnight before its first film, so films from
+  another day and the part of a film after midnight keep their times and heart rate (a moment after midnight
+  reads "24:30"). A start typed for a recording goes on whichever night puts it nearest the films. One upload can
+  cover at most two days.
+- A reflection run offers every film not reflected on yet, from any upload. A film is used up once one of its
+  moments has been reflected on and saved (the participant's `data/user-memories/pilot/<pid>.json`, and a copy
+  in that browser's storage), so a test run under a participant's ID uses up films too.
 - The resting baseline (`watcher_log.json` `baseline`) is not used yet.
 - With *Share sound* off nothing of the film is heard, so the event model knows a copyrighted film only from its
   title, the researcher's notes and the participant's reactions: a short synopsis in Notes helps it.

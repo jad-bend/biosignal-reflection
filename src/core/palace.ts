@@ -4,7 +4,8 @@
  * DaySignals. Pure, so the browser, the Node scripts and the tests share it.
  *
  * Mapping decisions:
- * - Times: unix seconds → local "HH:MM" from the day's local midnight (`day_start`).
+ * - Times: unix seconds → local "HH:MM" from the day's local midnight (`day_start`). A moment after the next midnight
+ *   reads "24:30" and the minute grid runs on past 24 h to cover it (pilot: a film that ran past midnight).
  * - Sources: drm → recalled+checkin, drm_unmatched → recalled-only, esm_only → checkin-only.
  * - Ratings: valence/arousal/pa/na (1–5) → feeling/energy/positive/negative.
  * - Chips: Memory Palace's recall flags (`recall_gap`), not the ±1 placeholder.
@@ -189,10 +190,17 @@ export function mapEpisode(e: PalaceEpisode, day: PalaceDay, participantId: stri
 }
 
 // ---------- signals ----------
-const N_MIN = 24 * 60;
+const DAY_MIN = 24 * 60;
+const MAX_MIN = 48 * 60;
 
-/** 30 s samples → per-minute means on [0, 24h), NaN where there is nothing. */
-function toGrid(sig: PalaceSignal | undefined, dayStart: number): number[] {
+/** Minutes the day's grid covers: a day, or up to two when a moment ends after midnight (a film past midnight). */
+export function dayMinutes(day: PalaceDay): number {
+  const last = Math.max(day.day_start, ...day.episodes.map((e) => e.end));
+  return Math.min(MAX_MIN, Math.max(DAY_MIN, Math.ceil((last - day.day_start) / 60) + 10));
+}
+
+/** 30 s samples → per-minute means on [0, N), NaN where there is nothing. */
+function toGrid(sig: PalaceSignal | undefined, dayStart: number, N_MIN: number): number[] {
   const sum = new Array<number>(N_MIN).fill(0);
   const n = new Array<number>(N_MIN).fill(0);
   for (const [t, v] of sig?.samples ?? []) {
@@ -226,6 +234,7 @@ export function mapEmotion(day: PalaceDay): EmotionEstimate | undefined {
   const est = day.emotion_est;
   if (!est?.samples?.length) return undefined;
   const personal = !!est.personal_model;
+  const N_MIN = dayMinutes(day);
   const arousal = new Array<number>(N_MIN).fill(NaN);
   const valence = new Array<number>(N_MIN).fill(NaN);
   for (const [t, a, v] of est.samples) {
@@ -261,13 +270,15 @@ function robust(values: number[], floor: number): { mean: number; sd: number } {
 export function mapSignals(day: PalaceDay, participantId: string, device: string, simulated = false, reflect: PalaceReflectSettings = {}): DaySignals | undefined {
   const smoothMinutes = reflect.smoothing_min;
   const ah = reflect.awake_hours;
-  const awake: [number, number] = ah && ah[1] > ah[0] ? [ah[0] * 60, ah[1] * 60] : [AWAKE[0], AWAKE[1]];
+  const N = dayMinutes(day);
+  // [0, 24] means every hour: then the minutes past midnight count too
+  const awake: [number, number] = ah && ah[1] > ah[0] ? [ah[0] * 60, ah[0] <= 0 && ah[1] >= 24 ? N : ah[1] * 60] : [AWAKE[0], AWAKE[1]];
   if (!day.signals.hr?.samples.length) return undefined;
   const emotion = mapEmotion(day);
-  const hr = fillShortGaps(toGrid(day.signals.hr, day.day_start));
+  const hr = fillShortGaps(toGrid(day.signals.hr, day.day_start, N));
   const hasSc = !!day.signals.eda?.samples.length;
-  const sc = fillShortGaps(toGrid(day.signals.eda, day.day_start));
-  const movement = fillShortGaps(toGrid(day.signals.motion, day.day_start));
+  const sc = fillShortGaps(toGrid(day.signals.eda, day.day_start, N));
+  const movement = fillShortGaps(toGrid(day.signals.motion, day.day_start, N));
 
   // Baseline minutes: awake, valid heart rate, not inside an episode with measured exertion.
   const exert = day.episodes.filter((e) => e.physio?.exertion).map((e) => [(e.start - day.day_start) / 60, (e.end - day.day_start) / 60]);

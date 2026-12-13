@@ -132,7 +132,8 @@ def agent_eval(s: dict, day: Day | None, profile: dict) -> dict:
     pick = s.get("pick") or {}
     plan = [x["episode_id"] for x in pick.get("plan") or []]
     rule = [pick["rule_pick"], *[x for x in pick.get("alternatives", []) if x != pick.get("rule_pick")]] if pick.get("rule_pick") else []
-    chrono = [e["id"] for e in sorted(day.events, key=lambda e: e["start"])] if day else []
+    offered = set(plan) | set(rule)  # the moments the run offered (films not yet reflected on, from any upload)
+    chrono = [e["id"] for e in sorted(day.events, key=lambda e: e["start"]) if not offered or e["id"] in offered] if day else []
     topics = T.avoid_topics(T.Ctx(day=day, pid=s.get("pid", ""), date=s.get("date", ""), profile=profile)) if day else []
     chosen = [x for x in (plan or [pick.get("episode_id")]) if x]
     violations = [x for x in chosen if day and day.event(x) and T.touches_avoided(day.event(x), topics)]
@@ -169,7 +170,7 @@ def score_session(s: dict, use_llm: bool = True) -> dict | None:
     """Scores for one saved session of a pilot day (None for other datasets or unfinished picks)."""
     pid, date = s.get("pid"), s.get("date")
     try:
-        day = Day.load(pid, date)
+        day = Day.load_all(pid)  # the moment may be from any upload
     except (FileNotFoundError, TypeError):
         return None
     ep = day.event(s.get("episode_id") or "")

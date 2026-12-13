@@ -601,3 +601,62 @@ def test_answers_given_in_the_app_score_like_an_export(tmp_path, monkeypatch):
                                         "view_context": "Alone", "mood": {"valence": 6.0, "arousal": 4.0, "scale": "1 to 9 (SAM)"}}
     assert S.write(res) == ["JAD"]
     assert json.loads((tmp_path / "datasets" / "pilot" / "profiles" / "JAD.json").read_text())["baseline"]["source"]["file"] == "in-app questionnaire"
+
+
+def test_an_upload_is_timed_from_its_first_films_night_and_keeps_a_film_past_midnight(tmp_path):
+    """The upload's date is only its name: the clock starts at the local midnight before its first film, a typed recording
+    start lands on the night nearest the films, and a film that runs past midnight keeps its heart rate."""
+    night = P.local_unix("2026-12-12", "00:00", TZ)
+    films = [{"start_unix": night + 23 * 3600 + 30 * 60, "end_unix": night + 25 * 3600 + 10 * 60, "viewing": {"recordings": [str(tmp_path / "rec")]}}]
+    assert P.anchor(films, "2026-12-11", TZ) == night  # named 12-11, watched on the night of 12-12
+    assert P.anchor([], "2026-12-11", TZ) == P.local_unix("2026-12-11", "00:00", TZ)
+    assert P.typed_start("23:25", night, films, TZ) == night + 23 * 3600 + 25 * 60
+    assert P.typed_start("00:40", night, films, TZ) == night + 86400 + 40 * 60  # after midnight: the next day
+    (tmp_path / "rec").mkdir()
+    t = np.arange(films[0]["start_unix"], films[0]["end_unix"], 1)
+    (tmp_path / "rec" / "hr.csv").write_text("t,bpm\n" + "".join(f"{int(x * 1000)},70\n" for x in t), encoding="utf-8")
+
+    class St:
+        warnings: list = []
+
+        def warn(self, m):
+            self.warnings.append(m)
+    st = St()
+    hr = P.watch_signals(films, tmp_path / "raw", night, st)["hr"]["samples"]
+    assert not st.warnings
+    assert hr[0][0] < night + 86400 < hr[-1][0] and hr[-1][0] > night + 25 * 3600  # the part after midnight is kept
+
+
+def test_heart_rate_only_redoes_the_body_and_keeps_the_moments_without_openai(pilot_day):
+    """"Redo heart rate only": needs a full run first; then the moments stay as they were even when the event model's input
+    (which holds heart rate) changed, and any call to OpenAI is an error."""
+    pid, date, _ = pilot_day
+    assert P.run(pid, date, only="body") == 1
+    status = json.loads((C.INTERIM / pid / date / "status.json").read_text(encoding="utf-8"))
+    assert "Save and process" in status["error"]
+    assert P.run(pid, date) == 0
+    before = json.loads((C.EXPORT / "days" / pid / f"{date}.json").read_text(encoding="utf-8"))
+    interim = C.INTERIM / pid / date
+    for f in interim.glob("events_*.json"):  # as if the heart rate in the lines had changed
+        d = json.loads(f.read_text(encoding="utf-8"))
+        d["key"] = "stale"
+        f.write_text(json.dumps(d), encoding="utf-8")
+    called = []
+    real = AI.ask_json
+    AI.ask_json = lambda *a, **k: called.append(a) or real(*a, **k)
+    try:
+        assert P.run(pid, date, only="body") == 0
+    finally:
+        AI.ask_json = real
+    status = json.loads((interim / "status.json").read_text(encoding="utf-8"))
+    assert status["mode"] == "body" and status["result"]["only"] == "body" and not called and AI.BLOCKED is None
+    assert next(s for s in status["steps"] if s["id"] == "events")["detail"].startswith("kept from the last run")
+    after = json.loads((C.EXPORT / "days" / pid / f"{date}.json").read_text(encoding="utf-8"))
+    ids = lambda doc: [(e["id"], e["start"], e["end"], e["title"]) for e in doc["episodes"]]  # noqa: E731
+    assert ids(after) == ids(before) and after["signals"]["hr"] == before["signals"]["hr"]
+    assert after["processing"]["recordings"] == before["processing"]["recordings"]
+    # with the events gone, it says so instead of asking OpenAI again
+    for f in interim.glob("events_*.json"):
+        f.unlink()
+    assert P.run(pid, date, only="body") == 1
+    assert "Save and process again" in json.loads((interim / "status.json").read_text(encoding="utf-8"))["error"]

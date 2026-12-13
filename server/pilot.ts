@@ -14,6 +14,10 @@
  *   POST   /api/pilot/upload?pid&date&kind&name&size&offset   body = the next chunk → { received }
  *   DELETE /api/pilot/file?pid&date&kind&name          → remove a file uploaded by mistake
  *   POST   /api/pilot/process                          → { pid, date }: start memory-palace/tools/process_pilot_day.py
+ *                                                        { pid, date, only: 'body' }: heart rate only (keeps the moments,
+ *                                                        speech and frames; nothing goes to OpenAI)
+ *                                                        { pid, only: 'body', all: true }: that, for each processed upload
+ *                                                        of the participant in turn (a queued one shows "waiting")
  *
  * Profiles, across all of a participant's sessions (?view=profiles):
  *   GET    /api/pilot/profiles                         → every participant's profile, and whether they have study days
@@ -64,10 +68,14 @@ const KINDS: Record<string, RegExp> = {
 const IMDB = /^tt\d{6,10}$/;
 const ZIP = /\.zip$/i;
 const running = new Map<string, ChildProcess>();
+/** uploads waiting their turn in a heart-rate-only run over all of a participant's uploads */
+const queued = new Set<string>();
 
 const dataDir = () => palaceConfig().dataDir;
 const rawDir = (pid: string, date: string) => path.join(dataDir(), 'pilot', 'raw', pid, date);
 const interimDir = (pid: string, date: string) => path.join(dataDir(), 'pilot', 'interim', pid, date);
+/** the processed upload (the day file processing writes; PILOT_EXPORT_DIR is not used by the hosted site) */
+const processedFile = (pid: string, date: string) => path.join(dataDir(), 'datasets', 'pilot', 'days', pid, `${date}.json`);
 /** The participant's id as stored (case-insensitive match on profiles, raw uploads and processed days), if known. */
 function knownPid(pid: string): string | null {
   const want = pid.toLowerCase();
@@ -149,10 +157,11 @@ interface Status {
 /** The day's processing status; "running" with no live process (the server restarted, or it was killed) is "stopped". */
 function status(pid: string, date: string): Status | null {
   const s = readJsonFile<Status>(path.join(interimDir(pid, date), 'status.json'));
-  if (s?.state === 'running' && !running.has(`${pid}/${date}`)) {
+  if (s?.state === 'running' && !running.has(`${pid}/${date}`) && !queued.has(`${pid}/${date}`)) {
     let alive = false;
     try {
-      process.kill(s.pid ?? -1, 0);
+      if (s.waiting || !s.pid) throw new Error('never started'); // a queued run the server forgot (it restarted)
+      process.kill(s.pid, 0);
       alive = true;
     } catch {
       /* not running */
@@ -301,6 +310,46 @@ function validForm(f: unknown, pid: string, date: string): string | null {
   return null;
 }
 
+/** Start processing one upload (only 'body': heart rate only); then() runs once it has finished, either way. */
+function startProcessing(p: string, d: string, only?: 'body', then?: () => void) {
+  const key = `${p}/${d}`;
+  fs.mkdirSync(interimDir(p, d), { recursive: true });
+  const log = fs.openSync(path.join(interimDir(p, d), 'log.txt'), 'w');
+  const child = spawn(python(), [path.join(repoRoot(), 'memory-palace', 'tools', 'process_pilot_day.py'), '--pid', p, '--date', d, ...(only ? ['--only', only] : [])], {
+    cwd: path.join(repoRoot(), 'memory-palace'),
+    env: { ...process.env, PYTHONUNBUFFERED: '1', PYTHONIOENCODING: 'utf-8' },
+    stdio: ['ignore', log, log],
+    windowsHide: true,
+  });
+  running.set(key, child);
+  // replace the last run's status right away (Python writes its own within a second)
+  fs.writeFileSync(path.join(interimDir(p, d), 'status.json'), JSON.stringify({ state: 'running', pid: child.pid, ...(only ? { mode: only } : {}), steps: [], warnings: [] }));
+  let ended = false;
+  const end = () => {
+    if (ended) return;
+    ended = true;
+    then?.();
+  };
+  child.on('exit', (code) => {
+    running.delete(key);
+    fs.closeSync(log);
+    // Python died before it could report (crash at start, killed): say so instead of leaving the page waiting
+    const s = readJsonFile<Status>(path.join(interimDir(p, d), 'status.json'));
+    if (!s || s.state === 'running') {
+      const tail = fs.readFileSync(path.join(interimDir(p, d), 'log.txt'), 'utf8').trim().split('\n').slice(-6).join('\n');
+      fs.writeFileSync(path.join(interimDir(p, d), 'status.json'), JSON.stringify({
+        ...(s ?? { steps: [] }), state: 'failed', error: `Processing exited (code ${code}) before finishing.${tail ? ` Last lines of log.txt:\n${tail}` : ''}`,
+      }));
+    }
+    end();
+  });
+  child.on('error', (e) => {
+    running.delete(key);
+    fs.writeFileSync(path.join(interimDir(p, d), 'status.json'), JSON.stringify({ state: 'failed', error: `Could not start Python (${python()}): ${e.message}`, steps: [] }));
+    end();
+  });
+}
+
 export async function handlePilot(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
   if (!url.pathname.startsWith('/api/pilot/')) return false;
   const q = url.searchParams;
@@ -332,7 +381,8 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
           days: (fs.existsSync(path.join(root, p)) ? fs.readdirSync(path.join(root, p)) : []).filter((d) => DATE.test(d)).sort().map((d) => {
             const form = readJsonFile<{ films?: Film[] }>(path.join(rawDir(p, d), 'day.json'));
             const s = status(p, d);
-            return { date: d, films: form?.films?.map((f, i) => f.title || `Film ${i + 1}`) ?? [], state: s?.state ?? null, events: (s?.result as { events?: number } | null)?.events ?? null };
+            return { date: d, films: form?.films?.map((f, i) => f.title || `Film ${i + 1}`) ?? [], state: s?.state ?? null, events: (s?.result as { events?: number } | null)?.events ?? null,
+              waiting: !!s?.waiting, processed: fs.existsSync(processedFile(p, d)) };
           }),
         }));
     send(res, 200, { participants });
@@ -416,7 +466,7 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
     const final = path.join(dir, name);
     const part = `${final}.part`;
     if (req.method === 'DELETE' && url.pathname === '/api/pilot/file') {
-      if (running.has(`${pid}/${date}`)) return send(res, 409, { error: 'Processing is running for this day' }), true;
+      if (running.has(`${pid}/${date}`) || queued.has(`${pid}/${date}`)) return send(res, 409, { error: 'Processing is running for this day' }), true;
       fs.rmSync(final, { force: true });
       fs.rmSync(part, { force: true });
       return send(res, 200, { ok: true }), true;
@@ -462,40 +512,37 @@ export async function handlePilot(req: IncomingMessage, res: ServerResponse, url
   }
 
   if (url.pathname === '/api/pilot/process' && req.method === 'POST') {
-    const body = (await readBody(req)) as { pid?: string; date?: string };
+    const body = (await readBody(req)) as { pid?: string; date?: string; only?: string; all?: boolean };
     const p = body.pid ?? '';
+    const only = body.only === 'body' ? 'body' : undefined;
+    if (body.all && only) {
+      if (!ID.test(p)) return send(res, 400, { error: 'bad pid' }), true;
+      const root = path.join(dataDir(), 'pilot', 'raw', p);
+      const dates = (fs.existsSync(root) ? fs.readdirSync(root) : []).filter((d) => DATE.test(d) && fs.existsSync(processedFile(p, d))).sort();
+      if (!dates.length) return send(res, 400, { error: 'No processed films for this participant yet' }), true;
+      const busy = dates.filter((d) => running.has(`${p}/${d}`) || queued.has(`${p}/${d}`) || status(p, d)?.state === 'running');
+      if (busy.length) return send(res, 409, { error: `Already processing: ${busy.join(', ')}` }), true;
+      for (const d of dates.slice(1)) {
+        queued.add(`${p}/${d}`);
+        fs.mkdirSync(interimDir(p, d), { recursive: true });
+        fs.writeFileSync(path.join(interimDir(p, d), 'status.json'), JSON.stringify({ state: 'running', waiting: true, mode: only, steps: [], warnings: [] }));
+      }
+      // one after another, in date order: a participant without their own model is calibrated on their earlier films
+      const next = (i: number) => {
+        if (i >= dates.length) return;
+        queued.delete(`${p}/${dates[i]}`);
+        startProcessing(p, dates[i], only, () => next(i + 1));
+      };
+      next(0);
+      return send(res, 200, { started: true, dates }), true;
+    }
     const d = body.date ?? '';
     if (!ID.test(p) || !DATE.test(d)) return send(res, 400, { error: 'bad pid or date' }), true;
     if (!fs.existsSync(path.join(rawDir(p, d), 'day.json'))) return send(res, 400, { error: 'Save the day first' }), true;
+    if (only && !fs.existsSync(processedFile(p, d))) return send(res, 400, { error: 'Process this upload in full first (Save and process)' }), true;
     const key = `${p}/${d}`;
-    if (running.has(key) || status(p, d)?.state === 'running') return send(res, 409, { error: 'Already processing' }), true;
-    fs.mkdirSync(interimDir(p, d), { recursive: true });
-    const log = fs.openSync(path.join(interimDir(p, d), 'log.txt'), 'w');
-    const child = spawn(python(), [path.join(repoRoot(), 'memory-palace', 'tools', 'process_pilot_day.py'), '--pid', p, '--date', d], {
-      cwd: path.join(repoRoot(), 'memory-palace'),
-      env: { ...process.env, PYTHONUNBUFFERED: '1', PYTHONIOENCODING: 'utf-8' },
-      stdio: ['ignore', log, log],
-      windowsHide: true,
-    });
-    running.set(key, child);
-    // replace the last run's status right away (Python writes its own within a second)
-    fs.writeFileSync(path.join(interimDir(p, d), 'status.json'), JSON.stringify({ state: 'running', pid: child.pid, steps: [], warnings: [] }));
-    child.on('exit', (code) => {
-      running.delete(key);
-      fs.closeSync(log);
-      // Python died before it could report (crash at start, killed): say so instead of leaving the page waiting
-      const s = readJsonFile<Status>(path.join(interimDir(p, d), 'status.json'));
-      if (!s || s.state === 'running') {
-        const tail = fs.readFileSync(path.join(interimDir(p, d), 'log.txt'), 'utf8').trim().split('\n').slice(-6).join('\n');
-        fs.writeFileSync(path.join(interimDir(p, d), 'status.json'), JSON.stringify({
-          ...(s ?? { steps: [] }), state: 'failed', error: `Processing exited (code ${code}) before finishing.${tail ? ` Last lines of log.txt:\n${tail}` : ''}`,
-        }));
-      }
-    });
-    child.on('error', (e) => {
-      running.delete(key);
-      fs.writeFileSync(path.join(interimDir(p, d), 'status.json'), JSON.stringify({ state: 'failed', error: `Could not start Python (${python()}): ${e.message}`, steps: [] }));
-    });
+    if (running.has(key) || queued.has(key) || status(p, d)?.state === 'running') return send(res, 409, { error: 'Already processing' }), true;
+    startProcessing(p, d, only);
     send(res, 200, { started: true });
     return true;
   }

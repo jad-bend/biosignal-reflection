@@ -25,8 +25,12 @@ interface Status {
   steps: Step[];
   warnings?: string[];
   error?: string | null;
-  result?: { events: number; has_hr: boolean; seconds: number } | null;
+  result?: { events: number; has_hr: boolean; seconds: number; only?: string } | null;
   usage?: { input_tokens: number; output_tokens: number; audio_s: number };
+  /** 'body': a heart-rate-only run */
+  mode?: string;
+  /** queued behind another upload in a heart-rate-only run over all of a participant's uploads */
+  waiting?: boolean;
 }
 /** pilot/viewing.py summary() */
 interface Viewing {
@@ -51,7 +55,7 @@ interface Movienet {
   files?: Record<string, string>; problems?: string[];
 }
 type ViewMode = 'zip' | 'files';
-interface Overview { participants: Array<{ id: string; days: Array<{ date: string; films: string[]; state: Status['state'] | null; events: number | null }> }> }
+interface Overview { participants: Array<{ id: string; days: Array<{ date: string; films: string[]; state: Status['state'] | null; events: number | null; waiting?: boolean; processed?: boolean }> }> }
 interface Pending { file: File; received: number }
 interface RecOpts { start?: string; sound?: Sound }
 
@@ -185,6 +189,13 @@ export function ResearcherUpload() {
   const dayOk = ID.test(pid) && /^\d{4}-\d\d-\d\d$/.test(date);
   const refreshOverview = useCallback(() => api<Overview>('/api/pilot/overview').then(setOverview).catch(() => {}), []);
   useEffect(() => void refreshOverview(), [refreshOverview]);
+  // while any upload is processing (e.g. heart rate redone for all of a participant's films), keep the list current
+  const anyRunning = !!overview?.participants.some((p) => p.days.some((d) => d.state === 'running'));
+  useEffect(() => {
+    if (!anyRunning) return;
+    const t = setInterval(refreshOverview, 3000);
+    return () => clearInterval(t);
+  }, [anyRunning, refreshOverview]);
 
   const tzNow = useCallback((vs: Array<Viewing | null>, d: string) =>
     vs.find((v) => v?.tz_offset_min != null)?.tz_offset_min ?? -new Date(`${d}T12:00:00`).getTimezoneOffset(), []);
@@ -255,10 +266,10 @@ export function ResearcherUpload() {
     const t = setInterval(async () => {
       const d = await api<{ status: Status | null }>(`/api/pilot/day?${qs({ pid, date })}`).catch(() => null);
       if (d) setStatus(d.status);
-      if (d?.status?.state !== 'running') refreshOverview();
+      if (d?.status?.state !== 'running' || d?.status?.waiting !== status?.waiting) refreshOverview();
     }, 2000);
     return () => clearInterval(t);
-  }, [status?.state, pid, date, dayOk, refreshOverview]);
+  }, [status?.state, status?.waiting, pid, date, dayOk, refreshOverview]);
 
   const setFilm = (i: number, patch: Partial<Film>) => setFilms((fs) => fs.map((f, k) => (k === i ? { ...f, ...patch } : f)));
   const setOpt = (k: string, patch: RecOpts) => setRecOpts((o) => ({ ...o, [k]: { ...o[k], ...patch } }));
@@ -401,6 +412,24 @@ export function ResearcherUpload() {
     return null;
   };
 
+  /** Heart rate only, for this upload or (all) every processed upload of the participant: keeps the moments, speech and frames. */
+  async function redoHeartRate(all: boolean, who = pid) {
+    setError('');
+    try {
+      setBusy('starting');
+      await api('/api/pilot/process', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(all ? { pid: who, only: 'body', all: true } : { pid, date, only: 'body' }) });
+      if (who === pid && dayOk) {
+        const d = await api<{ status: Status | null }>(`/api/pilot/day?${qs({ pid, date })}`);
+        setStatus(d.status ?? { state: 'running', steps: [] });
+      }
+      refreshOverview();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy('');
+    }
+  }
+
   async function submit() {
     const p = problems();
     setError(p ?? '');
@@ -431,6 +460,7 @@ export function ResearcherUpload() {
   }
 
   const running = status?.state === 'running';
+  const processedHere = !!overview?.participants.find((p) => p.id === pid)?.days.find((d) => d.date === date)?.processed;
   const uploading = Object.keys(viewingUp).length > 0 || Object.keys(filmUp).length > 0 || Object.values(mediaUp).some(Boolean);
   const lastFilmEmpty = films.length > 1 && !server[vkind(films.length - 1)].length && !viewingUp[films.length - 1];
 
@@ -459,9 +489,16 @@ export function ResearcherUpload() {
                   {p.days.map((d) => (
                     <button key={d.date} type="button" className={`btn small ${p.id === pid && d.date === date ? 'primary' : ''}`} title={`watched ${d.date}`}
                       onClick={() => { setPid(p.id); setDate(d.date); loaded.current = ''; }}>
-                      {d.films.join(', ') || 'film, no title yet'} · {d.state === 'done' ? `${d.events} moment${d.events === 1 ? '' : 's'}` : d.state ?? 'not processed'}
+                      {d.films.join(', ') || 'film, no title yet'} · {d.waiting ? 'waiting' : d.state === 'done' ? `${d.events} moment${d.events === 1 ? '' : 's'}` : d.state ?? 'not processed'}
                     </button>
                   ))}
+                  {p.days.some((d) => d.processed) && (
+                    <button type="button" className="btn small ghost" disabled={!!busy || p.days.some((d) => d.state === 'running')}
+                      title="Heart rate, movement and the emotion estimates again for every processed film, one after another, with the current rules (whole films, whatever the date). The moments, speech and frames stay as they are; nothing is sent to OpenAI."
+                      onClick={() => void redoHeartRate(true, p.id)}>
+                      Redo heart rate for all films
+                    </button>
+                  )}
                   <button type="button" className="btn small" onClick={() => { setPid(p.id); setDate(today()); setFilms([emptyFilm()]); loaded.current = ''; }}>+ Add a film</button>
                 </li>
               ))}
@@ -633,7 +670,14 @@ export function ResearcherUpload() {
             {busy === 'uploading' ? 'Saving…' : busy === 'starting' ? 'Starting…' : running ? 'Processing…'
               : uploading ? 'Uploading…' : status ? 'Save and process again' : 'Save and process'}
           </button>
+          {processedHere && (
+            <button type="button" className="btn" disabled={!!busy || running || uploading} onClick={() => void redoHeartRate(false)}
+              title="Heart rate, movement and the emotion estimates again with the current rules (whole films, whatever the date). The moments, speech and frames stay as they are; nothing is sent to OpenAI.">
+              Redo heart rate only
+            </button>
+          )}
         </div>
+        {processedHere && !running && <p className="muted small">Redo heart rate only keeps this upload's moments, so reflections already saved on them still fit; Save and process again may find different moments.</p>}
 
         {status && <StatusPanel status={status} pid={pid} />}
       </main>
@@ -849,9 +893,10 @@ function StatusPanel({ status, pid }: { status: Status; pid: string }) {
   return (
     <section className="upload-section status-panel" aria-live="polite">
       <h2 className="section-label">
-        Processing{' '}
-        <span className={`state-chip ${status.state}`}>{status.state === 'done' ? 'done' : status.state === 'running' ? 'running' : status.state}</span>
+        {status.mode === 'body' ? 'Heart rate only' : 'Processing'}{' '}
+        <span className={`state-chip ${status.state}`}>{status.waiting ? 'waiting' : status.state}</span>
       </h2>
+      {status.waiting && <p className="muted small">Waiting for this participant's earlier films to finish.</p>}
       <ol className="status-steps">
         {status.steps.map((s) => (
           <li key={s.id} className={s.state}>
@@ -867,7 +912,7 @@ function StatusPanel({ status, pid }: { status: Status; pid: string }) {
       )}
       {status.state === 'done' && status.result && (
         <p className="status-done">
-          {status.result.events} event{status.result.events === 1 ? '' : 's'}, processed in {status.result.seconds < 90 ? `${status.result.seconds} s` : `${Math.round(status.result.seconds / 60)} min`}.{' '}
+          {status.result.events} event{status.result.events === 1 ? '' : 's'}{status.result.only === 'body' ? ' kept, heart rate redone' : ''}, processed in {status.result.seconds < 90 ? `${status.result.seconds} s` : `${Math.round(status.result.seconds / 60)} min`}.{' '}
           {status.result.has_hr ? '' : 'No heart rate, so the participant cannot reflect on this day yet. '}
           <a href={`?${new URLSearchParams({ pid, ds: 'pilot' })}`} target="_blank" rel="noreferrer">Open as the participant →</a>
         </p>

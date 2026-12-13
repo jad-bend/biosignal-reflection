@@ -135,6 +135,8 @@ export async function pickMoment(args: {
   precedentMode: PrecedentMode;
   /** moments already chosen earlier in this reflection run (pilot) */
   exclude?: string[];
+  /** the moments to choose from (pilot: every film not yet reflected on, from any upload); else the day's */
+  episodes?: Episode[];
   /** researcher-entered profile of the person (pilot) */
   profile?: ParticipantProfile;
   onStep?: (s: AgentStep) => void;
@@ -145,7 +147,7 @@ export async function pickMoment(args: {
 }): Promise<PickResult | null> {
   const { store, index, match, patterns } = args;
   const exclude = args.exclude ?? [];
-  const episodes = store.listEpisodes(index.participantId, args.date);
+  const episodes = args.episodes ?? store.listEpisodes(index.participantId, args.date);
   const ranked = rulePick(store, episodes, index, match, patterns, exclude);
   if (!ranked.length) return null;
   const okIds = new Set(ranked.map((r) => r.s.id));
@@ -250,7 +252,7 @@ export async function pickMoment(args: {
           return { note: episodes.some((e) => e.film) ? 'Remembering your earlier reflections' : 'Remembering your earlier days', output: patterns.map((p) => ({ id: p.id, statement: p.statement, exceptions: p.stats.counter.length })) };
         if (name === 'look_closer') {
           const m = index.get(String(input.episode_id));
-          if (!m || m.date !== args.date) return { output: { error: 'Not a moment of this day.' }, is_error: true };
+          if (!m || !episodes.some((e) => e.id === m.id)) return { output: { error: 'Not one of the moments on offer.' }, is_error: true };
           return {
             note: `Looking closer at ${m.title.split(' · ')[0].toLowerCase()} at ${m.start}`,
             output: {

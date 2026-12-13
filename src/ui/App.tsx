@@ -4,7 +4,8 @@ import type { LLMProvider } from '../core/llm/types';
 import { dataSource, getMemoryStore } from '../core/memoryPalace';
 import { Orchestrator } from '../core/orchestrator';
 import { singleAgentFor } from '../core/singleAgent';
-import { canReveal, suggestEpisodes } from '../core/selector';
+import { openFilmMoments } from '../core/pool';
+import { canReveal, isSuggestible, suggestEpisodes } from '../core/selector';
 import { createSession, type ReviewMode, type SessionRecord } from '../core/session';
 import { activityOpenSaved, AgentActivity, saveActivityOpen, startConsoleLog } from './AgentActivity';
 import { DayView } from './DayView';
@@ -136,6 +137,11 @@ export function App() {
   // Only moments the reveal can show are suggested (15–120 min, with a body record).
   const suggestions = useMemo(() => suggestEpisodes(store, episodes, CONFIG.selector.topK), [episodes]);
   const revealable = useMemo(() => episodes.filter((e) => canReveal(e, store)), [episodes]);
+  // Pilot: a reflection run draws on every film not yet reflected on, from any upload; other data, on the day shown.
+  const pool = useMemo(() => (participant ? openFilmMoments(store, participant) : null), [participant, sessions]);
+  const runEpisodes = pool ?? episodes;
+  const runSignals = pool?.length && participant ? store.getDaySignals(participant.id, pool[pool.length - 1].date) : signals;
+  const canRun = useMemo(() => runEpisodes.some((e) => isSuggestible(e, store)), [runEpisodes]);
 
   if (!participant) {
     const ids = store.listParticipants().map((p) => p.id);
@@ -260,8 +266,9 @@ export function App() {
         <Home
           pid={participant.id}
           date={date}
-          episodes={episodes}
-          canReflect={!!llm && suggestions.length > 0}
+          episodes={runEpisodes}
+          pooled={!!pool}
+          canReflect={!!llm && canRun}
           onReflect={() => setMode('reflect')}
           onTimeline={() => setMode('timeline')}
         />
@@ -271,9 +278,9 @@ export function App() {
           llm={llm}
           prompts={prompts}
           pid={participant.id}
-          date={date}
-          dayEpisodes={episodes}
-          signals={signals}
+          date={pool?.[0]?.date ?? date}
+          dayEpisodes={runEpisodes}
+          signals={runSignals}
           precedentMode={() => precedentModeFor(participant.id)}
           reviewOverride={params.review === 'agent' || params.review === 'self' ? params.review : null}
           onSaved={refresh}
@@ -296,7 +303,7 @@ export function App() {
             sessions={sessions}
             onSelect={onSelect}
             reflectableCount={revealable.length}
-            onReflectToday={suggestions.length && llm ? () => setMode('reflect') : undefined}
+            onReflectToday={canRun && llm ? () => setMode('reflect') : undefined}
           />
           {selected && (
             <EpisodeDrawer

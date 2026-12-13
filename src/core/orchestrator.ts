@@ -40,6 +40,8 @@ export interface OrchestratorDeps {
   prompts: PromptBundle;
   /** pilot: the single agent (plan, replies, insight); the classic agents remain its fallback */
   single?: SingleAgent;
+  /** pilot run: the moments to choose from (every film not yet reflected on, from any upload); else the session's day */
+  episodes?: Episode[];
   /** Called after every change with the (mutated) session; persist it here. */
   onChange?: (s: SessionRecord) => void;
 }
@@ -160,7 +162,7 @@ export class Orchestrator {
     this.changed();
     await this.catchUpUserModel();
     const { llm, prompts, store } = this.deps;
-    const dayEpisodes = store.listEpisodes(s.pid, s.date);
+    const dayEpisodes = this.deps.episodes ?? store.listEpisodes(s.pid, s.date);
     // With the single agent, patterns come from code only: the agent weighs them itself when it plans.
     const [match, patterns] = await Promise.all([
       matchRecall(llm, prompts, clean, dayEpisodes),
@@ -220,7 +222,7 @@ export class Orchestrator {
     const { llm, prompts, store } = this.deps;
     const pick = await pickMoment({
       llm, prompts, store, index: this.index, date: s.date, match: s.recall_match, patterns: s.patterns?.chosen ?? [], precedentMode: s.precedent_mode,
-      exclude: s.run?.exclude ?? [], profile: store.getProfile?.(s.pid),
+      exclude: s.run?.exclude ?? [], profile: store.getProfile?.(s.pid), episodes: this.deps.episodes,
       onStep,
       ...(this.single ? { planner: (input, step) => this.single!.plan({ pid: s.pid, ...input }, step), carriedPlan: this.carriedPlan } : {}),
     });
@@ -252,6 +254,9 @@ export class Orchestrator {
   pickEpisode(episodeId: string) {
     const s = this.session;
     s.episode_id = episodeId;
+    // a run can offer films from any upload: the session belongs to the day the moment is from
+    const picked = this.deps.store.getEpisode(episodeId);
+    if (picked) s.date = picked.date;
     // The study condition decides the earlier moment, for whichever moment they chose.
     const patterns = this.ensurePatterns().chosen;
     const m = this.index.get(episodeId);

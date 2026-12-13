@@ -3,6 +3,9 @@
  *
  * How many → [Remember → swirl → pick → sketch → reveal → talk → revise] → next moment → …
  *
+ * Pilot study: the moments come from every film not yet reflected on, from any upload (core/pool.ts), fixed when
+ * the run starts so a film reflected on in this run stays on offer until the run ends.
+ *
  * The person chooses how many moments they plan to revisit. Remember (listing what they recall)
  * happens once, in the first session; each later moment is chosen by the pick agent again,
  * leaving out the moments already done (session.run). After the first moment it moves on to the
@@ -33,7 +36,9 @@ export function ReflectRun(props: {
   prompts: PromptBundle;
   pid: string;
   date: string;
+  /** the moments to choose from: every film not yet reflected on (pilot), else the day's */
   dayEpisodes: Episode[];
+  /** for the swirl before a moment is chosen; each moment then shows its own day's signals */
   signals?: DaySignals;
   precedentMode: () => PrecedentMode;
   /** ?review=agent|self forces one condition for every moment (testing); otherwise the run's random order */
@@ -44,6 +49,7 @@ export function ReflectRun(props: {
   onFinish: () => void;
 }) {
   const { store, pid, date } = props;
+  const [pool] = useState(props.dayEpisodes);
   const [planned, setPlanned] = useState<number | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [notes, setNotes] = useState<string[]>([]);
@@ -57,7 +63,7 @@ export function ReflectRun(props: {
     props.onSaved();
   };
 
-  const available = useMemo(() => props.dayEpisodes.filter((e) => isSuggestible(e, store)), [props.dayEpisodes, store]);
+  const available = useMemo(() => pool.filter((e) => isSuggestible(e, store)), [pool, store]);
   const orch = orchRef.current;
   const s = orch?.session;
   /** moments chosen in this run so far, the current one included */
@@ -72,9 +78,9 @@ export function ReflectRun(props: {
       precedent_mode: props.precedentMode(), review_mode,
       run: { id: runId.current, index, planned: plan, exclude, conditions: props.reviewOverride ? undefined : conditions.current },
     });
-    const pool = available.filter((e) => !exclude.includes(e.id));
-    sess.suggested_episodes = suggestEpisodes(store, pool, CONFIG.selector.topK).map(({ id, score, rank, features, raw, reason }) => ({ id, score, rank, features, raw, reason }));
-    const o = new Orchestrator(sess, { llm: props.llm, store, prompts: props.prompts, single: singleAgentFor(dataSource().datasetKey), onChange: (x) => saveSession(clone(x)) });
+    const rest = available.filter((e) => !exclude.includes(e.id));
+    sess.suggested_episodes = suggestEpisodes(store, rest, CONFIG.selector.topK).map(({ id, score, rank, features, raw, reason }) => ({ id, score, rank, features, raw, reason }));
+    const o = new Orchestrator(sess, { llm: props.llm, store, prompts: props.prompts, single: singleAgentFor(dataSource().datasetKey), episodes: pool, onChange: (x) => saveSession(clone(x)) });
     saveSession(clone(sess));
     orchRef.current = o;
     return o;
@@ -110,7 +116,7 @@ export function ReflectRun(props: {
           <button className="btn ghost" onClick={props.onFinish}>Not now</button>
         </header>
         <div className="session-body">
-          <StudyIntro available={available.length} onStart={start} />
+          <StudyIntro available={available.length} pool={pool} onStart={start} />
         </div>
       </div>
     );
@@ -119,7 +125,7 @@ export function ReflectRun(props: {
     return (
       <div className="session" role="dialog" aria-label="Reflection">
         <header className="session-top"><div className="session-ep"><span>Finding the next moment…</span></div></header>
-        <div className="session-body"><DaySwirl episodes={props.dayEpisodes} signals={props.signals} notes={notes} /></div>
+        <div className="session-body"><DaySwirl episodes={pool} signals={props.signals} notes={notes} /></div>
       </div>
     );
 
@@ -132,7 +138,7 @@ export function ReflectRun(props: {
   if (!left)
     doneActions = (
       <>
-        <p className="lede">That was the last moment of the film you can revisit.</p>
+        <p className="lede">That was the last moment you can revisit for now.</p>
         <div className="step-actions center"><button className="btn primary" onClick={finish}>Go to your timeline</button></div>
       </>
     );
@@ -161,10 +167,10 @@ export function ReflectRun(props: {
     <ReflectSession
       orch={orch}
       ep={ep}
-      dayEpisodes={props.dayEpisodes}
+      dayEpisodes={pool}
       episodes={open}
       suggestions={suggestEpisodes(store, open, CONFIG.selector.topK)}
-      signals={props.signals}
+      signals={ep ? store.getDaySignals(ep.participantId, ep.date) : props.signals}
       onChange={refresh}
       onClose={finish}
       doneActions={doneActions}
@@ -174,18 +180,18 @@ export function ReflectRun(props: {
 }
 
 /** Study runs: a fixed number of moments (CONFIG.pilot.studyMoments), no choice of how many. */
-function StudyIntro({ available, onStart }: { available: number; onStart: (n: number) => void }) {
+function StudyIntro({ available, pool, onStart }: { available: number; pool: Episode[]; onStart: (n: number) => void }) {
   const n = Math.min(CONFIG.pilot.studyMoments, available);
   if (!n)
     return (
       <section className="step">
         <h1 className="step-title">Nothing to revisit yet</h1>
-        <p className="lede">None of the film's moments can be revisited yet.</p>
+        <p className="lede">There is no new film to revisit yet.</p>
       </section>
     );
   return (
     <section className="step">
-      <h1 className="step-title">{n === 1 ? 'One moment' : `${n} moments`} from the film</h1>
+      <h1 className="step-title">{n === 1 ? 'One moment' : `${n} moments`} from {new Set(pool.filter((e) => e.film).map((e) => e.film!.title)).size > 1 ? 'the films' : 'the film'}</h1>
       <p className="lede">
         For each one you draw how it felt and see what your body recorded. For some you'll talk it through with a
         reflection guide; for others you'll look back at the film and your data on your own.

@@ -23,6 +23,10 @@ only redoes what changed (new files, other times, other models).
              screen) and the participant's face (a webcam recording, or else their video in the Zoom recording)
   9 events   the film's emotional events for this participant (OpenAI)
   10 export  the day file (with each event's reaction and film card), keyframes, manifest
+
+Heart rate only (only="body", "Redo heart rate" on the researcher page): steps 2 to 4 again with the current rules, and the
+day file written again. The recordings' starts and the moments are kept from the last run, so reflections saved on those
+moments still fit them, and nothing is sent to OpenAI (anything missing from the last run is an error: process in full).
 """
 
 from __future__ import annotations
@@ -174,6 +178,27 @@ def local_unix(date: str, hhmm: str, tz_min: int) -> float:
     return datetime(y, m, d, h, mi, s, tzinfo=timezone(timedelta(minutes=tz_min))).timestamp()
 
 
+def local_date(t: float, tz_min: int) -> str:
+    return (datetime.fromtimestamp(t, timezone.utc) + timedelta(minutes=tz_min)).strftime("%Y-%m-%d")
+
+
+def anchor(films: list[dict], date: str, tz_min: int) -> int:
+    """Where the upload's clock starts: the local midnight before its first film. The upload's date is only its name, so
+    films from another day, and the part of a film after midnight, keep their times and heart rate."""
+    first = min((f["start_unix"] for f in films), default=None)
+    return int(local_unix(local_date(first, tz_min) if first is not None else date, "00:00", tz_min))
+
+
+def typed_start(hhmm: str, base: float, films: list[dict], tz_min: int) -> float:
+    """A start typed on the upload page (a clock time), on whichever day puts it nearest the films: a recording started
+    at 00:10 belongs to the night after a film that began at 23:00."""
+    t = local_unix(local_date(base, tz_min), hhmm, tz_min)
+    if not films:
+        return t
+    mid = (min(f["start_unix"] for f in films) + max(f["end_unix"] for f in films)) / 2
+    return min((t, t + 86400), key=lambda x: abs(x - mid))
+
+
 def read_viewings(form: dict, pid: str, raw: Path, interim: Path, st: Status) -> list[dict]:
     """One film per viewing export: films [{index, title, ..., start_unix, end_unix, masked, viewing}]. The export
     says when the film played (first play to stop), where, the ratings and the heart rate; the form adds what only
@@ -299,8 +324,13 @@ def check(form: dict, films: list[dict], raw: Path, interim: Path, st: Status) -
             stamp = r["zoom"]["start"] if zoom_video and not r["given"] else None
             guess = stamp or M.start_from_name(r["name"], tz) or r["created_unix"]
             twin = next((v for v in recs[kind] if v["video"] and v["start"] is not None and abs(v["duration_s"] - r["duration_s"]) < 3), None)
-            if r["given"]:
-                r["start"], r["start_source"] = local_unix(date, r["given"], tz), "entered on the upload page"
+            if (kept := (form.get("_kept_starts") or {}).get(f"{kind}/{r['name']}")) is not None:  # heart rate only: as last run
+                r["start"], r["start_source"] = kept["start"], kept["start_source"]
+                if r["given"] and abs(typed_start(r["given"], form["day_start"], films, tz) - kept["start"]) > 60:
+                    st.warn(f"{kind}/{r['name']}: its typed start now goes on the night of the films, not the upload's date. Its speech "
+                            "and frames still follow the old start: use Save and process again to redo them")
+            elif r["given"]:
+                r["start"], r["start_source"] = typed_start(r["given"], form["day_start"], films, tz), "entered on the upload page"
             elif stamp is not None:
                 r["start"], r["start_source"] = stamp, f"Zoom's timestamp ({r['zoom']['start_note']})"
             elif zoom_video and known and (m := flash_start(r, known, guess, interim, st)):
@@ -376,24 +406,27 @@ def overlap(rec: dict, t0: float, t1: float) -> tuple[float, float] | None:
 
 # ---------------------------------------------------------------- 2 watch
 
-def watch_signals(films: list[dict], raw: Path, date: str, tz: int, st: Status) -> dict:
-    """Heart rate and movement in 10 s bins over the day, from the viewings' Biosignal Live recordings (and the watch
-    logger's files, if uploaded)."""
+def watch_signals(films: list[dict], raw: Path, base: int, st: Status) -> dict:
+    """Heart rate and movement in 10 s bins from the upload's clock start (anchor()) to the end of its last film, at least a
+    day and at most two (a film past midnight keeps its heart rate), from the viewings' Biosignal Live recordings (and the
+    watch logger's files, if uploaded)."""
+    base = int(base)
     dirs = [Path(d) for f in films for d in f["viewing"]["recordings"]] + ([raw / "watch"] if (raw / "watch").exists() else [])
     series = W.load_many(dirs)
     if "hr" not in series:
         st.warn("No heart rate found (Biosignal Live's hr.csv in the viewing exports): the reflection needs it to compare the sketch with the body")
-    if any(f["end_unix"] > local_unix(date, "00:00", tz) + 86400 for f in films):
-        st.warn("A film ran past midnight: the part after midnight is not in this day's heart rate")
-    base = int(local_unix(date, "00:00", tz))
+    last = max((f["end_unix"] for f in films), default=base) + C.MARGIN_S
+    span = int(min(2 * 86400, max(86400, last - base)))
+    if last - base > span:
+        st.warn("The films in this upload span more than two days: upload them separately (only the first two days are used)")
     out = {}
     specs = {"hr": ("Heart rate", "bpm", "Galaxy Watch PPG", 1), "motion": ("Movement", "m/s²", "Galaxy Watch accelerometer", 3)}
     for sid, (label, unit, source, digits) in specs.items():
         if sid not in series:
             continue
-        day = W.on_day(series[sid], base)
+        day = W.on_day(series[sid], base, span)
         smp = []
-        for b in range(86400 // C.SIGNAL_BIN_S):
+        for b in range(span // C.SIGNAL_BIN_S):
             seg = day[b * C.SIGNAL_BIN_S:(b + 1) * C.SIGNAL_BIN_S]
             ok = np.isfinite(seg)
             if ok.sum() >= C.SIGNAL_BIN_S / 3:
@@ -734,7 +767,7 @@ def hmmss(s: float | None) -> str:
     return f"{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}"
 
 
-def find_events(f: dict, lines: list[str], interim: Path, st: Status) -> dict:
+def find_events(f: dict, lines: list[str], interim: Path, st: Status, keep: bool = False) -> dict:
     length = f["end_unix"] - f["start_unix"]
     v = f["viewing"]
     head = [f"Film: {f['title']}" + (f" ({f['year']})" if f.get("year") else "") + (f", watched on {v['host']}" if v.get("host") else "")
@@ -752,6 +785,8 @@ def find_events(f: dict, lines: list[str], interim: Path, st: Status) -> dict:
     key = _key(system, user, C.LLM_MODEL, AI.FAKE)
     cache = interim / f"events_{f['index']}.json"
     got = _cached(cache, key)
+    if got is None and keep and cache.exists():  # heart rate only: the moments stay as they were (the lines hold heart rate)
+        got = json.loads(cache.read_text(encoding="utf-8"))["value"]
     if got is None:
         ans, u = AI.ask_json(C.LLM_MODEL, system, user, EVENTS_SCHEMA, "events", effort="medium")
         st.usage(u)
@@ -853,7 +888,7 @@ def export(pid: str, form: dict, films: list[dict], recs: dict, regions: dict, s
                     ep["film_scene"]["timeline"] = tl[:80]
             episodes.append(ep)
     doc = {"date": date, "label": " and ".join(f["title"] for f in films), "participant_id": pid, "tz_offset_min": tz,
-           "day_start": int(local_unix(date, "00:00", tz)),
+           "day_start": int(form["day_start"]),
            "episodes": sorted(episodes, key=lambda e: (e["start"], e.get("level") != "container")), "signals": signals,
            "labels": [{"t": x["t"], "valence": x["valence"], "arousal": x["arousal"], "source": x["source"]} for x in labs],
            "annotations": [], "processed_at": _now(),
@@ -1063,14 +1098,26 @@ def body_estimate(films: list[dict], labs: list[dict], st: Status, pid: str, dat
     return est
 
 
-def run(pid: str, date: str) -> int:
+def run(pid: str, date: str, only: str | None = None) -> int:
+    """Process one upload; only="body" redoes the heart rate, movement and estimates and keeps the rest (see the top)."""
     dirs = C.day_dirs(pid, date)
     raw, interim = dirs["raw"], dirs["interim"]
     interim.mkdir(parents=True, exist_ok=True)
     st = Status(interim / "status.json")
+    if only:
+        st.doc["mode"] = only
     t_start = time.time()
+    AI.BLOCKED = None
     try:
         form = json.loads((raw / "day.json").read_text(encoding="utf-8"))
+        if only == "body":
+            last = C.EXPORT / "days" / pid / f"{date}.json"
+            if not last.exists():
+                raise RuntimeError("This upload has not been processed yet: use Save and process (heart rate only needs a full run first)")
+            rec = json.loads(last.read_text(encoding="utf-8")).get("processing", {}).get("recordings", {})
+            form["_kept_starts"] = {f"{k}/{r['name']}": r for k, rs in rec.items() for r in rs}
+            AI.BLOCKED = ("Redoing the heart rate sends nothing to OpenAI, but part of the last run (its speech, frames or moments) "
+                          "is missing or out of date: use Save and process again")
         st.step("check")
         films = read_viewings(form, pid, raw, interim, st)
         tz = next((f["viewing"]["tz_offset_min"] for f in films if f["viewing"]["tz_offset_min"] is not None), None)
@@ -1078,21 +1125,18 @@ def run(pid: str, date: str) -> int:
             st.warn(f"The viewing exports were recorded at UTC{tz / 60:+g}, not the upload page's UTC{int(form['tz_offset_min']) / 60:+g}: using the exports'")
             form["tz_offset_min"] = tz
         tz = int(form["tz_offset_min"])
-        for f in films:
-            day = (datetime.fromtimestamp(f["start_unix"], timezone.utc) + timedelta(minutes=tz)).strftime("%Y-%m-%d")
-            if day != date:
-                st.warn(f"Film {f['index']} was watched on {day}, not on this study day ({date})")
+        form["day_start"] = anchor(films, date, tz)  # the date is only the upload's name: films from any day are fine
         recs = check(form, films, raw, interim, st)
         st.step("check", "done", f"{n_(len(films), 'film')} (" + "; ".join(f"{f['title']}, {_clock(f['start_unix'], tz)}–{_clock(f['end_unix'], tz)}, "
                                                                      f"from {film_source(f)}" for f in films)
                 + f"); {n_(len(recs['zoom']), 'Zoom file')}, {n_(len(recs['webcam']), 'webcam file')}")
 
         st.step("watch")
-        signals = watch_signals(films, raw, date, tz, st)
+        signals = watch_signals(films, raw, form["day_start"], st)
         n_hr = len(signals.get("hr", {}).get("samples", []))
         if 0 < n_hr * C.SIGNAL_BIN_S < 30 * 60:
-            st.warn("Less than 30 min of heart rate on this day: the app needs at least 30 min to know the participant's usual "
-                    "level, so it cannot compare their sketch with their body and they cannot reflect on this day")
+            st.warn("Less than 30 min of heart rate in this upload: the app needs at least 30 min to know the participant's usual "
+                    "level, so it cannot compare their sketch with their body and they cannot reflect on these films")
         st.step("watch", "done", f"{n_hr * C.SIGNAL_BIN_S // 60} min of heart rate" if n_hr else "no heart rate")
 
         st.step("labels")
@@ -1147,14 +1191,14 @@ def run(pid: str, date: str) -> int:
         found = {}
         for f in films:
             st.step("events", "running", f"film {f['index']}: {f['title']}")
-            found[f["index"]] = find_events(f, film_lines(f, sp, fr, signals, labs), interim, st)
-        st.step("events", "done", ", ".join(f"{n_(len(found[f['index']]['events']), 'event')} in {f['title']}" for f in films))
+            found[f["index"]] = find_events(f, film_lines(f, sp, fr, signals, labs), interim, st, keep=only == "body")
+        st.step("events", "done", ("kept from the last run: " if only == "body" else "") + ", ".join(f"{n_(len(found[f['index']]['events']), 'event')} in {f['title']}" for f in films))
 
         st.step("export")
         doc = export(pid, form, films, recs, regions, sp, signals, labs, found, st, fr, est)
         st.step("export", "done", f"data/datasets/pilot/days/{pid}/{date}.json")
         st.doc["result"] = {"events": sum(e.get("level") == "event" for e in doc["episodes"]), "has_hr": "hr" in doc["signals"],
-                            "dataset": "pilot", "seconds": round(time.time() - t_start)}
+                            "dataset": "pilot", "seconds": round(time.time() - t_start), **({"only": only} if only else {})}
         st.doc["state"] = "done"
     except Exception as e:  # noqa: BLE001  (reported on the researcher page)
         traceback.print_exc()
@@ -1164,6 +1208,7 @@ def run(pid: str, date: str) -> int:
                 s["state"] = "failed"
     except SystemExit as e:
         st.doc["state"], st.doc["error"] = "failed", str(e)
+    AI.BLOCKED = None
     st.doc["finished_at"] = _now()
     st.write()
     return 0 if st.doc["state"] == "done" else 1

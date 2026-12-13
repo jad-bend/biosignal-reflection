@@ -24,7 +24,9 @@ into film → event moments ([memory-palace/docs/DATA_FORMAT.md](memory-palace/d
 1. **Participant ID.** The site opens on an ID screen (no `?pid`). The ID is looked up, case-insensitive, in
    the `pilot` dataset (or `pilot-demo` if there is no real one); an unknown ID is refused.
 2. **Reflect or timeline.** Reflecting skips the timeline until the reflection is over.
-3. **How many moments** (1–4). Then: Remember (once) → the pick agent chooses an event from today's films,
+3. **How many moments** (1–4). Then: Remember (once) → the pick agent chooses an event from the films not
+   reflected on yet (every upload counts, whatever its date; a film drops out once one of its moments has been
+   reflected on and saved, `src/core/pool.ts`),
    using the participant's profile (`profiles/<pid>.json`: the baseline survey and the researchers' notes, set on
    `?view=profiles`) → sketch → reveal → talk → revise. After the
    first moment it moves on; from the second on it asks **"Recall another one?"**, so people can stop early

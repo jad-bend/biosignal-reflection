@@ -21,6 +21,7 @@ from . import config as C
 
 API = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 FAKE = os.environ.get("PILOT_FAKE_OPENAI") == "1"
+BLOCKED: str | None = None  # set by a heart-rate-only re-run (pilot/process.py): any call is an error, with this message
 
 
 def api_key() -> str:
@@ -64,6 +65,8 @@ def _reasoning(model: str) -> bool:
 def ask_json(model: str, system: str, user: str, schema: dict, name: str, images: list[Path] | None = None,
              effort: str = "low") -> tuple[dict, dict]:
     """One Responses API call constrained to a JSON schema. Returns (answer, {"input_tokens", "output_tokens"})."""
+    if BLOCKED:
+        raise RuntimeError(BLOCKED)
     if FAKE:
         return fake_answer(name, user), {"input_tokens": 0, "output_tokens": 0}
     content = [{"type": "input_text", "text": user}]
@@ -89,6 +92,8 @@ def ask_json(model: str, system: str, user: str, schema: dict, name: str, images
 
 def transcribe(audio: Path, prompt: str = "") -> list[dict]:
     """Speech-to-text of one audio file: [{"t0", "t1", "text"}] in seconds from the file's start."""
+    if BLOCKED:
+        raise RuntimeError(BLOCKED)
     if FAKE:
         return [{"t0": 3.0, "t1": 5.0, "text": "(fake transcript)"}]
     fields = {"model": C.ASR_MODEL, "response_format": "verbose_json", "timestamp_granularities[]": "segment"}

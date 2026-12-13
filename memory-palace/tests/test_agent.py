@@ -206,3 +206,22 @@ def test_ratings_that_disagree_with_the_body_are_found_both_ways():
     got = RX.mismatches(labs, hr, None)
     assert [(x["t"], x["kind"]) for x in got] == [(T0 + 150, "rated aroused, body calm"), (T0 + 450, "rated calm, body aroused")]
     assert all(x["agree"] == 1 for x in got)
+
+
+def test_the_agent_reads_every_upload_and_offers_only_the_films_the_app_offers(day):
+    """A run draws on films from any upload: the agent merges the participant's processed days, and its candidates are the
+    ones the app sent (films not yet reflected on)."""
+    later = {"date": "2026-12-14", "participant_id": PID, "tz_offset_min": 0,
+             "episodes": [_event(4, "The bridge", "A bridge in fog.", said=["wow"])],
+             "signals": {"hr": {"samples": [[T0 + 86400 + k * 10, 80] for k in range(50)]}},
+             "emotion_est": {"samples": [[T0 + 86400, 3.0, 3.0]]}, "mismatches": []}
+    later["episodes"][0]["id"] = f"{PID}-2026-12-14-film1-e01"
+    (C.EXPORT / "days" / PID / "2026-12-14.json").write_text(json.dumps(later), encoding="utf-8")
+    merged = Day.load_all(PID)
+    assert merged.event(day[0]) and merged.event(later["episodes"][0]["id"])
+    hr = merged.doc["signals"]["hr"]["samples"]
+    assert len(hr) == 300 and hr == sorted(hr) and len(merged.doc["emotion_est"]["samples"]) == 26
+    ctx = T.Ctx(day=merged, pid=PID, date=DATE, candidates=_cands([later["episodes"][0]["id"]]))
+    assert [e["id"] for e in T.get_candidates(ctx)[0]["events"]] == [later["episodes"][0]["id"]]
+    with pytest.raises(FileNotFoundError):
+        Day.load_all("../" + PID)
