@@ -105,3 +105,22 @@ def test_personal_models_fall_back_to_the_committed_copy(tmp_path, monkeypatch):
     _model(tmp_path / "repo" / "personal" / "P9" / "valence_7class.lr.json", "valence", "day", "base_day", {"high_low": 0.5})
     assert set(E.load_personal("p9")) == {"arousal", "valence"}
     assert E.load_personal("P8") == {}
+
+
+def test_the_more_recently_fitted_personal_models_win(tmp_path, monkeypatch):
+    # hosted: an older copy in the bucket must not hide a refit committed to the repo
+    monkeypatch.setattr(C, "EMOTION_PERSONAL_DIR", tmp_path / "bucket" / "personal")
+    monkeypatch.setattr(C, "EMOTION_PERSONAL_REPO_DIR", tmp_path / "repo" / "personal")
+
+    def pair(where: str, variant: str, created: str):
+        for t in ("arousal", "valence"):
+            p = tmp_path / where / "personal" / "P9" / f"{t}_7class.lr.json"
+            _model(p, t, "baseline", variant, {"high_low": 0.6})
+            j = json.loads(p.read_text(encoding="utf-8"))
+            j["meta"]["personal"]["created"] = created
+            p.write_text(json.dumps(j), encoding="utf-8")
+    pair("bucket", "offset", "2026-12-12 17:54")
+    pair("repo", "finetune", "2026-12-13 15:26")
+    assert E.load_personal("P9")["arousal"].meta["personal"]["variant"] == "finetune"
+    pair("repo", "finetune", "2026-12-12 17:54")  # a tie: the data folder's
+    assert E.load_personal("P9")["arousal"].meta["personal"]["variant"] == "offset"

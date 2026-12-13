@@ -71,13 +71,24 @@ def load_models(d: Path | None = None) -> dict[str, LRModel]:
 
 
 def load_personal(pid: str, d: Path | None = None) -> dict[str, LRModel]:
-    """This participant's own models (both targets, or none: a half pair would mix personal and general), from the data
-    folder, else from the copy committed in the repo."""
+    """This participant's own models (both targets, or none: a half pair would mix personal and general): the more
+    recently fitted of the data folder's copy (the bucket, when hosted) and the one committed in the repo, so a refit
+    that is committed is used even where an older copy sits in the data folder; the data folder's on a tie."""
+    found = []
     for base in [Path(d)] if d else [C.EMOTION_PERSONAL_DIR, C.EMOTION_PERSONAL_REPO_DIR]:
         paths = {k: base / str(pid).upper() / n for k, n in C.EMOTION_PERSONAL_MODELS.items()}
         if all(p.exists() for p in paths.values()):
-            return {k: LRModel(p) for k, p in paths.items()}
-    return {}
+            found.append(paths)
+    if not found:
+        return {}
+
+    def fitted(paths: dict) -> str:
+        try:
+            return min(str(json.loads(p.read_text(encoding="utf-8"))["meta"]["personal"].get("created") or "") for p in paths.values())
+        except (OSError, ValueError, KeyError, TypeError):
+            return ""
+    best = max(found, key=fitted)  # max keeps the first (the data folder's) on a tie
+    return {k: LRModel(p) for k, p in best.items()}
 
 
 def baseline_rows(ends: np.ndarray, window: int, baseline: tuple[float, float] | None, slack: float = 30.0) -> np.ndarray:

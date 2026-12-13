@@ -24,50 +24,51 @@
   ],
   "C": 0.003,
   "per_person_norm": true,
-  "norm": "(x - median of the viewing's usable minutes) / IQR of the viewing's minutes; missing -> 0",
+  "norm": "(x - median of the viewing's resting-baseline minutes) / IQR of the viewing's minutes; missing -> 0",
   "window_s": 300,
   "context_min": 1,
   "class_meaning": "0..6 = -3..+3 (3 neutral)",
-  "norm_mode": "day",
+  "norm_mode": "baseline",
   "personal": {
    "pid": "JAD",
    "base_file": "valence_7class.lr.json",
-   "variant": "base_day",
-   "method": "the general model as deployed (no personal adjustment)",
-   "labels": 40,
+   "variant": "offset",
+   "method": "personal class offsets on the general model, baseline-centred",
+   "labels": 65,
    "lambda": null,
    "films": [
     "charade",
+    "the-bird-with-the-crystal-plumage",
     "the-deadly-companion"
    ],
    "test": {
-    "macro": 0.521,
-    "high_low": 0.553,
-    "hl_film": 0.647,
+    "macro": 0.553,
+    "high_low": 0.647,
+    "hl_film": 0.584,
     "splits": 200,
     "high_is": "rating >= 5",
     "how": "mean over random half splits stratified by film and high rating"
    },
    "variants_tested": {
     "base_day": {
-     "macro": 0.521,
-     "high_low": 0.553
+     "macro": 0.515,
+     "high_low": 0.611
     },
     "base_baseline": {
-     "macro": 0.562,
-     "high_low": 0.459
+     "macro": 0.553,
+     "high_low": 0.641
     },
     "offset": {
-     "macro": 0.554,
-     "high_low": 0.48
+     "macro": 0.553,
+     "high_low": 0.647
     },
     "finetune": {
-     "macro": 0.549,
-     "high_low": 0.486
+     "macro": 0.544,
+     "high_low": 0.634
     }
    },
    "shifts": [],
-   "created": "2026-12-12 17:54"
+   "created": "2026-12-13 15:26"
   }
  },
  "mean": [
@@ -163,12 +164,12 @@
   ]
  ],
  "intercept": [
-  -0.010500314637738173,
-  -0.00010263593618898489,
-  0.007604716236682072,
-  -0.008336441969845352,
-  0.007581843803945287,
-  0.007504129452021202,
-  -0.003751296948885338
+  -3.1929272791010836,
+  -1.0260634320081998,
+  0.680946155923011,
+  0.7861184152969571,
+  0.5881063593533322,
+  -0.8858649216166623,
+  -2.7896662192238044
  ]
 }

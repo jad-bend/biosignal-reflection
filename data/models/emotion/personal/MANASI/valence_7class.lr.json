@@ -24,50 +24,51 @@
   ],
   "C": 0.003,
   "per_person_norm": true,
-  "norm": "(x - median of the viewing's usable minutes) / IQR of the viewing's minutes; missing -> 0",
+  "norm": "(x - median of the viewing's resting-baseline minutes) / IQR of the viewing's minutes; missing -> 0",
   "window_s": 300,
   "context_min": 1,
   "class_meaning": "0..6 = -3..+3 (3 neutral)",
-  "norm_mode": "day",
+  "norm_mode": "baseline",
   "personal": {
    "pid": "MANASI",
    "base_file": "valence_7class.lr.json",
-   "variant": "base_day",
-   "method": "the general model as deployed (no personal adjustment)",
-   "labels": 41,
+   "variant": "finetune",
+   "method": "personal offsets and weights refitted towards the general model, baseline-centred",
+   "labels": 87,
    "lambda": null,
    "films": [
     "charade",
+    "the-bird-with-the-crystal-plumage",
     "the-deadly-companion"
    ],
    "test": {
-    "macro": 0.461,
-    "high_low": 0.598,
-    "hl_film": 0.623,
+    "macro": 0.477,
+    "high_low": 0.532,
+    "hl_film": 0.569,
     "splits": 200,
     "high_is": "rating >= 5",
     "how": "mean over random half splits stratified by film and high rating"
    },
    "variants_tested": {
     "base_day": {
-     "macro": 0.461,
-     "high_low": 0.598
+     "macro": 0.452,
+     "high_low": 0.54
     },
     "base_baseline": {
-     "macro": 0.416,
-     "high_low": 0.508
+     "macro": 0.459,
+     "high_low": 0.489
     },
     "offset": {
-     "macro": 0.45,
-     "high_low": 0.498
+     "macro": 0.472,
+     "high_low": 0.531
     },
     "finetune": {
-     "macro": 0.462,
+     "macro": 0.477,
      "high_low": 0.532
     }
    },
    "shifts": [],
-   "created": "2026-12-12 18:52"
+   "created": "2026-12-13 15:26"
   }
  },
  "mean": [
@@ -163,12 +164,12 @@
   ]
  ],
  "intercept": [
-  -0.010500314637738173,
-  -0.00010263593618898489,
-  0.007604716236682072,
-  -0.008336441969845352,
-  0.007581843803945287,
-  0.007504129452021202,
-  -0.003751296948885338
+  -2.2799805601623966,
+  -1.118972732708948,
+  0.11700920853171337,
+  0.11624565102513729,
+  0.6917531772588312,
+  0.3552681448944799,
+  0.24052183690697637
  ]
 }
