@@ -1027,9 +1027,15 @@ def personal_estimate(films: list[dict], models: dict, st: Status, pid: str) -> 
                            "personal_test_auroc_high_vs_low_within_film": i.get("test", {}).get("hl_film"),
                            "tested_on": f"{i.get('labels')} of this person's ratings ({i.get('test', {}).get('how', '')})",
                            "plain": trust_words(i.get("test", {}))} for k, i in info.items()}
-    est["personal_model"] = {"pid": pid, "models": {k: {"variant": i.get("variant"), "method": i.get("method"), "test": i.get("test"),
-                                                        "labels": i.get("labels"), "films": i.get("films")} for k, i in info.items()},
-                             "plain": f"This person's own arousal and valence models, fitted to their ratings from earlier films"}
+    # a person's best model can be the general one unchanged (calibrating did not help on their held-out ratings)
+    calibrated = [k for k, i in info.items() if i.get("variant") not in (None, "base_day")]
+    films = ", ".join(sorted({x for i in info.values() for x in i.get("films") or []})) or "earlier films"
+    est["personal_model"] = {"pid": pid, "calibrated": calibrated,
+                             "models": {k: {"variant": i.get("variant"), "method": i.get("method"), "test": i.get("test"),
+                                            "labels": i.get("labels"), "films": i.get("films")} for k, i in info.items()},
+                             "plain": f"Chosen for this person by testing on their own ratings ({films}): " + "; ".join(
+                                 f"{k} {'calibrated on those ratings' if k in calibrated else 'the general model unchanged, since calibrating did not help'}"
+                                 for k in info)}
     est["note"] = ("Estimates from heart rate and heart rate variability with this person's own models, still weak: use them to "
                    "ask, never to tell them how they felt.")
     est["scale"] = "1-5, like the ratings (the model's expected 1-7 rating, mapped onto 1-5)"

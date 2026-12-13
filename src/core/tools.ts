@@ -178,7 +178,7 @@ function emotionLines(s: SessionRecord, every: (c: Array<[number, number]>) => A
   return {
     emotion_lines: {
       note: 'sketch above is the calm-to-excited line; estimates are weak guesses from the heart alone, a reason to ask, never a verdict',
-      whose_models: est.personal ? 'their own (calibrated on their earlier ratings)' : 'general (not calibrated on them)',
+      whose_models: est.personal ? 'chosen for them by testing on their own earlier ratings' : 'general (not tested on them)',
       arousal: one('arousal', s.sketch_before, '0 calm to 1 excited'),
       valence: one('valence', s.sketch_valence_before, '0 unpleasant to 1 pleasant'),
     },

@@ -1,5 +1,16 @@
 # never in the image: data, keys, local environments
-data/
+data/*
+# except the participants' personal 7-class emotion models, which are committed (memory-palace/pilot/config.py)
+!data/models/
+data/models/*
+!data/models/emotion/
+data/models/emotion/*
+!data/models/emotion/personal/
+data/models/emotion/personal/*
+!data/models/emotion/personal/*/
+data/models/emotion/personal/*/*
+!data/models/emotion/personal/*/arousal_7class.lr.json
+!data/models/emotion/personal/*/valence_7class.lr.json
 .env
 .env.*
 **/.venv/

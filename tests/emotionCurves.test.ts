@@ -111,7 +111,7 @@ describe('emotion curves and the two lines', () => {
     await o.agentTurn();
     const start = String(s.api_transcript[0].content);
     expect(start).toMatch(/Two lines/);
-    expect(start).toMatch(/calibrated on their own earlier ratings/);
+    expect(start).toMatch(/chosen for them by testing on their own earlier ratings/);
     expect(start).toMatch(/unpleasant-to-pleasant line/);
     expect(start).toMatch(/Against the heart-rate record alone/);
 

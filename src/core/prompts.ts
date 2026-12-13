@@ -39,7 +39,7 @@ export function sessionStartMessage(
 ): string {
   // v0.9: two lines (calm … excited, unpleasant … pleasant) next to estimates from the heart, or one line of intensity.
   const drawing = ctx.two
-    ? `Two lines. Before seeing any data, the person drew how calm or excited they felt and how unpleasant or pleasant it felt through this moment. They have now seen each line next to an estimate of the same thing from their heart (${ctx.two.personal ? 'from models calibrated on their own earlier ratings' : 'from a general model, not calibrated on them'}), with their heart rate beside the calm-to-excited one.`
+    ? `Two lines. Before seeing any data, the person drew how calm or excited they felt and how unpleasant or pleasant it felt through this moment. They have now seen each line next to an estimate of the same thing from their heart (${ctx.two.personal ? 'from models chosen for them by testing on their own earlier ratings' : 'from a general model, not calibrated on them'}), with their heart rate beside the calm-to-excited one.`
     : "One line. Before seeing any data, the person drew how intense this moment felt. They have now seen their line next to their body's record.";
   return fill(b['session-start'], {
     SESSION_ID: sessionId,

@@ -169,7 +169,7 @@ export interface EmotionEstimate {
   arousal: number[];
   /** 1 unpleasant … 5 pleasant (NaN throughout unless the person has their own models) */
   valence: number[];
-  /** the person's own models (fitted to their earlier ratings), not the general one */
+  /** models chosen for this person by testing on their earlier ratings (calibrated, or the general one when that was best) */
   personal: boolean;
   /** how far to trust each, in words, from processing */
   trust: { arousal: string; valence: string };

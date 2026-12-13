@@ -381,7 +381,7 @@ function RatingStep({ phase, self, two, onSubmit }: { phase: RatedPhase; self: b
       {RATING_QUESTIONS.map((q) => (
         <fieldset key={q.k} className="trust">
           <legend>{q.text}</legend>
-          <Likert7 name={q.text} value={v[q.k]} onChange={(x) => setV({ ...v, [q.k]: x })} />
+          <Likert7 name={q.text} value={v[q.k]} onChange={(x) => setV((p) => ({ ...p, [q.k]: x }))} />
         </fieldset>
       ))}
       <div className="step-actions">

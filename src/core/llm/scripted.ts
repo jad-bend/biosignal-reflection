@@ -38,8 +38,9 @@ function gatherFacts(messages: ApiMessage[]): Facts {
         const eid = /Episode id: (\S+?)\./.exec(b.text);
         if (sid) facts.sessionId = sid[1];
         if (eid) facts.episodeId = eid[1];
-        const div = /Where the two differ most: (.+?) Asked which/.exec(b.text);
-        if (div) facts.divergence = div[1];
+        // v0.9 says "Where they differ most"; with two lines, keep the lines-vs-estimate part (before the heart-rate one)
+        const div = /Where (?:the two|they) differ most: (.+?) Asked which/.exec(b.text);
+        if (div) facts.divergence = div[1].split(' Against the heart-rate record alone:')[0];
       }
       if (b.type === 'tool_use') names.set(b.id as string, b.name as string);
       if (b.type === 'tool_result') {

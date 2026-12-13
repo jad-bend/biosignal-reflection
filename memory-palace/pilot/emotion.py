@@ -71,12 +71,13 @@ def load_models(d: Path | None = None) -> dict[str, LRModel]:
 
 
 def load_personal(pid: str, d: Path | None = None) -> dict[str, LRModel]:
-    """This participant's own models (both targets, or none: a half pair would mix personal and general)."""
-    d = Path(d or C.EMOTION_PERSONAL_DIR) / str(pid).upper()
-    paths = {k: d / n for k, n in C.EMOTION_PERSONAL_MODELS.items()}
-    if not all(p.exists() for p in paths.values()):
-        return {}
-    return {k: LRModel(p) for k, p in paths.items()}
+    """This participant's own models (both targets, or none: a half pair would mix personal and general), from the data
+    folder, else from the copy committed in the repo."""
+    for base in [Path(d)] if d else [C.EMOTION_PERSONAL_DIR, C.EMOTION_PERSONAL_REPO_DIR]:
+        paths = {k: base / str(pid).upper() / n for k, n in C.EMOTION_PERSONAL_MODELS.items()}
+        if all(p.exists() for p in paths.values()):
+            return {k: LRModel(p) for k, p in paths.items()}
+    return {}
 
 
 def baseline_rows(ends: np.ndarray, window: int, baseline: tuple[float, float] | None, slack: float = 30.0) -> np.ndarray:

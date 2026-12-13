@@ -85,6 +85,9 @@ EMOTION_MODELS = {"arousal": ["arousal_5class_w60.lr.json", "arousal_7class.lr.j
                   "valence": ["valence_5class_w60.lr.json", "valence_7class.lr.json"]}
 # Each participant's own 7-class models, by participant id (tools/personalize_emotion.py; these are committed)
 EMOTION_PERSONAL_DIR = Path(os.environ.get("EMOTION_PERSONAL_DIR") or EMOTION_MODELS_DIR / "personal")
+# The copy committed in the repo, which the hosted image has too (.dockerignore lets it in), for when the data folder
+# (the bucket, when hosted) has no models for the participant
+EMOTION_PERSONAL_REPO_DIR = ROOT / "data" / "models" / "emotion" / "personal"
 EMOTION_PERSONAL_MODELS = {"arousal": "arousal_7class.lr.json", "valence": "valence_7class.lr.json"}
 EMOTION_STEP_S = 60
 EMOTION_MIN_CALIBRATION_MIN = 10  # usable minutes needed to normalise the features for this person

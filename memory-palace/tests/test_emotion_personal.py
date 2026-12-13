@@ -95,3 +95,13 @@ def test_trust_words_use_the_weaker_of_overall_and_within_film():
     assert P.trust_words({"high_low": 0.687, "hl_film": 0.632}) == "a little better than chance for this person"
     assert P.trust_words({"high_low": 0.6}) == "a little better than chance for this person"
     assert P.trust_words({}) == "not tested on this person's own ratings"
+
+
+def test_personal_models_fall_back_to_the_committed_copy(tmp_path, monkeypatch):
+    # hosted: the bucket has no personal models, the image has the repo's copy
+    monkeypatch.setattr(C, "EMOTION_PERSONAL_DIR", tmp_path / "bucket" / "personal")
+    monkeypatch.setattr(C, "EMOTION_PERSONAL_REPO_DIR", tmp_path / "repo" / "personal")
+    _model(tmp_path / "repo" / "personal" / "P9" / "arousal_7class.lr.json", "arousal", "baseline", "offset", {"high_low": 0.8})
+    _model(tmp_path / "repo" / "personal" / "P9" / "valence_7class.lr.json", "valence", "day", "base_day", {"high_low": 0.5})
+    assert set(E.load_personal("p9")) == {"arousal", "valence"}
+    assert E.load_personal("P8") == {}
