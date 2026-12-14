@@ -203,6 +203,18 @@ describe('server/palace.ts', () => {
     expect(loadParticipant('nobody')).toBeNull();
     expect(loadParticipant('../9001')).toBeNull();
   });
+
+  it('serves a participant or a day the manifest missed, from the day files (two uploads processed at once)', () => {
+    const root = path.join(dir, 'datasets', 'dapper');
+    fs.mkdirSync(path.join(root, 'days', '9002'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'days', '9002', '2019-11-26.json'), JSON.stringify(day('2019-11-26', DAY0 + 86400, true)));
+    fs.writeFileSync(path.join(root, 'days', '9001', '2019-11-26.json'), JSON.stringify(day('2019-11-26', DAY0 + 86400, true)));
+    process.env.PALACE_DATA_DIR = dir;
+    const b = loadParticipant('9002')!;
+    expect([b.participant, b.days.map((d) => d.date)]).toEqual(['9002', ['2019-11-26']]);
+    expect(loadParticipant('9001')!.days.map((d) => d.date)).toEqual(['2019-11-25', '2019-11-26']);
+    expect(b.participants.map((p) => p.id)).toEqual(['9001', '9002']);
+  });
 });
 
 describe('study population and suggestions (audit fixes)', () => {

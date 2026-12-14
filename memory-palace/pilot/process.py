@@ -1129,14 +1129,21 @@ def update_manifest(pid: str, tz: int) -> None:
         "generator": "memory-palace/pilot (tools/process_pilot_day.py)"}
     m["reflect"] = C.REFLECT
     m["tz_offset_min"] = tz
-    parts = {p["id"]: p for p in m.get("participants", [])}
-    days = []
-    for f in sorted((C.EXPORT / "days" / pid).glob("*.json")):
-        d = json.loads(f.read_text(encoding="utf-8"))
-        days.append({"date": d["date"], "label": d.get("label"), "episodes": sum(e.get("level") == "event" for e in d["episodes"]),
-                     "has_physio": "hr" in d.get("signals", {})})
-    parts[pid] = {"id": pid, "name": pid, "has_physio": any(d["has_physio"] for d in days), "physio_simulated": False, "days": days}
-    m["participants"] = sorted(parts.values(), key=lambda p: p["id"])
+    # every participant again from their day files, not only this one: another upload processed at the same time may
+    # have written the manifest after this one read it (the site also reads the day files, see server/palace.ts)
+    parts = []
+    for folder in sorted(p for p in (C.EXPORT / "days").iterdir() if p.is_dir()):
+        days = []
+        for f in sorted(folder.glob("*.json")):
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            days.append({"date": d["date"], "label": d.get("label"), "episodes": sum(e.get("level") == "event" for e in d["episodes"]),
+                         "has_physio": "hr" in d.get("signals", {})})
+        if days:
+            parts.append({"id": folder.name, "name": folder.name, "has_physio": any(d["has_physio"] for d in days), "physio_simulated": False, "days": days})
+    m["participants"] = parts
     mf.parent.mkdir(parents=True, exist_ok=True)
     mf.write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 

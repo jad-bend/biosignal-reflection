@@ -58,10 +58,41 @@ interface Manifest {
   reflect?: PalaceReflectSettings;
 }
 
+/**
+ * The manifest's participants, completed from the day files themselves (<root>/days/<participant>/<date>.json): a
+ * participant or day missing from the manifest is still served. Processing rewrites the manifest after each upload, and
+ * two runs close together on the mounted bucket can each read an older copy, so the day files are what counts.
+ */
+function withDayFiles(root: string, m: Manifest): Manifest {
+  const dir = path.join(root, 'days');
+  let ids: string[];
+  try {
+    ids = fs.readdirSync(dir).filter((x) => ID.test(x));
+  } catch {
+    return m;
+  }
+  const byId = new Map((m.participants ?? []).map((p) => [p.id, { ...p, days: [...p.days] }]));
+  for (const id of ids) {
+    let dates: string[];
+    try {
+      dates = fs.readdirSync(path.join(dir, id)).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 10));
+    } catch {
+      continue;
+    }
+    if (!dates.length) continue;
+    const p = byId.get(id) ?? { id, days: [] };
+    const known = new Set(p.days.map((d) => d.date));
+    for (const d of dates) if (!known.has(d)) p.days.push({ date: d });
+    p.days.sort((a, b) => a.date.localeCompare(b.date));
+    byId.set(id, p);
+  }
+  return { ...m, participants: [...byId.values()].sort((a, b) => a.id.localeCompare(b.id)) };
+}
+
 function readManifest(root: string): Manifest | null {
   let m: Manifest;
   try {
-    m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+    m = withDayFiles(root, JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8')));
   } catch {
     return null;
   }
