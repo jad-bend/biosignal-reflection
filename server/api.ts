@@ -7,6 +7,8 @@
  *   /api/palace/*           → Memory Palace data (server/palace.ts)
  *   /api/pilot/*            → pilot uploads and processing, for the researcher page (server/pilot.ts)
  *   /api/agent/*            → the single reflection agent for pilot days (server/agent.ts, memory-palace/agent)
+ *   /api/stream/*           → films watched in any browser tab, from the Film Clock extension (server/stream.ts)
+ *   POST /api/export        → one viewing + its Biosignal Live recording, aligned and zipped (server/export.ts)
  */
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -20,9 +22,11 @@ import { liveBackend, llmMode, loadLocalEnv } from './env';
 import { handleAgent } from './agent';
 import { handleAuth } from './auth';
 import { handleConsole, sessionsDir } from './console';
+import { handleExport } from './export';
 import { handlePalace } from './palace';
 import { handlePilot } from './pilot';
 import { createLiveProvider } from './providers';
+import { handleStream } from './stream';
 
 loadLocalEnv();
 let provider: (LLMProvider & { model: string }) | null = null;
@@ -52,6 +56,8 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse): Prom
     if (await handlePilot(req, res, url)) return true;
     if (await handleAgent(req, res, url)) return true;
     if (await handleConsole(req, res, url)) return true;
+    if (await handleStream(req, res, url)) return true;
+    if (await handleExport(req, res, url)) return true;
 
     if (url.pathname === '/api/status' && req.method === 'GET') {
       const live = llmMode() === 'live';

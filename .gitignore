@@ -7,6 +7,9 @@ dist/
 data/sessions/*
 !data/sessions/.gitkeep
 data/exports/
+# film sessions recorded from the Film Clock extension (extension/film-clock)
+data/viewings/
+data/stream-clock/
 .DS_Store
 
 # Memory Palace data add-on (memory-palace/): real participant data and personal recordings stay local
