@@ -1,0 +1,274 @@
+{
+ "baseline": {
+  "personality": {
+   "instrument": "TIPI",
+   "scale": "1 to 7",
+   "extraversion": 1.5,
+   "agreeableness": 3.5,
+   "conscientiousness": 4.5,
+   "emotional_stability": 3,
+   "openness": 5
+  },
+  "emotion_regulation": {
+   "instrument": "ERQ",
+   "scale": "1 to 7",
+   "reappraisal": 3.67,
+   "suppression": 5.75
+  },
+  "immersion": {
+   "instrument": "IRI Fantasy subscale",
+   "scale": "0 to 4",
+   "fantasy": 2.71
+  },
+  "items": {
+   "TIPI": [
+    2,
+    6,
+    5,
+    5,
+    5,
+    7,
+    5,
+    4,
+    3,
+    3
+   ],
+   "ERQ": [
+    3,
+    7,
+    3,
+    6,
+    5,
+    5,
+    3,
+    5,
+    5,
+    3
+   ],
+   "IRI Fantasy subscale": [
+    3,
+    3,
+    1,
+    1,
+    1,
+    3,
+    3
+   ]
+  },
+  "state": {
+   "sleep_hours": 2,
+   "caffeine_3h": false,
+   "exercise_1h": false,
+   "watch_wrist": "Left",
+   "view_context": "Alone",
+   "mood": {
+    "valence": 5,
+    "arousal": 5,
+    "scale": "1 to 9 (SAM)"
+   }
+  },
+  "source": {
+   "file": "20261212-043002_user+model+for+cog+agents_December+11,+2026_21.20-LABELS.zip",
+   "response_id": "R_3qCFvw6uUquwomp",
+   "recorded": "2026-12-11 04:23:48",
+   "time_zone": "America/Denver"
+  },
+  "imported_at": "2026-12-12T04:30:12+00:00"
+ },
+ "traits": {
+  "extraversion": 1.5,
+  "agreeableness": 3.5,
+  "conscientiousness": 4.5,
+  "emotional_stability": 3,
+  "openness": 5,
+  "reappraisal": 3.67,
+  "suppression": 5.75,
+  "fantasy": 2.71
+ },
+ "updated_at": "2026-12-13T04:37:47.399Z",
+ "summary": "",
+ "insights": [
+  {
+   "insight": "Their tension may be curious, positive anticipation about plot outcomes, not dread; theater details briefly pulled them into calmer memories of props.",
+   "their_words": "“more of anticipation… looking forward to how the plot turns out”",
+   "about": "feeling",
+   "date": "2026-12-11",
+   "episode_id": "HYUNG-2026-12-11-film2-e06",
+   "session_id": "HYUNG-20261213060538-x12rar",
+   "saved_at": "2026-12-13T06:20:38+00:00"
+  },
+  {
+   "insight": "The twist felt pleasantly surprising because it was unforeseeable but retroactively made sense, keeping them eager despite brief mild annoyance.",
+   "their_words": "“pleasantly surprised… did not foresee, yet was well done… makes sense retroactively”",
+   "about": "feeling",
+   "date": "2026-12-11",
+   "episode_id": "HYUNG-2026-12-11-film2-e05",
+   "session_id": "HYUNG-20261213063059-4yt6n2",
+   "saved_at": "2026-12-13T06:41:42+00:00"
+  },
+  {
+   "insight": "They may label action as “excited,” but remember it more as relief from monotony, with boredom, fatigue, and detached interest.",
+   "their_words": "“closer to relieved… not put me to tired sleep”",
+   "about": "feeling",
+   "date": "2026-12-11",
+   "episode_id": "HYUNG-2026-12-11-film1-e06",
+   "session_id": "HYUNG-20261214040615-xj5733",
+   "saved_at": "2026-12-14T04:19:27+00:00"
+  },
+  {
+   "insight": "They tracked the plot shift more than the threat, feeling mildly curious/relieved rather than character-level indignation.",
+   "their_words": "I wasn't as connected to the characters... slightly relieved and amused",
+   "about": "feeling",
+   "date": "2026-12-11",
+   "episode_id": "HYUNG-2026-12-11-film1-e03",
+   "session_id": "HYUNG-20261214041924-mhjrhl",
+   "saved_at": "2026-12-14T04:27:43+00:00"
+  }
+ ],
+ "user_model": {
+  "summary": "They remember films mainly through plot turns, expectations, and whether the story is going somewhere. Their emotion words can start broad (“excited”) but often refine into mild curiosity, relief, boredom, fatigue, or detached interest.",
+  "how_they_remember": [
+   "They anchor recall to plot shifts and premise changes more than character emotion [boy shot: \"started realizing the premise of the film\"].",
+   "They may call action “excited” at first, then revise it to relief, fatigue, or detached interest [Siringo showdown: \"in truth it wasn't really exciting\"].",
+   "Expectation changes matter: broken story templates cue interest or disappointment [creek: \"wasn't going to be just a road trip movie\"].",
+   "They often feel low personal connection to characters, limiting indignation or threat response [creek: \"wasn't really connecting to the characters\"].",
+   "Their first sketches run slightly hotter than body record, especially endings, while peaks mismatch [8 recalls: overall +0.14, end +0.17, peak error 1.75 min]."
+  ],
+  "what_helps": [
+   "Ask them to unpack their first emotion label; it turns “excited” into precise mixtures [showdown: \"closer to relieved\"].",
+   "Use heart-rate mismatch gently as a prompt, not correction; they compare it with memory thoughtfully [showdown: \"Interesting that I put myself as more excited\"].",
+   "Ask about plot expectations and genre templates; it brings out their actual engagement [creek: \"three musketeers\" road trip expectation].",
+   "Recap mixed feelings in their terms; it helped consolidate boredom, relief, and anticipation [showdown guide recap after their refinements].",
+   "Clips help when alone, but repeated short plays may be needed for sparse recall [old wound: 24 clip plays; boy shot: 16 clip plays]."
+  ],
+  "what_to_avoid": [
+   "Do not equate action with real excitement; they separate theoretical excitement from felt engagement [showdown: \"since in theory that would be potentially exciting\"].",
+   "Avoid pushing character-level anger or threat if they deny connection [creek: \"I wasn't particularly mad\"].",
+   "Do not over-rely on still frames for visual noticing; sometimes they report little from them [creek frame: \"Not much actually\"].",
+   "Avoid asking for ever-finer causes after they are done; they may signal readiness to move on [creek: \"I'm ready to remember it again\"].",
+   "Do not treat body record as the final truth; they often choose “between” or “unsure” [old wound, creek, boy shot: felt more right \"between\"]."
+  ],
+  "how_they_talk": "They open with a compact plot summary, often with uncertainty, then refine feelings when asked. They prefer moderate, analytic wording and will distinguish story-function excitement from felt engagement.",
+  "check_next": [
+   "When they say “excited,” test whether it means felt excitement or merely action-scene potential.",
+   "Look for whether expectation-breaking reliably creates mild curiosity without strong emotion.",
+   "Check whether fatigue or boredom explains high drawn intensity in slower films.",
+   "Compare clips versus still frames for cueing details in low-recall moments.",
+   "Watch whether they keep choosing “between” when memory and body record differ."
+  ],
+  "changed": "Added Deadly Companion evidence: action labels often soften into relief/boredom, expectation templates guide recall, character connection is low, and still frames may not help. Updated measures from 8 recalls.",
+  "measured": {
+   "moments": 8,
+   "with_body_record": 8,
+   "films": [
+    "2026-12-11"
+   ],
+   "first_recall": {
+    "mean_gap": 0.14,
+    "intense_share_gap": -0.05,
+    "peak_timing_error_min": 1.75,
+    "end_gap": 0.17,
+    "shape_r": 0.22,
+    "internal_details": 6.5
+   },
+   "plain": [
+    "draws moments more intense than the body record on average (+0.14)",
+    "remembers the intense part as shorter than the body record (-0.05 of the moment)",
+    "places the peak 1.75 min from the body's peak on average",
+    "remembers the end as more intense than recorded (+0.17)",
+    "sketch and body rise and fall together somewhat (r = 0.22)",
+    "gives about 6.5 specific details of their own in a first description"
+   ],
+   "note": "From their first recalls only (before any data or conversation), in both conditions. Small numbers: hunches."
+  },
+  "sessions_seen": [
+   "HYUNG-20261213060538-x12rar",
+   "HYUNG-20261213062102-e8ks2v",
+   "HYUNG-20261213062559-jvsw9e",
+   "HYUNG-20261213063059-4yt6n2",
+   "HYUNG-20261214040111-ij6a6d",
+   "HYUNG-20261214040615-xj5733",
+   "HYUNG-20261214041924-mhjrhl",
+   "HYUNG-20261214042743-b50bzj"
+  ],
+  "version": 2,
+  "updated_at": "2026-12-14T04:30:17+00:00",
+  "by": "gpt-5.5",
+  "from_sessions": [
+   "HYUNG-20261214040111-ij6a6d",
+   "HYUNG-20261214040615-xj5733",
+   "HYUNG-20261214041924-mhjrhl",
+   "HYUNG-20261214042743-b50bzj"
+  ]
+ },
+ "user_model_history": [
+  {
+   "summary": "They often remember Charade moments through plot twists, reveals, and curiosity about what comes next. Their excitement is usually positive anticipation rather than dread, with side observations briefly pulling them out of the film.",
+   "how_they_remember": [
+    "They anchor feelings to twists and reveals, especially when a surprise makes sense afterward [stamps: \"unforeseeable, yet was well done\"].",
+    "Their tension often means curious anticipation, not fear [theater showdown: \"not in an anxious way\"].",
+    "They notice craft and plausibility details that can change the feeling [rooftop: \"no music\" corrected after rewatching].",
+    "They may remember intensity as shorter than the body trace, with peaks close in time [first recalls: intense share -0.09, peak error 1.25 min].",
+    "They can add many concrete plot details after review [internal details rose from 5.75 first-recall mean to 19 average after reflection]."
+   ],
+   "what_helps": [
+    "Ask for their own feeling words after naming the plot beat; it separated anticipation from dread [showdown: \"neutral sense... curious\"].",
+    "Use heart-rate mismatches to ask about later stretches without insisting memory is wrong [showdown: \"maybe the calming down wasn't as sudden\"].",
+    "Clips help when they cannot place the scene, prompting recall [stamps: \"Things are starting to come back\"].",
+    "Still frames can cue side thoughts and texture [showdown: theater wall reminded them of \"theatres and musical plays\"].",
+    "Let them rewatch closely; they self-correct specifics [rooftop: \"I was wrong about the no music part\"]."
+   ],
+   "what_to_avoid": [
+    "Do not overlabel their feeling as apprehension or dread; they softened it to positive anticipation [showdown: \"Less of dread or apprehension\"].",
+    "Avoid asserting scene details too confidently; they will correct errors [showdown: \"you might be mistaken there\"].",
+    "Do not treat high memory intensity as necessarily bodily arousal [stamps: heart close to usual, memory felt \"pleasantly surprised\"].",
+    "Avoid only asking global intensity; mixed moments include annoyance, smiling, and curiosity [stamps: \"mild annoyance\"; \"made me smile\"]."
+   ],
+   "how_they_talk": "They open with plot mechanics and twists, then refine feelings when asked. They are precise, willing to correct the guide, and often use moderate wording rather than strong emotion labels.",
+   "check_next": [
+    "When they say tense, check whether it means danger, curiosity, or positive anticipation.",
+    "Test whether craft observations repeatedly create brief calm or distance from the film.",
+    "See whether clips reliably increase detail and self-correction more than conversation alone.",
+    "Watch for moments where memory feels right despite body-record mismatch."
+   ],
+   "changed": "Built the first model from four Charade reflections, emphasizing twist-based recall, positive anticipation, craft side-noticing, and guide moves supported by conversation and look-back evidence.",
+   "measured": {
+    "moments": 4,
+    "with_body_record": 4,
+    "films": [
+     "2026-12-11"
+    ],
+    "first_recall": {
+     "mean_gap": 0.03,
+     "intense_share_gap": -0.09,
+     "peak_timing_error_min": 1.25,
+     "end_gap": 0.02,
+     "shape_r": 0.37,
+     "internal_details": 5.75
+    },
+    "plain": [
+     "remembers the intense part as shorter than the body record (-0.09 of the moment)",
+     "places the peak 1.25 min from the body's peak on average",
+     "sketch and body rise and fall together somewhat (r = 0.37)",
+     "gives about 5.75 specific details of their own in a first description"
+    ],
+    "note": "From their first recalls only (before any data or conversation), in both conditions. Small numbers: hunches."
+   },
+   "sessions_seen": [
+    "HYUNG-20261213060538-x12rar",
+    "HYUNG-20261213062102-e8ks2v",
+    "HYUNG-20261213062559-jvsw9e",
+    "HYUNG-20261213063059-4yt6n2"
+   ],
+   "version": 1,
+   "updated_at": "2026-12-13T06:41:55+00:00",
+   "by": "gpt-5.5",
+   "from_sessions": [
+    "HYUNG-20261213060538-x12rar",
+    "HYUNG-20261213062102-e8ks2v",
+    "HYUNG-20261213062559-jvsw9e",
+    "HYUNG-20261213063059-4yt6n2"
+   ]
+  }
+ ]
+}

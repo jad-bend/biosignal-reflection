@@ -1,0 +1,4661 @@
+{
+  "session_id": "HYUNG-20261213063059-4yt6n2",
+  "pid": "HYUNG",
+  "date": "2026-12-11",
+  "entry_point": "reflect_today",
+  "episode_id": "HYUNG-2026-12-11-film2-e05",
+  "suggested_episodes": [
+    {
+      "id": "HYUNG-2026-12-11-film1-e01",
+      "score": 0.145,
+      "rank": 1,
+      "features": {
+        "arousal_peak": 0.567,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.033,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 2.1,
+        "sc_peak_z": null,
+        "hr_high_z": 1.7,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.27,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 4,
+        "n_people": 0,
+        "settle_min": 1,
+        "source": "recorded"
+      },
+      "reason": "This one stood out in your day."
+    },
+    {
+      "id": "HYUNG-2026-12-11-film2-e05",
+      "score": 0.08,
+      "rank": 2,
+      "features": {
+        "arousal_peak": 0.3,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 1,
+        "sc_peak_z": null,
+        "hr_high_z": 0.9,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.14,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": null,
+        "source": "recorded"
+      },
+      "reason": "This moment might be worth a second look."
+    },
+    {
+      "id": "HYUNG-2026-12-11-film2-e03",
+      "score": 0.072,
+      "rank": 3,
+      "features": {
+        "arousal_peak": 0.267,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 1,
+        "sc_peak_z": null,
+        "hr_high_z": 0.8,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.12,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": 1,
+        "source": "recorded"
+      },
+      "reason": "There may be more to this one than you noticed."
+    }
+  ],
+  "user_override": false,
+  "step": "done",
+  "free_recall": {
+    "entries": [],
+    "time_ms": 0
+  },
+  "recall_match": {
+    "entries": [],
+    "remembered": [],
+    "missed": [
+      "HYUNG-2026-12-11-film1",
+      "HYUNG-2026-12-11-film1-e01",
+      "HYUNG-2026-12-11-film1-e02",
+      "HYUNG-2026-12-11-film1-e03",
+      "HYUNG-2026-12-11-film1-e04",
+      "HYUNG-2026-12-11-film1-e05",
+      "HYUNG-2026-12-11-film1-e06",
+      "HYUNG-2026-12-11-film2",
+      "HYUNG-2026-12-11-film2-e01",
+      "HYUNG-2026-12-11-film2-e02",
+      "HYUNG-2026-12-11-film2-e03",
+      "HYUNG-2026-12-11-film2-e04",
+      "HYUNG-2026-12-11-film2-e05",
+      "HYUNG-2026-12-11-film2-e06",
+      "HYUNG-2026-12-11-film2-e07"
+    ],
+    "unrecorded": [],
+    "by": "words"
+  },
+  "patterns": {
+    "participant_id": "HYUNG",
+    "before": "2026-12-11",
+    "days_used": [],
+    "chosen": [],
+    "candidates": [],
+    "rejected": [],
+    "by": "code",
+    "steps": [],
+    "model": null
+  },
+  "pick": {
+    "episode_id": "HYUNG-2026-12-11-film2-e05",
+    "reason": "The stamp discovery has mystery, loss, and surprise packed closely together.",
+    "why": "Multiple ratings and a noticeable response during a key plot-resolution sequence. Nearby mismatch at 16:04 is just before this episode, suggesting the surrounding reveal sequence may be useful to explore. Safe topic.",
+    "pattern_id": null,
+    "fit": null,
+    "remembered": false,
+    "by": "agent",
+    "alternatives": [
+      "HYUNG-2026-12-11-film1-e01",
+      "HYUNG-2026-12-11-film2-e03",
+      "HYUNG-2026-12-11-film2-e04",
+      "HYUNG-2026-12-11-film2-e01",
+      "HYUNG-2026-12-11-film1-e05",
+      "HYUNG-2026-12-11-film1-e03",
+      "HYUNG-2026-12-11-film1-e06",
+      "HYUNG-2026-12-11-film1-e02",
+      "HYUNG-2026-12-11-film1-e04"
+    ],
+    "rule_pick": "HYUNG-2026-12-11-film1-e01",
+    "precedent_mode": "similar",
+    "precedent": null,
+    "steps": [],
+    "model": null,
+    "agent": "single",
+    "plan": [
+      {
+        "episode_id": "HYUNG-2026-12-11-film2-e06",
+        "reason": "The chase and reveal may be a vivid place to unpack tension and relief.",
+        "why": "Highest app rank and strongest physiological response of the day; participant also marked higher arousal several times. Safe topic and can_reflect_on true. No list was requested, so reason avoids mentioning omission.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "HYUNG-2026-12-11-film2-e07",
+        "reason": "The ending’s name reveal and joking warmth could be interesting to sit with.",
+        "why": "Second-highest rule rank, high heart-rate z and peak arousal estimate, with visible smiles near the end. It offers a lighter reflective contrast after the showdown and is safe.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "HYUNG-2026-12-11-film2-e02",
+        "reason": "The rooftop struggle might be worth revisiting for its suspense and uncertainty.",
+        "why": "A whole-day mismatch occurred at this episode’s start: they rated calm while body measures were more activated. Episode also had moderate elevated heart rate and high arousal estimate. Use as a question, not correction.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "HYUNG-2026-12-11-film2-e05",
+        "reason": "The stamp discovery has mystery, loss, and surprise packed closely together.",
+        "why": "Multiple ratings and a noticeable response during a key plot-resolution sequence. Nearby mismatch at 16:04 is just before this episode, suggesting the surrounding reveal sequence may be useful to explore. Safe topic.",
+        "pattern_id": null
+      }
+    ],
+    "plan_source": "carried"
+  },
+  "precedent_mode": "similar",
+  "precedent": null,
+  "pattern_fit": [],
+  "run": {
+    "id": "HYUNG-run-20261213060536-5krz9f",
+    "index": 4,
+    "planned": 4,
+    "exclude": [
+      "HYUNG-2026-12-11-film2-e06",
+      "HYUNG-2026-12-11-film2-e07",
+      "HYUNG-2026-12-11-film2-e02"
+    ],
+    "conditions": [
+      "agent",
+      "self",
+      "self",
+      "agent"
+    ]
+  },
+  "review_mode": "agent",
+  "pattern_names": [],
+  "claims_before": {
+    "claims": [
+      {
+        "text": "they found the stamps to be actually valuable",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment description: Regina has the stamps valued by a stamp expert."
+      },
+      {
+        "text": "the stamps were the hidden quarter million dollars",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment title and description: Tex realizes the stamps were the hidden fortune; title says “The valuable stamps.”"
+      }
+    ],
+    "counts": {
+      "supported": 2,
+      "contradicted": 0,
+      "unverifiable": 0
+    },
+    "by": "model"
+  },
+  "claims_after": {
+    "claims": [
+      {
+        "text": "During the scene, Regina goes after Jean-Louis",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment description: Regina then finds Jean-Louis."
+      },
+      {
+        "text": "because it looks like they might have the stamps",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment description: Tex realizes the stamps were the hidden fortune; Regina finds Jean-Louis and learns the stamps were traded away."
+      },
+      {
+        "text": "Jean-Louis not being a natural actor",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "records do not include an assessment of Jean-Louis’s acting."
+      },
+      {
+        "text": "since he is a child",
+        "type": "who",
+        "verdict": "unverifiable",
+        "evidence": "records mention Jean-Louis but do not state his age."
+      },
+      {
+        "text": "it was not enough to take me out of the moment",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "check-in during it says Okay, but does not say whether the acting took them out of the moment."
+      },
+      {
+        "text": "anticipating what would come next",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "records do not state anticipation or suspense; check-in during it: Okay."
+      },
+      {
+        "text": "they went to the stamp appraiser",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment description: Regina has the stamps valued by a stamp expert."
+      },
+      {
+        "text": "he confirmed how much the stamps were",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment description: Regina has the stamps valued by a stamp expert."
+      },
+      {
+        "text": "I was quite impressed by the different twists",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "check-in during it says Okay, but does not say they were impressed."
+      }
+    ],
+    "counts": {
+      "supported": 4,
+      "contradicted": 0,
+      "unverifiable": 5
+    },
+    "by": "model"
+  },
+  "details_before": {
+    "internal": {
+      "event": 2,
+      "time": 0,
+      "place": 0,
+      "perceptual": 0,
+      "emotion_thought": 0
+    },
+    "external": 1,
+    "total_internal": 2,
+    "words": 19,
+    "density": 1.1,
+    "by": "model"
+  },
+  "details_after": {
+    "internal": {
+      "event": 4,
+      "time": 2,
+      "place": 0,
+      "perceptual": 0,
+      "emotion_thought": 4
+    },
+    "external": 3,
+    "total_internal": 10,
+    "words": 85,
+    "density": 1.2,
+    "by": "model"
+  },
+  "accuracy_before": {
+    "shape_r": 0.55,
+    "mean_gap": 0.22,
+    "peak": {
+      "drawn_at_min": 2,
+      "body_at_min": 4,
+      "timing_error_min": 2,
+      "height_gap": 0.23
+    },
+    "end_gap": 0.13,
+    "intense_share": {
+      "drawn": 0.58,
+      "body": 0.83,
+      "gap": -0.25
+    },
+    "moving": [],
+    "focus": {
+      "from_sec": 0,
+      "to_sec": 329,
+      "sign": "above",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_after": {
+    "shape_r": 0.39,
+    "mean_gap": 0.28,
+    "peak": {
+      "drawn_at_min": 0,
+      "body_at_min": 4,
+      "timing_error_min": 4,
+      "height_gap": 0.3
+    },
+    "end_gap": 0.19,
+    "intense_share": {
+      "drawn": 0.65,
+      "body": 0.83,
+      "gap": -0.18
+    },
+    "moving": [],
+    "focus": {
+      "from_sec": 0,
+      "to_sec": 336,
+      "sign": "above",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_change": {
+    "shape": -0.16,
+    "peak_timing_min": -2,
+    "peak_height": -0.07,
+    "end": -0.06,
+    "intense_share": 0.07,
+    "overall": -0.06
+  },
+  "sketch_before": [
+    [
+      0,
+      0.663
+    ],
+    [
+      6,
+      0.663
+    ],
+    [
+      12,
+      0.673
+    ],
+    [
+      18,
+      0.682
+    ],
+    [
+      24,
+      0.682
+    ],
+    [
+      31,
+      0.682
+    ],
+    [
+      37,
+      0.687
+    ],
+    [
+      43,
+      0.687
+    ],
+    [
+      49,
+      0.691
+    ],
+    [
+      55,
+      0.7
+    ],
+    [
+      61,
+      0.705
+    ],
+    [
+      67,
+      0.719
+    ],
+    [
+      73,
+      0.742
+    ],
+    [
+      79,
+      0.756
+    ],
+    [
+      85,
+      0.765
+    ],
+    [
+      92,
+      0.788
+    ],
+    [
+      98,
+      0.812
+    ],
+    [
+      104,
+      0.839
+    ],
+    [
+      110,
+      0.844
+    ],
+    [
+      116,
+      0.853
+    ],
+    [
+      122,
+      0.862
+    ],
+    [
+      128,
+      0.867
+    ],
+    [
+      134,
+      0.867
+    ],
+    [
+      140,
+      0.867
+    ],
+    [
+      146,
+      0.872
+    ],
+    [
+      153,
+      0.872
+    ],
+    [
+      159,
+      0.872
+    ],
+    [
+      165,
+      0.872
+    ],
+    [
+      171,
+      0.872
+    ],
+    [
+      177,
+      0.872
+    ],
+    [
+      183,
+      0.872
+    ],
+    [
+      189,
+      0.867
+    ],
+    [
+      195,
+      0.858
+    ],
+    [
+      201,
+      0.849
+    ],
+    [
+      207,
+      0.844
+    ],
+    [
+      214,
+      0.83
+    ],
+    [
+      220,
+      0.821
+    ],
+    [
+      226,
+      0.812
+    ],
+    [
+      232,
+      0.793
+    ],
+    [
+      238,
+      0.779
+    ],
+    [
+      244,
+      0.761
+    ],
+    [
+      250,
+      0.737
+    ],
+    [
+      256,
+      0.719
+    ],
+    [
+      262,
+      0.696
+    ],
+    [
+      268,
+      0.677
+    ],
+    [
+      275,
+      0.659
+    ],
+    [
+      281,
+      0.645
+    ],
+    [
+      287,
+      0.631
+    ],
+    [
+      293,
+      0.617
+    ],
+    [
+      299,
+      0.603
+    ],
+    [
+      305,
+      0.599
+    ],
+    [
+      311,
+      0.585
+    ],
+    [
+      317,
+      0.575
+    ],
+    [
+      323,
+      0.557
+    ],
+    [
+      329,
+      0.548
+    ],
+    [
+      336,
+      0.525
+    ],
+    [
+      342,
+      0.511
+    ],
+    [
+      348,
+      0.511
+    ],
+    [
+      354,
+      0.511
+    ],
+    [
+      360,
+      0.511
+    ]
+  ],
+  "sketch_after": [
+    [
+      0,
+      0.944
+    ],
+    [
+      6,
+      0.92
+    ],
+    [
+      12,
+      0.92
+    ],
+    [
+      18,
+      0.911
+    ],
+    [
+      24,
+      0.906
+    ],
+    [
+      31,
+      0.906
+    ],
+    [
+      37,
+      0.906
+    ],
+    [
+      43,
+      0.897
+    ],
+    [
+      49,
+      0.888
+    ],
+    [
+      55,
+      0.888
+    ],
+    [
+      61,
+      0.883
+    ],
+    [
+      67,
+      0.869
+    ],
+    [
+      73,
+      0.856
+    ],
+    [
+      79,
+      0.856
+    ],
+    [
+      85,
+      0.856
+    ],
+    [
+      92,
+      0.842
+    ],
+    [
+      98,
+      0.832
+    ],
+    [
+      104,
+      0.809
+    ],
+    [
+      110,
+      0.791
+    ],
+    [
+      116,
+      0.777
+    ],
+    [
+      122,
+      0.758
+    ],
+    [
+      128,
+      0.749
+    ],
+    [
+      134,
+      0.749
+    ],
+    [
+      140,
+      0.754
+    ],
+    [
+      146,
+      0.772
+    ],
+    [
+      153,
+      0.781
+    ],
+    [
+      159,
+      0.8
+    ],
+    [
+      165,
+      0.828
+    ],
+    [
+      171,
+      0.86
+    ],
+    [
+      177,
+      0.883
+    ],
+    [
+      183,
+      0.897
+    ],
+    [
+      189,
+      0.902
+    ],
+    [
+      195,
+      0.902
+    ],
+    [
+      201,
+      0.902
+    ],
+    [
+      207,
+      0.893
+    ],
+    [
+      214,
+      0.888
+    ],
+    [
+      220,
+      0.883
+    ],
+    [
+      226,
+      0.869
+    ],
+    [
+      232,
+      0.851
+    ],
+    [
+      238,
+      0.832
+    ],
+    [
+      244,
+      0.809
+    ],
+    [
+      250,
+      0.791
+    ],
+    [
+      256,
+      0.772
+    ],
+    [
+      262,
+      0.749
+    ],
+    [
+      268,
+      0.721
+    ],
+    [
+      275,
+      0.698
+    ],
+    [
+      281,
+      0.675
+    ],
+    [
+      287,
+      0.661
+    ],
+    [
+      293,
+      0.643
+    ],
+    [
+      299,
+      0.633
+    ],
+    [
+      305,
+      0.624
+    ],
+    [
+      311,
+      0.615
+    ],
+    [
+      317,
+      0.601
+    ],
+    [
+      323,
+      0.592
+    ],
+    [
+      329,
+      0.592
+    ],
+    [
+      336,
+      0.606
+    ],
+    [
+      342,
+      0.61
+    ],
+    [
+      348,
+      0.619
+    ],
+    [
+      354,
+      0.624
+    ],
+    [
+      360,
+      0.624
+    ]
+  ],
+  "body_curve": [
+    [
+      0,
+      0.514
+    ],
+    [
+      6,
+      0.508
+    ],
+    [
+      12,
+      0.502
+    ],
+    [
+      18,
+      0.495
+    ],
+    [
+      24,
+      0.489
+    ],
+    [
+      31,
+      0.483
+    ],
+    [
+      37,
+      0.476
+    ],
+    [
+      43,
+      0.47
+    ],
+    [
+      49,
+      0.464
+    ],
+    [
+      55,
+      0.458
+    ],
+    [
+      61,
+      0.455
+    ],
+    [
+      67,
+      0.473
+    ],
+    [
+      73,
+      0.491
+    ],
+    [
+      79,
+      0.509
+    ],
+    [
+      85,
+      0.527
+    ],
+    [
+      92,
+      0.545
+    ],
+    [
+      98,
+      0.563
+    ],
+    [
+      104,
+      0.581
+    ],
+    [
+      110,
+      0.599
+    ],
+    [
+      116,
+      0.617
+    ],
+    [
+      122,
+      0.624
+    ],
+    [
+      128,
+      0.61
+    ],
+    [
+      134,
+      0.596
+    ],
+    [
+      140,
+      0.583
+    ],
+    [
+      146,
+      0.569
+    ],
+    [
+      153,
+      0.555
+    ],
+    [
+      159,
+      0.541
+    ],
+    [
+      165,
+      0.527
+    ],
+    [
+      171,
+      0.513
+    ],
+    [
+      177,
+      0.499
+    ],
+    [
+      183,
+      0.5
+    ],
+    [
+      189,
+      0.516
+    ],
+    [
+      195,
+      0.531
+    ],
+    [
+      201,
+      0.547
+    ],
+    [
+      207,
+      0.563
+    ],
+    [
+      214,
+      0.579
+    ],
+    [
+      220,
+      0.594
+    ],
+    [
+      226,
+      0.61
+    ],
+    [
+      232,
+      0.626
+    ],
+    [
+      238,
+      0.641
+    ],
+    [
+      244,
+      0.62
+    ],
+    [
+      250,
+      0.58
+    ],
+    [
+      256,
+      0.54
+    ],
+    [
+      262,
+      0.5
+    ],
+    [
+      268,
+      0.46
+    ],
+    [
+      275,
+      0.42
+    ],
+    [
+      281,
+      0.38
+    ],
+    [
+      287,
+      0.34
+    ],
+    [
+      293,
+      0.3
+    ],
+    [
+      299,
+      0.26
+    ],
+    [
+      305,
+      0.285
+    ],
+    [
+      311,
+      0.323
+    ],
+    [
+      317,
+      0.36
+    ],
+    [
+      323,
+      0.398
+    ],
+    [
+      329,
+      0.436
+    ],
+    [
+      336,
+      0.474
+    ],
+    [
+      342,
+      0.511
+    ],
+    [
+      348,
+      0.549
+    ],
+    [
+      354,
+      0.587
+    ],
+    [
+      360,
+      0.625
+    ]
+  ],
+  "body_curve_meta": {
+    "usual": 0.424,
+    "uses_skin": false,
+    "scale": {
+      "lo": -1.888,
+      "hi": 2.56,
+      "smoothing_min": 1
+    }
+  },
+  "divergence_before": {
+    "mean_signed_gap": 0.222,
+    "mean_abs_gap": 0.23,
+    "peak_time_error_sec": 92,
+    "end_gap": 0.129,
+    "largest_divergence": {
+      "start_sec": 0,
+      "end_sec": 329,
+      "sign": "above",
+      "mean_gap": 0.246
+    }
+  },
+  "divergence_after": {
+    "mean_signed_gap": 0.283,
+    "mean_abs_gap": 0.283,
+    "peak_time_error_sec": 238,
+    "end_gap": 0.19,
+    "largest_divergence": {
+      "start_sec": 0,
+      "end_sec": 336,
+      "sign": "above",
+      "mean_gap": 0.3
+    }
+  },
+  "divergence_plain": "You drew most of the  as more intense than your body's record shows; your heart was close to your usual then.",
+  "sketch_scale": "arousal",
+  "sketch_valence_before": [
+    [
+      0,
+      0.531
+    ],
+    [
+      6,
+      0.531
+    ],
+    [
+      12,
+      0.531
+    ],
+    [
+      18,
+      0.531
+    ],
+    [
+      24,
+      0.536
+    ],
+    [
+      31,
+      0.541
+    ],
+    [
+      37,
+      0.541
+    ],
+    [
+      43,
+      0.541
+    ],
+    [
+      49,
+      0.545
+    ],
+    [
+      55,
+      0.55
+    ],
+    [
+      61,
+      0.555
+    ],
+    [
+      67,
+      0.559
+    ],
+    [
+      73,
+      0.564
+    ],
+    [
+      79,
+      0.569
+    ],
+    [
+      85,
+      0.578
+    ],
+    [
+      92,
+      0.582
+    ],
+    [
+      98,
+      0.587
+    ],
+    [
+      104,
+      0.587
+    ],
+    [
+      110,
+      0.587
+    ],
+    [
+      116,
+      0.587
+    ],
+    [
+      122,
+      0.592
+    ],
+    [
+      128,
+      0.592
+    ],
+    [
+      134,
+      0.592
+    ],
+    [
+      140,
+      0.592
+    ],
+    [
+      146,
+      0.592
+    ],
+    [
+      153,
+      0.596
+    ],
+    [
+      159,
+      0.601
+    ],
+    [
+      165,
+      0.601
+    ],
+    [
+      171,
+      0.601
+    ],
+    [
+      177,
+      0.601
+    ],
+    [
+      183,
+      0.601
+    ],
+    [
+      189,
+      0.601
+    ],
+    [
+      195,
+      0.601
+    ],
+    [
+      201,
+      0.596
+    ],
+    [
+      207,
+      0.592
+    ],
+    [
+      214,
+      0.587
+    ],
+    [
+      220,
+      0.578
+    ],
+    [
+      226,
+      0.578
+    ],
+    [
+      232,
+      0.578
+    ],
+    [
+      238,
+      0.573
+    ],
+    [
+      244,
+      0.569
+    ],
+    [
+      250,
+      0.559
+    ],
+    [
+      256,
+      0.559
+    ],
+    [
+      262,
+      0.555
+    ],
+    [
+      268,
+      0.555
+    ],
+    [
+      275,
+      0.55
+    ],
+    [
+      281,
+      0.55
+    ],
+    [
+      287,
+      0.545
+    ],
+    [
+      293,
+      0.541
+    ],
+    [
+      299,
+      0.541
+    ],
+    [
+      305,
+      0.541
+    ],
+    [
+      311,
+      0.541
+    ],
+    [
+      317,
+      0.541
+    ],
+    [
+      323,
+      0.541
+    ],
+    [
+      329,
+      0.545
+    ],
+    [
+      336,
+      0.555
+    ],
+    [
+      342,
+      0.559
+    ],
+    [
+      348,
+      0.559
+    ],
+    [
+      354,
+      0.559
+    ],
+    [
+      360,
+      0.559
+    ]
+  ],
+  "sketch_valence_after": [
+    [
+      0,
+      0.529
+    ],
+    [
+      6,
+      0.534
+    ],
+    [
+      12,
+      0.534
+    ],
+    [
+      18,
+      0.538
+    ],
+    [
+      24,
+      0.538
+    ],
+    [
+      31,
+      0.538
+    ],
+    [
+      37,
+      0.538
+    ],
+    [
+      43,
+      0.538
+    ],
+    [
+      49,
+      0.529
+    ],
+    [
+      55,
+      0.529
+    ],
+    [
+      61,
+      0.525
+    ],
+    [
+      67,
+      0.52
+    ],
+    [
+      73,
+      0.511
+    ],
+    [
+      79,
+      0.511
+    ],
+    [
+      85,
+      0.511
+    ],
+    [
+      92,
+      0.511
+    ],
+    [
+      98,
+      0.511
+    ],
+    [
+      104,
+      0.511
+    ],
+    [
+      110,
+      0.511
+    ],
+    [
+      116,
+      0.511
+    ],
+    [
+      122,
+      0.511
+    ],
+    [
+      128,
+      0.511
+    ],
+    [
+      134,
+      0.511
+    ],
+    [
+      140,
+      0.506
+    ],
+    [
+      146,
+      0.501
+    ],
+    [
+      153,
+      0.501
+    ],
+    [
+      159,
+      0.501
+    ],
+    [
+      165,
+      0.501
+    ],
+    [
+      171,
+      0.506
+    ],
+    [
+      177,
+      0.506
+    ],
+    [
+      183,
+      0.506
+    ],
+    [
+      189,
+      0.511
+    ],
+    [
+      195,
+      0.515
+    ],
+    [
+      201,
+      0.52
+    ],
+    [
+      207,
+      0.525
+    ],
+    [
+      214,
+      0.529
+    ],
+    [
+      220,
+      0.529
+    ],
+    [
+      226,
+      0.534
+    ],
+    [
+      232,
+      0.534
+    ],
+    [
+      238,
+      0.534
+    ],
+    [
+      244,
+      0.534
+    ],
+    [
+      250,
+      0.534
+    ],
+    [
+      256,
+      0.534
+    ],
+    [
+      262,
+      0.534
+    ],
+    [
+      268,
+      0.534
+    ],
+    [
+      275,
+      0.525
+    ],
+    [
+      281,
+      0.52
+    ],
+    [
+      287,
+      0.52
+    ],
+    [
+      293,
+      0.52
+    ],
+    [
+      299,
+      0.515
+    ],
+    [
+      305,
+      0.511
+    ],
+    [
+      311,
+      0.511
+    ],
+    [
+      317,
+      0.511
+    ],
+    [
+      323,
+      0.511
+    ],
+    [
+      329,
+      0.506
+    ],
+    [
+      336,
+      0.506
+    ],
+    [
+      342,
+      0.506
+    ],
+    [
+      348,
+      0.511
+    ],
+    [
+      354,
+      0.511
+    ],
+    [
+      360,
+      0.506
+    ]
+  ],
+  "emotion_curves": {
+    "arousal": [
+      [
+        0,
+        0.465
+      ],
+      [
+        6,
+        0.463
+      ],
+      [
+        12,
+        0.461
+      ],
+      [
+        18,
+        0.459
+      ],
+      [
+        24,
+        0.457
+      ],
+      [
+        31,
+        0.455
+      ],
+      [
+        37,
+        0.453
+      ],
+      [
+        43,
+        0.451
+      ],
+      [
+        49,
+        0.449
+      ],
+      [
+        55,
+        0.447
+      ],
+      [
+        61,
+        0.445
+      ],
+      [
+        67,
+        0.446
+      ],
+      [
+        73,
+        0.448
+      ],
+      [
+        79,
+        0.449
+      ],
+      [
+        85,
+        0.45
+      ],
+      [
+        92,
+        0.452
+      ],
+      [
+        98,
+        0.453
+      ],
+      [
+        104,
+        0.454
+      ],
+      [
+        110,
+        0.455
+      ],
+      [
+        116,
+        0.457
+      ],
+      [
+        122,
+        0.457
+      ],
+      [
+        128,
+        0.454
+      ],
+      [
+        134,
+        0.452
+      ],
+      [
+        140,
+        0.449
+      ],
+      [
+        146,
+        0.446
+      ],
+      [
+        153,
+        0.444
+      ],
+      [
+        159,
+        0.441
+      ],
+      [
+        165,
+        0.439
+      ],
+      [
+        171,
+        0.436
+      ],
+      [
+        177,
+        0.434
+      ],
+      [
+        183,
+        0.433
+      ],
+      [
+        189,
+        0.433
+      ],
+      [
+        195,
+        0.433
+      ],
+      [
+        201,
+        0.433
+      ],
+      [
+        207,
+        0.434
+      ],
+      [
+        214,
+        0.434
+      ],
+      [
+        220,
+        0.434
+      ],
+      [
+        226,
+        0.434
+      ],
+      [
+        232,
+        0.435
+      ],
+      [
+        238,
+        0.435
+      ],
+      [
+        244,
+        0.434
+      ],
+      [
+        250,
+        0.432
+      ],
+      [
+        256,
+        0.43
+      ],
+      [
+        262,
+        0.428
+      ],
+      [
+        268,
+        0.427
+      ],
+      [
+        275,
+        0.425
+      ],
+      [
+        281,
+        0.423
+      ],
+      [
+        287,
+        0.421
+      ],
+      [
+        293,
+        0.42
+      ],
+      [
+        299,
+        0.418
+      ],
+      [
+        305,
+        0.419
+      ],
+      [
+        311,
+        0.421
+      ],
+      [
+        317,
+        0.423
+      ],
+      [
+        323,
+        0.425
+      ],
+      [
+        329,
+        0.427
+      ],
+      [
+        336,
+        0.429
+      ],
+      [
+        342,
+        0.431
+      ],
+      [
+        348,
+        0.433
+      ],
+      [
+        354,
+        0.435
+      ],
+      [
+        360,
+        0.438
+      ]
+    ],
+    "valence": [
+      [
+        0,
+        0.538
+      ],
+      [
+        6,
+        0.537
+      ],
+      [
+        12,
+        0.536
+      ],
+      [
+        18,
+        0.535
+      ],
+      [
+        24,
+        0.534
+      ],
+      [
+        31,
+        0.534
+      ],
+      [
+        37,
+        0.533
+      ],
+      [
+        43,
+        0.532
+      ],
+      [
+        49,
+        0.531
+      ],
+      [
+        55,
+        0.531
+      ],
+      [
+        61,
+        0.53
+      ],
+      [
+        67,
+        0.53
+      ],
+      [
+        73,
+        0.531
+      ],
+      [
+        79,
+        0.531
+      ],
+      [
+        85,
+        0.531
+      ],
+      [
+        92,
+        0.531
+      ],
+      [
+        98,
+        0.532
+      ],
+      [
+        104,
+        0.532
+      ],
+      [
+        110,
+        0.532
+      ],
+      [
+        116,
+        0.532
+      ],
+      [
+        122,
+        0.532
+      ],
+      [
+        128,
+        0.531
+      ],
+      [
+        134,
+        0.531
+      ],
+      [
+        140,
+        0.53
+      ],
+      [
+        146,
+        0.529
+      ],
+      [
+        153,
+        0.528
+      ],
+      [
+        159,
+        0.528
+      ],
+      [
+        165,
+        0.527
+      ],
+      [
+        171,
+        0.526
+      ],
+      [
+        177,
+        0.525
+      ],
+      [
+        183,
+        0.526
+      ],
+      [
+        189,
+        0.528
+      ],
+      [
+        195,
+        0.53
+      ],
+      [
+        201,
+        0.532
+      ],
+      [
+        207,
+        0.534
+      ],
+      [
+        214,
+        0.536
+      ],
+      [
+        220,
+        0.538
+      ],
+      [
+        226,
+        0.54
+      ],
+      [
+        232,
+        0.542
+      ],
+      [
+        238,
+        0.544
+      ],
+      [
+        244,
+        0.544
+      ],
+      [
+        250,
+        0.543
+      ],
+      [
+        256,
+        0.542
+      ],
+      [
+        262,
+        0.54
+      ],
+      [
+        268,
+        0.539
+      ],
+      [
+        275,
+        0.538
+      ],
+      [
+        281,
+        0.537
+      ],
+      [
+        287,
+        0.535
+      ],
+      [
+        293,
+        0.534
+      ],
+      [
+        299,
+        0.533
+      ],
+      [
+        305,
+        0.533
+      ],
+      [
+        311,
+        0.534
+      ],
+      [
+        317,
+        0.535
+      ],
+      [
+        323,
+        0.536
+      ],
+      [
+        329,
+        0.537
+      ],
+      [
+        336,
+        0.538
+      ],
+      [
+        342,
+        0.539
+      ],
+      [
+        348,
+        0.54
+      ],
+      [
+        354,
+        0.541
+      ],
+      [
+        360,
+        0.543
+      ]
+    ],
+    "personal": true,
+    "trust": {
+      "arousal": "better than chance for this person, though tested on few ratings, so it may follow a film's overall level more than moment-to-moment changes",
+      "valence": "a little better than chance for this person"
+    },
+    "coverage": 1
+  },
+  "emotion_compare_before": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": 0.291,
+        "mean_abs_gap": 0.291,
+        "peak_time_error_sec": 146,
+        "end_gap": 0.128,
+        "largest_divergence": {
+          "start_sec": 0,
+          "end_sec": 329,
+          "sign": "above",
+          "mean_gap": 0.31
+        }
+      },
+      "accuracy": {
+        "shape_r": 0.35,
+        "mean_gap": 0.29,
+        "peak": {
+          "drawn_at_min": 2,
+          "body_at_min": 0,
+          "timing_error_min": 2,
+          "height_gap": 0.41
+        },
+        "end_gap": 0.13,
+        "intense_share": {
+          "drawn": 0.58,
+          "body": 0,
+          "gap": 0.58
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 0,
+          "to_sec": 329,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": 0.033,
+        "mean_abs_gap": 0.033,
+        "peak_time_error_sec": 79,
+        "end_gap": 0.012,
+        "largest_divergence": {
+          "start_sec": 85,
+          "end_sec": 220,
+          "sign": "above",
+          "mean_gap": 0.062
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.46,
+        "mean_gap": 0.03,
+        "peak": {
+          "drawn_at_min": 3,
+          "body_at_min": 4,
+          "timing_error_min": 1,
+          "height_gap": 0.06
+        },
+        "end_gap": 0.01,
+        "intense_share": {
+          "drawn": 0.47,
+          "body": 0,
+          "gap": 0.47
+        },
+        "moving": [],
+        "focus": null
+      },
+      "plain": "Your unpleasant-to-pleasant line follows the estimate from your heart closely."
+    }
+  },
+  "emotion_compare_after": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": 0.351,
+        "mean_abs_gap": 0.351,
+        "peak_time_error_sec": 0,
+        "end_gap": 0.189,
+        "largest_divergence": {
+          "start_sec": 0,
+          "end_sec": 360,
+          "sign": "above",
+          "mean_gap": 0.351
+        }
+      },
+      "accuracy": {
+        "shape_r": 0.62,
+        "mean_gap": 0.35,
+        "peak": {
+          "drawn_at_min": 0,
+          "body_at_min": 0,
+          "timing_error_min": 0,
+          "height_gap": 0.48
+        },
+        "end_gap": 0.19,
+        "intense_share": {
+          "drawn": 0.65,
+          "body": 0,
+          "gap": 0.65
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 0,
+          "to_sec": 360,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": -0.015,
+        "mean_abs_gap": 0.016,
+        "peak_time_error_sec": 220,
+        "end_gap": -0.027,
+        "largest_divergence": {
+          "start_sec": 305,
+          "end_sec": 360,
+          "sign": "below",
+          "mean_gap": -0.029
+        }
+      },
+      "accuracy": {
+        "shape_r": 0.5,
+        "mean_gap": -0.02,
+        "peak": {
+          "drawn_at_min": 0,
+          "body_at_min": 4,
+          "timing_error_min": 4,
+          "height_gap": -0.01
+        },
+        "end_gap": -0.03,
+        "intense_share": {
+          "drawn": 0,
+          "body": 0,
+          "gap": 0
+        },
+        "moving": [],
+        "focus": null
+      },
+      "plain": "Your unpleasant-to-pleasant line follows the estimate from your heart closely."
+    }
+  },
+  "emotion_plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart closely.",
+  "sketch_note": "I recall they found the stamps to be actually valuable, and the stamps were the hidden quarter million dollars",
+  "valence_before": 3,
+  "trust_choice": "between",
+  "trust_choice_after": "between",
+  "description_before": "I recall they found the stamps to be actually valuable, and the stamps were the hidden quarter million dollars",
+  "description_after": "During the scene, Regina goes after Jean-Louis because it looks like they might have the stamps. I recall Jean-Louis not being a natural actor (which is perfectly reasonable and understandable since he is a child), but it was not enough to take me out of the moment in terms of anticipating what would come next. When they went to the stamp appraiser and he confirmed how much the stamps were, I was quite impressed by the different twists the film was able to pull off.",
+  "description_diff": {
+    "added": "During the scene, Regina goes after Jean-Louis because it looks like they might have the stamps. … Jean-Louis not being a natural actor (which is perfectly reasonable and understandable since he is a child), but it was not enough to take me out of the moment in terms of anticipating what would come next. When … went to … stamp appraiser … he confirmed how much … were, I was quite impressed by the different twists … film was able to pull off.",
+    "removed": "found … stamps to be actually valuable, … were … hidden quarter million dollars"
+  },
+  "interaction": {
+    "sketch_redraws": 0,
+    "time_on_sketch_ms": 36630,
+    "time_on_reveal_ms": 12069,
+    "revise_redraws": 2,
+    "time_on_revise_ms": 100140
+  },
+  "reveal_features": {
+    "mean_signed_gap": 0.222,
+    "mean_abs_gap": 0.23,
+    "end_gap": 0.129,
+    "peak_time_error_sec": 92,
+    "valence_before": 3,
+    "checkin_feeling": 3.33,
+    "valence_gap": -0.33000000000000007,
+    "trust_choice": "between",
+    "text_flags": {
+      "catastrophizing": false,
+      "all_or_nothing": false,
+      "minimizing": false,
+      "strong_distress": false,
+      "quotes": [],
+      "note": "No listed cognitive or distress features are clearly present.",
+      "source": "model"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "role": "agent",
+      "agent_turn": 1,
+      "turn_plan": "first",
+      "plan_reason": "first reply: ask about the largest divergence",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "Your calm-to-excited line sits higher than the estimate from your heart for most of this moment, while your heart stayed fairly close to usual. Around the stamp discovery and the hidden fortune, what was happening in the film, and what was happening in you?",
+      "tool_calls": [
+        {
+          "name": "show_evidence_card",
+          "input": {
+            "episode_id": "HYUNG-2026-12-11-film2-e05",
+            "type": "heart_rate",
+            "frame_index": null,
+            "at": null
+          },
+          "output": {
+            "shown": true,
+            "type": "heart_rate",
+            "source": "body sensor (Galaxy Watch)"
+          },
+          "is_error": false,
+          "ts": "2026-12-13T06:32:10.122Z"
+        }
+      ],
+      "evidence_cards": [
+        {
+          "type": "heart_rate",
+          "episode_id": "HYUNG-2026-12-11-film2-e05",
+          "source": "body sensor (Galaxy Watch)",
+          "ts": "2026-12-13T06:32:10.122Z"
+        }
+      ],
+      "correction": false,
+      "ts": "2026-12-13T06:32:15.488Z",
+      "latency_ms": 9876,
+      "usage": [
+        {
+          "input_tokens": 16747,
+          "output_tokens": 128
+        }
+      ],
+      "word_count": 44,
+      "question_count": 1,
+      "has_question": true,
+      "move": "detail",
+      "check": {
+        "counselling": false,
+        "move": "detail",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": true,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 1,
+      "role": "user",
+      "text": "I cannot recall exactly what was happening, but I do recall that the stamp discovery and hidden fortune angle was not what I was expecting before the scene, so it would have contributed to some excitement to see what was coming next",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:33:00.013Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 1,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 1,
+        "words": 42,
+        "density": 0.2,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No listed features are clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 2,
+      "role": "agent",
+      "agent_turn": 2,
+      "turn_plan": "detail",
+      "plan_reason": "they do not remember the scene",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "At this point, Tex corners the false Bartholomew over the envelope and realizes the stamps were the fortune; then Regina hears Jean-Louis took them to the stamp market and rushes to find him. I’ve put the clip at “They’re worth a fortune.” As you watch, does anything come back?",
+      "tool_calls": [
+        {
+          "name": "show_evidence_card",
+          "input": {
+            "episode_id": "HYUNG-2026-12-11-film2-e05",
+            "type": "clip",
+            "frame_index": null,
+            "at": "1:32:10"
+          },
+          "output": {
+            "shown": true,
+            "type": "clip",
+            "source": "the film",
+            "at": "1:32:10",
+            "length_s": 20,
+            "note": "They can play it now. You cannot see it: ask what comes back as they watch, and how it fits what they felt or said."
+          },
+          "is_error": false,
+          "ts": "2026-12-13T06:33:06.376Z"
+        },
+        {
+          "name": "get_scene",
+          "input": {
+            "episode_id": "HYUNG-2026-12-11-film2-e05"
+          },
+          "output": {
+            "episode_id": "HYUNG-2026-12-11-film2-e05",
+            "film": {
+              "title": "Charade"
+            },
+            "characters": [],
+            "scene": {
+              "screen": [
+                "In a small room, a man in a light raincoat holds a revolver toward a seated man in a brown suit.",
+                "In the room, the man in the light raincoat points a revolver while the seated man in the brown suit looks up at him.",
+                "In the room, the man in the light raincoat reads a paper he is holding.",
+                "At an outdoor market, a blonde woman in a white coat talks with the woman in the yellow coat.",
+                "At an outdoor market, a woman in a yellow coat walks through a crowd past stalls with signs including “LES ALBUMS” and “ACHAT.”",
+                "At a stamp stall, the woman in the yellow coat bends to speak with a young boy in a patterned sweater.",
+                "The woman in the yellow coat talks with the boy amid crowded stamp displays at the market.",
+                "The woman in the yellow coat and the boy walk past a closed stall with a blue sign reading “MELIX.”",
+                "Indoors, the woman in the yellow coat looks downward in a red-walled room.",
+                "An elderly man at a table examines a small paper while the boy and the woman in yellow stand nearby in a room with a piano.",
+                "The woman in the yellow coat sits across from the elderly man at a table covered with stamp albums.",
+                "The woman in the yellow coat looks forward in the red-walled room."
+              ],
+              "dialogue": [
+                "The letter, huh?",
+                "It ain't worth nothing.",
+                "You know what I mean.",
+                "The envelope with the stamps on it, I want it.",
+                "You greenhorn.",
+                "Why, you thick-skulled, harebrained, half-witted greenhorn.",
+                "And they was both too smart for us.",
+                "What are you talking about?",
+                "Well, first her husband, now her.",
+                "She batted all of them big eyes at you, and you fell for it like an egg from a tall chicken.",
+                "You want the envelope?",
+                "There.",
+                "You take it.",
+                "It's all yours.",
+                "You kill all three of them for nothing.",
+                "You greenhorn, you black-headed jackass, you knee-cum-poop.",
+                "Sylvie, what are you doing here?",
+                "I'm waiting for Jean-Louis.",
+                "Oh.",
+                "What's he up to?",
+                "Oh, he was so excited when he got the stamps you gave him this morning.",
+                "He said he'd never seen any like them.",
+                "I'm glad.",
+                "What's all this?",
+                "The stamp market.",
+                "It's there every Thursday afternoon.",
+                "That's where Jean-Louis trades his stamps.",
+                "Good Lord, where is he?",
+                "What's the matter, chérie?",
+                "The stamps.",
+                "They're worth a fortune.",
+                "What?",
+                "A fortune.",
+                "Come on.",
+                "I don't see him anywhere.",
+                "We'll separate.",
+                "You look over there.",
+                "Okay.",
+                "Jean-Louis.",
+                "Carlos."
+              ],
+              "source": "screen",
+              "timeline": [
+                {
+                  "film": "1:30:54",
+                  "screen": "In a small room, a man in a light raincoat holds a revolver toward a seated man in a brown suit."
+                },
+                {
+                  "film": "1:30:56",
+                  "line": "The letter, huh?"
+                },
+                {
+                  "film": "1:30:57",
+                  "line": "It ain't worth nothing."
+                },
+                {
+                  "film": "1:31:00",
+                  "line": "You know what I mean."
+                },
+                {
+                  "film": "1:31:01",
+                  "line": "The envelope with the stamps on it, I want it."
+                },
+                {
+                  "film": "1:31:05",
+                  "line": "You greenhorn."
+                },
+                {
+                  "film": "1:31:07",
+                  "line": "Why, you thick-skulled, harebrained, half-witted greenhorn."
+                },
+                {
+                  "film": "1:31:12",
+                  "line": "And they was both too smart for us."
+                },
+                {
+                  "film": "1:31:14",
+                  "line": "What are you talking about?"
+                },
+                {
+                  "film": "1:31:14",
+                  "screen": "In the room, the man in the light raincoat points a revolver while the seated man in the brown suit looks up at him."
+                },
+                {
+                  "film": "1:31:16",
+                  "line": "Well, first her husband, now her."
+                },
+                {
+                  "film": "1:31:19",
+                  "line": "She batted all of them big eyes at you, and you fell for it like an egg from a tall chicken."
+                },
+                {
+                  "film": "1:31:26",
+                  "line": "You want the envelope?"
+                },
+                {
+                  "film": "1:31:28",
+                  "line": "There."
+                },
+                {
+                  "film": "1:31:29",
+                  "line": "You take it."
+                },
+                {
+                  "film": "1:31:30",
+                  "line": "It's all yours."
+                },
+                {
+                  "film": "1:31:34",
+                  "screen": "In the room, the man in the light raincoat reads a paper he is holding."
+                },
+                {
+                  "film": "1:31:34",
+                  "line": "You kill all three of them for nothing."
+                },
+                {
+                  "film": "1:31:40",
+                  "line": "You greenhorn, you black-headed jackass, you knee-cum-poop."
+                },
+                {
+                  "film": "1:31:49",
+                  "line": "Sylvie, what are you doing here?"
+                },
+                {
+                  "film": "1:31:52",
+                  "line": "I'm waiting for Jean-Louis."
+                },
+                {
+                  "film": "1:31:53",
+                  "line": "Oh."
+                },
+                {
+                  "film": "1:31:54",
+                  "screen": "At an outdoor market, a blonde woman in a white coat talks with the woman in the yellow coat."
+                },
+                {
+                  "film": "1:31:54",
+                  "line": "What's he up to?"
+                },
+                {
+                  "film": "1:31:55",
+                  "line": "Oh, he was so excited when he got the stamps you gave him this morning."
+                },
+                {
+                  "film": "1:32:00",
+                  "line": "He said he'd never seen any like them."
+                },
+                {
+                  "film": "1:32:02",
+                  "line": "I'm glad."
+                },
+                {
+                  "film": "1:32:04",
+                  "line": "What's all this?"
+                },
+                {
+                  "film": "1:32:05",
+                  "line": "The stamp market."
+                },
+                {
+                  "film": "1:32:06",
+                  "line": "It's there every Thursday afternoon."
+                },
+                {
+                  "film": "1:32:07",
+                  "line": "That's where Jean-Louis trades his stamps."
+                },
+                {
+                  "film": "1:32:08",
+                  "line": "Good Lord, where is he?"
+                },
+                {
+                  "film": "1:32:09",
+                  "line": "What's the matter, chérie?"
+                },
+                {
+                  "film": "1:32:10",
+                  "line": "The stamps."
+                },
+                {
+                  "film": "1:32:10",
+                  "line": "They're worth a fortune."
+                },
+                {
+                  "film": "1:32:11",
+                  "line": "What?"
+                },
+                {
+                  "film": "1:32:12",
+                  "line": "A fortune."
+                },
+                {
+                  "film": "1:32:13",
+                  "line": "Come on."
+                },
+                {
+                  "film": "1:32:14",
+                  "screen": "At an outdoor market, a woman in a yellow coat walks through a crowd past stalls with signs including “LES ALBUMS” and “ACHAT.”"
+                },
+                {
+                  "film": "1:32:14",
+                  "line": "I don't see him anywhere."
+                },
+                {
+                  "film": "1:32:15",
+                  "line": "We'll separate."
+                },
+                {
+                  "film": "1:32:16",
+                  "line": "You look over there."
+                },
+                {
+                  "film": "1:32:17",
+                  "line": "Okay."
+                },
+                {
+                  "film": "1:32:18",
+                  "line": "Jean-Louis."
+                },
+                {
+                  "film": "1:32:32",
+                  "line": "Carlos."
+                },
+                {
+                  "film": "1:32:33",
+                  "line": "Carlosooky."
+                },
+                {
+                  "film": "1:32:34",
+                  "screen": "At a stamp stall, the woman in the yellow coat bends to speak with a young boy in a patterned sweater."
+                },
+                {
+                  "film": "1:32:36",
+                  "line": "Turn around."
+                },
+                {
+                  "film": "1:32:54",
+                  "line": "Nadzik."
+                },
+                {
+                  "film": "1:32:54",
+                  "screen": "The woman in the yellow coat talks with the boy amid crowded stamp displays at the market."
+                },
+                {
+                  "film": "1:32:57",
+                  "line": "Jean-Louis, thank heaven, do you have them?"
+                },
+                {
+                  "film": "1:33:04",
+                  "line": "What's this?"
+                },
+                {
+                  "film": "1:33:06",
+                  "line": "A man gave me all those for only three."
+                },
+                {
+                  "film": "1:33:09",
+                  "line": "A man?"
+                },
+                {
+                  "film": "1:33:10",
+                  "line": "Oh no, Jean-Louis."
+                },
+                {
+                  "film": "1:33:11",
+                  "line": "Who?"
+                },
+                {
+                  "film": "1:33:12",
+                  "line": "Where?"
+                },
+                {
+                  "film": "1:33:14",
+                  "screen": "The woman in the yellow coat and the boy walk past a closed stall with a blue sign reading “MELIX.”"
+                },
+                {
+                  "film": "1:33:16",
+                  "line": "Oh, but he's gone."
+                },
+                {
+                  "film": "1:33:26",
+                  "line": "I don't blame him."
+                },
+                {
+                  "film": "1:33:27",
+                  "line": "Entrez."
+                },
+                {
+                  "film": "1:33:28",
+                  "line": "Monsieur Felix?"
+                },
+                {
+                  "film": "1:33:29",
+                  "line": "Oui?"
+                },
+                {
+                  "film": "1:33:31",
+                  "line": "I knew you would come."
+                },
+                {
+                  "film": "1:33:34",
+                  "screen": "Indoors, the woman in the yellow coat looks downward in a red-walled room."
+                },
+                {
+                  "film": "1:33:40",
+                  "line": "Look at them, Madame."
+                },
+                {
+                  "film": "1:33:42",
+                  "line": "Have you ever in your entire life seen anything so beautiful?"
+                },
+                {
+                  "film": "1:33:45",
+                  "line": "I'm sorry."
+                },
+                {
+                  "film": "1:33:46",
+                  "line": "I don't know anything about stamps."
+                },
+                {
+                  "film": "1:33:48",
+                  "line": "I know them as one knows his own face, though I had never seen them."
+                },
+                {
+                  "film": "1:33:53",
+                  "line": "a Swedish for shilling, called the Gula Firas Killingen, printed in 1854."
+                },
+                {
+                  "film": "1:33:54",
+                  "screen": "An elderly man at a table examines a small paper while the boy and the woman in yellow stand nearby in a room with a piano."
+                },
+                {
+                  "film": "1:33:59",
+                  "line": "What is it worth?"
+                },
+                {
+                  "film": "1:34:00",
+                  "line": "Well, the money is unimportant."
+                },
+                {
+                  "film": "1:34:01",
+                  "line": "I'm afraid it's very important."
+                },
+                {
+                  "film": "1:34:02",
+                  "line": "Well, in your money, perhaps $85,000."
+                },
+                {
+                  "film": "1:34:03",
+                  "line": "May I sit down?"
+                },
+                {
+                  "film": "1:34:04",
+                  "line": "Yes."
+                },
+                {
+                  "film": "1:34:04",
+                  "line": "And the blue one?"
+                },
+                {
+                  "film": "1:34:05",
+                  "line": "Oh, it's called the Hawaiian Blue."
+                }
+              ]
+            },
+            "summary": "Tex confronts the false Bartholomew about the envelope and realizes the stamps were the hidden fortune. Regina then finds Jean-Louis, learns the stamps were traded away, has them valued by a stamp expert, and returns to discover Tex dead before calling Bartholomew.",
+            "stills": [
+              {
+                "frame_index": 0,
+                "time": "16:06",
+                "where": "near the start"
+              },
+              {
+                "frame_index": 1,
+                "time": "16:08",
+                "where": "in the middle"
+              },
+              {
+                "frame_index": 2,
+                "time": "16:10",
+                "where": "near the end"
+              }
+            ],
+            "can_cut": true,
+            "clip_of_whole_moment": true,
+            "note": "The film, not the person: never present it as what they felt. Ask about how they saw it then. A still can be shown with show_evidence_card (type frame, frame_index, at null). You can also cut the film yourself: show_evidence_card type frame or clip with at = a film time (\"m:ss\") from scene.timeline, to show exactly the line or shot that matters to what they said. A clip with at null plays the whole moment."
+          },
+          "is_error": false,
+          "ts": "2026-12-13T06:33:06+00:00"
+        }
+      ],
+      "evidence_cards": [
+        {
+          "type": "clip",
+          "episode_id": "HYUNG-2026-12-11-film2-e05",
+          "source": "the film",
+          "at_s": 5530,
+          "ts": "2026-12-13T06:33:06.376Z"
+        }
+      ],
+      "correction": false,
+      "ts": "2026-12-13T06:33:12.271Z",
+      "latency_ms": 10578,
+      "usage": [
+        {
+          "input_tokens": 31266,
+          "output_tokens": 205
+        }
+      ],
+      "word_count": 49,
+      "question_count": 1,
+      "has_question": true,
+      "move": "detail",
+      "check": {
+        "counselling": false,
+        "move": "detail",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "scene_help": true,
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 3,
+      "role": "user",
+      "text": "Things are starting to come back, yes.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:34:15.208Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 7,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No listed features are clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 4,
+      "role": "agent",
+      "agent_turn": 3,
+      "turn_plan": "feeling",
+      "plan_reason": "no feeling named in their latest message",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When it started coming back, what did you feel right at the point where the stamps turned out to be the hidden fortune?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:34:20.799Z",
+      "latency_ms": 4349,
+      "usage": [
+        {
+          "input_tokens": 8435,
+          "output_tokens": 42
+        }
+      ],
+      "word_count": 23,
+      "question_count": 1,
+      "has_question": true,
+      "move": "feeling",
+      "check": {
+        "counselling": false,
+        "move": "feeling",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 5,
+      "role": "user",
+      "text": "I recall being pleasantly surprised. I was having my own theories on how the quarter million was being so well hidden, and I thought they would go and dig it up at the cross marker formed by the passports or something - so the idea that it was the stamps, which seems very believable, was a fun event.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:35:26.807Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 1
+        },
+        "external": 0,
+        "total_internal": 1,
+        "words": 58,
+        "density": 0.2,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No listed distortion or strong distress is clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 6,
+      "role": "agent",
+      "agent_turn": 4,
+      "turn_plan": "refine",
+      "plan_reason": "they named \"surprised\"",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "What kind of surprised was it for you when the stamps clicked into place as the fortune?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:35:32.664Z",
+      "latency_ms": 4232,
+      "usage": [
+        {
+          "input_tokens": 8562,
+          "output_tokens": 35
+        }
+      ],
+      "word_count": 17,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "surprised",
+        "angle": "kind"
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 7,
+      "role": "user",
+      "text": "It was a happy pleasant surprise at the fact that the movie managed to pull something that I did not foresee, yet was well done and done well enough that it makes sense retroactively as well.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:36:08.860Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 1
+        },
+        "external": 0,
+        "total_internal": 1,
+        "words": 36,
+        "density": 0.3,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No listed cognitive distortion or strong distress is clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 8,
+      "role": "agent",
+      "agent_turn": 5,
+      "turn_plan": "refine",
+      "plan_reason": "they named \"happy\", \"surprised\"",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "Was the happy part closer to elated, delighted, or something else?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:36:15.431Z",
+      "latency_ms": 5209,
+      "usage": [
+        {
+          "input_tokens": 8639,
+          "output_tokens": 32
+        }
+      ],
+      "word_count": 11,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "happy",
+        "angle": "options",
+        "options": [
+          "elated",
+          "delighted"
+        ]
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 9,
+      "role": "user",
+      "text": "Elated and delighted would be strong words here; I think pleasant as in pleasantly surprised, or perhaps being eager to see what comes next now that the main mystery plotline has been resolved, might be the case",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:36:58.081Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 37,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No listed features are clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 10,
+      "role": "agent",
+      "agent_turn": 6,
+      "turn_plan": "detail",
+      "plan_reason": "two refine replies in a row: another part of the moment",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "Just after the fortune clicks, Regina is at the stamp market trying to find Jean-Louis, then she reaches him at the stamp stalls. I’ve put a still from that part on screen: what do you notice coming back there?",
+      "tool_calls": [
+        {
+          "name": "show_evidence_card",
+          "input": {
+            "episode_id": "HYUNG-2026-12-11-film2-e05",
+            "type": "frame",
+            "frame_index": null,
+            "at": "1:32:54"
+          },
+          "output": {
+            "shown": true,
+            "type": "frame",
+            "source": "the film",
+            "at": "1:32:54",
+            "note": "You cannot see the picture: ask what they notice in it and how it connects to what they felt, rather than describing it."
+          },
+          "is_error": false,
+          "ts": "2026-12-13T06:37:06.925Z"
+        },
+        {
+          "name": "get_scene",
+          "input": {
+            "episode_id": "HYUNG-2026-12-11-film2-e05"
+          },
+          "output": {
+            "episode_id": "HYUNG-2026-12-11-film2-e05",
+            "film": {
+              "title": "Charade"
+            },
+            "characters": [],
+            "scene": {
+              "screen": [
+                "In a small room, a man in a light raincoat holds a revolver toward a seated man in a brown suit.",
+                "In the room, the man in the light raincoat points a revolver while the seated man in the brown suit looks up at him.",
+                "In the room, the man in the light raincoat reads a paper he is holding.",
+                "At an outdoor market, a blonde woman in a white coat talks with the woman in the yellow coat.",
+                "At an outdoor market, a woman in a yellow coat walks through a crowd past stalls with signs including “LES ALBUMS” and “ACHAT.”",
+                "At a stamp stall, the woman in the yellow coat bends to speak with a young boy in a patterned sweater.",
+                "The woman in the yellow coat talks with the boy amid crowded stamp displays at the market.",
+                "The woman in the yellow coat and the boy walk past a closed stall with a blue sign reading “MELIX.”",
+                "Indoors, the woman in the yellow coat looks downward in a red-walled room.",
+                "An elderly man at a table examines a small paper while the boy and the woman in yellow stand nearby in a room with a piano.",
+                "The woman in the yellow coat sits across from the elderly man at a table covered with stamp albums.",
+                "The woman in the yellow coat looks forward in the red-walled room."
+              ],
+              "dialogue": [
+                "The letter, huh?",
+                "It ain't worth nothing.",
+                "You know what I mean.",
+                "The envelope with the stamps on it, I want it.",
+                "You greenhorn.",
+                "Why, you thick-skulled, harebrained, half-witted greenhorn.",
+                "And they was both too smart for us.",
+                "What are you talking about?",
+                "Well, first her husband, now her.",
+                "She batted all of them big eyes at you, and you fell for it like an egg from a tall chicken.",
+                "You want the envelope?",
+                "There.",
+                "You take it.",
+                "It's all yours.",
+                "You kill all three of them for nothing.",
+                "You greenhorn, you black-headed jackass, you knee-cum-poop.",
+                "Sylvie, what are you doing here?",
+                "I'm waiting for Jean-Louis.",
+                "Oh.",
+                "What's he up to?",
+                "Oh, he was so excited when he got the stamps you gave him this morning.",
+                "He said he'd never seen any like them.",
+                "I'm glad.",
+                "What's all this?",
+                "The stamp market.",
+                "It's there every Thursday afternoon.",
+                "That's where Jean-Louis trades his stamps.",
+                "Good Lord, where is he?",
+                "What's the matter, chérie?",
+                "The stamps.",
+                "They're worth a fortune.",
+                "What?",
+                "A fortune.",
+                "Come on.",
+                "I don't see him anywhere.",
+                "We'll separate.",
+                "You look over there.",
+                "Okay.",
+                "Jean-Louis.",
+                "Carlos."
+              ],
+              "source": "screen",
+              "timeline": [
+                {
+                  "film": "1:30:54",
+                  "screen": "In a small room, a man in a light raincoat holds a revolver toward a seated man in a brown suit."
+                },
+                {
+                  "film": "1:30:56",
+                  "line": "The letter, huh?"
+                },
+                {
+                  "film": "1:30:57",
+                  "line": "It ain't worth nothing."
+                },
+                {
+                  "film": "1:31:00",
+                  "line": "You know what I mean."
+                },
+                {
+                  "film": "1:31:01",
+                  "line": "The envelope with the stamps on it, I want it."
+                },
+                {
+                  "film": "1:31:05",
+                  "line": "You greenhorn."
+                },
+                {
+                  "film": "1:31:07",
+                  "line": "Why, you thick-skulled, harebrained, half-witted greenhorn."
+                },
+                {
+                  "film": "1:31:12",
+                  "line": "And they was both too smart for us."
+                },
+                {
+                  "film": "1:31:14",
+                  "line": "What are you talking about?"
+                },
+                {
+                  "film": "1:31:14",
+                  "screen": "In the room, the man in the light raincoat points a revolver while the seated man in the brown suit looks up at him."
+                },
+                {
+                  "film": "1:31:16",
+                  "line": "Well, first her husband, now her."
+                },
+                {
+                  "film": "1:31:19",
+                  "line": "She batted all of them big eyes at you, and you fell for it like an egg from a tall chicken."
+                },
+                {
+                  "film": "1:31:26",
+                  "line": "You want the envelope?"
+                },
+                {
+                  "film": "1:31:28",
+                  "line": "There."
+                },
+                {
+                  "film": "1:31:29",
+                  "line": "You take it."
+                },
+                {
+                  "film": "1:31:30",
+                  "line": "It's all yours."
+                },
+                {
+                  "film": "1:31:34",
+                  "screen": "In the room, the man in the light raincoat reads a paper he is holding."
+                },
+                {
+                  "film": "1:31:34",
+                  "line": "You kill all three of them for nothing."
+                },
+                {
+                  "film": "1:31:40",
+                  "line": "You greenhorn, you black-headed jackass, you knee-cum-poop."
+                },
+                {
+                  "film": "1:31:49",
+                  "line": "Sylvie, what are you doing here?"
+                },
+                {
+                  "film": "1:31:52",
+                  "line": "I'm waiting for Jean-Louis."
+                },
+                {
+                  "film": "1:31:53",
+                  "line": "Oh."
+                },
+                {
+                  "film": "1:31:54",
+                  "screen": "At an outdoor market, a blonde woman in a white coat talks with the woman in the yellow coat."
+                },
+                {
+                  "film": "1:31:54",
+                  "line": "What's he up to?"
+                },
+                {
+                  "film": "1:31:55",
+                  "line": "Oh, he was so excited when he got the stamps you gave him this morning."
+                },
+                {
+                  "film": "1:32:00",
+                  "line": "He said he'd never seen any like them."
+                },
+                {
+                  "film": "1:32:02",
+                  "line": "I'm glad."
+                },
+                {
+                  "film": "1:32:04",
+                  "line": "What's all this?"
+                },
+                {
+                  "film": "1:32:05",
+                  "line": "The stamp market."
+                },
+                {
+                  "film": "1:32:06",
+                  "line": "It's there every Thursday afternoon."
+                },
+                {
+                  "film": "1:32:07",
+                  "line": "That's where Jean-Louis trades his stamps."
+                },
+                {
+                  "film": "1:32:08",
+                  "line": "Good Lord, where is he?"
+                },
+                {
+                  "film": "1:32:09",
+                  "line": "What's the matter, chérie?"
+                },
+                {
+                  "film": "1:32:10",
+                  "line": "The stamps."
+                },
+                {
+                  "film": "1:32:10",
+                  "line": "They're worth a fortune."
+                },
+                {
+                  "film": "1:32:11",
+                  "line": "What?"
+                },
+                {
+                  "film": "1:32:12",
+                  "line": "A fortune."
+                },
+                {
+                  "film": "1:32:13",
+                  "line": "Come on."
+                },
+                {
+                  "film": "1:32:14",
+                  "screen": "At an outdoor market, a woman in a yellow coat walks through a crowd past stalls with signs including “LES ALBUMS” and “ACHAT.”"
+                },
+                {
+                  "film": "1:32:14",
+                  "line": "I don't see him anywhere."
+                },
+                {
+                  "film": "1:32:15",
+                  "line": "We'll separate."
+                },
+                {
+                  "film": "1:32:16",
+                  "line": "You look over there."
+                },
+                {
+                  "film": "1:32:17",
+                  "line": "Okay."
+                },
+                {
+                  "film": "1:32:18",
+                  "line": "Jean-Louis."
+                },
+                {
+                  "film": "1:32:32",
+                  "line": "Carlos."
+                },
+                {
+                  "film": "1:32:33",
+                  "line": "Carlosooky."
+                },
+                {
+                  "film": "1:32:34",
+                  "screen": "At a stamp stall, the woman in the yellow coat bends to speak with a young boy in a patterned sweater."
+                },
+                {
+                  "film": "1:32:36",
+                  "line": "Turn around."
+                },
+                {
+                  "film": "1:32:54",
+                  "line": "Nadzik."
+                },
+                {
+                  "film": "1:32:54",
+                  "screen": "The woman in the yellow coat talks with the boy amid crowded stamp displays at the market."
+                },
+                {
+                  "film": "1:32:57",
+                  "line": "Jean-Louis, thank heaven, do you have them?"
+                },
+                {
+                  "film": "1:33:04",
+                  "line": "What's this?"
+                },
+                {
+                  "film": "1:33:06",
+                  "line": "A man gave me all those for only three."
+                },
+                {
+                  "film": "1:33:09",
+                  "line": "A man?"
+                },
+                {
+                  "film": "1:33:10",
+                  "line": "Oh no, Jean-Louis."
+                },
+                {
+                  "film": "1:33:11",
+                  "line": "Who?"
+                },
+                {
+                  "film": "1:33:12",
+                  "line": "Where?"
+                },
+                {
+                  "film": "1:33:14",
+                  "screen": "The woman in the yellow coat and the boy walk past a closed stall with a blue sign reading “MELIX.”"
+                },
+                {
+                  "film": "1:33:16",
+                  "line": "Oh, but he's gone."
+                },
+                {
+                  "film": "1:33:26",
+                  "line": "I don't blame him."
+                },
+                {
+                  "film": "1:33:27",
+                  "line": "Entrez."
+                },
+                {
+                  "film": "1:33:28",
+                  "line": "Monsieur Felix?"
+                },
+                {
+                  "film": "1:33:29",
+                  "line": "Oui?"
+                },
+                {
+                  "film": "1:33:31",
+                  "line": "I knew you would come."
+                },
+                {
+                  "film": "1:33:34",
+                  "screen": "Indoors, the woman in the yellow coat looks downward in a red-walled room."
+                },
+                {
+                  "film": "1:33:40",
+                  "line": "Look at them, Madame."
+                },
+                {
+                  "film": "1:33:42",
+                  "line": "Have you ever in your entire life seen anything so beautiful?"
+                },
+                {
+                  "film": "1:33:45",
+                  "line": "I'm sorry."
+                },
+                {
+                  "film": "1:33:46",
+                  "line": "I don't know anything about stamps."
+                },
+                {
+                  "film": "1:33:48",
+                  "line": "I know them as one knows his own face, though I had never seen them."
+                },
+                {
+                  "film": "1:33:53",
+                  "line": "a Swedish for shilling, called the Gula Firas Killingen, printed in 1854."
+                },
+                {
+                  "film": "1:33:54",
+                  "screen": "An elderly man at a table examines a small paper while the boy and the woman in yellow stand nearby in a room with a piano."
+                },
+                {
+                  "film": "1:33:59",
+                  "line": "What is it worth?"
+                },
+                {
+                  "film": "1:34:00",
+                  "line": "Well, the money is unimportant."
+                },
+                {
+                  "film": "1:34:01",
+                  "line": "I'm afraid it's very important."
+                },
+                {
+                  "film": "1:34:02",
+                  "line": "Well, in your money, perhaps $85,000."
+                },
+                {
+                  "film": "1:34:03",
+                  "line": "May I sit down?"
+                },
+                {
+                  "film": "1:34:04",
+                  "line": "Yes."
+                },
+                {
+                  "film": "1:34:04",
+                  "line": "And the blue one?"
+                },
+                {
+                  "film": "1:34:05",
+                  "line": "Oh, it's called the Hawaiian Blue."
+                }
+              ]
+            },
+            "summary": "Tex confronts the false Bartholomew about the envelope and realizes the stamps were the hidden fortune. Regina then finds Jean-Louis, learns the stamps were traded away, has them valued by a stamp expert, and returns to discover Tex dead before calling Bartholomew.",
+            "stills": [
+              {
+                "frame_index": 0,
+                "time": "16:06",
+                "where": "near the start"
+              },
+              {
+                "frame_index": 1,
+                "time": "16:08",
+                "where": "in the middle"
+              },
+              {
+                "frame_index": 2,
+                "time": "16:10",
+                "where": "near the end"
+              }
+            ],
+            "can_cut": true,
+            "clip_of_whole_moment": true,
+            "note": "The film, not the person: never present it as what they felt. Ask about how they saw it then. A still can be shown with show_evidence_card (type frame, frame_index, at null). You can also cut the film yourself: show_evidence_card type frame or clip with at = a film time (\"m:ss\") from scene.timeline, to show exactly the line or shot that matters to what they said. A clip with at null plays the whole moment."
+          },
+          "is_error": false,
+          "ts": "2026-12-13T06:37:06+00:00"
+        }
+      ],
+      "evidence_cards": [
+        {
+          "type": "frame",
+          "episode_id": "HYUNG-2026-12-11-film2-e05",
+          "source": "the film",
+          "at_s": 5574,
+          "ts": "2026-12-13T06:37:06.925Z"
+        }
+      ],
+      "correction": false,
+      "ts": "2026-12-13T06:37:12.238Z",
+      "latency_ms": 12520,
+      "usage": [
+        {
+          "input_tokens": 31941,
+          "output_tokens": 315
+        }
+      ],
+      "word_count": 39,
+      "question_count": 1,
+      "has_question": true,
+      "move": "detail",
+      "check": {
+        "counselling": false,
+        "move": "detail",
+        "film_only": true,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 11,
+      "role": "user",
+      "text": "Oh I do remember Jean-Louis and finding his acting a bit lacking.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:37:35.560Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 12,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No listed features are clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 12,
+      "role": "agent",
+      "agent_turn": 7,
+      "turn_plan": "feeling",
+      "plan_reason": "no feeling named in their latest message",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When Jean-Louis’s acting felt a bit lacking, what did you feel in that moment as you watched him?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:37:42.102Z",
+      "latency_ms": 5104,
+      "usage": [
+        {
+          "input_tokens": 8728,
+          "output_tokens": 39
+        }
+      ],
+      "word_count": 18,
+      "question_count": 1,
+      "has_question": true,
+      "move": "feeling",
+      "check": {
+        "counselling": false,
+        "move": "feeling",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 13,
+      "role": "user",
+      "text": "I guess it took me a bit out of the moment at times.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:37:54.034Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 1,
+        "total_internal": 0,
+        "words": 13,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No clear cognitive distortion or strong distress is present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 14,
+      "role": "agent",
+      "agent_turn": 8,
+      "turn_plan": "feeling",
+      "plan_reason": "still no feeling named: offer words",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "regenerated": [
+        {
+          "text": "When Jean-Louis’s acting pulled you out a little, was it more like mild annoyance, amusement at the performance, a drop in interest, or something else?",
+          "problems": [
+            "opens the same way as an earlier reply (\"when jean louis s…\"); open differently"
+          ]
+        }
+      ],
+      "agent": "single",
+      "text": "At the point where Jean-Louis pulled you a bit out of the moment, was it more like mild annoyance, amusement, curiosity about what would happen next, or something else?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:38:06.196Z",
+      "latency_ms": 10395,
+      "usage": [
+        {
+          "input_tokens": 8792,
+          "output_tokens": 49
+        },
+        {
+          "input_tokens": 8834,
+          "output_tokens": 52
+        }
+      ],
+      "word_count": 29,
+      "question_count": 1,
+      "has_question": true,
+      "move": "feeling",
+      "check": {
+        "counselling": false,
+        "move": "feeling",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 15,
+      "role": "user",
+      "text": "I guess it was a bit of mild annoyance. It certainly felt as though he was just reading off scripts",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:38:28.757Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 1
+        },
+        "external": 1,
+        "total_internal": 1,
+        "words": 20,
+        "density": 0.5,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No clear cognitive distortion or strong distress is expressed.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 16,
+      "role": "agent",
+      "agent_turn": 9,
+      "turn_plan": "detail",
+      "plan_reason": "asked twice for a feeling without one: another part of the moment",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "A little after Jean-Louis, the stamp expert examines the stamps and starts naming their value. I’ve put a still from that table scene on screen: what comes back from that part, either what was said or what you noticed visually?",
+      "tool_calls": [
+        {
+          "name": "show_evidence_card",
+          "input": {
+            "episode_id": "HYUNG-2026-12-11-film2-e05",
+            "type": "frame",
+            "frame_index": null,
+            "at": "1:33:54"
+          },
+          "output": {
+            "shown": true,
+            "type": "frame",
+            "source": "the film",
+            "at": "1:33:54",
+            "note": "You cannot see the picture: ask what they notice in it and how it connects to what they felt, rather than describing it."
+          },
+          "is_error": false,
+          "ts": "2026-12-13T06:38:34.131Z"
+        },
+        {
+          "name": "get_scene",
+          "input": {
+            "episode_id": "HYUNG-2026-12-11-film2-e05"
+          },
+          "output": {
+            "episode_id": "HYUNG-2026-12-11-film2-e05",
+            "film": {
+              "title": "Charade"
+            },
+            "characters": [],
+            "scene": {
+              "screen": [
+                "In a small room, a man in a light raincoat holds a revolver toward a seated man in a brown suit.",
+                "In the room, the man in the light raincoat points a revolver while the seated man in the brown suit looks up at him.",
+                "In the room, the man in the light raincoat reads a paper he is holding.",
+                "At an outdoor market, a blonde woman in a white coat talks with the woman in the yellow coat.",
+                "At an outdoor market, a woman in a yellow coat walks through a crowd past stalls with signs including “LES ALBUMS” and “ACHAT.”",
+                "At a stamp stall, the woman in the yellow coat bends to speak with a young boy in a patterned sweater.",
+                "The woman in the yellow coat talks with the boy amid crowded stamp displays at the market.",
+                "The woman in the yellow coat and the boy walk past a closed stall with a blue sign reading “MELIX.”",
+                "Indoors, the woman in the yellow coat looks downward in a red-walled room.",
+                "An elderly man at a table examines a small paper while the boy and the woman in yellow stand nearby in a room with a piano.",
+                "The woman in the yellow coat sits across from the elderly man at a table covered with stamp albums.",
+                "The woman in the yellow coat looks forward in the red-walled room."
+              ],
+              "dialogue": [
+                "The letter, huh?",
+                "It ain't worth nothing.",
+                "You know what I mean.",
+                "The envelope with the stamps on it, I want it.",
+                "You greenhorn.",
+                "Why, you thick-skulled, harebrained, half-witted greenhorn.",
+                "And they was both too smart for us.",
+                "What are you talking about?",
+                "Well, first her husband, now her.",
+                "She batted all of them big eyes at you, and you fell for it like an egg from a tall chicken.",
+                "You want the envelope?",
+                "There.",
+                "You take it.",
+                "It's all yours.",
+                "You kill all three of them for nothing.",
+                "You greenhorn, you black-headed jackass, you knee-cum-poop.",
+                "Sylvie, what are you doing here?",
+                "I'm waiting for Jean-Louis.",
+                "Oh.",
+                "What's he up to?",
+                "Oh, he was so excited when he got the stamps you gave him this morning.",
+                "He said he'd never seen any like them.",
+                "I'm glad.",
+                "What's all this?",
+                "The stamp market.",
+                "It's there every Thursday afternoon.",
+                "That's where Jean-Louis trades his stamps.",
+                "Good Lord, where is he?",
+                "What's the matter, chérie?",
+                "The stamps.",
+                "They're worth a fortune.",
+                "What?",
+                "A fortune.",
+                "Come on.",
+                "I don't see him anywhere.",
+                "We'll separate.",
+                "You look over there.",
+                "Okay.",
+                "Jean-Louis.",
+                "Carlos."
+              ],
+              "source": "screen",
+              "timeline": [
+                {
+                  "film": "1:30:54",
+                  "screen": "In a small room, a man in a light raincoat holds a revolver toward a seated man in a brown suit."
+                },
+                {
+                  "film": "1:30:56",
+                  "line": "The letter, huh?"
+                },
+                {
+                  "film": "1:30:57",
+                  "line": "It ain't worth nothing."
+                },
+                {
+                  "film": "1:31:00",
+                  "line": "You know what I mean."
+                },
+                {
+                  "film": "1:31:01",
+                  "line": "The envelope with the stamps on it, I want it."
+                },
+                {
+                  "film": "1:31:05",
+                  "line": "You greenhorn."
+                },
+                {
+                  "film": "1:31:07",
+                  "line": "Why, you thick-skulled, harebrained, half-witted greenhorn."
+                },
+                {
+                  "film": "1:31:12",
+                  "line": "And they was both too smart for us."
+                },
+                {
+                  "film": "1:31:14",
+                  "line": "What are you talking about?"
+                },
+                {
+                  "film": "1:31:14",
+                  "screen": "In the room, the man in the light raincoat points a revolver while the seated man in the brown suit looks up at him."
+                },
+                {
+                  "film": "1:31:16",
+                  "line": "Well, first her husband, now her."
+                },
+                {
+                  "film": "1:31:19",
+                  "line": "She batted all of them big eyes at you, and you fell for it like an egg from a tall chicken."
+                },
+                {
+                  "film": "1:31:26",
+                  "line": "You want the envelope?"
+                },
+                {
+                  "film": "1:31:28",
+                  "line": "There."
+                },
+                {
+                  "film": "1:31:29",
+                  "line": "You take it."
+                },
+                {
+                  "film": "1:31:30",
+                  "line": "It's all yours."
+                },
+                {
+                  "film": "1:31:34",
+                  "screen": "In the room, the man in the light raincoat reads a paper he is holding."
+                },
+                {
+                  "film": "1:31:34",
+                  "line": "You kill all three of them for nothing."
+                },
+                {
+                  "film": "1:31:40",
+                  "line": "You greenhorn, you black-headed jackass, you knee-cum-poop."
+                },
+                {
+                  "film": "1:31:49",
+                  "line": "Sylvie, what are you doing here?"
+                },
+                {
+                  "film": "1:31:52",
+                  "line": "I'm waiting for Jean-Louis."
+                },
+                {
+                  "film": "1:31:53",
+                  "line": "Oh."
+                },
+                {
+                  "film": "1:31:54",
+                  "screen": "At an outdoor market, a blonde woman in a white coat talks with the woman in the yellow coat."
+                },
+                {
+                  "film": "1:31:54",
+                  "line": "What's he up to?"
+                },
+                {
+                  "film": "1:31:55",
+                  "line": "Oh, he was so excited when he got the stamps you gave him this morning."
+                },
+                {
+                  "film": "1:32:00",
+                  "line": "He said he'd never seen any like them."
+                },
+                {
+                  "film": "1:32:02",
+                  "line": "I'm glad."
+                },
+                {
+                  "film": "1:32:04",
+                  "line": "What's all this?"
+                },
+                {
+                  "film": "1:32:05",
+                  "line": "The stamp market."
+                },
+                {
+                  "film": "1:32:06",
+                  "line": "It's there every Thursday afternoon."
+                },
+                {
+                  "film": "1:32:07",
+                  "line": "That's where Jean-Louis trades his stamps."
+                },
+                {
+                  "film": "1:32:08",
+                  "line": "Good Lord, where is he?"
+                },
+                {
+                  "film": "1:32:09",
+                  "line": "What's the matter, chérie?"
+                },
+                {
+                  "film": "1:32:10",
+                  "line": "The stamps."
+                },
+                {
+                  "film": "1:32:10",
+                  "line": "They're worth a fortune."
+                },
+                {
+                  "film": "1:32:11",
+                  "line": "What?"
+                },
+                {
+                  "film": "1:32:12",
+                  "line": "A fortune."
+                },
+                {
+                  "film": "1:32:13",
+                  "line": "Come on."
+                },
+                {
+                  "film": "1:32:14",
+                  "screen": "At an outdoor market, a woman in a yellow coat walks through a crowd past stalls with signs including “LES ALBUMS” and “ACHAT.”"
+                },
+                {
+                  "film": "1:32:14",
+                  "line": "I don't see him anywhere."
+                },
+                {
+                  "film": "1:32:15",
+                  "line": "We'll separate."
+                },
+                {
+                  "film": "1:32:16",
+                  "line": "You look over there."
+                },
+                {
+                  "film": "1:32:17",
+                  "line": "Okay."
+                },
+                {
+                  "film": "1:32:18",
+                  "line": "Jean-Louis."
+                },
+                {
+                  "film": "1:32:32",
+                  "line": "Carlos."
+                },
+                {
+                  "film": "1:32:33",
+                  "line": "Carlosooky."
+                },
+                {
+                  "film": "1:32:34",
+                  "screen": "At a stamp stall, the woman in the yellow coat bends to speak with a young boy in a patterned sweater."
+                },
+                {
+                  "film": "1:32:36",
+                  "line": "Turn around."
+                },
+                {
+                  "film": "1:32:54",
+                  "line": "Nadzik."
+                },
+                {
+                  "film": "1:32:54",
+                  "screen": "The woman in the yellow coat talks with the boy amid crowded stamp displays at the market."
+                },
+                {
+                  "film": "1:32:57",
+                  "line": "Jean-Louis, thank heaven, do you have them?"
+                },
+                {
+                  "film": "1:33:04",
+                  "line": "What's this?"
+                },
+                {
+                  "film": "1:33:06",
+                  "line": "A man gave me all those for only three."
+                },
+                {
+                  "film": "1:33:09",
+                  "line": "A man?"
+                },
+                {
+                  "film": "1:33:10",
+                  "line": "Oh no, Jean-Louis."
+                },
+                {
+                  "film": "1:33:11",
+                  "line": "Who?"
+                },
+                {
+                  "film": "1:33:12",
+                  "line": "Where?"
+                },
+                {
+                  "film": "1:33:14",
+                  "screen": "The woman in the yellow coat and the boy walk past a closed stall with a blue sign reading “MELIX.”"
+                },
+                {
+                  "film": "1:33:16",
+                  "line": "Oh, but he's gone."
+                },
+                {
+                  "film": "1:33:26",
+                  "line": "I don't blame him."
+                },
+                {
+                  "film": "1:33:27",
+                  "line": "Entrez."
+                },
+                {
+                  "film": "1:33:28",
+                  "line": "Monsieur Felix?"
+                },
+                {
+                  "film": "1:33:29",
+                  "line": "Oui?"
+                },
+                {
+                  "film": "1:33:31",
+                  "line": "I knew you would come."
+                },
+                {
+                  "film": "1:33:34",
+                  "screen": "Indoors, the woman in the yellow coat looks downward in a red-walled room."
+                },
+                {
+                  "film": "1:33:40",
+                  "line": "Look at them, Madame."
+                },
+                {
+                  "film": "1:33:42",
+                  "line": "Have you ever in your entire life seen anything so beautiful?"
+                },
+                {
+                  "film": "1:33:45",
+                  "line": "I'm sorry."
+                },
+                {
+                  "film": "1:33:46",
+                  "line": "I don't know anything about stamps."
+                },
+                {
+                  "film": "1:33:48",
+                  "line": "I know them as one knows his own face, though I had never seen them."
+                },
+                {
+                  "film": "1:33:53",
+                  "line": "a Swedish for shilling, called the Gula Firas Killingen, printed in 1854."
+                },
+                {
+                  "film": "1:33:54",
+                  "screen": "An elderly man at a table examines a small paper while the boy and the woman in yellow stand nearby in a room with a piano."
+                },
+                {
+                  "film": "1:33:59",
+                  "line": "What is it worth?"
+                },
+                {
+                  "film": "1:34:00",
+                  "line": "Well, the money is unimportant."
+                },
+                {
+                  "film": "1:34:01",
+                  "line": "I'm afraid it's very important."
+                },
+                {
+                  "film": "1:34:02",
+                  "line": "Well, in your money, perhaps $85,000."
+                },
+                {
+                  "film": "1:34:03",
+                  "line": "May I sit down?"
+                },
+                {
+                  "film": "1:34:04",
+                  "line": "Yes."
+                },
+                {
+                  "film": "1:34:04",
+                  "line": "And the blue one?"
+                },
+                {
+                  "film": "1:34:05",
+                  "line": "Oh, it's called the Hawaiian Blue."
+                }
+              ]
+            },
+            "summary": "Tex confronts the false Bartholomew about the envelope and realizes the stamps were the hidden fortune. Regina then finds Jean-Louis, learns the stamps were traded away, has them valued by a stamp expert, and returns to discover Tex dead before calling Bartholomew.",
+            "stills": [
+              {
+                "frame_index": 0,
+                "time": "16:06",
+                "where": "near the start"
+              },
+              {
+                "frame_index": 1,
+                "time": "16:08",
+                "where": "in the middle"
+              },
+              {
+                "frame_index": 2,
+                "time": "16:10",
+                "where": "near the end"
+              }
+            ],
+            "can_cut": true,
+            "clip_of_whole_moment": true,
+            "note": "The film, not the person: never present it as what they felt. Ask about how they saw it then. A still can be shown with show_evidence_card (type frame, frame_index, at null). You can also cut the film yourself: show_evidence_card type frame or clip with at = a film time (\"m:ss\") from scene.timeline, to show exactly the line or shot that matters to what they said. A clip with at null plays the whole moment."
+          },
+          "is_error": false,
+          "ts": "2026-12-13T06:38:34+00:00"
+        }
+      ],
+      "evidence_cards": [
+        {
+          "type": "frame",
+          "episode_id": "HYUNG-2026-12-11-film2-e05",
+          "source": "the film",
+          "at_s": 5634,
+          "ts": "2026-12-13T06:38:34.131Z"
+        }
+      ],
+      "correction": false,
+      "ts": "2026-12-13T06:38:37.792Z",
+      "latency_ms": 7852,
+      "usage": [
+        {
+          "input_tokens": 32413,
+          "output_tokens": 239
+        }
+      ],
+      "word_count": 40,
+      "question_count": 1,
+      "has_question": true,
+      "move": "detail",
+      "check": {
+        "counselling": false,
+        "move": "detail",
+        "film_only": true,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 17,
+      "role": "user",
+      "text": "Oh I do recall thinking about stamp collection as a hobby, and then this also reminded me of all those figurine or toy collection hobbies where each figure can go up to a few thousand dollars (or much more), so it did make me smile a bit",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:39:30.738Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 1,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 1,
+        "words": 47,
+        "density": 0.2,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No listed distortion or strong distress is clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 18,
+      "role": "agent",
+      "agent_turn": 10,
+      "turn_plan": "closing",
+      "plan_reason": "reply 10 is the last allowed",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "So: the stamps turning out to be the fortune was a pleasant surprise and made you eager to see what came next. Jean-Louis briefly pulled you out with mild annoyance. The stamp-values table made you smile. Compared with your first drawing, it became more mixed than simply excited.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T06:39:36.720Z",
+      "latency_ms": 4866,
+      "usage": [
+        {
+          "input_tokens": 8872,
+          "output_tokens": 73
+        }
+      ],
+      "word_count": 48,
+      "question_count": 0,
+      "has_question": false,
+      "move": "other",
+      "check": {
+        "counselling": false,
+        "move": "other",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": true,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": true,
+        "is_summary": true,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    }
+  ],
+  "evidence": {
+    "checkin": {
+      "label": "Okay",
+      "feeling": 3.33,
+      "energy": 3.67
+    },
+    "night_recall": null,
+    "signals_summary": {
+      "episode_id": "HYUNG-2026-12-11-film2-e05",
+      "available": true,
+      "source": "body sensor (Galaxy Watch)",
+      "window": {
+        "start": "40:06",
+        "end": "40:12"
+      },
+      "heart_rate": {
+        "unit": "bpm",
+        "baseline_mean": 93,
+        "mean": 95,
+        "peak": 98,
+        "peak_time": "40:10",
+        "peak_above_baseline": 5,
+        "peak_z": 1,
+        "high_z": 0.9,
+        "minutes_above_usual": 0
+      },
+      "movement": {
+        "unit": "m/s²",
+        "mean": 0.04,
+        "peak": 0.05,
+        "level": "still"
+      },
+      "arousal": {
+        "mean": 0.14,
+        "peak": 0.42,
+        "level": "moderate",
+        "note": "Arousal combines heart rate and skin conductance relative to this person's usual levels; −1 calm … +1 activated."
+      },
+      "time_to_settle_minutes": null
+    }
+  },
+  "chat_closed": true,
+  "completed": true,
+  "ended_reason": "completed",
+  "safety": null,
+  "prompt_version": "v0.9",
+  "model": "gpt-5.5",
+  "llm_provider": "live",
+  "started_at": "2026-12-13T06:30:59.142Z",
+  "updated_at": "2026-12-13T06:41:41.398Z",
+  "api_transcript": [
+    {
+      "role": "user",
+      "content": "[Session start] Session id: HYUNG-20261213063059-4yt6n2. Episode id: HYUNG-2026-12-11-film2-e05.\nTwo lines. Before seeing any data, the person drew how calm or excited they felt and how unpleasant or pleasant it felt through this moment. They have now seen each line next to an estimate of the same thing from their heart (from models chosen for them by testing on their own earlier ratings), with their heart rate beside the calm-to-excited one. Where they differ most: Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart closely. Against the heart-rate record alone: You drew most of the  as more intense than your body's record shows; your heart was close to your usual then. Asked which feels more right, they chose: somewhere in between.\nRead what you need with the tools, then reply."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 1 of at most 10.\nReply type: FIRST. This is your first reply. Point to where their drawing and what was recorded differ most (Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart closely. Against the heart-rate record alone: You drew most of the  as more intense than your body's record shows; your heart was close to your usual then.), in your own plain words (with two lines, pick the one difference most worth asking about), and ask one open question about what was going on then, in the film and in them. No validating opener. For example: \"Your line drops off halfway, but your heart stayed up until the end. What was happening in the second half, and what were you feeling?\""
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Your calm-to-excited line sits higher than the estimate from your heart for most of this moment, while your heart stayed fairly close to usual. Around the stamp discovery and the hidden fortune, what was happening in the film, and what was happening in you?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I cannot recall exactly what was happening, but I do recall that the stamp discovery and hidden fortune angle was not what I was expecting before the scene, so it would have contributed to some excitement to see what was coming next"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 2 of at most 10.\nReply type: DETAIL. Bring back more of what happened at a point of the moment not covered yet (just before, just after, another shot or line), and ask what they remember there: what was on screen or said, what they noticed. One piece of evidence fits here if it helps (a still, a clip, or where their heart rose). One question. They do not remember this scene. In this reply, in this order: (1) call get_scene and tell them in one or two plain sentences what happens in the film at this point (the story in order, with the characters' names); (2) show_evidence_card type \"clip\" with at = the film time (\"m:ss\") from scene.timeline of the line or shot that best fits what they said or where their heart rose (20 seconds from just before it); The whole moment can also be played at the top of the chat; you may point them to it. (3) ask whether anything comes back as they watch: what it looked like, or what they felt. Do not dwell on not remembering."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "At this point, Tex corners the false Bartholomew over the envelope and realizes the stamps were the fortune; then Regina hears Jean-Louis took them to the stamp market and rushes to find him. I’ve put the clip at “They’re worth a fortune.” As you watch, does anything come back?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Things are starting to come back, yes."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 3 of at most 10.\nReply type: FEELING. Ask what they felt at one specific point (name it from what they just said or from the scene). One question, about their feeling, not the film's plot. Ask for their own words; don't offer any yet. Feeling words they have used so far, their own: none yet. Taken up from your earlier replies (not their own words): excited (basic). Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): relief, amusement."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When it started coming back, what did you feel right at the point where the stamps turned out to be the hidden fortune?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I recall being pleasantly surprised. I was having my own theories on how the quarter million was being so well hidden, and I thought they would go and dig it up at the cross marker formed by the passports or something - so the idea that it was the stamps, which seems very believable, was a fun event."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 4 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"surprised\" (angle: kind). Ask what kind of \"surprised\" it was for them, in their own words. Don't offer words yet. Feeling words they have used so far, their own: surprised (basic). Taken up from your earlier replies (not their own words): excited (basic). In their latest message: surprised (basic). Kinds of feeling near these that haven't come up (for your options only, never as a list): fear, interest, relief, amusement."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "What kind of surprised was it for you when the stamps clicked into place as the fortune?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "It was a happy pleasant surprise at the fact that the movie managed to pull something that I did not foresee, yet was well done and done well enough that it makes sense retroactively as well."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 5 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"happy\" (angle: options). Their word is still broad. Offer two more specific words that could fit, \"elated\" or \"delighted\", plus \"or something else?\", as your question. Feeling words they have used so far, their own: surprised (basic), happy (basic). Taken up from your earlier replies (not their own words): excited (basic). In their latest message: happy (basic), surprised (basic). Kinds of feeling near these that haven't come up (for your options only, never as a list): fear, interest, relief, amusement."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Was the happy part closer to elated, delighted, or something else?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Elated and delighted would be strong words here; I think pleasant as in pleasantly surprised, or perhaps being eager to see what comes next now that the main mystery plotline has been resolved, might be the case"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 6 of at most 10.\nReply type: DETAIL. Bring back more of what happened at a point of the moment not covered yet (just before, just after, another shot or line), and ask what they remember there: what was on screen or said, what they noticed. One piece of evidence fits here if it helps (a still, a clip, or where their heart rose). One question. Feeling words they have used so far, their own: surprised (basic), happy (basic). Taken up from your earlier replies (not their own words): excited (basic), elated, delighted. In their latest message: elated, delighted, surprised (basic). Kinds of feeling near these that haven't come up (for your options only, never as a list): fear, interest, relief, amusement."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Just after the fortune clicks, Regina is at the stamp market trying to find Jean-Louis, then she reaches him at the stamp stalls. I’ve put a still from that part on screen: what do you notice coming back there?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Oh I do remember Jean-Louis and finding his acting a bit lacking."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 7 of at most 10.\nReply type: FEELING. Ask what they felt at one specific point (name it from what they just said or from the scene). One question, about their feeling, not the film's plot. Ask for their own words; don't offer any yet. Feeling words they have used so far, their own: surprised (basic), happy (basic). Taken up from your earlier replies (not their own words): excited (basic), elated, delighted. Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): fear, interest, relief, amusement."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When Jean-Louis’s acting felt a bit lacking, what did you feel in that moment as you watched him?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I guess it took me a bit out of the moment at times."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 8 of at most 10.\nReply type: FEELING. Ask what they felt at one specific point (name it from what they just said or from the scene). One question, about their feeling, not the film's plot. They have not named a feeling yet: offer two or three words that could fit that point, from different kinds of feeling, plus \"or something else?\", as your question. Feeling words they have used so far, their own: surprised (basic), happy (basic). Taken up from your earlier replies (not their own words): excited (basic), elated, delighted. Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): fear, interest, relief, amusement.\nYour draft reply was not shown to the person because: opens the same way as an earlier reply (\"when jean louis s…\"); open differently. Write the reply again, following the reply type and the rules."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "At the point where Jean-Louis pulled you a bit out of the moment, was it more like mild annoyance, amusement, curiosity about what would happen next, or something else?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I guess it was a bit of mild annoyance. It certainly felt as though he was just reading off scripts"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 9 of at most 10.\nReply type: DETAIL. Bring back more of what happened at a point of the moment not covered yet (just before, just after, another shot or line), and ask what they remember there: what was on screen or said, what they noticed. One piece of evidence fits here if it helps (a still, a clip, or where their heart rose). One question. Feeling words they have used so far, their own: surprised (basic), happy (basic). Taken up from your earlier replies (not their own words): excited (basic), elated, delighted. Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): fear, interest, relief, amusement."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "A little after Jean-Louis, the stamp expert examines the stamps and starts naming their value. I’ve put a still from that table scene on screen: what comes back from that part, either what was said or what you noticed visually?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Oh I do recall thinking about stamp collection as a hobby, and then this also reminded me of all those figurine or toy collection hobbies where each figure can go up to a few thousand dollars (or much more), so it did make me smile a bit"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 10 of at most 10.\nReply type: CLOSING. This is your final reply. Give the closing recap: what happened at the points they remembered and the feeling words they used, in their own words and in the order the moment unfolded, ending with what changed compared to their first drawing. Under 45 words. No question, no evidence, no advice."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "So: the stamps turning out to be the fortune was a pleasant surprise and made you eager to see what came next. Jean-Louis briefly pulled you out with mild annoyance. The stamp-values table made you smile. Compared with your first drawing, it became more mixed than simply excited."
+        }
+      ]
+    }
+  ],
+  "step_log": [
+    {
+      "step": "pick",
+      "ts": "2026-12-13T06:30:59.145Z"
+    },
+    {
+      "step": "sketch",
+      "ts": "2026-12-13T06:31:03.171Z"
+    },
+    {
+      "step": "reveal",
+      "ts": "2026-12-13T06:31:39.805Z"
+    },
+    {
+      "step": "chat",
+      "ts": "2026-12-13T06:31:56.095Z"
+    },
+    {
+      "step": "revise",
+      "ts": "2026-12-13T06:39:45.398Z"
+    },
+    {
+      "step": "final",
+      "ts": "2026-12-13T06:41:29.452Z"
+    },
+    {
+      "step": "done",
+      "ts": "2026-12-13T06:41:39.165Z"
+    }
+  ],
+  "recall_ratings": {
+    "reveal": {
+      "accurate": 3,
+      "granular": 2,
+      "time_ms": 9503,
+      "ts": "2026-12-13T06:32:05.604Z"
+    },
+    "chat": {
+      "accurate": 7,
+      "granular": 7,
+      "time_ms": 3899,
+      "ts": "2026-12-13T06:39:49.304Z"
+    },
+    "revise": {
+      "accurate": 6,
+      "granular": 7,
+      "time_ms": 6272,
+      "ts": "2026-12-13T06:41:35.734Z"
+    }
+  },
+  "user_model_seen": null,
+  "valence_after": 3,
+  "insight": {
+    "insight": "The twist felt pleasantly surprising because it was unforeseeable but retroactively made sense, keeping them eager despite brief mild annoyance.",
+    "their_words": "“pleasantly surprised… did not foresee, yet was well done… makes sense retroactively”",
+    "about": "feeling",
+    "model": "gpt-5.5",
+    "seconds": 2
+  }
+}

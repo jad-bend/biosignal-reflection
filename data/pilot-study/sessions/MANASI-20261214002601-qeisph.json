@@ -1,0 +1,4833 @@
+{
+  "session_id": "MANASI-20261214002601-qeisph",
+  "pid": "MANASI",
+  "date": "2026-12-12",
+  "entry_point": "reflect_today",
+  "episode_id": "MANASI-2026-12-12-film1-e08",
+  "suggested_episodes": [
+    {
+      "id": "MANASI-2026-12-12-film1-e01",
+      "score": 0.163,
+      "rank": 1,
+      "features": {
+        "arousal_peak": 0.633,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 2.2,
+        "sc_peak_z": null,
+        "hr_high_z": 1.9,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.47,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": null,
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": 5,
+        "source": "recorded"
+      },
+      "reason": "This one stood out in your day."
+    },
+    {
+      "id": "MANASI-2026-12-13-film1-e08",
+      "score": 0.13,
+      "rank": 2,
+      "features": {
+        "arousal_peak": 0.5,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 1.5,
+        "sc_peak_z": null,
+        "hr_high_z": 1.5,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.37,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": 3,
+        "source": "recorded"
+      },
+      "reason": "This moment might be worth a second look."
+    },
+    {
+      "id": "MANASI-2026-12-12-film1-e04",
+      "score": 0.122,
+      "rank": 3,
+      "features": {
+        "arousal_peak": 0.467,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 1.8,
+        "sc_peak_z": null,
+        "hr_high_z": 1.4,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.2,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": 1,
+        "source": "recorded"
+      },
+      "reason": "There may be more to this one than you noticed."
+    }
+  ],
+  "user_override": false,
+  "step": "done",
+  "free_recall": {
+    "entries": [],
+    "time_ms": 0
+  },
+  "recall_match": {
+    "entries": [],
+    "remembered": [],
+    "missed": [
+      "MANASI-2026-12-12-film1",
+      "MANASI-2026-12-12-film1-e01",
+      "MANASI-2026-12-12-film1-e02",
+      "MANASI-2026-12-12-film1-e03",
+      "MANASI-2026-12-12-film1-e04",
+      "MANASI-2026-12-12-film1-e05",
+      "MANASI-2026-12-12-film1-e06",
+      "MANASI-2026-12-12-film1-e07",
+      "MANASI-2026-12-12-film1-e08",
+      "MANASI-2026-12-13-film1",
+      "MANASI-2026-12-13-film1-e01",
+      "MANASI-2026-12-13-film1-e02",
+      "MANASI-2026-12-13-film1-e03",
+      "MANASI-2026-12-13-film1-e04",
+      "MANASI-2026-12-13-film1-e05",
+      "MANASI-2026-12-13-film1-e06",
+      "MANASI-2026-12-13-film1-e07",
+      "MANASI-2026-12-13-film1-e08"
+    ],
+    "unrecorded": [],
+    "by": "words"
+  },
+  "patterns": {
+    "participant_id": "MANASI",
+    "before": "2026-12-12",
+    "days_used": [],
+    "chosen": [],
+    "candidates": [],
+    "rejected": [],
+    "by": "code",
+    "steps": [],
+    "model": null
+  },
+  "pick": {
+    "episode_id": "MANASI-2026-12-12-film1-e08",
+    "reason": "The final identity reveal may be a good place to unpack surprise and satisfaction.",
+    "why": "Multiple high positive/aroused ratings and repeated marks, with calm physiology, make this a rich mismatch question without correcting them.",
+    "pattern_id": null,
+    "fit": null,
+    "remembered": false,
+    "by": "agent",
+    "alternatives": [
+      "MANASI-2026-12-12-film1-e01",
+      "MANASI-2026-12-13-film1-e08",
+      "MANASI-2026-12-12-film1-e04",
+      "MANASI-2026-12-12-film1-e02",
+      "MANASI-2026-12-13-film1-e07",
+      "MANASI-2026-12-12-film1-e05",
+      "MANASI-2026-12-12-film1-e03",
+      "MANASI-2026-12-13-film1-e03",
+      "MANASI-2026-12-13-film1-e01",
+      "MANASI-2026-12-13-film1-e05",
+      "MANASI-2026-12-13-film1-e04",
+      "MANASI-2026-12-13-film1-e02",
+      "MANASI-2026-12-13-film1-e06",
+      "MANASI-2026-12-12-film1-e06",
+      "MANASI-2026-12-12-film1-e07"
+    ],
+    "rule_pick": "MANASI-2026-12-12-film1-e01",
+    "precedent_mode": "similar",
+    "precedent": null,
+    "steps": [
+      {
+        "tool": "get_candidates",
+        "input": {},
+        "note": "Gathering the moments of your film",
+        "output": {
+          "events": [
+            {
+              "id": "MANASI-2026-12-12-film1-e01",
+              "time": "17:01-17:06",
+              "minutes": 6,
+              "title": "Charles is dead",
+              "film": "Old Time Movie Show: Charade (1963) : ECAT : Free Download, Borrow, and Streaming : Internet Archive",
+              "summary": "Regina comes home to find her apartment emptied, then is taken by Inspector Grandpierre to identify Charles’s body. The police tell her Charles was found dead by the railway tracks and that the money from the sale of their belongings is missing.",
+              "has": [
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 1,
+              "rule_score": 0.31,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 1.21,
+                "arousal_estimate_peak": 4.29,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 0
+              }
+            },
+            {
+              "id": "MANASI-2026-12-12-film1-e02",
+              "time": "17:16-17:20",
+              "minutes": 4,
+              "title": "The missing money",
+              "film": "Old Time Movie Show: Charade (1963) : ECAT : Free Download, Borrow, and Streaming : Internet Archive",
+              "summary": "At the American Embassy, Bartholomew tells Regina that Charles stole $250,000 from the U.S. government and that the men from the funeral may come after her for it. Regina then meets Peter in the park and explains that Charles was involved in something dangerous.",
+              "has": [
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 4,
+              "rule_score": 0.27,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 1.08,
+                "arousal_estimate_peak": 4.28,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 1
+              }
+            },
+            {
+              "id": "MANASI-2026-12-12-film1-e03",
+              "time": "17:27-17:33",
+              "minutes": 6,
+              "title": "Attack at the hotel",
+              "film": "Old Time Movie Show: Charade (1963) : ECAT : Free Download, Borrow, and Streaming : Internet Archive",
+              "summary": "One of the men threatens Regina in her hotel room, and Peter comes after she calls for help. The scene continues through the balcony escape and a tense meeting among the men about who has the money.",
+              "has": [
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 7,
+              "rule_score": 0.24,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 0.71,
+                "arousal_estimate_peak": 4.41,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 2
+              }
+            },
+            {
+              "id": "MANASI-2026-12-12-film1-e04",
+              "time": "17:45-17:50",
+              "minutes": 6,
+              "title": "Rooftop gunfight",
+              "film": "Old Time Movie Show: Charade (1963) : ECAT : Free Download, Borrow, and Streaming : Internet Archive",
+              "summary": "Scobie forces Peter at gunpoint through the building and onto a rooftop by the neon signs. The confrontation turns into a struggle, with men fighting and one left hanging from the building.",
+              "has": [
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 3,
+              "rule_score": 0.27,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 0.53,
+                "arousal_estimate_peak": 4.44,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 1
+              }
+            },
+            {
+              "id": "MANASI-2026-12-12-film1-e05",
+              "time": "17:52-17:57",
+              "minutes": 5,
+              "title": "Kiss and hostage",
+              "film": "Old Time Movie Show: Charade (1963) : ECAT : Free Download, Borrow, and Streaming : Internet Archive",
+              "summary": "Regina and Peter talk in her room, kiss, and she tells him she thinks she loves him. The mood is interrupted when Jean-Louis is brought in by the men, who use him while pressing Regina and Peter about the missing money.",
+              "has": [
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 6,
+              "rule_score": 0.25,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 0.47,
+                "arousal_estimate_peak": 4.3,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 1
+              }
+            },
+            {
+              "id": "MANASI-2026-12-12-film1-e06",
+              "time": "18:07-18:13",
+              "minutes": 6,
+              "title": "Boat confession",
+              "film": "Old Time Movie Show: Charade (1963) : ECAT : Free Download, Borrow, and Streaming : Internet Archive",
+              "summary": "Regina receives more information from Bartholomew and then has dinner with Peter, who admits yet another identity, Adam Canfield, and says he is after the money. The two argue and then share a romantic moment by the river on the boat terrace.",
+              "has": [
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 15,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.78,
+                "arousal_estimate_peak": 4.53,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 2
+              }
+            },
+            {
+              "id": "MANASI-2026-12-12-film1-e07",
+              "time": "18:27-18:32",
+              "minutes": 6,
+              "title": "Tex is dead",
+              "film": "Old Time Movie Show: Charade (1963) : ECAT : Free Download, Borrow, and Streaming : Internet Archive",
+              "summary": "Regina learns from the stamp dealer that Charles’s envelope held extremely valuable stamps. She returns to find Tex dead and calls Bartholomew, then flees toward the Metro while believing Adam may be the murderer.",
+              "has": [
+                "ratings",
+                "heart_rate",
+                "arousal_estimate",
+                "mismatches"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 16,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -1.17,
+                "arousal_estimate_peak": 4.13,
+                "mismatches": 1,
+                "lines_said": 0,
+                "ratings": 1
+              }
+            },
+            {
+              "id": "MANASI-2026-12-12-film1-e08",
+              "time": "18:42-18:47",
+              "minutes": 4,
+              "title": "The embassy reveal",
+              "film": "Old Time Movie Show: Charade (1963) : ECAT : Free Download, Borrow, and Streaming : Internet Archive",
+              "summary": "After the final confrontation, Regina and the man she knows as Adam leave together, and she goes to the Embassy to return the stolen stamps. There she discovers he is actually Brian Cruikshank, a government official, and they end with a romantic exchange.",
+              "has": [
+                "ratings",
+                "heart_rate",
+                "arousal_estimate",
+                "mismatches"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 13,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.45,
+                "arousal_estimate_peak": 4.25,
+                "mismatches": 2,
+                "lines_said": 0,
+                "ratings": 5
+              }
+            },
+            {
+              "id": "MANASI-2026-12-13-film1-e01",
+              "time": "11:49-11:55",
+              "minutes": 6,
+              "title": "The gallery attack",
+              "film": "Watching The Bird with the Crystal Plumage — Atlantic",
+              "summary": "Sam finishes his museum job, walks past an art gallery, and sees a red-haired woman attacked inside. He becomes trapped between glass doors while the woman lies wounded, then police arrive and begin questioning him.",
+              "has": [
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate",
+                "mismatches"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Jad",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 9,
+              "rule_score": 0.2,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.18,
+                "arousal_estimate_peak": 4.23,
+                "mismatches": 2,
+                "lines_said": 0,
+                "ratings": 5
+              }
+            },
+            {
+              "id": "MANASI-2026-12-13-film1-e02",
+              "time": "12:05-12:08",
+              "minutes": 3,
+              "title": "The suspect lineup",
+              "film": "Watching The Bird with the Crystal Plumage — Atlantic",
+              "summary": "The police show Sam a group of possible suspects, examine the killer’s glove, and use forensic evidence and a computer profile to narrow the search. Sam continues trying to remember what seemed wrong during the gallery attack.",
+              "has": [
+                "said",
+                "others_said",
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Jad",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 12,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 0.11,
+                "arousal_estimate_peak": 4.16,
+                "mismatches": 0,
+                "lines_said": 1,
+                "ratings": 2
+              }
+            },
+            {
+              "id": "MANASI-2026-12-13-film1-e03",
+              "time": "12:14-12:19",
+              "minutes": 5,
+              "title": "The murder painting",
+              "film": "Watching The Bird with the Crystal Plumage — Atlantic",
+              "summary": "Sam studies a photograph of a painting that appears connected to the murders, while another young woman is shown at night and becomes the next target. The scene shifts to a bedroom where a black-gloved figure with a knife looms over her.",
+              "has": [
+                "said",
+                "others_said",
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Jad",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 8,
+              "rule_score": 0.21,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 0.5,
+                "arousal_estimate_peak": 4.21,
+                "mismatches": 0,
+                "lines_said": 5,
+                "ratings": 3
+              }
+            },
+            {
+              "id": "MANASI-2026-12-13-film1-e04",
+              "time": "12:29-12:35",
+              "minutes": 6,
+              "title": "The yellow-jacket chase",
+              "film": "Watching The Bird with the Crystal Plumage — Atlantic",
+              "summary": "Sam and Julia are followed, and Sam runs through dark industrial spaces while a man in a yellow jacket pursues him. The chase ends at a hotel gathering where many men are wearing similar yellow jackets, complicating the search.",
+              "has": [
+                "said",
+                "others_said",
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Jad",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 11,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.12,
+                "arousal_estimate_peak": 4.11,
+                "mismatches": 0,
+                "lines_said": 8,
+                "ratings": 3
+              }
+            },
+            {
+              "id": "MANASI-2026-12-13-film1-e05",
+              "time": "12:44-12:47",
+              "minutes": 3,
+              "title": "Needles’ apartment",
+              "film": "Watching The Bird with the Crystal Plumage — Atlantic",
+              "summary": "Sam enters the ex-boxer Needles’ cluttered apartment and finds evidence that someone had recently been there. The scene leads into the lab analysis of the threatening phone calls, where investigators discover that two different voices are involved.",
+              "has": [
+                "said",
+                "others_said",
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate",
+                "mismatches"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Jad",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 10,
+              "rule_score": 0.17,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.01,
+                "arousal_estimate_peak": 4.05,
+                "mismatches": 1,
+                "lines_said": 5,
+                "ratings": 4
+              }
+            },
+            {
+              "id": "MANASI-2026-12-13-film1-e06",
+              "time": "12:59-13:05",
+              "minutes": 6,
+              "title": "Julia trapped inside",
+              "film": "Watching The Bird with the Crystal Plumage — Atlantic",
+              "summary": "A black-gloved intruder enters Sam and Julia’s apartment while Sam is away, cuts the phone line, and leaves a threat that Julia will not leave the house alive. Julia hides as the attacker cuts through the door, before Sam returns and finds her alive.",
+              "has": [
+                "said",
+                "others_said",
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate",
+                "mismatches"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Jad",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 14,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.62,
+                "arousal_estimate_peak": 4.14,
+                "mismatches": 2,
+                "lines_said": 7,
+                "ratings": 3
+              }
+            },
+            {
+              "id": "MANASI-2026-12-13-film1-e07",
+              "time": "13:07-13:13",
+              "minutes": 6,
+              "title": "Brunieri’s confession",
+              "film": "Watching The Bird with the Crystal Plumage — Atlantic",
+              "summary": "Sam and the police go to Brunieri’s apartment, where Brunieri threatens a woman with a knife, falls from the building, and confesses to the murders before dying. Sam then realizes Julia is missing and follows reports of where she went.",
+              "has": [
+                "said",
+                "others_said",
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Jad",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 5,
+              "rule_score": 0.26,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 0.66,
+                "arousal_estimate_peak": 4.44,
+                "mismatches": 0,
+                "lines_said": 5,
+                "ratings": 3
+              }
+            },
+            {
+              "id": "MANASI-2026-12-13-film1-e08",
+              "time": "13:13-13:19",
+              "minutes": 6,
+              "title": "The real killer",
+              "film": "Watching The Bird with the Crystal Plumage — Atlantic",
+              "summary": "Sam enters the dark building and finds Julia gagged on the floor. He confronts Carlo and Monica, realizes Monica held the knife during the original gallery incident, and is trapped as Monica threatens him with a blade.",
+              "has": [
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Jad",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 2,
+              "rule_score": 0.28,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 1.12,
+                "arousal_estimate_peak": 4.44,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 5
+              }
+            }
+          ],
+          "note": "rule_rank is the app's own ranking (1 = its pick). code_scores are hints computed in code."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:05+00:00"
+      },
+      {
+        "tool": "get_profile",
+        "input": {},
+        "note": "Remembering what you told us",
+        "output": {
+          "traits": {
+            "extraversion": 6,
+            "agreeableness": 3.5,
+            "conscientiousness": 4.5,
+            "emotional_stability": 1.5,
+            "openness": 5.5,
+            "reappraisal": 4.5,
+            "suppression": 4.5,
+            "fantasy": 2.86
+          },
+          "summary": "",
+          "state_when_they_started": {
+            "sleep_hours": 7,
+            "caffeine_3h": true,
+            "exercise_1h": false,
+            "watch_wrist": "Left",
+            "view_context": "Alone",
+            "mood": {
+              "valence": 5,
+              "arousal": 6,
+              "scale": "1 to 9 (SAM)"
+            },
+            "note": "No"
+          },
+          "scales": {
+            "personality": {
+              "instrument": "TIPI",
+              "scale": "1 to 7",
+              "extraversion": 6,
+              "agreeableness": 3.5,
+              "conscientiousness": 4.5,
+              "emotional_stability": 1.5,
+              "openness": 5.5
+            },
+            "emotion_regulation": {
+              "instrument": "ERQ",
+              "scale": "1 to 7",
+              "reappraisal": 4.5,
+              "suppression": 4.5
+            },
+            "immersion": {
+              "instrument": "IRI Fantasy subscale",
+              "scale": "0 to 4",
+              "fantasy": 2.86
+            }
+          },
+          "insights_from_earlier_reflections": [],
+          "user_model": null,
+          "note": "From their baseline survey and earlier reflections. Traits are self-reports, not facts."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:05+00:00"
+      },
+      {
+        "tool": "get_patterns",
+        "input": {},
+        "note": "",
+        "output": {
+          "patterns": [],
+          "note": "Hunches from earlier days, tested in code. Offer at most one, as a question."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:05+00:00"
+      },
+      {
+        "tool": "find_mismatches",
+        "input": {
+          "episode_id": null
+        },
+        "note": "Comparing your ratings with your heart",
+        "output": {
+          "mismatches": [
+            {
+              "time": "17:57",
+              "episode_id": null,
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 4.33,
+                "valence": 4.33
+              },
+              "body": {
+                "hr_z": -0.95,
+                "arousal_est": 4.13,
+                "arousal_est_vs_day": -0.08
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            },
+            {
+              "time": "18:02",
+              "episode_id": null,
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 5,
+                "valence": 4.33
+              },
+              "body": {
+                "hr_z": -0.56,
+                "arousal_est": 4.25,
+                "arousal_est_vs_day": 0.04
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            },
+            {
+              "time": "18:27",
+              "episode_id": "MANASI-2026-12-12-film1-e07",
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 5,
+                "valence": 5
+              },
+              "body": {
+                "hr_z": -1,
+                "arousal_est": 3.75,
+                "arousal_est_vs_day": -0.46
+              },
+              "both_measures_agree": true,
+              "source": "asked"
+            },
+            {
+              "time": "18:37",
+              "episode_id": null,
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 5,
+                "valence": 5
+              },
+              "body": {
+                "hr_z": -1.04,
+                "arousal_est": 4.21,
+                "arousal_est_vs_day": 0
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            },
+            {
+              "time": "18:45",
+              "episode_id": "MANASI-2026-12-12-film1-e08",
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 5,
+                "valence": 5
+              },
+              "body": {
+                "hr_z": -0.99,
+                "arousal_est": 4.21,
+                "arousal_est_vs_day": 0
+              },
+              "both_measures_agree": false,
+              "source": "mark"
+            },
+            {
+              "time": "18:46",
+              "episode_id": "MANASI-2026-12-12-film1-e08",
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 5,
+                "valence": 5
+              },
+              "body": {
+                "hr_z": -0.92,
+                "arousal_est": 4.21,
+                "arousal_est_vs_day": 0
+              },
+              "both_measures_agree": false,
+              "source": "mark"
+            },
+            {
+              "time": "11:52",
+              "episode_id": "MANASI-2026-12-13-film1-e01",
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 5,
+                "valence": 4.33
+              },
+              "body": {
+                "hr_z": -0.6,
+                "arousal_est": 4.04,
+                "arousal_est_vs_day": -0.05
+              },
+              "both_measures_agree": false,
+              "source": "mark"
+            },
+            {
+              "time": "11:52",
+              "episode_id": "MANASI-2026-12-13-film1-e01",
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 5,
+                "valence": 4.33
+              },
+              "body": {
+                "hr_z": -0.6,
+                "arousal_est": 4.04,
+                "arousal_est_vs_day": -0.05
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            },
+            {
+              "time": "11:55",
+              "episode_id": null,
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 4.33,
+                "valence": 2.33
+              },
+              "body": {
+                "hr_z": -0.76,
+                "arousal_est": 3.92,
+                "arousal_est_vs_day": -0.17
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            },
+            {
+              "time": "11:57",
+              "episode_id": null,
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 4.33,
+                "valence": 3.67
+              },
+              "body": {
+                "hr_z": -0.8,
+                "arousal_est": 4,
+                "arousal_est_vs_day": -0.09
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            },
+            {
+              "time": "12:01",
+              "episode_id": null,
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 4.33,
+                "valence": 3
+              },
+              "body": {
+                "hr_z": -1.01,
+                "arousal_est": 3.91,
+                "arousal_est_vs_day": -0.18
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            },
+            {
+              "time": "12:03",
+              "episode_id": null,
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 4.33,
+                "valence": 3
+              },
+              "body": {
+                "hr_z": -1.67,
+                "arousal_est": 3.96,
+                "arousal_est_vs_day": -0.13
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            },
+            {
+              "time": "12:09",
+              "episode_id": null,
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 4.33,
+                "valence": 4.33
+              },
+              "body": {
+                "hr_z": -0.67,
+                "arousal_est": 4.08,
+                "arousal_est_vs_day": -0.01
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            },
+            {
+              "time": "12:41",
+              "episode_id": null,
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 5,
+                "valence": 3.67
+              },
+              "body": {
+                "hr_z": -0.63,
+                "arousal_est": 3.97,
+                "arousal_est_vs_day": -0.12
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            },
+            {
+              "time": "12:47",
+              "episode_id": "MANASI-2026-12-13-film1-e05",
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 5,
+                "valence": 2.33
+              },
+              "body": {
+                "hr_z": -0.75,
+                "arousal_est": 4.05,
+                "arousal_est_vs_day": -0.04
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            },
+            {
+              "time": "12:59",
+              "episode_id": "MANASI-2026-12-13-film1-e06",
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 5,
+                "valence": 4.33
+              },
+              "body": {
+                "hr_z": -0.78,
+                "arousal_est": 3.95,
+                "arousal_est_vs_day": -0.14
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            },
+            {
+              "time": "13:03",
+              "episode_id": "MANASI-2026-12-13-film1-e06",
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 5,
+                "valence": 3
+              },
+              "body": {
+                "hr_z": -0.6,
+                "arousal_est": 4.08,
+                "arousal_est_vs_day": -0.01
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            }
+          ],
+          "note": "A rating at one end of the scale while heart rate or the arousal estimate sat at the other. The body measures are weak: a mismatch is a question to ask, not an error in their rating."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:05+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e01"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e01",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:09+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e04"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e04",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:09+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e07"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e07",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:09+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e08"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e08",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:09+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e01"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e01",
+          "time": "17:01-17:06",
+          "heart_rate": {
+            "mean": 96.4,
+            "peak": 106.1,
+            "day_median": 89.9,
+            "z": 1.21,
+            "peak_time": "17:01"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 3.93,
+            "arousal_peak": 4.29,
+            "peak_t": 1797112920,
+            "minutes": 6,
+            "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:09+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e04"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e04",
+          "time": "17:45-17:50",
+          "ratings": [
+            {
+              "valence": 3.67,
+              "arousal": 5,
+              "source": "asked",
+              "time": "17:47"
+            }
+          ],
+          "heart_rate": {
+            "mean": 92.7,
+            "peak": 105.5,
+            "day_median": 89.9,
+            "z": 0.53,
+            "peak_time": "17:47"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 4.28,
+            "arousal_peak": 4.44,
+            "peak_t": 1797115860,
+            "minutes": 6,
+            "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:09+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e07"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e07",
+          "time": "18:27-18:32",
+          "ratings": [
+            {
+              "valence": 5,
+              "arousal": 5,
+              "source": "asked",
+              "time": "18:27"
+            }
+          ],
+          "heart_rate": {
+            "mean": 83.7,
+            "peak": 90.2,
+            "day_median": 89.9,
+            "z": -1.17,
+            "peak_time": "18:30"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 3.83,
+            "arousal_peak": 4.13,
+            "peak_t": 1797118380,
+            "minutes": 6,
+            "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+          },
+          "mismatches": [
+            {
+              "t": 1797118058,
+              "episode_id": "MANASI-2026-12-12-film1-e07",
+              "kind": "rated aroused, body calm",
+              "source": "asked",
+              "rated": {
+                "arousal": 5,
+                "valence": 5
+              },
+              "body": {
+                "hr_z": -1,
+                "arousal_est": 3.75,
+                "arousal_est_vs_day": -0.46
+              },
+              "agree": 2
+            }
+          ],
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:09+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e08"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e08",
+          "time": "18:42-18:47",
+          "ratings": [
+            {
+              "valence": 5,
+              "arousal": 5,
+              "source": "asked",
+              "time": "18:42"
+            },
+            {
+              "valence": 5,
+              "arousal": 5,
+              "source": "mark",
+              "time": "18:43"
+            },
+            {
+              "valence": 5,
+              "arousal": 4.33,
+              "source": "mark",
+              "time": "18:44"
+            },
+            {
+              "valence": 5,
+              "arousal": 5,
+              "source": "mark",
+              "time": "18:45"
+            },
+            {
+              "valence": 5,
+              "arousal": 5,
+              "source": "mark",
+              "time": "18:46"
+            }
+          ],
+          "heart_rate": {
+            "mean": 87.5,
+            "peak": 96.7,
+            "day_median": 89.9,
+            "z": -0.45,
+            "peak_time": "18:43"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 4.22,
+            "arousal_peak": 4.25,
+            "peak_t": 1797118980,
+            "minutes": 5,
+            "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+          },
+          "mismatches": [
+            {
+              "t": 1797119106,
+              "episode_id": "MANASI-2026-12-12-film1-e08",
+              "kind": "rated aroused, body calm",
+              "source": "mark",
+              "rated": {
+                "arousal": 5,
+                "valence": 5
+              },
+              "body": {
+                "hr_z": -0.99,
+                "arousal_est": 4.21,
+                "arousal_est_vs_day": 0
+              },
+              "agree": 1
+            },
+            {
+              "t": 1797119202,
+              "episode_id": "MANASI-2026-12-12-film1-e08",
+              "kind": "rated aroused, body calm",
+              "source": "mark",
+              "rated": {
+                "arousal": 5,
+                "valence": 5
+              },
+              "body": {
+                "hr_z": -0.92,
+                "arousal_est": 4.21,
+                "arousal_est_vs_day": 0
+              },
+              "agree": 1
+            }
+          ],
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:09+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e02"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e02",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:12+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e02"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e02",
+          "time": "17:16-17:20",
+          "ratings": [
+            {
+              "valence": 3.67,
+              "arousal": 3.67,
+              "source": "asked",
+              "time": "17:17"
+            }
+          ],
+          "heart_rate": {
+            "mean": 95.7,
+            "peak": 99.4,
+            "day_median": 89.9,
+            "z": 1.08,
+            "peak_time": "17:19"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 4.22,
+            "arousal_peak": 4.28,
+            "peak_t": 1797113820,
+            "minutes": 5,
+            "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:12+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e03"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e03",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:12+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e03"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e03",
+          "time": "17:27-17:33",
+          "ratings": [
+            {
+              "valence": 2.33,
+              "arousal": 2.33,
+              "source": "asked",
+              "time": "17:27"
+            },
+            {
+              "valence": 2.33,
+              "arousal": 3.67,
+              "source": "asked",
+              "time": "17:32"
+            }
+          ],
+          "heart_rate": {
+            "mean": 93.7,
+            "peak": 99.4,
+            "day_median": 89.9,
+            "z": 0.71,
+            "peak_time": "17:29"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 4.12,
+            "arousal_peak": 4.41,
+            "peak_t": 1797114480,
+            "minutes": 7,
+            "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:12+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e05"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e05",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:12+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "MANASI-2026-12-12-film1-e05"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "MANASI-2026-12-12-film1-e05",
+          "time": "17:52-17:57",
+          "ratings": [
+            {
+              "valence": 4.33,
+              "arousal": 5,
+              "source": "asked",
+              "time": "17:52"
+            }
+          ],
+          "heart_rate": {
+            "mean": 92.4,
+            "peak": 101.2,
+            "day_median": 89.9,
+            "z": 0.47,
+            "peak_time": "17:56"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 4.19,
+            "arousal_peak": 4.3,
+            "peak_t": 1797116220,
+            "minutes": 6,
+            "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T00:26:12+00:00"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "order": [
+            {
+              "episode_id": "MANASI-2026-12-12-film1-e08",
+              "reason": "The final identity reveal may be a good place to unpack surprise and satisfaction.",
+              "why": "Multiple high positive/aroused ratings and repeated marks, with calm physiology, make this a rich mismatch question without correcting them.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "MANASI-2026-12-12-film1-e01",
+              "reason": "The opening discovery set the story’s stakes and may have landed strongly.",
+              "why": "Strongest heart-rate elevation of the day among reflectable moments, and not user-listed because no list was requested.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "MANASI-2026-12-12-film1-e04",
+              "reason": "The rooftop confrontation may be worth revisiting for tension and suspense.",
+              "why": "They rated it highly arousing with a moderately elevated heart rate and high arousal estimate peak; no avoid-topic concern.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "MANASI-2026-12-12-film1-e03",
+              "reason": "The hotel attack may hold a mix of threat, help, and uncertainty.",
+              "why": "Their ratings were comparatively low to moderate while heart rate and arousal estimate were higher, suggesting an exploratory mismatch-like moment.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "MANASI-2026-12-12-film1-e07",
+              "reason": "The stamp discovery and Tex’s death may be useful to revisit as the mystery turns.",
+              "why": "Explicit mismatch: they rated it highly arousing/positive while heart rate and model estimate were low; body model weak, use as question only.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "MANASI-2026-12-12-film1-e02",
+              "reason": "The missing-money explanation may connect to pressure, danger, and uncertainty early on.",
+              "why": "High heart-rate elevation with moderate ratings during a plot-clarifying scene about danger and being pursued; safe for reflection.",
+              "pattern_id": null
+            }
+          ]
+        },
+        "note": "",
+        "output": [
+          {
+            "episode_id": "MANASI-2026-12-12-film1-e08",
+            "reason": "The final identity reveal may be a good place to unpack surprise and satisfaction.",
+            "why": "Multiple high positive/aroused ratings and repeated marks, with calm physiology, make this a rich mismatch question without correcting them.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "MANASI-2026-12-12-film1-e01",
+            "reason": "The opening discovery set the story’s stakes and may have landed strongly.",
+            "why": "Strongest heart-rate elevation of the day among reflectable moments, and not user-listed because no list was requested.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "MANASI-2026-12-12-film1-e04",
+            "reason": "The rooftop confrontation may be worth revisiting for tension and suspense.",
+            "why": "They rated it highly arousing with a moderately elevated heart rate and high arousal estimate peak; no avoid-topic concern.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "MANASI-2026-12-12-film1-e03",
+            "reason": "The hotel attack may hold a mix of threat, help, and uncertainty.",
+            "why": "Their ratings were comparatively low to moderate while heart rate and arousal estimate were higher, suggesting an exploratory mismatch-like moment.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "MANASI-2026-12-12-film1-e07",
+            "reason": "The stamp discovery and Tex’s death may be useful to revisit as the mystery turns.",
+            "why": "Explicit mismatch: they rated it highly arousing/positive while heart rate and model estimate were low; body model weak, use as question only.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "MANASI-2026-12-12-film1-e02",
+            "reason": "The missing-money explanation may connect to pressure, danger, and uncertainty early on.",
+            "why": "High heart-rate elevation with moderate ratings during a plot-clarifying scene about danger and being pursued; safe for reflection.",
+            "pattern_id": null
+          }
+        ],
+        "is_error": false,
+        "ts": "2026-12-14T00:26:21+00:00"
+      }
+    ],
+    "model": "gpt-5.5",
+    "agent": "single",
+    "plan": [
+      {
+        "episode_id": "MANASI-2026-12-12-film1-e08",
+        "reason": "The final identity reveal may be a good place to unpack surprise and satisfaction.",
+        "why": "Multiple high positive/aroused ratings and repeated marks, with calm physiology, make this a rich mismatch question without correcting them.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "MANASI-2026-12-12-film1-e01",
+        "reason": "The opening discovery set the story’s stakes and may have landed strongly.",
+        "why": "Strongest heart-rate elevation of the day among reflectable moments, and not user-listed because no list was requested.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "MANASI-2026-12-12-film1-e04",
+        "reason": "The rooftop confrontation may be worth revisiting for tension and suspense.",
+        "why": "They rated it highly arousing with a moderately elevated heart rate and high arousal estimate peak; no avoid-topic concern.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "MANASI-2026-12-12-film1-e03",
+        "reason": "The hotel attack may hold a mix of threat, help, and uncertainty.",
+        "why": "Their ratings were comparatively low to moderate while heart rate and arousal estimate were higher, suggesting an exploratory mismatch-like moment.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "MANASI-2026-12-12-film1-e07",
+        "reason": "The stamp discovery and Tex’s death may be useful to revisit as the mystery turns.",
+        "why": "Explicit mismatch: they rated it highly arousing/positive while heart rate and model estimate were low; body model weak, use as question only.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "MANASI-2026-12-12-film1-e02",
+        "reason": "The missing-money explanation may connect to pressure, danger, and uncertainty early on.",
+        "why": "High heart-rate elevation with moderate ratings during a plot-clarifying scene about danger and being pursued; safe for reflection.",
+        "pattern_id": null
+      }
+    ],
+    "plan_source": "new",
+    "agent_meta": {
+      "model": "gpt-5.5",
+      "seconds": 18.6,
+      "tools_used": [
+        "get_candidates",
+        "get_profile",
+        "get_patterns",
+        "find_mismatches",
+        "check_avoid",
+        "check_avoid",
+        "check_avoid",
+        "check_avoid",
+        "get_their_reaction",
+        "get_their_reaction",
+        "get_their_reaction",
+        "get_their_reaction",
+        "check_avoid",
+        "get_their_reaction",
+        "check_avoid",
+        "get_their_reaction",
+        "check_avoid",
+        "get_their_reaction",
+        "submit_plan"
+      ],
+      "usage": {
+        "input_tokens": 32731,
+        "output_tokens": 1264
+      }
+    }
+  },
+  "precedent_mode": "similar",
+  "precedent": null,
+  "pattern_fit": [],
+  "run": {
+    "id": "MANASI-run-20261214002558-xv22jw",
+    "index": 1,
+    "planned": 4,
+    "exclude": [],
+    "conditions": [
+      "agent",
+      "agent",
+      "self",
+      "self"
+    ]
+  },
+  "review_mode": "agent",
+  "pattern_names": [],
+  "claims_before": {
+    "claims": [],
+    "counts": {
+      "supported": 0,
+      "contradicted": 0,
+      "unverifiable": 0
+    },
+    "by": "none"
+  },
+  "claims_after": null,
+  "details_before": {
+    "internal": {
+      "event": 0,
+      "time": 0,
+      "place": 0,
+      "perceptual": 0,
+      "emotion_thought": 0
+    },
+    "external": 0,
+    "total_internal": 0,
+    "words": 0,
+    "density": 0,
+    "by": "heuristic"
+  },
+  "details_after": null,
+  "accuracy_before": {
+    "shape_r": -0.61,
+    "mean_gap": 0.27,
+    "peak": {
+      "drawn_at_min": 2,
+      "body_at_min": 0,
+      "timing_error_min": 2,
+      "height_gap": 0.08
+    },
+    "end_gap": 0.32,
+    "intense_share": {
+      "drawn": 0.37,
+      "body": 0.2,
+      "gap": 0.17
+    },
+    "moving": [
+      {
+        "from_min": 0,
+        "to_min": 2
+      }
+    ],
+    "focus": {
+      "from_sec": 49,
+      "to_sec": 240,
+      "sign": "above",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_after": {
+    "shape_r": -0.24,
+    "mean_gap": 0.76,
+    "peak": {
+      "drawn_at_min": 3,
+      "body_at_min": 0,
+      "timing_error_min": 3,
+      "height_gap": 0.47
+    },
+    "end_gap": 0.88,
+    "intense_share": {
+      "drawn": 0.28,
+      "body": 0.2,
+      "gap": 0.08
+    },
+    "moving": [
+      {
+        "from_min": 0,
+        "to_min": 2
+      }
+    ],
+    "focus": {
+      "from_sec": 0,
+      "to_sec": 240,
+      "sign": "above",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_change": {
+    "shape": 0.37,
+    "peak_timing_min": -1,
+    "peak_height": -0.39,
+    "end": -0.56,
+    "intense_share": 0.09,
+    "overall": -0.49
+  },
+  "sketch_before": [
+    [
+      0,
+      0.407
+    ],
+    [
+      4,
+      0.407
+    ],
+    [
+      8,
+      0.407
+    ],
+    [
+      12,
+      0.403
+    ],
+    [
+      16,
+      0.393
+    ],
+    [
+      20,
+      0.392
+    ],
+    [
+      24,
+      0.392
+    ],
+    [
+      28,
+      0.391
+    ],
+    [
+      33,
+      0.39
+    ],
+    [
+      37,
+      0.389
+    ],
+    [
+      41,
+      0.387
+    ],
+    [
+      45,
+      0.387
+    ],
+    [
+      49,
+      0.387
+    ],
+    [
+      53,
+      0.39
+    ],
+    [
+      57,
+      0.392
+    ],
+    [
+      61,
+      0.395
+    ],
+    [
+      65,
+      0.402
+    ],
+    [
+      69,
+      0.411
+    ],
+    [
+      73,
+      0.42
+    ],
+    [
+      77,
+      0.432
+    ],
+    [
+      81,
+      0.445
+    ],
+    [
+      85,
+      0.466
+    ],
+    [
+      89,
+      0.493
+    ],
+    [
+      94,
+      0.51
+    ],
+    [
+      98,
+      0.53
+    ],
+    [
+      102,
+      0.548
+    ],
+    [
+      106,
+      0.575
+    ],
+    [
+      110,
+      0.586
+    ],
+    [
+      114,
+      0.596
+    ],
+    [
+      118,
+      0.601
+    ],
+    [
+      122,
+      0.604
+    ],
+    [
+      126,
+      0.604
+    ],
+    [
+      130,
+      0.6
+    ],
+    [
+      134,
+      0.592
+    ],
+    [
+      138,
+      0.582
+    ],
+    [
+      142,
+      0.568
+    ],
+    [
+      146,
+      0.561
+    ],
+    [
+      151,
+      0.556
+    ],
+    [
+      155,
+      0.552
+    ],
+    [
+      159,
+      0.545
+    ],
+    [
+      163,
+      0.539
+    ],
+    [
+      167,
+      0.527
+    ],
+    [
+      171,
+      0.521
+    ],
+    [
+      175,
+      0.51
+    ],
+    [
+      179,
+      0.501
+    ],
+    [
+      183,
+      0.492
+    ],
+    [
+      187,
+      0.484
+    ],
+    [
+      191,
+      0.478
+    ],
+    [
+      195,
+      0.472
+    ],
+    [
+      199,
+      0.464
+    ],
+    [
+      203,
+      0.456
+    ],
+    [
+      207,
+      0.453
+    ],
+    [
+      212,
+      0.441
+    ],
+    [
+      216,
+      0.433
+    ],
+    [
+      220,
+      0.427
+    ],
+    [
+      224,
+      0.415
+    ],
+    [
+      228,
+      0.406
+    ],
+    [
+      232,
+      0.404
+    ],
+    [
+      236,
+      0.403
+    ],
+    [
+      240,
+      0.464
+    ]
+  ],
+  "sketch_after": [
+    [
+      0,
+      0.95
+    ],
+    [
+      4,
+      0.95
+    ],
+    [
+      8,
+      0.95
+    ],
+    [
+      12,
+      0.95
+    ],
+    [
+      16,
+      0.95
+    ],
+    [
+      20,
+      0.95
+    ],
+    [
+      24,
+      0.95
+    ],
+    [
+      28,
+      0.95
+    ],
+    [
+      33,
+      0.95
+    ],
+    [
+      37,
+      0.95
+    ],
+    [
+      41,
+      0.95
+    ],
+    [
+      45,
+      0.95
+    ],
+    [
+      49,
+      0.95
+    ],
+    [
+      53,
+      0.95
+    ],
+    [
+      57,
+      0.95
+    ],
+    [
+      61,
+      0.95
+    ],
+    [
+      65,
+      0.95
+    ],
+    [
+      69,
+      0.95
+    ],
+    [
+      73,
+      0.95
+    ],
+    [
+      77,
+      0.95
+    ],
+    [
+      81,
+      0.95
+    ],
+    [
+      85,
+      0.95
+    ],
+    [
+      89,
+      0.95
+    ],
+    [
+      94,
+      0.95
+    ],
+    [
+      98,
+      0.95
+    ],
+    [
+      102,
+      0.95
+    ],
+    [
+      106,
+      0.948
+    ],
+    [
+      110,
+      0.947
+    ],
+    [
+      114,
+      0.94
+    ],
+    [
+      118,
+      0.926
+    ],
+    [
+      122,
+      0.926
+    ],
+    [
+      126,
+      0.926
+    ],
+    [
+      130,
+      0.935
+    ],
+    [
+      134,
+      0.945
+    ],
+    [
+      138,
+      0.948
+    ],
+    [
+      142,
+      0.949
+    ],
+    [
+      146,
+      0.949
+    ],
+    [
+      151,
+      0.949
+    ],
+    [
+      155,
+      0.949
+    ],
+    [
+      159,
+      0.95
+    ],
+    [
+      163,
+      0.954
+    ],
+    [
+      167,
+      0.959
+    ],
+    [
+      171,
+      0.963
+    ],
+    [
+      175,
+      0.966
+    ],
+    [
+      179,
+      0.968
+    ],
+    [
+      183,
+      0.97
+    ],
+    [
+      187,
+      0.97
+    ],
+    [
+      191,
+      0.979
+    ],
+    [
+      195,
+      0.995
+    ],
+    [
+      199,
+      1
+    ],
+    [
+      203,
+      1
+    ],
+    [
+      207,
+      1
+    ],
+    [
+      212,
+      1
+    ],
+    [
+      216,
+      1
+    ],
+    [
+      220,
+      1
+    ],
+    [
+      224,
+      1
+    ],
+    [
+      228,
+      1
+    ],
+    [
+      232,
+      1
+    ],
+    [
+      236,
+      1
+    ],
+    [
+      240,
+      0.964
+    ]
+  ],
+  "body_curve": [
+    [
+      0,
+      0.527
+    ],
+    [
+      4,
+      0.507
+    ],
+    [
+      8,
+      0.486
+    ],
+    [
+      12,
+      0.466
+    ],
+    [
+      16,
+      0.445
+    ],
+    [
+      20,
+      0.425
+    ],
+    [
+      24,
+      0.404
+    ],
+    [
+      28,
+      0.384
+    ],
+    [
+      33,
+      0.363
+    ],
+    [
+      37,
+      0.343
+    ],
+    [
+      41,
+      0.322
+    ],
+    [
+      45,
+      0.302
+    ],
+    [
+      49,
+      0.281
+    ],
+    [
+      53,
+      0.26
+    ],
+    [
+      57,
+      0.24
+    ],
+    [
+      61,
+      0.222
+    ],
+    [
+      65,
+      0.212
+    ],
+    [
+      69,
+      0.203
+    ],
+    [
+      73,
+      0.193
+    ],
+    [
+      77,
+      0.183
+    ],
+    [
+      81,
+      0.174
+    ],
+    [
+      85,
+      0.164
+    ],
+    [
+      89,
+      0.154
+    ],
+    [
+      94,
+      0.144
+    ],
+    [
+      98,
+      0.135
+    ],
+    [
+      102,
+      0.125
+    ],
+    [
+      106,
+      0.115
+    ],
+    [
+      110,
+      0.105
+    ],
+    [
+      114,
+      0.096
+    ],
+    [
+      118,
+      0.086
+    ],
+    [
+      122,
+      0.085
+    ],
+    [
+      126,
+      0.093
+    ],
+    [
+      130,
+      0.101
+    ],
+    [
+      134,
+      0.109
+    ],
+    [
+      138,
+      0.117
+    ],
+    [
+      142,
+      0.125
+    ],
+    [
+      146,
+      0.133
+    ],
+    [
+      151,
+      0.141
+    ],
+    [
+      155,
+      0.148
+    ],
+    [
+      159,
+      0.156
+    ],
+    [
+      163,
+      0.164
+    ],
+    [
+      167,
+      0.172
+    ],
+    [
+      171,
+      0.18
+    ],
+    [
+      175,
+      0.188
+    ],
+    [
+      179,
+      0.196
+    ],
+    [
+      183,
+      0.192
+    ],
+    [
+      187,
+      0.183
+    ],
+    [
+      191,
+      0.174
+    ],
+    [
+      195,
+      0.166
+    ],
+    [
+      199,
+      0.157
+    ],
+    [
+      203,
+      0.148
+    ],
+    [
+      207,
+      0.14
+    ],
+    [
+      212,
+      0.131
+    ],
+    [
+      216,
+      0.122
+    ],
+    [
+      220,
+      0.114
+    ],
+    [
+      224,
+      0.105
+    ],
+    [
+      228,
+      0.096
+    ],
+    [
+      232,
+      0.088
+    ],
+    [
+      236,
+      0.079
+    ],
+    [
+      240,
+      0.071
+    ]
+  ],
+  "body_curve_meta": {
+    "usual": 0.414,
+    "uses_skin": false,
+    "scale": {
+      "lo": -1.56,
+      "hi": 2.206,
+      "smoothing_min": 1
+    }
+  },
+  "divergence_before": {
+    "mean_signed_gap": 0.271,
+    "mean_abs_gap": 0.286,
+    "peak_time_error_sec": 122,
+    "end_gap": 0.318,
+    "largest_divergence": {
+      "start_sec": 49,
+      "end_sec": 240,
+      "sign": "above",
+      "mean_gap": 0.343
+    }
+  },
+  "divergence_after": {
+    "mean_signed_gap": 0.757,
+    "mean_abs_gap": 0.757,
+    "peak_time_error_sec": 199,
+    "end_gap": 0.879,
+    "largest_divergence": {
+      "start_sec": 0,
+      "end_sec": 240,
+      "sign": "above",
+      "mean_gap": 0.757
+    }
+  },
+  "divergence_plain": "You drew most of the  as more intense than your body's record shows; your heart was close to your usual then.",
+  "sketch_scale": "arousal",
+  "sketch_valence_before": [
+    [
+      0,
+      0.52
+    ],
+    [
+      4,
+      0.52
+    ],
+    [
+      8,
+      0.52
+    ],
+    [
+      12,
+      0.522
+    ],
+    [
+      16,
+      0.523
+    ],
+    [
+      20,
+      0.525
+    ],
+    [
+      24,
+      0.526
+    ],
+    [
+      28,
+      0.525
+    ],
+    [
+      33,
+      0.524
+    ],
+    [
+      37,
+      0.522
+    ],
+    [
+      41,
+      0.521
+    ],
+    [
+      45,
+      0.518
+    ],
+    [
+      49,
+      0.515
+    ],
+    [
+      53,
+      0.512
+    ],
+    [
+      57,
+      0.509
+    ],
+    [
+      61,
+      0.506
+    ],
+    [
+      65,
+      0.504
+    ],
+    [
+      69,
+      0.502
+    ],
+    [
+      73,
+      0.5
+    ],
+    [
+      77,
+      0.497
+    ],
+    [
+      81,
+      0.495
+    ],
+    [
+      85,
+      0.492
+    ],
+    [
+      89,
+      0.489
+    ],
+    [
+      94,
+      0.485
+    ],
+    [
+      98,
+      0.477
+    ],
+    [
+      102,
+      0.472
+    ],
+    [
+      106,
+      0.466
+    ],
+    [
+      110,
+      0.459
+    ],
+    [
+      114,
+      0.453
+    ],
+    [
+      118,
+      0.451
+    ],
+    [
+      122,
+      0.449
+    ],
+    [
+      126,
+      0.439
+    ],
+    [
+      130,
+      0.437
+    ],
+    [
+      134,
+      0.435
+    ],
+    [
+      138,
+      0.43
+    ],
+    [
+      142,
+      0.428
+    ],
+    [
+      146,
+      0.426
+    ],
+    [
+      151,
+      0.424
+    ],
+    [
+      155,
+      0.42
+    ],
+    [
+      159,
+      0.418
+    ],
+    [
+      163,
+      0.416
+    ],
+    [
+      167,
+      0.415
+    ],
+    [
+      171,
+      0.414
+    ],
+    [
+      175,
+      0.414
+    ],
+    [
+      179,
+      0.414
+    ],
+    [
+      183,
+      0.414
+    ],
+    [
+      187,
+      0.414
+    ],
+    [
+      191,
+      0.414
+    ],
+    [
+      195,
+      0.416
+    ],
+    [
+      199,
+      0.417
+    ],
+    [
+      203,
+      0.419
+    ],
+    [
+      207,
+      0.42
+    ],
+    [
+      212,
+      0.422
+    ],
+    [
+      216,
+      0.424
+    ],
+    [
+      220,
+      0.427
+    ],
+    [
+      224,
+      0.432
+    ],
+    [
+      228,
+      0.437
+    ],
+    [
+      232,
+      0.443
+    ],
+    [
+      236,
+      0.443
+    ],
+    [
+      240,
+      0.443
+    ]
+  ],
+  "sketch_valence_after": [
+    [
+      0,
+      0.654
+    ],
+    [
+      4,
+      0.654
+    ],
+    [
+      8,
+      0.654
+    ],
+    [
+      12,
+      0.654
+    ],
+    [
+      16,
+      0.654
+    ],
+    [
+      20,
+      0.654
+    ],
+    [
+      24,
+      0.654
+    ],
+    [
+      28,
+      0.654
+    ],
+    [
+      33,
+      0.654
+    ],
+    [
+      37,
+      0.654
+    ],
+    [
+      41,
+      0.654
+    ],
+    [
+      45,
+      0.655
+    ],
+    [
+      49,
+      0.655
+    ],
+    [
+      53,
+      0.655
+    ],
+    [
+      57,
+      0.655
+    ],
+    [
+      61,
+      0.656
+    ],
+    [
+      65,
+      0.656
+    ],
+    [
+      69,
+      0.656
+    ],
+    [
+      73,
+      0.658
+    ],
+    [
+      77,
+      0.66
+    ],
+    [
+      81,
+      0.662
+    ],
+    [
+      85,
+      0.664
+    ],
+    [
+      89,
+      0.666
+    ],
+    [
+      94,
+      0.668
+    ],
+    [
+      98,
+      0.673
+    ],
+    [
+      102,
+      0.677
+    ],
+    [
+      106,
+      0.681
+    ],
+    [
+      110,
+      0.686
+    ],
+    [
+      114,
+      0.69
+    ],
+    [
+      118,
+      0.694
+    ],
+    [
+      122,
+      0.7
+    ],
+    [
+      126,
+      0.705
+    ],
+    [
+      130,
+      0.711
+    ],
+    [
+      134,
+      0.716
+    ],
+    [
+      138,
+      0.722
+    ],
+    [
+      142,
+      0.725
+    ],
+    [
+      146,
+      0.727
+    ],
+    [
+      151,
+      0.73
+    ],
+    [
+      155,
+      0.733
+    ],
+    [
+      159,
+      0.735
+    ],
+    [
+      163,
+      0.738
+    ],
+    [
+      167,
+      0.74
+    ],
+    [
+      171,
+      0.741
+    ],
+    [
+      175,
+      0.742
+    ],
+    [
+      179,
+      0.741
+    ],
+    [
+      183,
+      0.741
+    ],
+    [
+      187,
+      0.738
+    ],
+    [
+      191,
+      0.735
+    ],
+    [
+      195,
+      0.724
+    ],
+    [
+      199,
+      0.695
+    ],
+    [
+      203,
+      0.686
+    ],
+    [
+      207,
+      0.673
+    ],
+    [
+      212,
+      0.667
+    ],
+    [
+      216,
+      0.662
+    ],
+    [
+      220,
+      0.659
+    ],
+    [
+      224,
+      0.65
+    ],
+    [
+      228,
+      0.636
+    ],
+    [
+      232,
+      0.615
+    ],
+    [
+      236,
+      0.608
+    ],
+    [
+      240,
+      0.608
+    ]
+  ],
+  "emotion_curves": {
+    "arousal": [
+      [
+        0,
+        0.805
+      ],
+      [
+        4,
+        0.805
+      ],
+      [
+        8,
+        0.805
+      ],
+      [
+        12,
+        0.804
+      ],
+      [
+        16,
+        0.804
+      ],
+      [
+        20,
+        0.804
+      ],
+      [
+        24,
+        0.804
+      ],
+      [
+        28,
+        0.804
+      ],
+      [
+        33,
+        0.804
+      ],
+      [
+        37,
+        0.803
+      ],
+      [
+        41,
+        0.803
+      ],
+      [
+        45,
+        0.803
+      ],
+      [
+        49,
+        0.803
+      ],
+      [
+        53,
+        0.803
+      ],
+      [
+        57,
+        0.803
+      ],
+      [
+        61,
+        0.803
+      ],
+      [
+        65,
+        0.803
+      ],
+      [
+        69,
+        0.803
+      ],
+      [
+        73,
+        0.803
+      ],
+      [
+        77,
+        0.803
+      ],
+      [
+        81,
+        0.803
+      ],
+      [
+        85,
+        0.803
+      ],
+      [
+        89,
+        0.803
+      ],
+      [
+        94,
+        0.803
+      ],
+      [
+        98,
+        0.803
+      ],
+      [
+        102,
+        0.803
+      ],
+      [
+        106,
+        0.803
+      ],
+      [
+        110,
+        0.803
+      ],
+      [
+        114,
+        0.803
+      ],
+      [
+        118,
+        0.803
+      ],
+      [
+        122,
+        0.803
+      ],
+      [
+        126,
+        0.803
+      ],
+      [
+        130,
+        0.803
+      ],
+      [
+        134,
+        0.803
+      ],
+      [
+        138,
+        0.803
+      ],
+      [
+        142,
+        0.803
+      ],
+      [
+        146,
+        0.803
+      ],
+      [
+        151,
+        0.803
+      ],
+      [
+        155,
+        0.803
+      ],
+      [
+        159,
+        0.803
+      ],
+      [
+        163,
+        0.803
+      ],
+      [
+        167,
+        0.803
+      ],
+      [
+        171,
+        0.803
+      ],
+      [
+        175,
+        0.803
+      ],
+      [
+        179,
+        0.803
+      ],
+      [
+        183,
+        0.803
+      ],
+      [
+        187,
+        0.803
+      ],
+      [
+        191,
+        0.803
+      ],
+      [
+        195,
+        0.803
+      ],
+      [
+        199,
+        0.803
+      ],
+      [
+        203,
+        0.803
+      ],
+      [
+        207,
+        0.803
+      ],
+      [
+        212,
+        0.803
+      ],
+      [
+        216,
+        0.803
+      ],
+      [
+        220,
+        0.803
+      ],
+      [
+        224,
+        0.803
+      ],
+      [
+        228,
+        0.803
+      ],
+      [
+        232,
+        0.803
+      ],
+      [
+        236,
+        0.803
+      ],
+      [
+        240,
+        0.803
+      ]
+    ],
+    "valence": [
+      [
+        0,
+        0.52
+      ],
+      [
+        4,
+        0.519
+      ],
+      [
+        8,
+        0.518
+      ],
+      [
+        12,
+        0.517
+      ],
+      [
+        16,
+        0.516
+      ],
+      [
+        20,
+        0.515
+      ],
+      [
+        24,
+        0.514
+      ],
+      [
+        28,
+        0.513
+      ],
+      [
+        33,
+        0.512
+      ],
+      [
+        37,
+        0.511
+      ],
+      [
+        41,
+        0.51
+      ],
+      [
+        45,
+        0.509
+      ],
+      [
+        49,
+        0.508
+      ],
+      [
+        53,
+        0.507
+      ],
+      [
+        57,
+        0.506
+      ],
+      [
+        61,
+        0.505
+      ],
+      [
+        65,
+        0.505
+      ],
+      [
+        69,
+        0.505
+      ],
+      [
+        73,
+        0.505
+      ],
+      [
+        77,
+        0.505
+      ],
+      [
+        81,
+        0.505
+      ],
+      [
+        85,
+        0.505
+      ],
+      [
+        89,
+        0.505
+      ],
+      [
+        94,
+        0.505
+      ],
+      [
+        98,
+        0.505
+      ],
+      [
+        102,
+        0.505
+      ],
+      [
+        106,
+        0.505
+      ],
+      [
+        110,
+        0.505
+      ],
+      [
+        114,
+        0.505
+      ],
+      [
+        118,
+        0.505
+      ],
+      [
+        122,
+        0.505
+      ],
+      [
+        126,
+        0.506
+      ],
+      [
+        130,
+        0.507
+      ],
+      [
+        134,
+        0.507
+      ],
+      [
+        138,
+        0.508
+      ],
+      [
+        142,
+        0.509
+      ],
+      [
+        146,
+        0.509
+      ],
+      [
+        151,
+        0.51
+      ],
+      [
+        155,
+        0.511
+      ],
+      [
+        159,
+        0.511
+      ],
+      [
+        163,
+        0.512
+      ],
+      [
+        167,
+        0.513
+      ],
+      [
+        171,
+        0.513
+      ],
+      [
+        175,
+        0.514
+      ],
+      [
+        179,
+        0.515
+      ],
+      [
+        183,
+        0.515
+      ],
+      [
+        187,
+        0.515
+      ],
+      [
+        191,
+        0.515
+      ],
+      [
+        195,
+        0.515
+      ],
+      [
+        199,
+        0.515
+      ],
+      [
+        203,
+        0.515
+      ],
+      [
+        207,
+        0.515
+      ],
+      [
+        212,
+        0.515
+      ],
+      [
+        216,
+        0.515
+      ],
+      [
+        220,
+        0.515
+      ],
+      [
+        224,
+        0.515
+      ],
+      [
+        228,
+        0.515
+      ],
+      [
+        232,
+        0.515
+      ],
+      [
+        236,
+        0.515
+      ],
+      [
+        240,
+        0.515
+      ]
+    ],
+    "personal": true,
+    "trust": {
+      "arousal": "no better than chance at telling this person's higher and lower ratings apart within a film: do not rely on it",
+      "valence": "a little better than chance for this person"
+    },
+    "coverage": 1
+  },
+  "emotion_compare_before": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": -0.33,
+        "mean_abs_gap": 0.33,
+        "peak_time_error_sec": 122,
+        "end_gap": -0.367,
+        "largest_divergence": {
+          "start_sec": 0,
+          "end_sec": 240,
+          "sign": "below",
+          "mean_gap": -0.33
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.39,
+        "mean_gap": -0.33,
+        "peak": {
+          "drawn_at_min": 2,
+          "body_at_min": 0,
+          "timing_error_min": 2,
+          "height_gap": -0.2
+        },
+        "end_gap": -0.37,
+        "intense_share": {
+          "drawn": 0.37,
+          "body": 0,
+          "gap": 0.37
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 0,
+          "to_sec": 240,
+          "sign": "below",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it calmer. Overall you drew it calmer than the estimate."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": -0.047,
+        "mean_abs_gap": 0.051,
+        "peak_time_error_sec": 24,
+        "end_gap": -0.086,
+        "largest_divergence": {
+          "start_sec": 175,
+          "end_sec": 191,
+          "sign": "below",
+          "mean_gap": -0.101
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.18,
+        "mean_gap": -0.05,
+        "peak": {
+          "drawn_at_min": 0,
+          "body_at_min": 0,
+          "timing_error_min": 0,
+          "height_gap": 0.01
+        },
+        "end_gap": -0.09,
+        "intense_share": {
+          "drawn": 0.43,
+          "body": 0,
+          "gap": 0.43
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 175,
+          "to_sec": 191,
+          "sign": "below",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your unpleasant-to-pleasant line follows the estimate from your heart fairly closely. They differ most from 18:46 to 18:46, where you drew it a little more unpleasant."
+    }
+  },
+  "emotion_compare_after": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": 0.156,
+        "mean_abs_gap": 0.156,
+        "peak_time_error_sec": 199,
+        "end_gap": 0.194,
+        "largest_divergence": {
+          "start_sec": 0,
+          "end_sec": 240,
+          "sign": "above",
+          "mean_gap": 0.156
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.18,
+        "mean_gap": 0.16,
+        "peak": {
+          "drawn_at_min": 3,
+          "body_at_min": 0,
+          "timing_error_min": 3,
+          "height_gap": 0.19
+        },
+        "end_gap": 0.19,
+        "intense_share": {
+          "drawn": 0.28,
+          "body": 0,
+          "gap": 0.28
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 0,
+          "to_sec": 240,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": 0.17,
+        "mean_abs_gap": 0.17,
+        "peak_time_error_sec": 175,
+        "end_gap": 0.142,
+        "largest_divergence": {
+          "start_sec": 0,
+          "end_sec": 228,
+          "sign": "above",
+          "mean_gap": 0.174
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.04,
+        "mean_gap": 0.17,
+        "peak": {
+          "drawn_at_min": 3,
+          "body_at_min": 0,
+          "timing_error_min": 3,
+          "height_gap": 0.22
+        },
+        "end_gap": 0.14,
+        "intense_share": {
+          "drawn": 0.43,
+          "body": 0,
+          "gap": 0.43
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 0,
+          "to_sec": 228,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your unpleasant-to-pleasant line and the estimate from your heart differ most over most of the , where you drew it more pleasant. Overall you drew it more pleasant than the estimate."
+    }
+  },
+  "emotion_plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it calmer. Overall you drew it calmer than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart fairly closely. They differ most from 18:46 to 18:46, where you drew it a little more unpleasant.",
+  "sketch_note": "",
+  "valence_before": 4,
+  "trust_choice": "between",
+  "trust_choice_after": "record",
+  "description_before": "After the final confrontation, Regina and the man she knows as Adam leave together, and she goes to the Embassy to return the stolen stamps. There she discovers he is actually Brian Cruikshank, a government official, and they end with a romantic exchange.",
+  "description_after": "",
+  "description_diff": {
+    "added": "",
+    "removed": "After the final confrontation, Regina and the man she knows as Adam leave together, and she goes to the Embassy to return the stolen stamps. There she discovers he is actually Brian Cruikshank, a government official, and they end with a romantic exchange."
+  },
+  "interaction": {
+    "sketch_redraws": 0,
+    "time_on_sketch_ms": 92091,
+    "time_on_reveal_ms": 31186,
+    "revise_redraws": 2,
+    "time_on_revise_ms": 9175
+  },
+  "reveal_features": {
+    "mean_signed_gap": 0.271,
+    "mean_abs_gap": 0.286,
+    "end_gap": 0.318,
+    "peak_time_error_sec": 122,
+    "valence_before": 4,
+    "checkin_feeling": 5,
+    "valence_gap": -1,
+    "trust_choice": "between",
+    "text_flags": null
+  },
+  "turns": [
+    {
+      "index": 0,
+      "role": "agent",
+      "agent_turn": 1,
+      "turn_plan": "first",
+      "plan_reason": "first reply: ask about the largest divergence",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "Your calm-to-excited line stayed lower than the estimate from your heart, while your heart rate card shows your heart was close to usual. What was happening in this ending stretch of the film, and what did it feel like in you?",
+      "tool_calls": [
+        {
+          "name": "show_evidence_card",
+          "input": {
+            "episode_id": "MANASI-2026-12-12-film1-e08",
+            "type": "heart_rate",
+            "frame_index": null,
+            "at": null
+          },
+          "output": {
+            "shown": true,
+            "type": "heart_rate",
+            "source": "body sensor (Galaxy Watch)"
+          },
+          "is_error": false,
+          "ts": "2026-12-14T00:29:04.069Z"
+        }
+      ],
+      "evidence_cards": [
+        {
+          "type": "heart_rate",
+          "episode_id": "MANASI-2026-12-12-film1-e08",
+          "source": "body sensor (Galaxy Watch)",
+          "ts": "2026-12-14T00:29:04.069Z"
+        }
+      ],
+      "correction": false,
+      "ts": "2026-12-14T00:29:09.005Z",
+      "latency_ms": 9284,
+      "usage": [
+        {
+          "input_tokens": 17135,
+          "output_tokens": 205
+        }
+      ],
+      "word_count": 41,
+      "question_count": 1,
+      "has_question": true,
+      "move": "feeling",
+      "check": {
+        "counselling": false,
+        "move": "feeling",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": true,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 1,
+      "role": "user",
+      "text": "I was just very curious to know the truth behind the character Peter, and what his ultimate motive was - maybe that was what got me excited",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:30:29.276Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 1
+        },
+        "external": 0,
+        "total_internal": 1,
+        "words": 27,
+        "density": 0.4,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No listed cognitive or distress features are clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 2,
+      "role": "agent",
+      "agent_turn": 2,
+      "turn_plan": "refine",
+      "plan_reason": "they named \"curious\", \"excited\"",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When you say “excited” about finding out the truth behind Peter, what kind of excited was it for you?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:30:36.131Z",
+      "latency_ms": 5314,
+      "usage": [
+        {
+          "input_tokens": 8539,
+          "output_tokens": 41
+        }
+      ],
+      "word_count": 19,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "excited",
+        "angle": "kind"
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 3,
+      "role": "user",
+      "text": "Inquisitive and curiosity mostly",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:30:56.255Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 4,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No clear cognitive distortion or strong distress is present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 4,
+      "role": "agent",
+      "agent_turn": 3,
+      "turn_plan": "refine",
+      "plan_reason": "they named \"curious\"",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "What exactly set off the curious feeling there — something Peter said, a look he gave, the reveal at the Embassy, or something else about him?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:31:01.832Z",
+      "latency_ms": 4239,
+      "usage": [
+        {
+          "input_tokens": 8579,
+          "output_tokens": 47
+        }
+      ],
+      "word_count": 26,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "curious",
+        "angle": "cause"
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 5,
+      "role": "user",
+      "text": "the reveal, and how he was not having a Mrs, which meant him and Mrs. Lampert could date or marry possibly! The love part really makes me happy, the happy ending love story kind of ending",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:32:50.811Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 2
+        },
+        "external": 0,
+        "total_internal": 2,
+        "words": 36,
+        "density": 0.6,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No targeted cognitive distortion or strong distress is clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 6,
+      "role": "agent",
+      "agent_turn": 4,
+      "turn_plan": "detail",
+      "plan_reason": "two refine replies in a row: another part of the moment",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "I’ve put up the still from when he says he’ll put his name on the marriage license. What do you remember noticing right around that line — his expression, her reaction, or the shift in the scene?",
+      "tool_calls": [
+        {
+          "name": "show_evidence_card",
+          "input": {
+            "episode_id": "MANASI-2026-12-12-film1-e08",
+            "type": "frame",
+            "frame_index": null,
+            "at": "1:53:39"
+          },
+          "output": {
+            "shown": true,
+            "type": "frame",
+            "source": "the film",
+            "at": "1:53:39",
+            "note": "You cannot see the picture: ask what they notice in it and how it connects to what they felt, rather than describing it."
+          },
+          "is_error": false,
+          "ts": "2026-12-14T00:32:57.360Z"
+        },
+        {
+          "name": "get_scene",
+          "input": {
+            "episode_id": "MANASI-2026-12-12-film1-e08"
+          },
+          "output": {
+            "episode_id": "MANASI-2026-12-12-film1-e08",
+            "film": {
+              "title": "Old Time Movie Show: Charade (1963) : ECAT : Free Download, Borrow, and Streaming : Internet Archive"
+            },
+            "characters": [],
+            "scene": {
+              "screen": [
+                "A gray-haired man in a light coat stands by a brick wall and raises one hand near a metal gate.",
+                "From above, a man in a light coat stands over a man lying on pavement in a narrow outdoor area.",
+                "Inside a car, a gray-haired man in a light coat sits beside a young woman in a yellow coat.",
+                "Inside the car, the gray-haired man looks forward while the young woman in the yellow coat looks toward him.",
+                "At a gated entrance, a man in a dark suit and a uniformed young woman face a uniformed guard.",
+                "In a hallway, the man in a dark suit follows the uniformed young woman past a door marked “PRIVATE.”",
+                "In an office, the uniformed young woman stands by a desk while a seated woman speaks on a telephone.",
+                "In a wood-paneled office with blinds, a gray-haired man in a suit sits at a desk while a uniformed woman in a white hat leans toward him.",
+                "The gray-haired man sits at the desk facing the uniformed woman, with papers and office items nearby.",
+                "The gray-haired man looks down and reaches toward papers on the desk while the uniformed woman stands beside him.",
+                "The gray-haired man stands near the desk facing the uniformed woman, who looks down.",
+                "The uniformed woman stands with her arms crossed, looking at the gray-haired man in the office."
+              ],
+              "dialogue": [
+                "You didn't have to chase me so hard. That one's done. Do this one.",
+                "No.",
+                "I'm sorry I thought you were the murderer.",
+                "How was I to know he was as big a liar as you are?",
+                "Is that all the gratitude I get for saving your hide?",
+                "You're rubbing on a blinding foot.",
+                "The truth now, was it my hide or those stamps?",
+                "Well, what a terrible thing to say. How could you think that?",
+                "Then prove it to me.",
+                "Tell me to go to the embassy first thing in the morning and turn in those stamps.",
+                "I said, tell me to go to the embassy.",
+                "I heard you. I heard you. I heard you.",
+                "Then say it.",
+                "Now, Reggie, listen to me. There's something I'd like to explain.",
+                "Never mind. I'll go by myself.",
+                "Well, what makes you think they're even interested?",
+                "It's only a quarter of a million dollars.",
+                "It'll cost more than that for them to fix up their bookkeeping.",
+                "Now, as a taxpayer...",
+                "Who's a taxpayer? Crooks don't pay taxes.",
+                "Excuse me, soldier.",
+                "Marine, ma'am.",
+                "Oh, forgive me.",
+                "Who would I see regarding the return of stolen government money?",
+                "Well, you might try the Treasury Department, ma'am.",
+                "Room 217, second floor, Mr. Crookshank.",
+                "217. Thank you, Marine.",
+                "Uh, uh, do you mind if I don't go in with you?",
+                "The sight of all that money being given away might make me break out.",
+                "Mr. Crookshank, please. My name is Lampert.",
+                "Yes.",
+                "Mr. Crookshank?",
+                "I'm Mrs. Lampert.",
+                "Mrs. Mrs. Lampert to see you.",
+                "Yes, sir. Go right in.",
+                "Of all the mean, rotten, contemptible crooked...",
+                "Crooked? I think you'd be glad to find out I'm not crooked.",
+                "You can't even be honest about being dishonest.",
+                "Why didn't you say something?",
+                "You are not allowed to tell."
+              ],
+              "source": "screen",
+              "timeline": [
+                {
+                  "film": "1:49:58",
+                  "screen": "A gray-haired man in a light coat stands by a brick wall and raises one hand near a metal gate."
+                },
+                {
+                  "film": "1:50:18",
+                  "screen": "From above, a man in a light coat stands over a man lying on pavement in a narrow outdoor area."
+                },
+                {
+                  "film": "1:50:24",
+                  "line": "You didn't have to chase me so hard. That one's done. Do this one."
+                },
+                {
+                  "film": "1:50:38",
+                  "screen": "Inside a car, a gray-haired man in a light coat sits beside a young woman in a yellow coat."
+                },
+                {
+                  "film": "1:50:39",
+                  "line": "No."
+                },
+                {
+                  "film": "1:50:41",
+                  "line": "I'm sorry I thought you were the murderer."
+                },
+                {
+                  "film": "1:50:44",
+                  "line": "How was I to know he was as big a liar as you are?"
+                },
+                {
+                  "film": "1:50:47",
+                  "line": "Is that all the gratitude I get for saving your hide?"
+                },
+                {
+                  "film": "1:50:50",
+                  "line": "You're rubbing on a blinding foot."
+                },
+                {
+                  "film": "1:50:51",
+                  "line": "The truth now, was it my hide or those stamps?"
+                },
+                {
+                  "film": "1:50:55",
+                  "line": "Well, what a terrible thing to say. How could you think that?"
+                },
+                {
+                  "film": "1:50:58",
+                  "screen": "Inside the car, the gray-haired man looks forward while the young woman in the yellow coat looks toward him."
+                },
+                {
+                  "film": "1:50:58",
+                  "line": "Then prove it to me."
+                },
+                {
+                  "film": "1:51:00",
+                  "line": "Tell me to go to the embassy first thing in the morning and turn in those stamps."
+                },
+                {
+                  "film": "1:51:06",
+                  "line": "I said, tell me to go to the embassy."
+                },
+                {
+                  "film": "1:51:08",
+                  "line": "I heard you. I heard you. I heard you."
+                },
+                {
+                  "film": "1:51:10",
+                  "line": "Then say it."
+                },
+                {
+                  "film": "1:51:12",
+                  "line": "Now, Reggie, listen to me. There's something I'd like to explain."
+                },
+                {
+                  "film": "1:51:16",
+                  "line": "Never mind. I'll go by myself."
+                },
+                {
+                  "film": "1:51:18",
+                  "screen": "At a gated entrance, a man in a dark suit and a uniformed young woman face a uniformed guard."
+                },
+                {
+                  "film": "1:51:18",
+                  "line": "Well, what makes you think they're even interested?"
+                },
+                {
+                  "film": "1:51:20",
+                  "line": "It's only a quarter of a million dollars."
+                },
+                {
+                  "film": "1:51:21",
+                  "line": "It'll cost more than that for them to fix up their bookkeeping."
+                },
+                {
+                  "film": "1:51:24",
+                  "line": "Now, as a taxpayer..."
+                },
+                {
+                  "film": "1:51:25",
+                  "line": "Who's a taxpayer? Crooks don't pay taxes."
+                },
+                {
+                  "film": "1:51:28",
+                  "line": "Excuse me, soldier."
+                },
+                {
+                  "film": "1:51:29",
+                  "line": "Marine, ma'am."
+                },
+                {
+                  "film": "1:51:30",
+                  "line": "Oh, forgive me."
+                },
+                {
+                  "film": "1:51:31",
+                  "line": "Who would I see regarding the return of stolen government money?"
+                },
+                {
+                  "film": "1:51:34",
+                  "line": "Well, you might try the Treasury Department, ma'am."
+                },
+                {
+                  "film": "1:51:36",
+                  "line": "Room 217, second floor, Mr. Crookshank."
+                },
+                {
+                  "film": "1:51:38",
+                  "screen": "In a hallway, the man in a dark suit follows the uniformed young woman past a door marked “PRIVATE.”"
+                },
+                {
+                  "film": "1:51:39",
+                  "line": "217. Thank you, Marine."
+                },
+                {
+                  "film": "1:51:40",
+                  "line": "Uh, uh, do you mind if I don't go in with you?"
+                },
+                {
+                  "film": "1:51:50",
+                  "line": "The sight of all that money being given away might make me break out."
+                },
+                {
+                  "film": "1:51:57",
+                  "line": "Mr. Crookshank, please. My name is Lampert."
+                },
+                {
+                  "film": "1:51:58",
+                  "screen": "In an office, the uniformed young woman stands by a desk while a seated woman speaks on a telephone."
+                },
+                {
+                  "film": "1:51:59",
+                  "line": "Yes."
+                },
+                {
+                  "film": "1:52:02",
+                  "line": "Mr. Crookshank?"
+                },
+                {
+                  "film": "1:52:03",
+                  "line": "I'm Mrs. Lampert."
+                },
+                {
+                  "film": "1:52:03",
+                  "line": "Mrs. Mrs. Lampert to see you."
+                },
+                {
+                  "film": "1:52:07",
+                  "line": "Yes, sir. Go right in."
+                },
+                {
+                  "film": "1:52:18",
+                  "screen": "In a wood-paneled office with blinds, a gray-haired man in a suit sits at a desk while a uniformed woman in a white hat leans toward him."
+                },
+                {
+                  "film": "1:52:20",
+                  "line": "Of all the mean, rotten, contemptible crooked..."
+                },
+                {
+                  "film": "1:52:28",
+                  "line": "Crooked? I think you'd be glad to find out I'm not crooked."
+                },
+                {
+                  "film": "1:52:31",
+                  "line": "You can't even be honest about being dishonest."
+                },
+                {
+                  "film": "1:52:34",
+                  "line": "Why didn't you say something?"
+                },
+                {
+                  "film": "1:52:36",
+                  "line": "You are not allowed to tell."
+                },
+                {
+                  "film": "1:52:38",
+                  "screen": "The gray-haired man sits at the desk facing the uniformed woman, with papers and office items nearby."
+                },
+                {
+                  "film": "1:52:41",
+                  "line": "Wait a minute. How did Carson Dyer get an office in this building anyway?"
+                },
+                {
+                  "film": "1:52:44",
+                  "line": "Well, when did you meet him? What time of day, I mean?"
+                },
+                {
+                  "film": "1:52:47",
+                  "line": "About one."
+                },
+                {
+                  "film": "1:52:48",
+                  "line": "The lunch hour. He probably worked it out in advance."
+                },
+                {
+                  "film": "1:52:51",
+                  "line": "Found an office usually left open and just moved in for the time you were here."
+                },
+                {
+                  "film": "1:52:55",
+                  "line": "Then how do I know this is your office?"
+                },
+                {
+                  "film": "1:52:58",
+                  "screen": "The gray-haired man looks down and reaches toward papers on the desk while the uniformed woman stands beside him."
+                },
+                {
+                  "film": "1:52:59",
+                  "line": "Mrs. Foster, take a memo to Bartholomew in security recommending that..."
+                },
+                {
+                  "film": "1:53:03",
+                  "line": "Bartholomew."
+                },
+                {
+                  "film": "1:53:05",
+                  "line": "Recommending that embassy offices be kept locked during the lunch hour."
+                },
+                {
+                  "film": "1:53:09",
+                  "line": "Starting with his own."
+                },
+                {
+                  "film": "1:53:11",
+                  "line": "Now give me the stamps. Come on."
+                },
+                {
+                  "film": "1:53:12",
+                  "line": "What's your first name today?"
+                },
+                {
+                  "film": "1:53:14",
+                  "line": "Brian."
+                },
+                {
+                  "film": "1:53:15",
+                  "line": "Brian Cruikshank."
+                },
+                {
+                  "film": "1:53:16",
+                  "line": "Serves me right if I get stuck with that one."
+                },
+                {
+                  "film": "1:53:18",
+                  "screen": "The gray-haired man stands near the desk facing the uniformed woman, who looks down."
+                },
+                {
+                  "film": "1:53:18",
+                  "line": "Well, who asked you to get stuck with any of them? Come on."
+                },
+                {
+                  "film": "1:53:20",
+                  "line": "Is there a Mrs. Cruikshank?"
+                },
+                {
+                  "film": "1:53:23",
+                  "line": "But we're divorced."
+                },
+                {
+                  "film": "1:53:31",
+                  "line": "My mother. She lives in Detroit. You'd like her. She'd like you too."
+                },
+                {
+                  "film": "1:53:35",
+                  "line": "Not until you prove to me that you're really Brian Cruikshank."
+                },
+                {
+                  "film": "1:53:38",
+                  "screen": "The uniformed woman stands with her arms crossed, looking at the gray-haired man in the office."
+                },
+                {
+                  "film": "1:53:39",
+                  "line": "All right. One day next week, I'll put it on the marriage license. How about that?"
+                },
+                {
+                  "film": "1:53:42",
+                  "line": "Quit stalling. I want some identification now."
+                },
+                {
+                  "film": "1:53:45",
+                  "line": "You can't prove it till the beginning. You're still trying to..."
+                },
+                {
+                  "film": "1:53:48",
+                  "line": "Marriage..."
+                },
+                {
+                  "film": "1:53:51",
+                  "line": "Did you say marriage license?"
+                },
+                {
+                  "film": "1:53:53",
+                  "line": "Now, don't change the subject. Just give me the stamps."
+                },
+                {
+                  "film": "1:53:56",
+                  "line": "Oh, I love you, Adam Alex Peter Brian, whatever your name is."
+                },
+                {
+                  "film": "1:53:58",
+                  "screen": "Several small images from different scenes appear on a black background, including the office pair in the center."
+                }
+              ]
+            },
+            "summary": "After the final confrontation, Regina and the man she knows as Adam leave together, and she goes to the Embassy to return the stolen stamps. There she discovers he is actually Brian Cruikshank, a government official, and they end with a romantic exchange.",
+            "stills": [
+              {
+                "frame_index": 0,
+                "time": "18:43",
+                "where": "near the start"
+              },
+              {
+                "frame_index": 1,
+                "time": "18:44",
+                "where": "in the middle"
+              },
+              {
+                "frame_index": 2,
+                "time": "18:46",
+                "where": "near the end"
+              }
+            ],
+            "can_cut": true,
+            "clip_of_whole_moment": true,
+            "note": "The film, not the person: never present it as what they felt. Ask about how they saw it then. A still can be shown with show_evidence_card (type frame, frame_index, at null). You can also cut the film yourself: show_evidence_card type frame or clip with at = a film time (\"m:ss\") from scene.timeline, to show exactly the line or shot that matters to what they said. A clip with at null plays the whole moment."
+          },
+          "is_error": false,
+          "ts": "2026-12-14T00:32:55+00:00"
+        }
+      ],
+      "evidence_cards": [
+        {
+          "type": "frame",
+          "episode_id": "MANASI-2026-12-12-film1-e08",
+          "source": "the film",
+          "at_s": 6819,
+          "ts": "2026-12-14T00:32:57.360Z"
+        }
+      ],
+      "correction": false,
+      "ts": "2026-12-14T00:33:00.926Z",
+      "latency_ms": 8734,
+      "usage": [
+        {
+          "input_tokens": 32765,
+          "output_tokens": 219
+        }
+      ],
+      "word_count": 37,
+      "question_count": 1,
+      "has_question": true,
+      "move": "detail",
+      "check": {
+        "counselling": false,
+        "move": "detail",
+        "film_only": true,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 7,
+      "role": "user",
+      "text": "I am unable to see the movie image",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:33:22.203Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 8,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No listed features are clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 8,
+      "role": "agent",
+      "agent_turn": 5,
+      "turn_plan": "feeling",
+      "plan_reason": "no feeling named in their latest message",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When she realizes Peter is really Brian and the romance can safely turn into a future, what did you feel right at that reveal, in your own words?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:33:28.266Z",
+      "latency_ms": 3990,
+      "usage": [
+        {
+          "input_tokens": 8687,
+          "output_tokens": 48
+        }
+      ],
+      "word_count": 28,
+      "question_count": 1,
+      "has_question": true,
+      "move": "feeling",
+      "check": {
+        "counselling": false,
+        "move": "feeling",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 9,
+      "role": "user",
+      "text": "YAY! She was such a nice person to actually return the money to the embassy as it did not belong to her so I felt like she deserved a happy love life so I felt yay for her",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:34:12.902Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 3
+        },
+        "external": 0,
+        "total_internal": 3,
+        "words": 38,
+        "density": 0.8,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No listed distortion or strong distress is clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 10,
+      "role": "agent",
+      "agent_turn": 6,
+      "turn_plan": "refine",
+      "plan_reason": "they named \"happy\", \"love\"",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "What kind of happy was that “yay” for you — what made it feel that way for her ending?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:34:19.545Z",
+      "latency_ms": 5080,
+      "usage": [
+        {
+          "input_tokens": 8803,
+          "output_tokens": 39
+        }
+      ],
+      "word_count": 19,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "happy",
+        "angle": "kind"
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 11,
+      "role": "user",
+      "text": "I'm ready to remember it again.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ready_signal": true,
+      "ts": "2026-12-14T00:34:30.222Z"
+    },
+    {
+      "index": 12,
+      "role": "agent",
+      "agent_turn": 7,
+      "turn_plan": "closing",
+      "plan_reason": "the person chose to move on",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "You remembered curiosity about Peter’s true motive, then the Embassy reveal: he wasn’t married, he was Brian, and a future with Mrs. Lampert was possible. It felt inquisitive, curious, happy, “YAY” for her. Your first drawing had it calmer than that excitement.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:34:34.648Z",
+      "latency_ms": 4423,
+      "usage": [
+        {
+          "input_tokens": 8737,
+          "output_tokens": 77
+        }
+      ],
+      "word_count": 42,
+      "question_count": 0,
+      "has_question": false,
+      "move": "other",
+      "check": {
+        "counselling": false,
+        "move": "other",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": true,
+        "is_summary": true,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    }
+  ],
+  "evidence": {
+    "checkin": {
+      "label": "Excited",
+      "feeling": 5,
+      "energy": 4.87
+    },
+    "night_recall": null,
+    "signals_summary": {
+      "episode_id": "MANASI-2026-12-12-film1-e08",
+      "available": true,
+      "source": "body sensor (Galaxy Watch)",
+      "window": {
+        "start": "18:43",
+        "end": "18:47"
+      },
+      "heart_rate": {
+        "unit": "bpm",
+        "baseline_mean": 90,
+        "mean": 87,
+        "peak": 92,
+        "peak_time": "18:43",
+        "peak_above_baseline": 2,
+        "peak_z": 0.4,
+        "high_z": 0.1,
+        "minutes_above_usual": 0
+      },
+      "movement": {
+        "unit": "m/s²",
+        "mean": 0.24,
+        "peak": 0.37,
+        "level": "light"
+      },
+      "arousal": {
+        "mean": -0.25,
+        "peak": 0.19,
+        "level": "calm",
+        "note": "Arousal combines heart rate and skin conductance relative to this person's usual levels; −1 calm … +1 activated."
+      },
+      "time_to_settle_minutes": null
+    }
+  },
+  "chat_closed": true,
+  "completed": true,
+  "ended_reason": "completed",
+  "safety": null,
+  "prompt_version": "v0.9",
+  "model": "gpt-5.5",
+  "llm_provider": "live",
+  "started_at": "2026-12-14T00:26:01.553Z",
+  "updated_at": "2026-12-14T00:35:09.123Z",
+  "api_transcript": [
+    {
+      "role": "user",
+      "content": "[Session start] Session id: MANASI-20261214002601-qeisph. Episode id: MANASI-2026-12-12-film1-e08.\nTwo lines. Before seeing any data, the person drew how calm or excited they felt and how unpleasant or pleasant it felt through this moment. They have now seen each line next to an estimate of the same thing from their heart (from models chosen for them by testing on their own earlier ratings), with their heart rate beside the calm-to-excited one. Where they differ most: Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it calmer. Overall you drew it calmer than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart fairly closely. They differ most from 18:46 to 18:46, where you drew it a little more unpleasant. Against the heart-rate record alone: You drew most of the  as more intense than your body's record shows; your heart was close to your usual then. Asked which feels more right, they chose: somewhere in between.\nRead what you need with the tools, then reply."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 1 of at most 10.\nReply type: FIRST. This is your first reply. Point to where their drawing and what was recorded differ most (Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it calmer. Overall you drew it calmer than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart fairly closely. They differ most from 18:46 to 18:46, where you drew it a little more unpleasant. Against the heart-rate record alone: You drew most of the  as more intense than your body's record shows; your heart was close to your usual then.), in your own plain words (with two lines, pick the one difference most worth asking about), and ask one open question about what was going on then, in the film and in them. No validating opener. For example: \"Your line drops off halfway, but your heart stayed up until the end. What was happening in the second half, and what were you feeling?\""
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Your calm-to-excited line stayed lower than the estimate from your heart, while your heart rate card shows your heart was close to usual. What was happening in this ending stretch of the film, and what did it feel like in you?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I was just very curious to know the truth behind the character Peter, and what his ultimate motive was - maybe that was what got me excited"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 2 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"excited\" (angle: kind). Ask what kind of \"excited\" it was for them, in their own words. Don't offer words yet. Feeling words they have used so far, their own: curious. Taken up from your earlier replies (not their own words): excited (basic). In their latest message: curious, excited (basic). Kinds of feeling near these that haven't come up (for your options only, never as a list): surprise, tension, relief, amusement."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When you say “excited” about finding out the truth behind Peter, what kind of excited was it for you?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Inquisitive and curiosity mostly"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 3 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"curious\" (angle: cause). Ask what exactly, at that point in the scene, set off the \"curious\": a line, a look, an image, something about a character. Feeling words they have used so far, their own: curious. Taken up from your earlier replies (not their own words): excited (basic). In their latest message: curious. Kinds of feeling near these that haven't come up (for your options only, never as a list): surprise, tension, relief, amusement."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "What exactly set off the curious feeling there — something Peter said, a look he gave, the reveal at the Embassy, or something else about him?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "the reveal, and how he was not having a Mrs, which meant him and Mrs. Lampert could date or marry possibly! The love part really makes me happy, the happy ending love story kind of ending"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 4 of at most 10.\nReply type: DETAIL. Bring back more of what happened at a point of the moment not covered yet (just before, just after, another shot or line), and ask what they remember there: what was on screen or said, what they noticed. One piece of evidence fits here if it helps (a still, a clip, or where their heart rose). One question. Feeling words they have used so far, their own: curious, love (basic), happy (basic). Taken up from your earlier replies (not their own words): excited (basic). In their latest message: love (basic), happy (basic). Kinds of feeling near these that haven't come up (for your options only, never as a list): surprise, tension, compassion, nostalgia, relief."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "I’ve put up the still from when he says he’ll put his name on the marriage license. What do you remember noticing right around that line — his expression, her reaction, or the shift in the scene?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I am unable to see the movie image"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 5 of at most 10.\nReply type: FEELING. Ask what they felt at one specific point (name it from what they just said or from the scene). One question, about their feeling, not the film's plot. Ask for their own words; don't offer any yet. Feeling words they have used so far, their own: curious, love (basic), happy (basic). Taken up from your earlier replies (not their own words): excited (basic). Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): surprise, tension, compassion, nostalgia, relief."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When she realizes Peter is really Brian and the romance can safely turn into a future, what did you feel right at that reveal, in your own words?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "YAY! She was such a nice person to actually return the money to the embassy as it did not belong to her so I felt like she deserved a happy love life so I felt yay for her"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 6 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"happy\" (angle: kind). Ask what kind of \"happy\" it was for them, in their own words. Don't offer words yet. Feeling words they have used so far, their own: curious, love (basic), happy (basic), nice (vague). Taken up from your earlier replies (not their own words): excited (basic). In their latest message: nice (vague), happy (basic), love (basic). Kinds of feeling near these that haven't come up (for your options only, never as a list): surprise, tension, compassion, nostalgia, relief."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "What kind of happy was that “yay” for you — what made it feel that way for her ending?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I'm ready to remember it again."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 7 of at most 10.\nReply type: CLOSING. This is your final reply. Give the closing recap: what happened at the points they remembered and the feeling words they used, in their own words and in the order the moment unfolded, ending with what changed compared to their first drawing. Under 45 words. No question, no evidence, no advice."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "You remembered curiosity about Peter’s true motive, then the Embassy reveal: he wasn’t married, he was Brian, and a future with Mrs. Lampert was possible. It felt inquisitive, curious, happy, “YAY” for her. Your first drawing had it calmer than that excitement."
+        }
+      ]
+    }
+  ],
+  "step_log": [
+    {
+      "step": "recall",
+      "ts": "2026-12-14T00:26:01.569Z"
+    },
+    {
+      "step": "pick",
+      "ts": "2026-12-14T00:26:22.069Z"
+    },
+    {
+      "step": "sketch",
+      "ts": "2026-12-14T00:26:38.322Z"
+    },
+    {
+      "step": "reveal",
+      "ts": "2026-12-14T00:28:10.425Z"
+    },
+    {
+      "step": "chat",
+      "ts": "2026-12-14T00:28:41.626Z"
+    },
+    {
+      "step": "revise",
+      "ts": "2026-12-14T00:34:43.905Z"
+    },
+    {
+      "step": "final",
+      "ts": "2026-12-14T00:34:57.191Z"
+    },
+    {
+      "step": "done",
+      "ts": "2026-12-14T00:35:09.123Z"
+    }
+  ],
+  "recall_ratings": {
+    "reveal": {
+      "accurate": 6,
+      "granular": 5,
+      "emotional": 4,
+      "time_ms": 18071,
+      "ts": "2026-12-14T00:28:59.704Z"
+    },
+    "chat": {
+      "accurate": 7,
+      "granular": 7,
+      "emotional": 7,
+      "time_ms": 4089,
+      "ts": "2026-12-14T00:34:48.005Z"
+    },
+    "revise": {
+      "accurate": 7,
+      "granular": 7,
+      "emotional": 7,
+      "time_ms": 3587,
+      "ts": "2026-12-14T00:35:00.789Z"
+    }
+  },
+  "user_model_seen": null,
+  "valence_after": 5
+}

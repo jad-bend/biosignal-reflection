@@ -1,0 +1,3602 @@
+{
+  "session_id": "HYUNG-20261214041924-mhjrhl",
+  "pid": "HYUNG",
+  "date": "2026-12-11",
+  "entry_point": "reflect_today",
+  "episode_id": "HYUNG-2026-12-11-film1-e03",
+  "suggested_episodes": [
+    {
+      "id": "HYUNG-2026-12-11-film1-e05",
+      "score": 0.011,
+      "rank": 1,
+      "features": {
+        "arousal_peak": 0.033,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.025,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 0.3,
+        "sc_peak_z": null,
+        "hr_high_z": 0.1,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": -0.19,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 3,
+        "n_people": 0,
+        "settle_min": null,
+        "source": "recorded"
+      },
+      "reason": "This one stood out in your day."
+    },
+    {
+      "id": "HYUNG-2026-12-11-film1-e03",
+      "score": 0.005,
+      "rank": 2,
+      "features": {
+        "arousal_peak": 0,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 0,
+        "sc_peak_z": null,
+        "hr_high_z": 0,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": -0.25,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": null,
+        "source": "recorded"
+      },
+      "reason": "This moment might be worth a second look."
+    },
+    {
+      "id": "HYUNG-2026-12-11-film1-e02",
+      "score": 0.004,
+      "rank": 3,
+      "features": {
+        "arousal_peak": 0,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.042,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 0,
+        "sc_peak_z": null,
+        "hr_high_z": -0.2,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": -0.24,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 5,
+        "n_people": 0,
+        "settle_min": null,
+        "source": "recorded"
+      },
+      "reason": "There may be more to this one than you noticed."
+    }
+  ],
+  "user_override": false,
+  "step": "done",
+  "free_recall": {
+    "entries": [],
+    "time_ms": 0
+  },
+  "recall_match": {
+    "entries": [],
+    "remembered": [],
+    "missed": [
+      "HYUNG-2026-12-11-film1",
+      "HYUNG-2026-12-11-film1-e01",
+      "HYUNG-2026-12-11-film1-e02",
+      "HYUNG-2026-12-11-film1-e03",
+      "HYUNG-2026-12-11-film1-e04",
+      "HYUNG-2026-12-11-film1-e05",
+      "HYUNG-2026-12-11-film1-e06"
+    ],
+    "unrecorded": [],
+    "by": "words"
+  },
+  "patterns": {
+    "participant_id": "HYUNG",
+    "before": "2026-12-11",
+    "days_used": [],
+    "chosen": [],
+    "candidates": [],
+    "rejected": [],
+    "by": "code",
+    "steps": [],
+    "model": null
+  },
+  "pick": {
+    "episode_id": "HYUNG-2026-12-11-film1-e03",
+    "reason": "The creek argument may reveal how tension, guilt, and revenge felt in the journey.",
+    "why": "Visible frowns and hand-over-mouth posture, plus relatively high reported arousal while heart rate/arousal estimate stayed low. The moment contains interpersonal tension and revenge themes likely to suit their reflective, plot-focused style; no avoid topic flagged.",
+    "pattern_id": null,
+    "fit": null,
+    "remembered": false,
+    "by": "agent",
+    "alternatives": [
+      "HYUNG-2026-12-11-film1-e05",
+      "HYUNG-2026-12-11-film1-e02",
+      "HYUNG-2026-12-11-film1-e04"
+    ],
+    "rule_pick": "HYUNG-2026-12-11-film1-e05",
+    "precedent_mode": "similar",
+    "precedent": null,
+    "steps": [],
+    "model": null,
+    "agent": "single",
+    "plan": [
+      {
+        "episode_id": "HYUNG-2026-12-11-film1-e01",
+        "reason": "Yellowleg’s old wound may be a good place to explore curiosity, history, and revenge.",
+        "why": "Highest rule rank and strongest physiological standout of the available moments, with early peak heart rate and arousal estimate. It also fits this participant’s tendency to track plot mechanics and motives; no avoid topic flagged.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "HYUNG-2026-12-11-film1-e06",
+        "reason": "The final showdown could help unpack how suspense, scars, and closure landed for you.",
+        "why": "They rated the scene as fairly arousing while heart rate and model arousal were low, creating a useful body-rating disagreement to ask about gently. Face showed eyes closed/hand near mouth, suggesting engagement or processing; no avoid topic flagged.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "HYUNG-2026-12-11-film1-e03",
+        "reason": "The creek argument may reveal how tension, guilt, and revenge felt in the journey.",
+        "why": "Visible frowns and hand-over-mouth posture, plus relatively high reported arousal while heart rate/arousal estimate stayed low. The moment contains interpersonal tension and revenge themes likely to suit their reflective, plot-focused style; no avoid topic flagged.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "HYUNG-2026-12-11-film1-e02",
+        "reason": "The boy’s death is a major turn that may have shaped the rest of the film.",
+        "why": "Major narrative turning point with repeated moderate-high arousal ratings despite lower heart rate. Useful for exploring whether intensity came from shock, curiosity about consequences, or story structure; no avoid topic flagged.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "HYUNG-2026-12-11-film1-e05",
+        "reason": "Kit’s story may connect with judgment, backstory, and how motives became clearer.",
+        "why": "This backstory scene fits their known interest in reveals that make later plot choices meaningful. It had a peak heart-rate moment despite otherwise subdued facial affect and could support detailed recall; no avoid topic flagged.",
+        "pattern_id": null
+      }
+    ],
+    "plan_source": "carried"
+  },
+  "precedent_mode": "similar",
+  "precedent": null,
+  "pattern_fit": [],
+  "run": {
+    "id": "HYUNG-run-20261214040108-hzghg5",
+    "index": 3,
+    "planned": 4,
+    "exclude": [
+      "HYUNG-2026-12-11-film1-e01",
+      "HYUNG-2026-12-11-film1-e06"
+    ],
+    "conditions": [
+      "self",
+      "agent",
+      "agent",
+      "self"
+    ]
+  },
+  "review_mode": "agent",
+  "pattern_names": [],
+  "claims_before": {
+    "claims": [
+      {
+        "text": "kit's wagon breaking down",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "moment description mentions the creek camp, unwanted advances, tensions, and later arguments during the journey, but does not mention a wagon breaking down."
+      },
+      {
+        "text": "and then they helped",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "moment description does not say anyone helped after a wagon broke down."
+      },
+      {
+        "text": "jimmy tried to force himself on kit",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "moment description says Kit was wary of the men after unwanted advances, but it does not identify Jimmy or describe exactly what he did."
+      },
+      {
+        "text": "yellowlegs saw that",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "moment description does not say Yellowleg saw the unwanted advances."
+      },
+      {
+        "text": "chased jimmy away",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "moment description mentions tensions between Yellowleg and the others, but does not say Yellowleg chased Jimmy away."
+      },
+      {
+        "text": "with kurt following",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "moment description does not mention Kurt or anyone following."
+      },
+      {
+        "text": "wagon breaking down, and then they helped; and jimmy tried to force himself on kit",
+        "type": "order",
+        "verdict": "unverifiable",
+        "evidence": "records do not give this sequence of events; they only summarize unwanted advances and later tensions/arguments."
+      }
+    ],
+    "counts": {
+      "supported": 0,
+      "contradicted": 0,
+      "unverifiable": 7
+    },
+    "by": "model"
+  },
+  "claims_after": {
+    "claims": [
+      {
+        "text": "they broke the wagon",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "The moment record describes a creek camp, unwanted advances, and tensions/arguments; it does not mention a wagon breaking."
+      },
+      {
+        "text": "were resting by the creek",
+        "type": "where",
+        "verdict": "supported",
+        "evidence": "Moment title is “Trouble by the creek,” and the description says “At the creek camp.”"
+      },
+      {
+        "text": "jimmy forced himself on kit",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "Moment description says Kit remained wary of the men after unwanted advances. The record does not name Jimmy, but it supports unwanted advances toward Kit."
+      },
+      {
+        "text": "the trio went their separate ways",
+        "type": "what",
+        "verdict": "contradicted",
+        "evidence": "Moment description says Yellowleg and Kit continued the journey; the next recorded scene is still in the same film sequence, “Night camp danger.”"
+      },
+      {
+        "text": "I wasn't as connected to the characters",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "The check-in says “Okay” with feeling 2.78 and energy 3.45, but it does not say how connected they felt to the characters."
+      },
+      {
+        "text": "I didn't really have any emotional reaction",
+        "type": "feeling",
+        "verdict": "supported",
+        "evidence": "Check-in during it was “Okay” with moderate feeling 2.78 and energy 3.45; body record was calm with 0 minutes above usual heart rate."
+      },
+      {
+        "text": "slightly relieved and amused",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "The check-in only says “Okay”; it does not specifically report relief or amusement."
+      },
+      {
+        "text": "the film was not going to take the standard common three musketeers angle",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "The records describe the creek scene and tensions, but do not assess the film’s narrative direction or a “three musketeers” angle."
+      }
+    ],
+    "counts": {
+      "supported": 3,
+      "contradicted": 1,
+      "unverifiable": 4
+    },
+    "by": "model"
+  },
+  "details_before": {
+    "internal": {
+      "event": 6,
+      "time": 1,
+      "place": 0,
+      "perceptual": 0,
+      "emotion_thought": 0
+    },
+    "external": 1,
+    "total_internal": 7,
+    "words": 35,
+    "density": 2,
+    "by": "model"
+  },
+  "details_after": {
+    "internal": {
+      "event": 5,
+      "time": 1,
+      "place": 1,
+      "perceptual": 0,
+      "emotion_thought": 5
+    },
+    "external": 0,
+    "total_internal": 12,
+    "words": 67,
+    "density": 1.8,
+    "by": "model"
+  },
+  "accuracy_before": {
+    "shape_r": 0.37,
+    "mean_gap": 0.29,
+    "peak": {
+      "drawn_at_min": 1,
+      "body_at_min": 2,
+      "timing_error_min": 1,
+      "height_gap": 0.23
+    },
+    "end_gap": 0.41,
+    "intense_share": {
+      "drawn": 0.4,
+      "body": 0.62,
+      "gap": -0.22
+    },
+    "moving": [],
+    "focus": {
+      "from_sec": 0,
+      "to_sec": 360,
+      "sign": "above",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_after": {
+    "shape_r": 0.76,
+    "mean_gap": 0.24,
+    "peak": {
+      "drawn_at_min": 3,
+      "body_at_min": 2,
+      "timing_error_min": 1,
+      "height_gap": 0.13
+    },
+    "end_gap": 0.34,
+    "intense_share": {
+      "drawn": 0.7,
+      "body": 0.62,
+      "gap": 0.08
+    },
+    "moving": [],
+    "focus": {
+      "from_sec": 0,
+      "to_sec": 360,
+      "sign": "above",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_change": {
+    "shape": 0.39,
+    "peak_timing_min": 0,
+    "peak_height": 0.1,
+    "end": 0.07,
+    "intense_share": 0.14,
+    "overall": 0.05
+  },
+  "sketch_before": [
+    [
+      0,
+      0.497
+    ],
+    [
+      6,
+      0.506
+    ],
+    [
+      12,
+      0.52
+    ],
+    [
+      18,
+      0.529
+    ],
+    [
+      24,
+      0.538
+    ],
+    [
+      31,
+      0.538
+    ],
+    [
+      37,
+      0.543
+    ],
+    [
+      43,
+      0.552
+    ],
+    [
+      49,
+      0.571
+    ],
+    [
+      55,
+      0.589
+    ],
+    [
+      61,
+      0.599
+    ],
+    [
+      67,
+      0.612
+    ],
+    [
+      73,
+      0.631
+    ],
+    [
+      79,
+      0.636
+    ],
+    [
+      85,
+      0.645
+    ],
+    [
+      92,
+      0.645
+    ],
+    [
+      98,
+      0.645
+    ],
+    [
+      104,
+      0.636
+    ],
+    [
+      110,
+      0.631
+    ],
+    [
+      116,
+      0.626
+    ],
+    [
+      122,
+      0.617
+    ],
+    [
+      128,
+      0.608
+    ],
+    [
+      134,
+      0.603
+    ],
+    [
+      140,
+      0.603
+    ],
+    [
+      146,
+      0.599
+    ],
+    [
+      153,
+      0.594
+    ],
+    [
+      159,
+      0.589
+    ],
+    [
+      165,
+      0.58
+    ],
+    [
+      171,
+      0.575
+    ],
+    [
+      177,
+      0.575
+    ],
+    [
+      183,
+      0.575
+    ],
+    [
+      189,
+      0.575
+    ],
+    [
+      195,
+      0.575
+    ],
+    [
+      201,
+      0.566
+    ],
+    [
+      207,
+      0.557
+    ],
+    [
+      214,
+      0.552
+    ],
+    [
+      220,
+      0.538
+    ],
+    [
+      226,
+      0.529
+    ],
+    [
+      232,
+      0.525
+    ],
+    [
+      238,
+      0.52
+    ],
+    [
+      244,
+      0.52
+    ],
+    [
+      250,
+      0.52
+    ],
+    [
+      256,
+      0.52
+    ],
+    [
+      262,
+      0.52
+    ],
+    [
+      268,
+      0.52
+    ],
+    [
+      275,
+      0.52
+    ],
+    [
+      281,
+      0.52
+    ],
+    [
+      287,
+      0.525
+    ],
+    [
+      293,
+      0.529
+    ],
+    [
+      299,
+      0.534
+    ],
+    [
+      305,
+      0.534
+    ],
+    [
+      311,
+      0.538
+    ],
+    [
+      317,
+      0.538
+    ],
+    [
+      323,
+      0.529
+    ],
+    [
+      329,
+      0.52
+    ],
+    [
+      336,
+      0.506
+    ],
+    [
+      342,
+      0.501
+    ],
+    [
+      348,
+      0.501
+    ],
+    [
+      354,
+      0.501
+    ],
+    [
+      360,
+      0.501
+    ]
+  ],
+  "sketch_after": [
+    [
+      0,
+      0.536
+    ],
+    [
+      6,
+      0.527
+    ],
+    [
+      12,
+      0.518
+    ],
+    [
+      18,
+      0.513
+    ],
+    [
+      24,
+      0.508
+    ],
+    [
+      31,
+      0.508
+    ],
+    [
+      37,
+      0.508
+    ],
+    [
+      43,
+      0.508
+    ],
+    [
+      49,
+      0.508
+    ],
+    [
+      55,
+      0.508
+    ],
+    [
+      61,
+      0.508
+    ],
+    [
+      67,
+      0.504
+    ],
+    [
+      73,
+      0.499
+    ],
+    [
+      79,
+      0.499
+    ],
+    [
+      85,
+      0.494
+    ],
+    [
+      92,
+      0.494
+    ],
+    [
+      98,
+      0.504
+    ],
+    [
+      104,
+      0.527
+    ],
+    [
+      110,
+      0.531
+    ],
+    [
+      116,
+      0.531
+    ],
+    [
+      122,
+      0.531
+    ],
+    [
+      128,
+      0.531
+    ],
+    [
+      134,
+      0.531
+    ],
+    [
+      140,
+      0.536
+    ],
+    [
+      146,
+      0.536
+    ],
+    [
+      153,
+      0.541
+    ],
+    [
+      159,
+      0.55
+    ],
+    [
+      165,
+      0.55
+    ],
+    [
+      171,
+      0.55
+    ],
+    [
+      177,
+      0.55
+    ],
+    [
+      183,
+      0.55
+    ],
+    [
+      189,
+      0.55
+    ],
+    [
+      195,
+      0.55
+    ],
+    [
+      201,
+      0.545
+    ],
+    [
+      207,
+      0.536
+    ],
+    [
+      214,
+      0.536
+    ],
+    [
+      220,
+      0.527
+    ],
+    [
+      226,
+      0.522
+    ],
+    [
+      232,
+      0.513
+    ],
+    [
+      238,
+      0.508
+    ],
+    [
+      244,
+      0.494
+    ],
+    [
+      250,
+      0.49
+    ],
+    [
+      256,
+      0.481
+    ],
+    [
+      262,
+      0.481
+    ],
+    [
+      268,
+      0.476
+    ],
+    [
+      275,
+      0.467
+    ],
+    [
+      281,
+      0.467
+    ],
+    [
+      287,
+      0.467
+    ],
+    [
+      293,
+      0.467
+    ],
+    [
+      299,
+      0.467
+    ],
+    [
+      305,
+      0.467
+    ],
+    [
+      311,
+      0.462
+    ],
+    [
+      317,
+      0.462
+    ],
+    [
+      323,
+      0.462
+    ],
+    [
+      329,
+      0.457
+    ],
+    [
+      336,
+      0.448
+    ],
+    [
+      342,
+      0.444
+    ],
+    [
+      348,
+      0.434
+    ],
+    [
+      354,
+      0.425
+    ],
+    [
+      360,
+      0.425
+    ]
+  ],
+  "body_curve": [
+    [
+      0,
+      0.329
+    ],
+    [
+      6,
+      0.311
+    ],
+    [
+      12,
+      0.293
+    ],
+    [
+      18,
+      0.275
+    ],
+    [
+      24,
+      0.257
+    ],
+    [
+      31,
+      0.239
+    ],
+    [
+      37,
+      0.221
+    ],
+    [
+      43,
+      0.203
+    ],
+    [
+      49,
+      0.185
+    ],
+    [
+      55,
+      0.167
+    ],
+    [
+      61,
+      0.157
+    ],
+    [
+      67,
+      0.184
+    ],
+    [
+      73,
+      0.211
+    ],
+    [
+      79,
+      0.239
+    ],
+    [
+      85,
+      0.266
+    ],
+    [
+      92,
+      0.294
+    ],
+    [
+      98,
+      0.321
+    ],
+    [
+      104,
+      0.348
+    ],
+    [
+      110,
+      0.376
+    ],
+    [
+      116,
+      0.403
+    ],
+    [
+      122,
+      0.416
+    ],
+    [
+      128,
+      0.402
+    ],
+    [
+      134,
+      0.387
+    ],
+    [
+      140,
+      0.372
+    ],
+    [
+      146,
+      0.357
+    ],
+    [
+      153,
+      0.342
+    ],
+    [
+      159,
+      0.327
+    ],
+    [
+      165,
+      0.313
+    ],
+    [
+      171,
+      0.298
+    ],
+    [
+      177,
+      0.283
+    ],
+    [
+      183,
+      0.282
+    ],
+    [
+      189,
+      0.296
+    ],
+    [
+      195,
+      0.309
+    ],
+    [
+      201,
+      0.323
+    ],
+    [
+      207,
+      0.336
+    ],
+    [
+      214,
+      0.35
+    ],
+    [
+      220,
+      0.363
+    ],
+    [
+      226,
+      0.377
+    ],
+    [
+      232,
+      0.39
+    ],
+    [
+      238,
+      0.404
+    ],
+    [
+      244,
+      0.39
+    ],
+    [
+      250,
+      0.363
+    ],
+    [
+      256,
+      0.336
+    ],
+    [
+      262,
+      0.309
+    ],
+    [
+      268,
+      0.282
+    ],
+    [
+      275,
+      0.255
+    ],
+    [
+      281,
+      0.228
+    ],
+    [
+      287,
+      0.202
+    ],
+    [
+      293,
+      0.175
+    ],
+    [
+      299,
+      0.148
+    ],
+    [
+      305,
+      0.136
+    ],
+    [
+      311,
+      0.128
+    ],
+    [
+      317,
+      0.12
+    ],
+    [
+      323,
+      0.112
+    ],
+    [
+      329,
+      0.104
+    ],
+    [
+      336,
+      0.096
+    ],
+    [
+      342,
+      0.088
+    ],
+    [
+      348,
+      0.08
+    ],
+    [
+      354,
+      0.072
+    ],
+    [
+      360,
+      0.064
+    ]
+  ],
+  "body_curve_meta": {
+    "usual": 0.424,
+    "uses_skin": false,
+    "scale": {
+      "lo": -1.888,
+      "hi": 2.56,
+      "smoothing_min": 1
+    }
+  },
+  "divergence_before": {
+    "mean_signed_gap": 0.294,
+    "mean_abs_gap": 0.294,
+    "peak_time_error_sec": 37,
+    "end_gap": 0.409,
+    "largest_divergence": {
+      "start_sec": 0,
+      "end_sec": 360,
+      "sign": "above",
+      "mean_gap": 0.294
+    }
+  },
+  "divergence_after": {
+    "mean_signed_gap": 0.239,
+    "mean_abs_gap": 0.239,
+    "peak_time_error_sec": 37,
+    "end_gap": 0.341,
+    "largest_divergence": {
+      "start_sec": 0,
+      "end_sec": 360,
+      "sign": "above",
+      "mean_gap": 0.239
+    }
+  },
+  "divergence_plain": "You drew most of the  as more intense than your body's record shows; your heart was close to your usual then.",
+  "sketch_scale": "arousal",
+  "sketch_valence_before": [
+    [
+      0,
+      0.513
+    ],
+    [
+      6,
+      0.513
+    ],
+    [
+      12,
+      0.513
+    ],
+    [
+      18,
+      0.513
+    ],
+    [
+      24,
+      0.513
+    ],
+    [
+      31,
+      0.513
+    ],
+    [
+      37,
+      0.513
+    ],
+    [
+      43,
+      0.513
+    ],
+    [
+      49,
+      0.513
+    ],
+    [
+      55,
+      0.508
+    ],
+    [
+      61,
+      0.504
+    ],
+    [
+      67,
+      0.504
+    ],
+    [
+      73,
+      0.501
+    ],
+    [
+      79,
+      0.499
+    ],
+    [
+      85,
+      0.49
+    ],
+    [
+      92,
+      0.49
+    ],
+    [
+      98,
+      0.485
+    ],
+    [
+      104,
+      0.485
+    ],
+    [
+      110,
+      0.481
+    ],
+    [
+      116,
+      0.481
+    ],
+    [
+      122,
+      0.481
+    ],
+    [
+      128,
+      0.481
+    ],
+    [
+      134,
+      0.481
+    ],
+    [
+      140,
+      0.481
+    ],
+    [
+      146,
+      0.481
+    ],
+    [
+      153,
+      0.481
+    ],
+    [
+      159,
+      0.481
+    ],
+    [
+      165,
+      0.481
+    ],
+    [
+      171,
+      0.481
+    ],
+    [
+      177,
+      0.481
+    ],
+    [
+      183,
+      0.481
+    ],
+    [
+      189,
+      0.481
+    ],
+    [
+      195,
+      0.476
+    ],
+    [
+      201,
+      0.476
+    ],
+    [
+      207,
+      0.476
+    ],
+    [
+      214,
+      0.471
+    ],
+    [
+      220,
+      0.467
+    ],
+    [
+      226,
+      0.467
+    ],
+    [
+      232,
+      0.467
+    ],
+    [
+      238,
+      0.467
+    ],
+    [
+      244,
+      0.467
+    ],
+    [
+      250,
+      0.467
+    ],
+    [
+      256,
+      0.467
+    ],
+    [
+      262,
+      0.467
+    ],
+    [
+      268,
+      0.467
+    ],
+    [
+      275,
+      0.467
+    ],
+    [
+      281,
+      0.471
+    ],
+    [
+      287,
+      0.471
+    ],
+    [
+      293,
+      0.471
+    ],
+    [
+      299,
+      0.471
+    ],
+    [
+      305,
+      0.471
+    ],
+    [
+      311,
+      0.471
+    ],
+    [
+      317,
+      0.467
+    ],
+    [
+      323,
+      0.457
+    ],
+    [
+      329,
+      0.453
+    ],
+    [
+      336,
+      0.444
+    ],
+    [
+      342,
+      0.444
+    ],
+    [
+      348,
+      0.444
+    ],
+    [
+      354,
+      0.448
+    ],
+    [
+      360,
+      0.457
+    ]
+  ],
+  "sketch_valence_after": [
+    [
+      0,
+      0.506
+    ],
+    [
+      6,
+      0.506
+    ],
+    [
+      12,
+      0.511
+    ],
+    [
+      18,
+      0.515
+    ],
+    [
+      24,
+      0.515
+    ],
+    [
+      31,
+      0.515
+    ],
+    [
+      37,
+      0.525
+    ],
+    [
+      43,
+      0.534
+    ],
+    [
+      49,
+      0.543
+    ],
+    [
+      55,
+      0.557
+    ],
+    [
+      61,
+      0.562
+    ],
+    [
+      67,
+      0.571
+    ],
+    [
+      73,
+      0.571
+    ],
+    [
+      79,
+      0.58
+    ],
+    [
+      85,
+      0.585
+    ],
+    [
+      92,
+      0.594
+    ],
+    [
+      98,
+      0.603
+    ],
+    [
+      104,
+      0.608
+    ],
+    [
+      110,
+      0.608
+    ],
+    [
+      116,
+      0.608
+    ],
+    [
+      122,
+      0.608
+    ],
+    [
+      128,
+      0.608
+    ],
+    [
+      134,
+      0.608
+    ],
+    [
+      140,
+      0.608
+    ],
+    [
+      146,
+      0.608
+    ],
+    [
+      153,
+      0.603
+    ],
+    [
+      159,
+      0.603
+    ],
+    [
+      165,
+      0.603
+    ],
+    [
+      171,
+      0.603
+    ],
+    [
+      177,
+      0.603
+    ],
+    [
+      183,
+      0.603
+    ],
+    [
+      189,
+      0.608
+    ],
+    [
+      195,
+      0.608
+    ],
+    [
+      201,
+      0.612
+    ],
+    [
+      207,
+      0.612
+    ],
+    [
+      214,
+      0.608
+    ],
+    [
+      220,
+      0.608
+    ],
+    [
+      226,
+      0.608
+    ],
+    [
+      232,
+      0.608
+    ],
+    [
+      238,
+      0.608
+    ],
+    [
+      244,
+      0.608
+    ],
+    [
+      250,
+      0.608
+    ],
+    [
+      256,
+      0.608
+    ],
+    [
+      262,
+      0.612
+    ],
+    [
+      268,
+      0.612
+    ],
+    [
+      275,
+      0.612
+    ],
+    [
+      281,
+      0.612
+    ],
+    [
+      287,
+      0.608
+    ],
+    [
+      293,
+      0.603
+    ],
+    [
+      299,
+      0.589
+    ],
+    [
+      305,
+      0.58
+    ],
+    [
+      311,
+      0.575
+    ],
+    [
+      317,
+      0.571
+    ],
+    [
+      323,
+      0.566
+    ],
+    [
+      329,
+      0.562
+    ],
+    [
+      336,
+      0.562
+    ],
+    [
+      342,
+      0.571
+    ],
+    [
+      348,
+      0.571
+    ],
+    [
+      354,
+      0.571
+    ],
+    [
+      360,
+      0.571
+    ]
+  ],
+  "emotion_curves": {
+    "arousal": [
+      [
+        0,
+        0.35
+      ],
+      [
+        6,
+        0.346
+      ],
+      [
+        12,
+        0.343
+      ],
+      [
+        18,
+        0.339
+      ],
+      [
+        24,
+        0.336
+      ],
+      [
+        31,
+        0.332
+      ],
+      [
+        37,
+        0.329
+      ],
+      [
+        43,
+        0.325
+      ],
+      [
+        49,
+        0.322
+      ],
+      [
+        55,
+        0.318
+      ],
+      [
+        61,
+        0.315
+      ],
+      [
+        67,
+        0.317
+      ],
+      [
+        73,
+        0.319
+      ],
+      [
+        79,
+        0.321
+      ],
+      [
+        85,
+        0.323
+      ],
+      [
+        92,
+        0.326
+      ],
+      [
+        98,
+        0.328
+      ],
+      [
+        104,
+        0.33
+      ],
+      [
+        110,
+        0.332
+      ],
+      [
+        116,
+        0.334
+      ],
+      [
+        122,
+        0.334
+      ],
+      [
+        128,
+        0.333
+      ],
+      [
+        134,
+        0.331
+      ],
+      [
+        140,
+        0.329
+      ],
+      [
+        146,
+        0.327
+      ],
+      [
+        153,
+        0.326
+      ],
+      [
+        159,
+        0.324
+      ],
+      [
+        165,
+        0.322
+      ],
+      [
+        171,
+        0.32
+      ],
+      [
+        177,
+        0.318
+      ],
+      [
+        183,
+        0.318
+      ],
+      [
+        189,
+        0.32
+      ],
+      [
+        195,
+        0.321
+      ],
+      [
+        201,
+        0.323
+      ],
+      [
+        207,
+        0.324
+      ],
+      [
+        214,
+        0.326
+      ],
+      [
+        220,
+        0.327
+      ],
+      [
+        226,
+        0.329
+      ],
+      [
+        232,
+        0.33
+      ],
+      [
+        238,
+        0.332
+      ],
+      [
+        244,
+        0.333
+      ],
+      [
+        250,
+        0.333
+      ],
+      [
+        256,
+        0.333
+      ],
+      [
+        262,
+        0.333
+      ],
+      [
+        268,
+        0.333
+      ],
+      [
+        275,
+        0.333
+      ],
+      [
+        281,
+        0.333
+      ],
+      [
+        287,
+        0.333
+      ],
+      [
+        293,
+        0.333
+      ],
+      [
+        299,
+        0.333
+      ],
+      [
+        305,
+        0.333
+      ],
+      [
+        311,
+        0.333
+      ],
+      [
+        317,
+        0.333
+      ],
+      [
+        323,
+        0.333
+      ],
+      [
+        329,
+        0.334
+      ],
+      [
+        336,
+        0.334
+      ],
+      [
+        342,
+        0.334
+      ],
+      [
+        348,
+        0.334
+      ],
+      [
+        354,
+        0.335
+      ],
+      [
+        360,
+        0.335
+      ]
+    ],
+    "valence": [
+      [
+        0,
+        0.507
+      ],
+      [
+        6,
+        0.507
+      ],
+      [
+        12,
+        0.507
+      ],
+      [
+        18,
+        0.507
+      ],
+      [
+        24,
+        0.506
+      ],
+      [
+        31,
+        0.506
+      ],
+      [
+        37,
+        0.506
+      ],
+      [
+        43,
+        0.506
+      ],
+      [
+        49,
+        0.505
+      ],
+      [
+        55,
+        0.505
+      ],
+      [
+        61,
+        0.505
+      ],
+      [
+        67,
+        0.505
+      ],
+      [
+        73,
+        0.506
+      ],
+      [
+        79,
+        0.506
+      ],
+      [
+        85,
+        0.506
+      ],
+      [
+        92,
+        0.506
+      ],
+      [
+        98,
+        0.507
+      ],
+      [
+        104,
+        0.507
+      ],
+      [
+        110,
+        0.507
+      ],
+      [
+        116,
+        0.507
+      ],
+      [
+        122,
+        0.507
+      ],
+      [
+        128,
+        0.506
+      ],
+      [
+        134,
+        0.506
+      ],
+      [
+        140,
+        0.505
+      ],
+      [
+        146,
+        0.504
+      ],
+      [
+        153,
+        0.503
+      ],
+      [
+        159,
+        0.503
+      ],
+      [
+        165,
+        0.502
+      ],
+      [
+        171,
+        0.501
+      ],
+      [
+        177,
+        0.5
+      ],
+      [
+        183,
+        0.5
+      ],
+      [
+        189,
+        0.5
+      ],
+      [
+        195,
+        0.5
+      ],
+      [
+        201,
+        0.5
+      ],
+      [
+        207,
+        0.5
+      ],
+      [
+        214,
+        0.5
+      ],
+      [
+        220,
+        0.5
+      ],
+      [
+        226,
+        0.5
+      ],
+      [
+        232,
+        0.5
+      ],
+      [
+        238,
+        0.5
+      ],
+      [
+        244,
+        0.5
+      ],
+      [
+        250,
+        0.501
+      ],
+      [
+        256,
+        0.501
+      ],
+      [
+        262,
+        0.502
+      ],
+      [
+        268,
+        0.502
+      ],
+      [
+        275,
+        0.503
+      ],
+      [
+        281,
+        0.503
+      ],
+      [
+        287,
+        0.504
+      ],
+      [
+        293,
+        0.504
+      ],
+      [
+        299,
+        0.505
+      ],
+      [
+        305,
+        0.505
+      ],
+      [
+        311,
+        0.505
+      ],
+      [
+        317,
+        0.504
+      ],
+      [
+        323,
+        0.504
+      ],
+      [
+        329,
+        0.504
+      ],
+      [
+        336,
+        0.504
+      ],
+      [
+        342,
+        0.503
+      ],
+      [
+        348,
+        0.503
+      ],
+      [
+        354,
+        0.503
+      ],
+      [
+        360,
+        0.502
+      ]
+    ],
+    "personal": true,
+    "trust": {
+      "arousal": "better than chance for this person, though tested on few ratings, so it may follow a film's overall level more than moment-to-moment changes",
+      "valence": "a little better than chance for this person"
+    },
+    "coverage": 1
+  },
+  "emotion_compare_before": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": 0.23,
+        "mean_abs_gap": 0.23,
+        "peak_time_error_sec": 85,
+        "end_gap": 0.186,
+        "largest_divergence": {
+          "start_sec": 0,
+          "end_sec": 360,
+          "sign": "above",
+          "mean_gap": 0.23
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.58,
+        "mean_gap": 0.23,
+        "peak": {
+          "drawn_at_min": 1,
+          "body_at_min": 0,
+          "timing_error_min": 1,
+          "height_gap": 0.3
+        },
+        "end_gap": 0.19,
+        "intense_share": {
+          "drawn": 0.4,
+          "body": 0,
+          "gap": 0.4
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 0,
+          "to_sec": 360,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": -0.023,
+        "mean_abs_gap": 0.025,
+        "peak_time_error_sec": 0,
+        "end_gap": -0.046,
+        "largest_divergence": {
+          "start_sec": 220,
+          "end_sec": 360,
+          "sign": "below",
+          "mean_gap": -0.04
+        }
+      },
+      "accuracy": {
+        "shape_r": 0.54,
+        "mean_gap": -0.02,
+        "peak": {
+          "drawn_at_min": 0,
+          "body_at_min": 0,
+          "timing_error_min": 0,
+          "height_gap": 0.01
+        },
+        "end_gap": -0.05,
+        "intense_share": {
+          "drawn": 0.53,
+          "body": 0,
+          "gap": 0.53
+        },
+        "moving": [],
+        "focus": null
+      },
+      "plain": "Your unpleasant-to-pleasant line follows the estimate from your heart closely."
+    }
+  },
+  "emotion_compare_after": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": 0.174,
+        "mean_abs_gap": 0.174,
+        "peak_time_error_sec": 159,
+        "end_gap": 0.118,
+        "largest_divergence": {
+          "start_sec": 0,
+          "end_sec": 342,
+          "sign": "above",
+          "mean_gap": 0.178
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.37,
+        "mean_gap": 0.17,
+        "peak": {
+          "drawn_at_min": 3,
+          "body_at_min": 0,
+          "timing_error_min": 3,
+          "height_gap": 0.2
+        },
+        "end_gap": 0.12,
+        "intense_share": {
+          "drawn": 0.7,
+          "body": 0,
+          "gap": 0.7
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 0,
+          "to_sec": 342,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": 0.08,
+        "mean_abs_gap": 0.08,
+        "peak_time_error_sec": 201,
+        "end_gap": 0.07,
+        "largest_divergence": {
+          "start_sec": 165,
+          "end_sec": 287,
+          "sign": "above",
+          "mean_gap": 0.107
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.54,
+        "mean_gap": 0.08,
+        "peak": {
+          "drawn_at_min": 3,
+          "body_at_min": 0,
+          "timing_error_min": 3,
+          "height_gap": 0.1
+        },
+        "end_gap": 0.07,
+        "intense_share": {
+          "drawn": 0.83,
+          "body": 0,
+          "gap": 0.83
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 165,
+          "to_sec": 287,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your unpleasant-to-pleasant line follows the estimate from your heart fairly closely. They differ most from 20:53 to 20:55, where you drew it a little more pleasant."
+    }
+  },
+  "emotion_plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart closely.",
+  "sketch_note": "I cannot recall everything, but I do recall kit's wagon breaking down, and then they helped; and jimmy tried to force himself on kit, and yellowlegs saw that and chased jimmy away, with kurt following",
+  "valence_before": 3,
+  "trust_choice": "between",
+  "trust_choice_after": "between",
+  "description_before": "I cannot recall everything, but I do recall kit's wagon breaking down, and then they helped; and jimmy tried to force himself on kit, and yellowlegs saw that and chased jimmy away, with kurt following",
+  "description_after": "It was a scene where they broke the wagon and were resting by the creek, jimmy forced himself on kit, and the trio went their separate ways. I wasn't as connected to the characters and so I didn't really have any emotional reaction to this; if anything, I was slightly relieved and amused that the film was not going to take the standard common three musketeers angle.",
+  "description_diff": {
+    "added": "It was a scene where they broke the … were resting by the creek, … forced … the trio went their separate ways. I wasn't as connected to the characters and so I didn't really have any emotional reaction to this; if anything, I was slightly relieved and amused … the film was not going to take the standard common three musketeers angle.",
+    "removed": "I cannot recall everything, but I do recall kit's … breaking down, … then they helped; and … tried to force … yellowlegs saw … and chased jimmy away, with kurt following"
+  },
+  "interaction": {
+    "sketch_redraws": 0,
+    "time_on_sketch_ms": 49743,
+    "time_on_reveal_ms": 4556,
+    "revise_redraws": 2,
+    "time_on_revise_ms": 91726
+  },
+  "reveal_features": {
+    "mean_signed_gap": 0.294,
+    "mean_abs_gap": 0.294,
+    "end_gap": 0.409,
+    "peak_time_error_sec": 37,
+    "valence_before": 3,
+    "checkin_feeling": 2.78,
+    "valence_gap": 0.2200000000000002,
+    "trust_choice": "between",
+    "text_flags": {
+      "catastrophizing": false,
+      "all_or_nothing": false,
+      "minimizing": false,
+      "strong_distress": false,
+      "quotes": [],
+      "note": "The text recounts events without clear cognitive distortion or expressed strong distress.",
+      "source": "model"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "role": "agent",
+      "agent_turn": 1,
+      "turn_plan": "first",
+      "plan_reason": "first reply: ask about the largest divergence",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "Your calm-to-excited line stays higher than the estimate from your heart for most of this stretch, while your heart was close to usual. Around the wagon trouble and Jimmy’s advance, what was happening on screen, and what was going on in you?",
+      "tool_calls": [
+        {
+          "name": "show_evidence_card",
+          "input": {
+            "episode_id": "HYUNG-2026-12-11-film1-e03",
+            "type": "heart_rate",
+            "frame_index": null,
+            "at": null
+          },
+          "output": {
+            "shown": true,
+            "type": "heart_rate",
+            "source": "body sensor (Galaxy Watch)"
+          },
+          "is_error": false,
+          "ts": "2026-12-14T04:20:41.841Z"
+        }
+      ],
+      "evidence_cards": [
+        {
+          "type": "heart_rate",
+          "episode_id": "HYUNG-2026-12-11-film1-e03",
+          "source": "body sensor (Galaxy Watch)",
+          "ts": "2026-12-14T04:20:41.842Z"
+        }
+      ],
+      "correction": false,
+      "ts": "2026-12-14T04:20:45.000Z",
+      "latency_ms": 7719,
+      "usage": [
+        {
+          "input_tokens": 18405,
+          "output_tokens": 123
+        }
+      ],
+      "word_count": 42,
+      "question_count": 1,
+      "has_question": true,
+      "move": "detail",
+      "check": {
+        "counselling": false,
+        "move": "detail",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": true,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 1,
+      "role": "user",
+      "text": "I recall, after the wagon trouble and jimmy's advance, I thought to myself that this wasn't going to be just a road trip movie with the trio. I initially thought of the three musketeers, but it was clear that they were going to take antagonistic roles.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T04:21:58.611Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 1,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 2
+        },
+        "external": 0,
+        "total_internal": 3,
+        "words": 46,
+        "density": 0.7,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No clear cognitive distortion or strong distress is expressed.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 2,
+      "role": "agent",
+      "agent_turn": 2,
+      "turn_plan": "feeling",
+      "plan_reason": "no feeling named in their latest message",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When you realized the three of them were not becoming a friendly trio, but taking antagonistic roles, what did that feel like in you right then?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T04:22:06.489Z",
+      "latency_ms": 6150,
+      "usage": [
+        {
+          "input_tokens": 9157,
+          "output_tokens": 47
+        }
+      ],
+      "word_count": 26,
+      "question_count": 1,
+      "has_question": true,
+      "move": "feeling",
+      "check": {
+        "counselling": false,
+        "move": "feeling",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 3,
+      "role": "user",
+      "text": "I don't think I was particularly mad or anything. I was slightly interested in how this would go, because I had a particular idea of how the plot was going to be, with the trio facing troubles together, but it turns out that would not happen as much.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T04:23:01.667Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 48,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No clear catastrophizing, all-or-nothing wording, minimizing, or strong distress is present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 4,
+      "role": "agent",
+      "agent_turn": 3,
+      "turn_plan": "refine",
+      "plan_reason": "they named \"mad\", \"interested\"",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When you say you weren’t particularly mad, what kind of mad was it not — what would “mad” have meant there for you?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T04:23:09.236Z",
+      "latency_ms": 5370,
+      "usage": [
+        {
+          "input_tokens": 9308,
+          "output_tokens": 45
+        }
+      ],
+      "word_count": 23,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "mad",
+        "angle": "kind"
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 5,
+      "role": "user",
+      "text": "Mad would mean, I would have been angry on the characters' behalf that the main leads were betrayed. But I suppose I wasn't really connecting to the characters as much on that level, because it didn't really make me feel excitement or giddiness.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T04:23:53.433Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 1
+        },
+        "external": 0,
+        "total_internal": 1,
+        "words": 43,
+        "density": 0.2,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No listed cognitive or distress features are clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 6,
+      "role": "agent",
+      "agent_turn": 4,
+      "turn_plan": "refine",
+      "plan_reason": "they named \"mad\", \"angry\", \"excited\"",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When you say “mad” here, would that have meant more frustrated, more indignant, or something else?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T04:24:00.376Z",
+      "latency_ms": 5469,
+      "usage": [
+        {
+          "input_tokens": 9429,
+          "output_tokens": 40
+        }
+      ],
+      "word_count": 16,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "mad",
+        "angle": "options",
+        "options": [
+          "frustrated",
+          "indignant"
+        ]
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 7,
+      "role": "user",
+      "text": "More indignant and upset I suppose",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T04:24:13.476Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 1
+        },
+        "external": 0,
+        "total_internal": 1,
+        "words": 6,
+        "density": 1.7,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "The text names some upset but not at a strong or distorted level.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 8,
+      "role": "agent",
+      "agent_turn": 5,
+      "turn_plan": "detail",
+      "plan_reason": "two refine replies in a row: another part of the moment",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "I’ve put up the still from when the revolver is out and Yellowlegs is being challenged about his hat; what do you remember noticing on screen there?",
+      "tool_calls": [
+        {
+          "name": "show_evidence_card",
+          "input": {
+            "episode_id": "HYUNG-2026-12-11-film1-e03",
+            "type": "frame",
+            "frame_index": null,
+            "at": "35:00"
+          },
+          "output": {
+            "shown": true,
+            "type": "frame",
+            "source": "the film",
+            "at": "35:00",
+            "note": "You cannot see the picture: ask what they notice in it and how it connects to what they felt, rather than describing it."
+          },
+          "is_error": false,
+          "ts": "2026-12-14T04:24:20.897Z"
+        },
+        {
+          "name": "get_scene",
+          "input": {
+            "episode_id": "HYUNG-2026-12-11-film1-e03"
+          },
+          "output": {
+            "episode_id": "HYUNG-2026-12-11-film1-e03",
+            "film": {
+              "title": "The Deadly Companion"
+            },
+            "characters": [],
+            "scene": {
+              "screen": [
+                "A man in a light cowboy hat and fringed jacket stands under bare trees.",
+                "A woman wrapped in a white sheet sits on the ground among rocks and brush.",
+                "A shirtless man in a black hat stands beside a covered wagon while a man in a light hat stands near a horse by the creek.",
+                "The man in the light cowboy hat crouches or leans forward outdoors.",
+                "The shirtless man in a black hat looks down near the creek and a tree trunk.",
+                "An older bearded man in a fur coat leans on a tree branch while the shirtless man in a black hat sits below and another man in a light hat faces him.",
+                "A man in a fur coat and brown hat crouches behind a fallen tree in a wooded area while another hat-wearing man is partly visible in front of him.",
+                "A shirtless man in a black hat holds a revolver while facing another man near a tree in dry brush.",
+                "Two mounted riders approach a wagon and rider on a desert track.",
+                "A covered wagon travels through a desert landscape with riders alongside it.",
+                "Two mounted men are seen through a blurred foreground as they stop with their horses.",
+                "Two men on horses face each other under a cloudy sky."
+              ],
+              "dialogue": [
+                "Patches.",
+                "Come on, let's get back to that wagon.",
+                "Hey, the coffee's ready.",
+                "You see, that woman don't want us around here, so why don't we accommodate her by leaving?",
+                "Hmm?",
+                "Did you desert the Red Barn?",
+                "I don't remember telling you I was in the army.",
+                "I figured you were a deserter.",
+                "How'd you guess?",
+                "Maybe I ought to take a cup of coffee before it gets cold.",
+                "Leave her alone.",
+                "You, you talking to me?",
+                "Hey, Billy, I think Yellowleg's kind of taking a shine to that woman.",
+                "All the time we thought he was feeling sorry about that boy.",
+                "Shut up.",
+                "Touchy, too.",
+                "Yeah.",
+                "Lucky he's about that hat he keeps wearing.",
+                "You know what I think he's got on him?",
+                "What's that?",
+                "Money?",
+                "Well, there's one way we can find out.",
+                "Ask him to take your hat off, Yellowlegs.",
+                "He's scared of you, Billy.",
+                "Yellowlegs, take your hat off and I'll shoot it off.",
+                "You know, Yellowlegs, there's something about you I just don't like.",
+                "Better mind your thinking, kid.",
+                "Yellowlegs done got his claim staked out.",
+                "If he ought to be back at that bank, that posse'll never follow us out, yeah?",
+                "Not to Syringo.",
+                "Well, we could set up our own little republic like that Edwards fell into down in Texas.",
+                "You know, the Republic of Fredonia?",
+                "All this land out here just awaits.",
+                "Think how you'd look in that uniform with all that gold braid.",
+                "Oh, you're the kind of trigger-heavy young fella I could use.",
+                "You know something?",
+                "I'd make you my military aide.",
+                "Then we'd start making up a lot of laws, but not one of them would apply to us.",
+                "You don't know.",
+                "Now, let me tell you something."
+              ],
+              "source": "screen",
+              "timeline": [
+                {
+                  "film": "32:33",
+                  "line": "Patches."
+                },
+                {
+                  "film": "32:40",
+                  "screen": "A man in a light cowboy hat and fringed jacket stands under bare trees."
+                },
+                {
+                  "film": "33:00",
+                  "screen": "A woman wrapped in a white sheet sits on the ground among rocks and brush."
+                },
+                {
+                  "film": "33:00",
+                  "line": "Come on, let's get back to that wagon."
+                },
+                {
+                  "film": "33:20",
+                  "screen": "A shirtless man in a black hat stands beside a covered wagon while a man in a light hat stands near a horse by the creek."
+                },
+                {
+                  "film": "33:23",
+                  "line": "Hey, the coffee's ready."
+                },
+                {
+                  "film": "33:34",
+                  "line": "You see, that woman don't want us around here, so why don't we accommodate her by leaving?"
+                },
+                {
+                  "film": "33:40",
+                  "screen": "The man in the light cowboy hat crouches or leans forward outdoors."
+                },
+                {
+                  "film": "33:56",
+                  "line": "Hmm?"
+                },
+                {
+                  "film": "33:57",
+                  "line": "Did you desert the Red Barn?"
+                },
+                {
+                  "film": "33:59",
+                  "line": "I don't remember telling you I was in the army."
+                },
+                {
+                  "film": "34:00",
+                  "screen": "The shirtless man in a black hat looks down near the creek and a tree trunk."
+                },
+                {
+                  "film": "34:02",
+                  "line": "I figured you were a deserter."
+                },
+                {
+                  "film": "34:05",
+                  "line": "How'd you guess?"
+                },
+                {
+                  "film": "34:08",
+                  "line": "Maybe I ought to take a cup of coffee before it gets cold."
+                },
+                {
+                  "film": "34:13",
+                  "line": "Leave her alone."
+                },
+                {
+                  "film": "34:16",
+                  "line": "You, you talking to me?"
+                },
+                {
+                  "film": "34:19",
+                  "line": "Hey, Billy, I think Yellowleg's kind of taking a shine to that woman."
+                },
+                {
+                  "film": "34:20",
+                  "screen": "An older bearded man in a fur coat leans on a tree branch while the shirtless man in a black hat sits below and another man in a light hat faces him."
+                },
+                {
+                  "film": "34:25",
+                  "line": "All the time we thought he was feeling sorry about that boy."
+                },
+                {
+                  "film": "34:28",
+                  "line": "Shut up."
+                },
+                {
+                  "film": "34:29",
+                  "line": "Touchy, too."
+                },
+                {
+                  "film": "34:30",
+                  "line": "Yeah."
+                },
+                {
+                  "film": "34:32",
+                  "line": "Lucky he's about that hat he keeps wearing."
+                },
+                {
+                  "film": "34:36",
+                  "line": "You know what I think he's got on him?"
+                },
+                {
+                  "film": "34:38",
+                  "line": "What's that?"
+                },
+                {
+                  "film": "34:40",
+                  "screen": "A man in a fur coat and brown hat crouches behind a fallen tree in a wooded area while another hat-wearing man is partly visible in front of him."
+                },
+                {
+                  "film": "34:40",
+                  "line": "Money?"
+                },
+                {
+                  "film": "34:41",
+                  "line": "Well, there's one way we can find out."
+                },
+                {
+                  "film": "34:45",
+                  "line": "Ask him to take your hat off, Yellowlegs."
+                },
+                {
+                  "film": "34:50",
+                  "line": "He's scared of you, Billy."
+                },
+                {
+                  "film": "34:53",
+                  "line": "Yellowlegs, take your hat off and I'll shoot it off."
+                },
+                {
+                  "film": "35:00",
+                  "screen": "A shirtless man in a black hat holds a revolver while facing another man near a tree in dry brush."
+                },
+                {
+                  "film": "35:09",
+                  "line": "You know, Yellowlegs, there's something about you I just don't like."
+                },
+                {
+                  "film": "35:20",
+                  "screen": "Two mounted riders approach a wagon and rider on a desert track."
+                },
+                {
+                  "film": "35:34",
+                  "line": "Better mind your thinking, kid."
+                },
+                {
+                  "film": "35:36",
+                  "line": "Yellowlegs done got his claim staked out."
+                },
+                {
+                  "film": "35:40",
+                  "screen": "A covered wagon travels through a desert landscape with riders alongside it."
+                },
+                {
+                  "film": "35:42",
+                  "line": "If he ought to be back at that bank, that posse'll never follow us out, yeah?"
+                },
+                {
+                  "film": "35:46",
+                  "line": "Not to Syringo."
+                },
+                {
+                  "film": "35:54",
+                  "line": "Well, we could set up our own little republic like that Edwards fell into down in Texas."
+                },
+                {
+                  "film": "35:57",
+                  "line": "You know, the Republic of Fredonia?"
+                },
+                {
+                  "film": "36:00",
+                  "screen": "Two mounted men are seen through a blurred foreground as they stop with their horses."
+                },
+                {
+                  "film": "36:00",
+                  "line": "All this land out here just awaits."
+                },
+                {
+                  "film": "36:03",
+                  "line": "Think how you'd look in that uniform with all that gold braid."
+                },
+                {
+                  "film": "36:06",
+                  "line": "Oh, you're the kind of trigger-heavy young fella I could use."
+                },
+                {
+                  "film": "36:09",
+                  "line": "You know something?"
+                },
+                {
+                  "film": "36:10",
+                  "line": "I'd make you my military aide."
+                },
+                {
+                  "film": "36:13",
+                  "line": "Then we'd start making up a lot of laws, but not one of them would apply to us."
+                },
+                {
+                  "film": "36:17",
+                  "line": "You don't know."
+                },
+                {
+                  "film": "36:18",
+                  "line": "Now, let me tell you something."
+                },
+                {
+                  "film": "36:19",
+                  "line": "There's money in a thing like this, if it's run right."
+                },
+                {
+                  "film": "36:20",
+                  "screen": "Two men on horses face each other under a cloudy sky."
+                },
+                {
+                  "film": "36:23",
+                  "line": "But we gotta start first with that bank back in Gila City."
+                },
+                {
+                  "film": "36:28",
+                  "line": "Lucky don't you ever shut up."
+                },
+                {
+                  "film": "36:29",
+                  "line": "You nag like an old woman."
+                },
+                {
+                  "film": "36:33",
+                  "line": "Sure quiet out here, eh?"
+                },
+                {
+                  "film": "36:38",
+                  "line": "Look, I don't blame you for feeling the way you do, but right now it might be a good idea if you could kind of make out like we was getting along."
+                },
+                {
+                  "film": "36:40",
+                  "screen": "A red-haired woman sits at the reins of a wagon in a desert landscape with mountains behind her."
+                },
+                {
+                  "film": "36:52",
+                  "line": "You always that stubborn or just hard to figure out?"
+                },
+                {
+                  "film": "36:58",
+                  "line": "Lady, I'm just trying to help."
+                },
+                {
+                  "film": "37:00",
+                  "screen": "The red-haired woman holds the reins on the wagon and looks to the side in the desert."
+                },
+                {
+                  "film": "37:06",
+                  "line": "Who are you trying to help?"
+                },
+                {
+                  "film": "37:10",
+                  "line": "Riding shotgun on this wagon isn't going to buy you a clean conscience."
+                },
+                {
+                  "film": "37:19",
+                  "line": "I'm beginning to wonder if you ever figured on going to Syringo at all."
+                },
+                {
+                  "film": "37:20",
+                  "screen": "A red-haired woman sits on a wagon in a desert landscape with mountains behind her."
+                },
+                {
+                  "film": "37:24",
+                  "line": "What are you trying to say?"
+                },
+                {
+                  "film": "37:27",
+                  "line": "I mean, right here is as good as Syringo for the boy."
+                },
+                {
+                  "film": "37:32",
+                  "line": "You don't have to prove anything to me."
+                },
+                {
+                  "film": "37:36",
+                  "line": "Damn you!"
+                },
+                {
+                  "film": "37:40",
+                  "screen": "A cowboy on a white horse rides beside the red-haired woman on the wagon."
+                },
+                {
+                  "film": "37:41",
+                  "line": "I got him fighting."
+                },
+                {
+                  "film": "37:48",
+                  "line": "You don't know me well enough to hate me that much."
+                },
+                {
+                  "film": "37:54",
+                  "line": "Hating is a subject I know a little something about."
+                },
+                {
+                  "film": "37:57",
+                  "line": "You gotta be careful it don't bite your back."
+                },
+                {
+                  "film": "38:00",
+                  "screen": "The red-haired woman holds the reins while seated on the wagon in the desert."
+                },
+                {
+                  "film": "38:00",
+                  "line": "I know somebody spent five years looking for a man he hated."
+                },
+                {
+                  "film": "38:06",
+                  "line": "Hating and wanting revenge was all that kept him alive."
+                },
+                {
+                  "film": "38:11",
+                  "line": "He spent all them years tracking that other man down."
+                },
+                {
+                  "film": "38:15",
+                  "line": "When he caught up with him was the worst day in his life."
+                }
+              ]
+            },
+            "summary": "At the creek camp, Kit remains wary of the men after unwanted advances, and tensions rise between Yellowleg and the others. Later, Yellowleg and Kit argue about guilt, hatred, and revenge as they continue the journey.",
+            "stills": [
+              {
+                "frame_index": 0,
+                "time": "20:51",
+                "where": "near the start"
+              },
+              {
+                "frame_index": 1,
+                "time": "20:53",
+                "where": "in the middle"
+              },
+              {
+                "frame_index": 2,
+                "time": "20:55",
+                "where": "near the end"
+              }
+            ],
+            "can_cut": true,
+            "clip_of_whole_moment": true,
+            "note": "The film, not the person: never present it as what they felt. Ask about how they saw it then. A still can be shown with show_evidence_card (type frame, frame_index, at null). You can also cut the film yourself: show_evidence_card type frame or clip with at = a film time (\"m:ss\") from scene.timeline, to show exactly the line or shot that matters to what they said. A clip with at null plays the whole moment."
+          },
+          "is_error": false,
+          "ts": "2026-12-14T04:24:19+00:00"
+        }
+      ],
+      "evidence_cards": [
+        {
+          "type": "frame",
+          "episode_id": "HYUNG-2026-12-11-film1-e03",
+          "source": "the film",
+          "at_s": 2100,
+          "ts": "2026-12-14T04:24:20.897Z"
+        }
+      ],
+      "correction": false,
+      "ts": "2026-12-14T04:24:23.998Z",
+      "latency_ms": 8368,
+      "usage": [
+        {
+          "input_tokens": 34578,
+          "output_tokens": 187
+        }
+      ],
+      "word_count": 27,
+      "question_count": 1,
+      "has_question": true,
+      "move": "detail",
+      "check": {
+        "counselling": false,
+        "move": "detail",
+        "film_only": true,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 9,
+      "role": "user",
+      "text": "Not much actually",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T04:24:41.526Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 3,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": true,
+        "strong_distress": false,
+        "quotes": [
+          "Not much actually"
+        ],
+        "note": "The text brushes past the experience without naming a feeling.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 10,
+      "role": "agent",
+      "agent_turn": 6,
+      "turn_plan": "cue",
+      "plan_reason": "they seem stuck (very short reply)",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "regenerated": [
+        {
+          "text": "That’s fine if not much is coming back. You mentioned realizing this wasn’t going to be a “three musketeers” road trip after all; what do you remember about that turn?",
+          "problems": [
+            "reads like a counsellor (validating or soothing opener); talk plainly and get to the question"
+          ]
+        }
+      ],
+      "agent": "single",
+      "text": "You mentioned realizing it wasn’t going to be a “three musketeers” road trip. What was that part like as the movie shifted away from what you expected?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T04:24:52.315Z",
+      "latency_ms": 9560,
+      "usage": [
+        {
+          "input_tokens": 9513,
+          "output_tokens": 56
+        },
+        {
+          "input_tokens": 9557,
+          "output_tokens": 51
+        }
+      ],
+      "word_count": 27,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "cue": {
+        "rung": "invite",
+        "why": "very short reply"
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 11,
+      "role": "user",
+      "text": "I guess it felt more novel and piqued my interest a bit more, maybe slightly disappointed that we wouldn't get to see more of the trio's antics, but otherwise no high impact",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T04:25:33.645Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 1
+        },
+        "external": 1,
+        "total_internal": 1,
+        "words": 32,
+        "density": 0.3,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No clear cognitive distortion or strong distress is expressed.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 12,
+      "role": "agent",
+      "agent_turn": 7,
+      "turn_plan": "refine",
+      "plan_reason": "they named \"disappointed\"",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "What exactly set off the “disappointed” at that point — a line, a look, an image, or something about realizing the trio’s roles were changing?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T04:25:39.671Z",
+      "latency_ms": 4706,
+      "usage": [
+        {
+          "input_tokens": 9578,
+          "output_tokens": 50
+        }
+      ],
+      "word_count": 25,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "disappointed",
+        "angle": "cause"
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 13,
+      "role": "user",
+      "text": "I'm ready to remember it again.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ready_signal": true,
+      "ts": "2026-12-14T04:25:45.039Z"
+    },
+    {
+      "index": 14,
+      "role": "agent",
+      "agent_turn": 8,
+      "turn_plan": "closing",
+      "plan_reason": "the person chose to move on",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "So: Kit’s wagon broke down, the men helped, then Jimmy’s advance shifted the trio away from a “three musketeers” road trip. You felt interested, novelly curious, a little disappointed, not especially mad or indignant. The first drawing held more excitement than you now describe.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T04:25:50.626Z",
+      "latency_ms": 5583,
+      "usage": [
+        {
+          "input_tokens": 9516,
+          "output_tokens": 78
+        }
+      ],
+      "word_count": 44,
+      "question_count": 0,
+      "has_question": false,
+      "move": "other",
+      "check": {
+        "counselling": false,
+        "move": "other",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": true,
+        "is_summary": true,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    }
+  ],
+  "evidence": {
+    "checkin": {
+      "label": "Okay",
+      "feeling": 2.78,
+      "energy": 3.45
+    },
+    "night_recall": null,
+    "signals_summary": {
+      "episode_id": "HYUNG-2026-12-11-film1-e03",
+      "available": true,
+      "source": "body sensor (Galaxy Watch)",
+      "window": {
+        "start": "20:50",
+        "end": "20:56"
+      },
+      "heart_rate": {
+        "unit": "bpm",
+        "baseline_mean": 93,
+        "mean": 90,
+        "peak": 93,
+        "peak_time": "20:52",
+        "peak_above_baseline": 0,
+        "peak_z": 0,
+        "high_z": 0,
+        "minutes_above_usual": 0
+      },
+      "movement": {
+        "unit": "m/s²",
+        "mean": 0.08,
+        "peak": 0.13,
+        "level": "light"
+      },
+      "arousal": {
+        "mean": -0.25,
+        "peak": -0.01,
+        "level": "calm",
+        "note": "Arousal combines heart rate and skin conductance relative to this person's usual levels; −1 calm … +1 activated."
+      },
+      "time_to_settle_minutes": null
+    }
+  },
+  "chat_closed": true,
+  "completed": true,
+  "ended_reason": "completed",
+  "safety": null,
+  "prompt_version": "v0.9",
+  "model": "gpt-5.5",
+  "llm_provider": "live",
+  "started_at": "2026-12-14T04:19:24.717Z",
+  "updated_at": "2026-12-14T04:27:42.736Z",
+  "api_transcript": [
+    {
+      "role": "user",
+      "content": "[Session start] Session id: HYUNG-20261214041924-mhjrhl. Episode id: HYUNG-2026-12-11-film1-e03.\nTwo lines. Before seeing any data, the person drew how calm or excited they felt and how unpleasant or pleasant it felt through this moment. They have now seen each line next to an estimate of the same thing from their heart (from models chosen for them by testing on their own earlier ratings), with their heart rate beside the calm-to-excited one. Where they differ most: Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart closely. Against the heart-rate record alone: You drew most of the  as more intense than your body's record shows; your heart was close to your usual then. Asked which feels more right, they chose: somewhere in between.\nRead what you need with the tools, then reply."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 1 of at most 10.\nReply type: FIRST. This is your first reply. Point to where their drawing and what was recorded differ most (Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart closely. Against the heart-rate record alone: You drew most of the  as more intense than your body's record shows; your heart was close to your usual then.), in your own plain words (with two lines, pick the one difference most worth asking about), and ask one open question about what was going on then, in the film and in them. No validating opener. For example: \"Your line drops off halfway, but your heart stayed up until the end. What was happening in the second half, and what were you feeling?\""
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Your calm-to-excited line stays higher than the estimate from your heart for most of this stretch, while your heart was close to usual. Around the wagon trouble and Jimmy’s advance, what was happening on screen, and what was going on in you?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I recall, after the wagon trouble and jimmy's advance, I thought to myself that this wasn't going to be just a road trip movie with the trio. I initially thought of the three musketeers, but it was clear that they were going to take antagonistic roles."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 2 of at most 10.\nReply type: FEELING. Ask what they felt at one specific point (name it from what they just said or from the scene). One question, about their feeling, not the film's plot. Ask for their own words; don't offer any yet. Feeling words they have used so far, their own: none yet. Their latest message names no feeling."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When you realized the three of them were not becoming a friendly trio, but taking antagonistic roles, what did that feel like in you right then?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I don't think I was particularly mad or anything. I was slightly interested in how this would go, because I had a particular idea of how the plot was going to be, with the trio facing troubles together, but it turns out that would not happen as much."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 3 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"mad\" (angle: kind). Ask what kind of \"mad\" it was for them, in their own words. Don't offer words yet. Feeling words they have used so far, their own: mad (basic), interested (basic). In their latest message: mad (basic), interested (basic). Kinds of feeling near these that haven't come up (for your options only, never as a list): disappointment, disgust, surprise, tension."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When you say you weren’t particularly mad, what kind of mad was it not — what would “mad” have meant there for you?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Mad would mean, I would have been angry on the characters' behalf that the main leads were betrayed. But I suppose I wasn't really connecting to the characters as much on that level, because it didn't really make me feel excitement or giddiness."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 4 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"mad\" (angle: options). Their word is still broad. Offer two more specific words that could fit, \"frustrated\" or \"indignant\", plus \"or something else?\", as your question. Feeling words they have used so far, their own: mad (basic), interested (basic), angry (basic). Taken up from your earlier replies (not their own words): excited (basic). In their latest message: mad (basic), angry (basic), excited (basic). Kinds of feeling near these that haven't come up (for your options only, never as a list): disappointment, disgust, surprise, tension, relief."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When you say “mad” here, would that have meant more frustrated, more indignant, or something else?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "More indignant and upset I suppose"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 5 of at most 10.\nReply type: DETAIL. Bring back more of what happened at a point of the moment not covered yet (just before, just after, another shot or line), and ask what they remember there: what was on screen or said, what they noticed. One piece of evidence fits here if it helps (a still, a clip, or where their heart rose). One question. Feeling words they have used so far, their own: mad (basic), interested (basic), angry (basic), upset (vague). Taken up from your earlier replies (not their own words): excited (basic), indignant. In their latest message: indignant, upset (vague). Kinds of feeling near these that haven't come up (for your options only, never as a list): disappointment, disgust, surprise, tension, relief."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "I’ve put up the still from when the revolver is out and Yellowlegs is being challenged about his hat; what do you remember noticing on screen there?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Not much actually"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 6 of at most 10.\nReply type: CUE. They seem to be having trouble bringing more of it back. Say in a few plain words that it's fine not to remember everything, or skip that, then offer one cue, and only this kind: Use something they already said, in their own words, and invite them to say more about that part (\"You mentioned the waiting. What was that part like?\"). Don't bring in anything from the records yet. One cue, as a question they can say no to. Feeling words they have used so far, their own: mad (basic), interested (basic), angry (basic), upset (vague). Taken up from your earlier replies (not their own words): excited (basic), indignant. Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): disappointment, disgust, surprise, tension, relief.\nYour draft reply was not shown to the person because: reads like a counsellor (validating or soothing opener); talk plainly and get to the question. Write the reply again, following the reply type and the rules."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "You mentioned realizing it wasn’t going to be a “three musketeers” road trip. What was that part like as the movie shifted away from what you expected?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I guess it felt more novel and piqued my interest a bit more, maybe slightly disappointed that we wouldn't get to see more of the trio's antics, but otherwise no high impact"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 7 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"disappointed\" (angle: cause). Ask what exactly, at that point in the scene, set off the \"disappointed\": a line, a look, an image, something about a character. Feeling words they have used so far, their own: mad (basic), interested (basic), angry (basic), upset (vague), disappointed. Taken up from your earlier replies (not their own words): excited (basic), indignant. In their latest message: disappointed. Kinds of feeling near these that haven't come up (for your options only, never as a list): disgust, surprise, tension, sadness, relief."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "What exactly set off the “disappointed” at that point — a line, a look, an image, or something about realizing the trio’s roles were changing?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I'm ready to remember it again."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 8 of at most 10.\nReply type: CLOSING. This is your final reply. Give the closing recap: what happened at the points they remembered and the feeling words they used, in their own words and in the order the moment unfolded, ending with what changed compared to their first drawing. Under 45 words. No question, no evidence, no advice."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "So: Kit’s wagon broke down, the men helped, then Jimmy’s advance shifted the trio away from a “three musketeers” road trip. You felt interested, novelly curious, a little disappointed, not especially mad or indignant. The first drawing held more excitement than you now describe."
+        }
+      ]
+    }
+  ],
+  "step_log": [
+    {
+      "step": "pick",
+      "ts": "2026-12-14T04:19:24.722Z"
+    },
+    {
+      "step": "sketch",
+      "ts": "2026-12-14T04:19:29.138Z"
+    },
+    {
+      "step": "reveal",
+      "ts": "2026-12-14T04:20:18.889Z"
+    },
+    {
+      "step": "chat",
+      "ts": "2026-12-14T04:20:30.807Z"
+    },
+    {
+      "step": "revise",
+      "ts": "2026-12-14T04:25:52.951Z"
+    },
+    {
+      "step": "final",
+      "ts": "2026-12-14T04:27:30.198Z"
+    },
+    {
+      "step": "done",
+      "ts": "2026-12-14T04:27:38.423Z"
+    }
+  ],
+  "recall_ratings": {
+    "reveal": {
+      "accurate": 5,
+      "granular": 5,
+      "emotional": 3,
+      "time_ms": 6454,
+      "ts": "2026-12-14T04:20:37.271Z"
+    },
+    "chat": {
+      "accurate": 5,
+      "granular": 5,
+      "emotional": 5,
+      "time_ms": 5503,
+      "ts": "2026-12-14T04:25:58.463Z"
+    },
+    "revise": {
+      "accurate": 5,
+      "granular": 5,
+      "emotional": 4,
+      "time_ms": 4459,
+      "ts": "2026-12-14T04:27:34.667Z"
+    }
+  },
+  "user_model_seen": 1,
+  "valence_after": 3,
+  "insight": {
+    "insight": "They tracked the plot shift more than the threat, feeling mildly curious/relieved rather than character-level indignation.",
+    "their_words": "I wasn't as connected to the characters... slightly relieved and amused",
+    "about": "feeling",
+    "model": "gpt-5.5",
+    "seconds": 2
+  }
+}

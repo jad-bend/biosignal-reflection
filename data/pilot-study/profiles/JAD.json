@@ -1,0 +1,274 @@
+{
+ "summary": "",
+ "updated_at": "2026-12-13T22:56:51.970Z",
+ "baseline": {
+  "personality": {
+   "instrument": "TIPI",
+   "scale": "1 to 7",
+   "extraversion": 5,
+   "agreeableness": 4.5,
+   "conscientiousness": 5,
+   "emotional_stability": 5.5,
+   "openness": 5.5
+  },
+  "emotion_regulation": {
+   "instrument": "ERQ",
+   "scale": "1 to 7",
+   "reappraisal": 5.83,
+   "suppression": 4.25
+  },
+  "immersion": {
+   "instrument": "IRI Fantasy subscale",
+   "scale": "0 to 4",
+   "fantasy": 2.43
+  },
+  "items": {
+   "TIPI": [
+    6,
+    5,
+    7,
+    3,
+    5,
+    4,
+    6,
+    5,
+    6,
+    2
+   ],
+   "ERQ": [
+    6,
+    5,
+    6,
+    2,
+    5,
+    5,
+    6,
+    6,
+    5,
+    6
+   ],
+   "IRI Fantasy subscale": [
+    3,
+    2,
+    2,
+    2,
+    1,
+    4,
+    3
+   ]
+  },
+  "state": {
+   "sleep_hours": 7,
+   "caffeine_3h": true,
+   "exercise_1h": false,
+   "watch_wrist": "Left",
+   "view_context": "Alone",
+   "mood": {
+    "valence": 5,
+    "arousal": 3,
+    "scale": "1 to 9 (SAM)"
+   }
+  },
+  "source": {
+   "file": "20261212-043002_user+model+for+cog+agents_December+11,+2026_21.20-LABELS.zip",
+   "response_id": "R_5smLyyRhi0vmhg1",
+   "recorded": "2026-12-11 11:49:25",
+   "time_zone": "America/Denver"
+  },
+  "imported_at": "2026-12-12T04:30:12+00:00"
+ },
+ "traits": {
+  "extraversion": 5,
+  "agreeableness": 4.5,
+  "conscientiousness": 5,
+  "emotional_stability": 5.5,
+  "openness": 5.5,
+  "reappraisal": 5.83,
+  "suppression": 4.25,
+  "fantasy": 2.43
+ },
+ "insights": [
+  {
+   "insight": "She may feel protective, pit-in-stomach concern when a grieving mother has to stay brave under men’s doubt and harassment.",
+   "their_words": "“a deep sense of concern for her as she had little time to grieve yet has to put on this brave face”",
+   "about": "feeling",
+   "date": "2026-12-11",
+   "episode_id": "JAD-2026-12-11-film1-e02",
+   "session_id": "JAD-20261213043518-qlu3a3",
+   "saved_at": "2026-12-13T04:52:28+00:00"
+  },
+  {
+   "insight": "Her memory sharpened around men piling onto Kit’s grief, bringing rage, “bruh” annoyance, and anticipatory agony for what Kit must endure.",
+   "their_words": "“i felt the rage of that ragebait and sympathy for her… anticipatory agony for this journey kit has to endure”",
+   "about": "feeling",
+   "date": "2026-12-11",
+   "episode_id": "JAD-2026-12-11-film1-e03",
+   "session_id": "JAD-20261213050045-u0h4rh",
+   "saved_at": "2026-12-13T05:24:01+00:00"
+  },
+  {
+   "insight": "They may watch danger through their body: visceral “ouch” sympathy turns into desperation for escape and anger at the deceiver.",
+   "their_words": "“i tend to watch with my body”",
+   "about": "their body",
+   "date": "2026-12-13",
+   "episode_id": "JAD-2026-12-13-film1-e06",
+   "session_id": "JAD-20261213233538-qpth5w",
+   "saved_at": "2026-12-13T23:52:43+00:00"
+  },
+  {
+   "insight": "They remember this as urgent rooting: defeat turns into pseudopanic/excitement when Reggie is close, but the kid and killers make it uncertain.",
+   "their_words": "“a bit of ‘what are we gonna do!’ and also felt like a win for reggie”",
+   "about": "feeling",
+   "date": "2026-12-11",
+   "episode_id": "JAD-2026-12-11-film2-e05",
+   "session_id": "JAD-20261214000555-bol5n5",
+   "saved_at": "2026-12-14T00:19:59+00:00"
+  }
+ ],
+ "user_model": {
+  "summary": "They remember films through urgent rooting for threatened characters, especially when someone is trapped, exposed, or physically hurt. Their first recall may misplace the scene, but clips or rewatching bring back concrete action, bodily phrases, and mixed stakes.",
+  "how_they_remember": [
+   "Rooting structures memory: worry, defeat, satisfaction, and urgency gather around whether the favored character can escape or catch up [Charade rooftop: “you’re kinda rooting for Dyle”].",
+   "They often “watch with my body”; visceral danger becomes crawly, tingly, ouch-sympathy [Monica reveal: “i tend to watch with my body”].",
+   "They remember uncertainty as the main emotional engine: not knowing who has stamps, whether she gives up, or if he escapes [Stamp fortune: “uncertainty...main cause”].",
+   "First recalls can be scene-wrong or partial, then become much richer after clips/rewatch [Stamp fortune: “dont remember”; internal details 7 to 22].",
+   "They tend to draw moments more intense and longer than body record; sketch-body match remains low [8 first recalls: +0.16 intensity, r=0.12]."
+  ],
+  "what_helps": [
+   "Offer a short clip or concrete scene ID when they are unsure; it restored the stamp scene and produced “pseudopanic” detail [Stamp fortune: “oh yes now i remember”].",
+   "Ask for their own wording after a label; it yields vivid phrases like “pseudopanic,” “hurry it up,” “crawly,” and “ouch” [Stamp fortune; Monica reveal].",
+   "Ask what exact screen detail set it off; they named the kid holding stamps and Monica’s body weight on spikes [Stamp fortune; Monica reveal].",
+   "Link body-watching across scenes gently; they accepted the pattern and named it themselves [Monica reveal: “watch with my body”].",
+   "End with a recap in their casual terms; it organized mixed fear, anger, sympathy, desperation without pushback [Monica reveal recap]."
+  ],
+  "what_to_avoid": [
+   "Do not treat the heart record as more right by default; they chose record once, but also “between” and “unsure” [Monica reveal; Julia trapped; rooftop fight].",
+   "Avoid forcing a single cause when the scene is mixed; they often combine sympathy, fear, anger, excitement, and suspense [Monica reveal: “mix of both”].",
+   "Do not stay abstract; broad feeling prompts work better after concrete scene cues or clips [Stamp fortune: “Honestly i dont remember what i saw”].",
+   "Avoid polished replacements for their language; their useful terms are casual and invented [Stamp fortune: “pseudopanic LOL”; Monica reveal: “oof”]."
+  ],
+  "how_they_talk": "They open with scene uncertainty or a quick plot summary, then sort feelings through casual, compressed labels. They respond well to slow, concrete follow-ups and often qualify with “maybe,” “kinda,” or “idk.”",
+  "check_next": [
+   "When a scene has bodily harm, see if “watch with my body” recurs without being suggested.",
+   "Check whether uncertainty plus rooting reliably produces their excitement/panic blend.",
+   "Test whether clips help most when they misplace the scene, versus when they already recall it.",
+   "Watch whether they continue drawing intensity above the heart record while sometimes trusting the record."
+  ],
+  "changed": "Broadened the model from Kit-specific protective reactions to a cross-film rooting/uncertainty pattern. Added bodily watching from Monica, retained clip usefulness and body-record caution with updated 8-reflection measures.",
+  "measured": {
+   "moments": 8,
+   "with_body_record": 8,
+   "films": [
+    "2026-12-11",
+    "2026-12-13"
+   ],
+   "first_recall": {
+    "mean_gap": 0.16,
+    "intense_share_gap": 0.16,
+    "peak_timing_error_min": 2,
+    "end_gap": 0.09,
+    "shape_r": 0.12,
+    "internal_details": 8.38
+   },
+   "plain": [
+    "draws moments more intense than the body record on average (+0.16)",
+    "remembers the intense part as longer than the body record (+0.16 of the moment)",
+    "places the peak 2 min from the body's peak on average",
+    "remembers the end as more intense than recorded (+0.09)",
+    "sketch and body rise and fall together little (r = 0.12)",
+    "gives about 8.38 specific details of their own in a first description"
+   ],
+   "note": "From their first recalls only (before any data or conversation), in both conditions. Small numbers: hunches."
+  },
+  "sessions_seen": [
+   "JAD-20261213043518-qlu3a3",
+   "JAD-20261213045405-j6ancx",
+   "JAD-20261213050045-u0h4rh",
+   "JAD-20261213052518-n6ajw3",
+   "JAD-20261213233538-qpth5w",
+   "JAD-20261213235311-4ea55a",
+   "JAD-20261214000555-bol5n5",
+   "JAD-20261214002002-yte6f4"
+  ],
+  "version": 2,
+  "updated_at": "2026-12-14T00:26:17+00:00",
+  "by": "gpt-5.5",
+  "from_sessions": [
+   "JAD-20261213233538-qpth5w",
+   "JAD-20261213235311-4ea55a",
+   "JAD-20261214000555-bol5n5",
+   "JAD-20261214002002-yte6f4"
+  ]
+ },
+ "user_model_history": [
+  {
+   "summary": "They often remember films through Kit’s predicament and their protective reactions to her: concern, rage at being doubted, sympathy, and bodily unease. First recall can be sparse or uncertain, but clips and revisiting quickly produce many concrete scene details.",
+   "how_they_remember": [
+    "Tracks moral pressure on Kit more than neutral plot; details gather around men doubting, harassing, or burdening her [Leaving: “men were...harassing and mocking her”].",
+    "Names feelings in casual approximations, then refines them through examples: “pit in stomachy,” “bruh,” “ragebaiting” [Leaving: “idk what to call that”].",
+    "First recall may miss or blur the scene, but rewatching unlocks many details [Revenge speech: 0 to 15 internal details].",
+    "Remembered intensity can exceed or undershoot body record; sketch and body matched little in first recalls [all first recalls: shape r = 0.08].",
+    "Often places later consequences into the feeling: worry about what Kit must endure next [Revenge speech: “anticipatory agony for this journey”]."
+   ],
+   "what_helps": [
+    "Use clips when recall is uncertain; they moved from “don’t quite remember” to specific rage, gunshot, slumping, sympathy [Revenge speech].",
+    "Ask what exact line or action set it off; they identified Yellowleg doubting her as the trigger [Revenge speech: “the way he seemed to doubt her”].",
+    "Accept their own casual labels and build from them; “bruh” led to slumping and annoyance [Revenge speech: “bruh”].",
+    "Recap in their words at the end; it gathered concern, admiration, fear, pit-stomach, and disorientation without pushback [Leaving conversation].",
+    "Heart-record discrepancies can open later-memory questions, especially when paired with scene cues [Leaving: heart stayed up; “staredown...ominous vibes”]."
+   ],
+   "what_to_avoid": [
+    "Do not press too abstractly on inner feeling; they pushed back with confusion [Leaving: “what do you mean?”].",
+    "Avoid forcing one precise cause when they say it is mixed [Leaving: “a bit of everything idk if i can pin point it”].",
+    "Do not over-rely on body data as truth; they often chose “between” or “unsure” for what felt right [which_felt_more_right: between/unsure].",
+    "Avoid clinical or polished emotion words before theirs; they prefer approximate language like “dang,” “bruh,” “pit in stomachy” [multiple reflections]."
+   ],
+   "how_they_talk": "They open with plot uncertainty or a plain scene summary, then add feeling in casual language. Pace is exploratory, with many qualifiers like “maybe,” “idk,” and “to be honest.”",
+   "check_next": [
+    "When a scene involves someone vulnerable being doubted, see if concern/rage/sympathy recur without being suggested.",
+    "Test whether clips reliably increase internal details after an uncertain first recall.",
+    "Watch whether body-record mismatches help only when tied to concrete screen moments.",
+    "Check if they keep preferring “between/unsure” when sketch and body disagree."
+   ],
+   "changed": "Created the first model from four Deadly Companion reflections and first-recall measures; emphasized supported patterns around protective concern, casual feeling labels, clip-aided recall, and caution with body-data authority.",
+   "measured": {
+    "moments": 4,
+    "with_body_record": 4,
+    "films": [
+     "2026-12-11"
+    ],
+    "first_recall": {
+     "mean_gap": 0,
+     "intense_share_gap": 0.18,
+     "peak_timing_error_min": 1.75,
+     "end_gap": -0.11,
+     "shape_r": 0.08,
+     "internal_details": 6.25
+    },
+    "plain": [
+     "remembers the intense part as longer than the body record (+0.18 of the moment)",
+     "places the peak 1.75 min from the body's peak on average",
+     "remembers the end as calmer than recorded (-0.11)",
+     "sketch and body rise and fall together little (r = 0.08)",
+     "gives about 6.25 specific details of their own in a first description"
+    ],
+    "note": "From their first recalls only (before any data or conversation), in both conditions. Small numbers: hunches."
+   },
+   "sessions_seen": [
+    "JAD-20261213043518-qlu3a3",
+    "JAD-20261213045405-j6ancx",
+    "JAD-20261213050045-u0h4rh",
+    "JAD-20261213052518-n6ajw3"
+   ],
+   "version": 1,
+   "updated_at": "2026-12-13T05:32:27+00:00",
+   "by": "gpt-5.5",
+   "from_sessions": [
+    "JAD-20261213043518-qlu3a3",
+    "JAD-20261213045405-j6ancx",
+    "JAD-20261213050045-u0h4rh",
+    "JAD-20261213052518-n6ajw3"
+   ]
+  }
+ ]
+}

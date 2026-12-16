@@ -1,0 +1,2557 @@
+{
+  "session_id": "JAD-20261213045405-j6ancx",
+  "pid": "JAD",
+  "date": "2026-12-11",
+  "entry_point": "reflect_today",
+  "episode_id": "JAD-2026-12-11-film1-e07",
+  "suggested_episodes": [
+    {
+      "id": "JAD-2026-12-11-film1-e07",
+      "score": 0.088,
+      "rank": 1,
+      "features": {
+        "arousal_peak": 0.333,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 1.4,
+        "sc_peak_z": null,
+        "hr_high_z": 1,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.11,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": 1,
+        "source": "recorded"
+      },
+      "reason": "This one stood out in your day."
+    },
+    {
+      "id": "JAD-2026-12-11-film1-e04",
+      "score": 0.08,
+      "rank": 2,
+      "features": {
+        "arousal_peak": 0.3,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 1,
+        "sc_peak_z": null,
+        "hr_high_z": 0.9,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.16,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": 5,
+        "source": "recorded"
+      },
+      "reason": "This moment might be worth a second look."
+    },
+    {
+      "id": "JAD-2026-12-11-film1-e06",
+      "score": 0.08,
+      "rank": 3,
+      "features": {
+        "arousal_peak": 0.3,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 0.9,
+        "sc_peak_z": null,
+        "hr_high_z": 0.9,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": -0.09,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": null,
+        "source": "recorded"
+      },
+      "reason": "There may be more to this one than you noticed."
+    }
+  ],
+  "user_override": false,
+  "step": "done",
+  "free_recall": {
+    "entries": [],
+    "time_ms": 0
+  },
+  "recall_match": {
+    "entries": [],
+    "remembered": [],
+    "missed": [
+      "JAD-2026-12-11-film1",
+      "JAD-2026-12-11-film1-e01",
+      "JAD-2026-12-11-film1-e02",
+      "JAD-2026-12-11-film1-e03",
+      "JAD-2026-12-11-film1-e04",
+      "JAD-2026-12-11-film1-e05",
+      "JAD-2026-12-11-film1-e06",
+      "JAD-2026-12-11-film1-e07",
+      "JAD-2026-12-11-film1-e08",
+      "JAD-2026-12-11-film2",
+      "JAD-2026-12-11-film2-e01",
+      "JAD-2026-12-11-film2-e02",
+      "JAD-2026-12-11-film2-e03",
+      "JAD-2026-12-11-film2-e04",
+      "JAD-2026-12-11-film2-e05",
+      "JAD-2026-12-11-film2-e06"
+    ],
+    "unrecorded": [],
+    "by": "words"
+  },
+  "patterns": {
+    "participant_id": "JAD",
+    "before": "2026-12-11",
+    "days_used": [],
+    "chosen": [],
+    "candidates": [],
+    "rejected": [],
+    "by": "code",
+    "steps": [],
+    "model": null
+  },
+  "pick": {
+    "episode_id": "JAD-2026-12-11-film1-e07",
+    "reason": "The graveyard search has a clear emotional turn that may be useful to unpack.",
+    "why": "Strong reflectable candidate with elevated heart rate, changing ratings from very unpleasant to more activated/neutral, and a pivotal discovery/expectation-shift in the film.",
+    "pattern_id": null,
+    "fit": null,
+    "remembered": false,
+    "by": "agent",
+    "alternatives": [
+      "JAD-2026-12-11-film1-e04",
+      "JAD-2026-12-11-film1-e06",
+      "JAD-2026-12-11-film1-e03",
+      "JAD-2026-12-11-film1-e01",
+      "JAD-2026-12-11-film1-e05",
+      "JAD-2026-12-11-film1-e08"
+    ],
+    "rule_pick": "JAD-2026-12-11-film1-e07",
+    "precedent_mode": "similar",
+    "precedent": null,
+    "steps": [],
+    "model": null,
+    "agent": "single",
+    "plan": [
+      {
+        "episode_id": "JAD-2026-12-11-film1-e02",
+        "reason": "This departure scene may be worth revisiting as the journey begins under pressure.",
+        "why": "[removed: refers to the participant’s survey answers on life context]",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "JAD-2026-12-11-film1-e07",
+        "reason": "The graveyard search has a clear emotional turn that may be useful to unpack.",
+        "why": "Strong reflectable candidate with elevated heart rate, changing ratings from very unpleasant to more activated/neutral, and a pivotal discovery/expectation-shift in the film.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "JAD-2026-12-11-film1-e04",
+        "reason": "The night camp scene carries tension and a difficult choice to continue on.",
+        "why": "Low valence rating, modest heart-rate elevation, and a tense overnight confrontation followed by continuing despite pressure; likely rich for reflection without avoid-topic concerns.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "JAD-2026-12-11-film1-e06",
+        "reason": "[removed: refers to the participant’s survey answers on life context]",
+        "why": "[removed: refers to the participant’s survey answers on life context]",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "JAD-2026-12-11-film1-e01",
+        "reason": "The opening loss sets the whole story in motion and drew an immediate response.",
+        "why": "Participant actively marked the moment and rated it relatively arousing and unpleasant; though heart rate was not elevated, it is narratively central and emotionally salient.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "JAD-2026-12-11-film1-e05",
+        "reason": "Kit’s story by the stream may invite reflection on judgment and feeling ungrounded.",
+        "why": "Scene involves Kit describing judgment and loss; low valence rating and high model arousal peak, with possible thematic tie to participant’s interest in feeling grounded, though physiological evidence is weaker.",
+        "pattern_id": null
+      }
+    ],
+    "plan_source": "carried"
+  },
+  "precedent_mode": "similar",
+  "precedent": null,
+  "pattern_fit": [],
+  "run": {
+    "id": "JAD-run-20261213043515-m03jsc",
+    "index": 2,
+    "planned": 4,
+    "exclude": [
+      "JAD-2026-12-11-film1-e02"
+    ],
+    "conditions": [
+      "agent",
+      "self",
+      "agent",
+      "self"
+    ]
+  },
+  "review_mode": "self",
+  "pattern_names": [],
+  "claims_before": {
+    "claims": [
+      {
+        "text": "this was when kit was searching the graves for her husband's tombstone",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment description: Kit searches the mission graveyard for her husband’s grave."
+      },
+      {
+        "text": "so that she can bury her son next to him",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "record says Kit searches for her husband’s grave, but does not state the purpose was to bury her son next to him."
+      },
+      {
+        "text": "she couldn't find it for a while",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment description: she reacts when the name is not where she expects it."
+      },
+      {
+        "text": "yellowleg was getting upset",
+        "type": "who",
+        "verdict": "unverifiable",
+        "evidence": "records do not mention Yellowleg during this moment or describe his reaction."
+      },
+      {
+        "text": "i remember feeling like a worrisome sense",
+        "type": "feeling",
+        "verdict": "contradicted",
+        "evidence": "check-in during it: Okay, with feeling 2.33 and energy 3.33."
+      }
+    ],
+    "counts": {
+      "supported": 2,
+      "contradicted": 1,
+      "unverifiable": 2
+    },
+    "by": "model"
+  },
+  "claims_after": {
+    "claims": [
+      {
+        "text": "kit first sends yellowleg to take a look for the tombstone",
+        "type": "what",
+        "verdict": "contradicted",
+        "evidence": "moment description says Kit searches the mission graveyard herself; it does not say she first sends Yellowleg."
+      },
+      {
+        "text": "the tombstone of her late husband",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment description says Kit searches the mission graveyard for her husband’s grave."
+      },
+      {
+        "text": "he doesn't find it",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "record says the name is not where Kit expects it, but does not say Yellowleg looked or failed to find it."
+      },
+      {
+        "text": "doubts her",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "record does not describe Yellowleg doubting Kit."
+      },
+      {
+        "text": "this made me feel like she's been wronged",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "check-in during it says Okay, but does not describe feeling that Kit was wronged."
+      },
+      {
+        "text": "i was worried maybe she is lying",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "check-in during it says Okay, but does not mention worry or suspicion that she was lying."
+      },
+      {
+        "text": "yellowleg just as he's about to give up on her finds the tombstone",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "record does not say Yellowleg found the tombstone or was about to give up."
+      },
+      {
+        "text": "i was excited to see that maybe she'll get her happy ending",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "check-in during it says Okay, but does not mention excitement or hope for a happy ending."
+      },
+      {
+        "text": "towards the end of the scene billy shows up",
+        "type": "when",
+        "verdict": "supported",
+        "evidence": "moment description says soon after, Turkey and Billy appear; the moment runs 16:44–16:50."
+      },
+      {
+        "text": "billy shows up for a showdown",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "record says Billy appears and forces the situation indoors, but the next recorded segment is titled 'The final shootout' after this moment."
+      },
+      {
+        "text": "i felt the rug be pulled from underneath me",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "check-in during it says Okay, but does not describe feeling shocked or disappointed."
+      }
+    ],
+    "counts": {
+      "supported": 2,
+      "contradicted": 1,
+      "unverifiable": 8
+    },
+    "by": "model"
+  },
+  "details_before": {
+    "internal": {
+      "event": 5,
+      "time": 1,
+      "place": 1,
+      "perceptual": 0,
+      "emotion_thought": 2
+    },
+    "external": 2,
+    "total_internal": 9,
+    "words": 50,
+    "density": 1.8,
+    "by": "model"
+  },
+  "details_after": {
+    "internal": {
+      "event": 9,
+      "time": 3,
+      "place": 0,
+      "perceptual": 0,
+      "emotion_thought": 5
+    },
+    "external": 0,
+    "total_internal": 17,
+    "words": 93,
+    "density": 1.8,
+    "by": "model"
+  },
+  "accuracy_before": {
+    "shape_r": 0.12,
+    "mean_gap": 0.16,
+    "peak": {
+      "drawn_at_min": 2,
+      "body_at_min": 5,
+      "timing_error_min": 3,
+      "height_gap": -0.09
+    },
+    "end_gap": -0.11,
+    "intense_share": {
+      "drawn": 0.88,
+      "body": 0.45,
+      "gap": 0.43
+    },
+    "moving": [],
+    "focus": {
+      "from_sec": 0,
+      "to_sec": 244,
+      "sign": "above",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_after": {
+    "shape_r": 0.91,
+    "mean_gap": 0.08,
+    "peak": {
+      "drawn_at_min": 5,
+      "body_at_min": 5,
+      "timing_error_min": 0,
+      "height_gap": -0.01
+    },
+    "end_gap": 0.02,
+    "intense_share": {
+      "drawn": 0.42,
+      "body": 0.45,
+      "gap": -0.03
+    },
+    "moving": [],
+    "focus": {
+      "from_sec": 18,
+      "to_sec": 122,
+      "sign": "above",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_change": {
+    "shape": 0.79,
+    "peak_timing_min": 3,
+    "peak_height": 0.08,
+    "end": 0.09,
+    "intense_share": 0.4,
+    "overall": 0.08
+  },
+  "sketch_before": [
+    [
+      0,
+      0.64
+    ],
+    [
+      6,
+      0.652
+    ],
+    [
+      12,
+      0.666
+    ],
+    [
+      18,
+      0.672
+    ],
+    [
+      24,
+      0.677
+    ],
+    [
+      31,
+      0.684
+    ],
+    [
+      37,
+      0.687
+    ],
+    [
+      43,
+      0.691
+    ],
+    [
+      49,
+      0.699
+    ],
+    [
+      55,
+      0.707
+    ],
+    [
+      61,
+      0.716
+    ],
+    [
+      67,
+      0.725
+    ],
+    [
+      73,
+      0.733
+    ],
+    [
+      79,
+      0.742
+    ],
+    [
+      85,
+      0.754
+    ],
+    [
+      92,
+      0.757
+    ],
+    [
+      98,
+      0.765
+    ],
+    [
+      104,
+      0.766
+    ],
+    [
+      110,
+      0.768
+    ],
+    [
+      116,
+      0.773
+    ],
+    [
+      122,
+      0.776
+    ],
+    [
+      128,
+      0.779
+    ],
+    [
+      134,
+      0.781
+    ],
+    [
+      140,
+      0.783
+    ],
+    [
+      146,
+      0.783
+    ],
+    [
+      153,
+      0.783
+    ],
+    [
+      159,
+      0.783
+    ],
+    [
+      165,
+      0.783
+    ],
+    [
+      171,
+      0.783
+    ],
+    [
+      177,
+      0.782
+    ],
+    [
+      183,
+      0.779
+    ],
+    [
+      189,
+      0.776
+    ],
+    [
+      195,
+      0.776
+    ],
+    [
+      201,
+      0.776
+    ],
+    [
+      207,
+      0.776
+    ],
+    [
+      214,
+      0.777
+    ],
+    [
+      220,
+      0.778
+    ],
+    [
+      226,
+      0.778
+    ],
+    [
+      232,
+      0.781
+    ],
+    [
+      238,
+      0.781
+    ],
+    [
+      244,
+      0.781
+    ],
+    [
+      250,
+      0.781
+    ],
+    [
+      256,
+      0.781
+    ],
+    [
+      262,
+      0.781
+    ],
+    [
+      268,
+      0.781
+    ],
+    [
+      275,
+      0.781
+    ],
+    [
+      281,
+      0.781
+    ],
+    [
+      287,
+      0.781
+    ],
+    [
+      293,
+      0.781
+    ],
+    [
+      299,
+      0.781
+    ],
+    [
+      305,
+      0.772
+    ],
+    [
+      311,
+      0.761
+    ],
+    [
+      317,
+      0.749
+    ],
+    [
+      323,
+      0.739
+    ],
+    [
+      329,
+      0.728
+    ],
+    [
+      336,
+      0.717
+    ],
+    [
+      342,
+      0.704
+    ],
+    [
+      348,
+      0.689
+    ],
+    [
+      354,
+      0.672
+    ],
+    [
+      360,
+      0.572
+    ]
+  ],
+  "sketch_after": [
+    [
+      0,
+      0.591
+    ],
+    [
+      6,
+      0.591
+    ],
+    [
+      12,
+      0.593
+    ],
+    [
+      18,
+      0.595
+    ],
+    [
+      24,
+      0.597
+    ],
+    [
+      31,
+      0.597
+    ],
+    [
+      37,
+      0.597
+    ],
+    [
+      43,
+      0.593
+    ],
+    [
+      49,
+      0.585
+    ],
+    [
+      55,
+      0.579
+    ],
+    [
+      61,
+      0.574
+    ],
+    [
+      67,
+      0.569
+    ],
+    [
+      73,
+      0.563
+    ],
+    [
+      79,
+      0.558
+    ],
+    [
+      85,
+      0.552
+    ],
+    [
+      92,
+      0.545
+    ],
+    [
+      98,
+      0.539
+    ],
+    [
+      104,
+      0.525
+    ],
+    [
+      110,
+      0.52
+    ],
+    [
+      116,
+      0.522
+    ],
+    [
+      122,
+      0.523
+    ],
+    [
+      128,
+      0.523
+    ],
+    [
+      134,
+      0.525
+    ],
+    [
+      140,
+      0.532
+    ],
+    [
+      146,
+      0.537
+    ],
+    [
+      153,
+      0.541
+    ],
+    [
+      159,
+      0.543
+    ],
+    [
+      165,
+      0.543
+    ],
+    [
+      171,
+      0.543
+    ],
+    [
+      177,
+      0.543
+    ],
+    [
+      183,
+      0.543
+    ],
+    [
+      189,
+      0.561
+    ],
+    [
+      195,
+      0.606
+    ],
+    [
+      201,
+      0.642
+    ],
+    [
+      207,
+      0.678
+    ],
+    [
+      214,
+      0.704
+    ],
+    [
+      220,
+      0.725
+    ],
+    [
+      226,
+      0.743
+    ],
+    [
+      232,
+      0.752
+    ],
+    [
+      238,
+      0.786
+    ],
+    [
+      244,
+      0.796
+    ],
+    [
+      250,
+      0.799
+    ],
+    [
+      256,
+      0.813
+    ],
+    [
+      262,
+      0.827
+    ],
+    [
+      268,
+      0.835
+    ],
+    [
+      275,
+      0.843
+    ],
+    [
+      281,
+      0.849
+    ],
+    [
+      287,
+      0.851
+    ],
+    [
+      293,
+      0.852
+    ],
+    [
+      299,
+      0.852
+    ],
+    [
+      305,
+      0.852
+    ],
+    [
+      311,
+      0.864
+    ],
+    [
+      317,
+      0.864
+    ],
+    [
+      323,
+      0.86
+    ],
+    [
+      329,
+      0.851
+    ],
+    [
+      336,
+      0.842
+    ],
+    [
+      342,
+      0.839
+    ],
+    [
+      348,
+      0.831
+    ],
+    [
+      354,
+      0.827
+    ],
+    [
+      360,
+      0.798
+    ]
+  ],
+  "body_curve": [
+    [
+      0,
+      0.537
+    ],
+    [
+      6,
+      0.515
+    ],
+    [
+      12,
+      0.494
+    ],
+    [
+      18,
+      0.473
+    ],
+    [
+      24,
+      0.452
+    ],
+    [
+      31,
+      0.43
+    ],
+    [
+      37,
+      0.409
+    ],
+    [
+      43,
+      0.388
+    ],
+    [
+      49,
+      0.367
+    ],
+    [
+      55,
+      0.345
+    ],
+    [
+      61,
+      0.329
+    ],
+    [
+      67,
+      0.338
+    ],
+    [
+      73,
+      0.346
+    ],
+    [
+      79,
+      0.355
+    ],
+    [
+      85,
+      0.364
+    ],
+    [
+      92,
+      0.372
+    ],
+    [
+      98,
+      0.381
+    ],
+    [
+      104,
+      0.389
+    ],
+    [
+      110,
+      0.398
+    ],
+    [
+      116,
+      0.407
+    ],
+    [
+      122,
+      0.418
+    ],
+    [
+      128,
+      0.436
+    ],
+    [
+      134,
+      0.454
+    ],
+    [
+      140,
+      0.472
+    ],
+    [
+      146,
+      0.49
+    ],
+    [
+      153,
+      0.507
+    ],
+    [
+      159,
+      0.525
+    ],
+    [
+      165,
+      0.543
+    ],
+    [
+      171,
+      0.561
+    ],
+    [
+      177,
+      0.579
+    ],
+    [
+      183,
+      0.59
+    ],
+    [
+      189,
+      0.596
+    ],
+    [
+      195,
+      0.602
+    ],
+    [
+      201,
+      0.608
+    ],
+    [
+      207,
+      0.613
+    ],
+    [
+      214,
+      0.619
+    ],
+    [
+      220,
+      0.625
+    ],
+    [
+      226,
+      0.631
+    ],
+    [
+      232,
+      0.636
+    ],
+    [
+      238,
+      0.642
+    ],
+    [
+      244,
+      0.66
+    ],
+    [
+      250,
+      0.684
+    ],
+    [
+      256,
+      0.708
+    ],
+    [
+      262,
+      0.733
+    ],
+    [
+      268,
+      0.757
+    ],
+    [
+      275,
+      0.781
+    ],
+    [
+      281,
+      0.805
+    ],
+    [
+      287,
+      0.829
+    ],
+    [
+      293,
+      0.853
+    ],
+    [
+      299,
+      0.877
+    ],
+    [
+      305,
+      0.872
+    ],
+    [
+      311,
+      0.86
+    ],
+    [
+      317,
+      0.849
+    ],
+    [
+      323,
+      0.837
+    ],
+    [
+      329,
+      0.826
+    ],
+    [
+      336,
+      0.814
+    ],
+    [
+      342,
+      0.803
+    ],
+    [
+      348,
+      0.791
+    ],
+    [
+      354,
+      0.78
+    ],
+    [
+      360,
+      0.768
+    ]
+  ],
+  "body_curve_meta": {
+    "usual": 0.49,
+    "uses_skin": false,
+    "scale": {
+      "lo": -1.734,
+      "hi": 1.806,
+      "smoothing_min": 1
+    }
+  },
+  "divergence_before": {
+    "mean_signed_gap": 0.161,
+    "mean_abs_gap": 0.206,
+    "peak_time_error_sec": 159,
+    "end_gap": -0.105,
+    "largest_divergence": {
+      "start_sec": 0,
+      "end_sec": 244,
+      "sign": "above",
+      "mean_gap": 0.262
+    }
+  },
+  "divergence_after": {
+    "mean_signed_gap": 0.085,
+    "mean_abs_gap": 0.091,
+    "peak_time_error_sec": 12,
+    "end_gap": 0.017,
+    "largest_divergence": {
+      "start_sec": 18,
+      "end_sec": 122,
+      "sign": "above",
+      "mean_gap": 0.176
+    }
+  },
+  "divergence_plain": "You drew most of the  as more intense than your body's record shows; your heart was close to your usual then.",
+  "sketch_scale": "arousal",
+  "sketch_valence_before": [
+    [
+      0,
+      0.283
+    ],
+    [
+      6,
+      0.283
+    ],
+    [
+      12,
+      0.283
+    ],
+    [
+      18,
+      0.283
+    ],
+    [
+      24,
+      0.283
+    ],
+    [
+      31,
+      0.283
+    ],
+    [
+      37,
+      0.283
+    ],
+    [
+      43,
+      0.283
+    ],
+    [
+      49,
+      0.283
+    ],
+    [
+      55,
+      0.283
+    ],
+    [
+      61,
+      0.283
+    ],
+    [
+      67,
+      0.283
+    ],
+    [
+      73,
+      0.288
+    ],
+    [
+      79,
+      0.296
+    ],
+    [
+      85,
+      0.305
+    ],
+    [
+      92,
+      0.318
+    ],
+    [
+      98,
+      0.323
+    ],
+    [
+      104,
+      0.328
+    ],
+    [
+      110,
+      0.329
+    ],
+    [
+      116,
+      0.338
+    ],
+    [
+      122,
+      0.351
+    ],
+    [
+      128,
+      0.368
+    ],
+    [
+      134,
+      0.378
+    ],
+    [
+      140,
+      0.394
+    ],
+    [
+      146,
+      0.414
+    ],
+    [
+      153,
+      0.432
+    ],
+    [
+      159,
+      0.441
+    ],
+    [
+      165,
+      0.455
+    ],
+    [
+      171,
+      0.461
+    ],
+    [
+      177,
+      0.472
+    ],
+    [
+      183,
+      0.482
+    ],
+    [
+      189,
+      0.493
+    ],
+    [
+      195,
+      0.504
+    ],
+    [
+      201,
+      0.517
+    ],
+    [
+      207,
+      0.529
+    ],
+    [
+      214,
+      0.546
+    ],
+    [
+      220,
+      0.562
+    ],
+    [
+      226,
+      0.575
+    ],
+    [
+      232,
+      0.585
+    ],
+    [
+      238,
+      0.596
+    ],
+    [
+      244,
+      0.609
+    ],
+    [
+      250,
+      0.621
+    ],
+    [
+      256,
+      0.627
+    ],
+    [
+      262,
+      0.631
+    ],
+    [
+      268,
+      0.634
+    ],
+    [
+      275,
+      0.639
+    ],
+    [
+      281,
+      0.643
+    ],
+    [
+      287,
+      0.643
+    ],
+    [
+      293,
+      0.643
+    ],
+    [
+      299,
+      0.643
+    ],
+    [
+      305,
+      0.644
+    ],
+    [
+      311,
+      0.646
+    ],
+    [
+      317,
+      0.646
+    ],
+    [
+      323,
+      0.646
+    ],
+    [
+      329,
+      0.646
+    ],
+    [
+      336,
+      0.646
+    ],
+    [
+      342,
+      0.646
+    ],
+    [
+      348,
+      0.644
+    ],
+    [
+      354,
+      0.642
+    ],
+    [
+      360,
+      0.639
+    ]
+  ],
+  "sketch_valence_after": [
+    [
+      0,
+      0.544
+    ],
+    [
+      6,
+      0.549
+    ],
+    [
+      12,
+      0.553
+    ],
+    [
+      18,
+      0.554
+    ],
+    [
+      24,
+      0.554
+    ],
+    [
+      31,
+      0.554
+    ],
+    [
+      37,
+      0.554
+    ],
+    [
+      43,
+      0.554
+    ],
+    [
+      49,
+      0.554
+    ],
+    [
+      55,
+      0.554
+    ],
+    [
+      61,
+      0.554
+    ],
+    [
+      67,
+      0.554
+    ],
+    [
+      73,
+      0.554
+    ],
+    [
+      79,
+      0.554
+    ],
+    [
+      85,
+      0.554
+    ],
+    [
+      92,
+      0.55
+    ],
+    [
+      98,
+      0.55
+    ],
+    [
+      104,
+      0.546
+    ],
+    [
+      110,
+      0.557
+    ],
+    [
+      116,
+      0.561
+    ],
+    [
+      122,
+      0.561
+    ],
+    [
+      128,
+      0.562
+    ],
+    [
+      134,
+      0.566
+    ],
+    [
+      140,
+      0.57
+    ],
+    [
+      146,
+      0.572
+    ],
+    [
+      153,
+      0.575
+    ],
+    [
+      159,
+      0.575
+    ],
+    [
+      165,
+      0.575
+    ],
+    [
+      171,
+      0.575
+    ],
+    [
+      177,
+      0.575
+    ],
+    [
+      183,
+      0.572
+    ],
+    [
+      189,
+      0.563
+    ],
+    [
+      195,
+      0.558
+    ],
+    [
+      201,
+      0.54
+    ],
+    [
+      207,
+      0.519
+    ],
+    [
+      214,
+      0.508
+    ],
+    [
+      220,
+      0.496
+    ],
+    [
+      226,
+      0.485
+    ],
+    [
+      232,
+      0.475
+    ],
+    [
+      238,
+      0.465
+    ],
+    [
+      244,
+      0.454
+    ],
+    [
+      250,
+      0.445
+    ],
+    [
+      256,
+      0.43
+    ],
+    [
+      262,
+      0.419
+    ],
+    [
+      268,
+      0.401
+    ],
+    [
+      275,
+      0.4
+    ],
+    [
+      281,
+      0.4
+    ],
+    [
+      287,
+      0.399
+    ],
+    [
+      293,
+      0.394
+    ],
+    [
+      299,
+      0.389
+    ],
+    [
+      305,
+      0.384
+    ],
+    [
+      311,
+      0.383
+    ],
+    [
+      317,
+      0.383
+    ],
+    [
+      323,
+      0.389
+    ],
+    [
+      329,
+      0.389
+    ],
+    [
+      336,
+      0.389
+    ],
+    [
+      342,
+      0.389
+    ],
+    [
+      348,
+      0.389
+    ],
+    [
+      354,
+      0.389
+    ],
+    [
+      360,
+      0.403
+    ]
+  ],
+  "emotion_curves": {
+    "arousal": [
+      [
+        0,
+        0.445
+      ],
+      [
+        6,
+        0.444
+      ],
+      [
+        12,
+        0.443
+      ],
+      [
+        18,
+        0.442
+      ],
+      [
+        24,
+        0.441
+      ],
+      [
+        31,
+        0.44
+      ],
+      [
+        37,
+        0.439
+      ],
+      [
+        43,
+        0.438
+      ],
+      [
+        49,
+        0.437
+      ],
+      [
+        55,
+        0.436
+      ],
+      [
+        61,
+        0.436
+      ],
+      [
+        67,
+        0.441
+      ],
+      [
+        73,
+        0.446
+      ],
+      [
+        79,
+        0.451
+      ],
+      [
+        85,
+        0.456
+      ],
+      [
+        92,
+        0.461
+      ],
+      [
+        98,
+        0.466
+      ],
+      [
+        104,
+        0.471
+      ],
+      [
+        110,
+        0.477
+      ],
+      [
+        116,
+        0.482
+      ],
+      [
+        122,
+        0.486
+      ],
+      [
+        128,
+        0.487
+      ],
+      [
+        134,
+        0.489
+      ],
+      [
+        140,
+        0.49
+      ],
+      [
+        146,
+        0.492
+      ],
+      [
+        153,
+        0.493
+      ],
+      [
+        159,
+        0.495
+      ],
+      [
+        165,
+        0.496
+      ],
+      [
+        171,
+        0.498
+      ],
+      [
+        177,
+        0.499
+      ],
+      [
+        183,
+        0.499
+      ],
+      [
+        189,
+        0.498
+      ],
+      [
+        195,
+        0.497
+      ],
+      [
+        201,
+        0.496
+      ],
+      [
+        207,
+        0.494
+      ],
+      [
+        214,
+        0.493
+      ],
+      [
+        220,
+        0.492
+      ],
+      [
+        226,
+        0.49
+      ],
+      [
+        232,
+        0.489
+      ],
+      [
+        238,
+        0.488
+      ],
+      [
+        244,
+        0.49
+      ],
+      [
+        250,
+        0.494
+      ],
+      [
+        256,
+        0.498
+      ],
+      [
+        262,
+        0.502
+      ],
+      [
+        268,
+        0.506
+      ],
+      [
+        275,
+        0.511
+      ],
+      [
+        281,
+        0.515
+      ],
+      [
+        287,
+        0.519
+      ],
+      [
+        293,
+        0.523
+      ],
+      [
+        299,
+        0.527
+      ],
+      [
+        305,
+        0.529
+      ],
+      [
+        311,
+        0.532
+      ],
+      [
+        317,
+        0.534
+      ],
+      [
+        323,
+        0.536
+      ],
+      [
+        329,
+        0.539
+      ],
+      [
+        336,
+        0.541
+      ],
+      [
+        342,
+        0.543
+      ],
+      [
+        348,
+        0.545
+      ],
+      [
+        354,
+        0.548
+      ],
+      [
+        360,
+        0.55
+      ]
+    ],
+    "valence": [
+      [
+        0,
+        0.493
+      ],
+      [
+        6,
+        0.492
+      ],
+      [
+        12,
+        0.491
+      ],
+      [
+        18,
+        0.491
+      ],
+      [
+        24,
+        0.49
+      ],
+      [
+        31,
+        0.49
+      ],
+      [
+        37,
+        0.489
+      ],
+      [
+        43,
+        0.489
+      ],
+      [
+        49,
+        0.488
+      ],
+      [
+        55,
+        0.488
+      ],
+      [
+        61,
+        0.488
+      ],
+      [
+        67,
+        0.489
+      ],
+      [
+        73,
+        0.491
+      ],
+      [
+        79,
+        0.492
+      ],
+      [
+        85,
+        0.494
+      ],
+      [
+        92,
+        0.495
+      ],
+      [
+        98,
+        0.497
+      ],
+      [
+        104,
+        0.498
+      ],
+      [
+        110,
+        0.5
+      ],
+      [
+        116,
+        0.501
+      ],
+      [
+        122,
+        0.502
+      ],
+      [
+        128,
+        0.502
+      ],
+      [
+        134,
+        0.502
+      ],
+      [
+        140,
+        0.502
+      ],
+      [
+        146,
+        0.501
+      ],
+      [
+        153,
+        0.501
+      ],
+      [
+        159,
+        0.501
+      ],
+      [
+        165,
+        0.501
+      ],
+      [
+        171,
+        0.5
+      ],
+      [
+        177,
+        0.5
+      ],
+      [
+        183,
+        0.499
+      ],
+      [
+        189,
+        0.498
+      ],
+      [
+        195,
+        0.497
+      ],
+      [
+        201,
+        0.496
+      ],
+      [
+        207,
+        0.494
+      ],
+      [
+        214,
+        0.493
+      ],
+      [
+        220,
+        0.492
+      ],
+      [
+        226,
+        0.49
+      ],
+      [
+        232,
+        0.489
+      ],
+      [
+        238,
+        0.488
+      ],
+      [
+        244,
+        0.489
+      ],
+      [
+        250,
+        0.49
+      ],
+      [
+        256,
+        0.492
+      ],
+      [
+        262,
+        0.493
+      ],
+      [
+        268,
+        0.495
+      ],
+      [
+        275,
+        0.496
+      ],
+      [
+        281,
+        0.498
+      ],
+      [
+        287,
+        0.499
+      ],
+      [
+        293,
+        0.501
+      ],
+      [
+        299,
+        0.502
+      ],
+      [
+        305,
+        0.504
+      ],
+      [
+        311,
+        0.505
+      ],
+      [
+        317,
+        0.506
+      ],
+      [
+        323,
+        0.507
+      ],
+      [
+        329,
+        0.509
+      ],
+      [
+        336,
+        0.51
+      ],
+      [
+        342,
+        0.511
+      ],
+      [
+        348,
+        0.512
+      ],
+      [
+        354,
+        0.514
+      ],
+      [
+        360,
+        0.515
+      ]
+    ],
+    "personal": true,
+    "trust": {
+      "arousal": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it",
+      "valence": "a little better than chance for this person"
+    },
+    "coverage": 1
+  },
+  "emotion_compare_before": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": 0.257,
+        "mean_abs_gap": 0.257,
+        "peak_time_error_sec": 220,
+        "end_gap": 0.185,
+        "largest_divergence": {
+          "start_sec": 0,
+          "end_sec": 354,
+          "sign": "above",
+          "mean_gap": 0.261
+        }
+      },
+      "accuracy": {
+        "shape_r": 0.24,
+        "mean_gap": 0.26,
+        "peak": {
+          "drawn_at_min": 2,
+          "body_at_min": 6,
+          "timing_error_min": 4,
+          "height_gap": 0.23
+        },
+        "end_gap": 0.18,
+        "intense_share": {
+          "drawn": 0.88,
+          "body": 0.47,
+          "gap": 0.41
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 0,
+          "to_sec": 354,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": -0.026,
+        "mean_abs_gap": 0.133,
+        "peak_time_error_sec": 49,
+        "end_gap": 0.136,
+        "largest_divergence": {
+          "start_sec": 0,
+          "end_sec": 140,
+          "sign": "below",
+          "mean_gap": -0.185
+        }
+      },
+      "accuracy": {
+        "shape_r": 0.49,
+        "mean_gap": -0.03,
+        "peak": {
+          "drawn_at_min": 5,
+          "body_at_min": 6,
+          "timing_error_min": 1,
+          "height_gap": 0.13
+        },
+        "end_gap": 0.14,
+        "intense_share": {
+          "drawn": 0.52,
+          "body": 0,
+          "gap": 0.52
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 0,
+          "to_sec": 140,
+          "sign": "below",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your unpleasant-to-pleasant line and the estimate from your heart differ most over the first 2 minutes, where you drew it more unpleasant."
+    }
+  },
+  "emotion_compare_after": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": 0.181,
+        "mean_abs_gap": 0.181,
+        "peak_time_error_sec": 49,
+        "end_gap": 0.307,
+        "largest_divergence": {
+          "start_sec": 195,
+          "end_sec": 360,
+          "sign": "above",
+          "mean_gap": 0.284
+        }
+      },
+      "accuracy": {
+        "shape_r": 0.71,
+        "mean_gap": 0.18,
+        "peak": {
+          "drawn_at_min": 5,
+          "body_at_min": 6,
+          "timing_error_min": 1,
+          "height_gap": 0.31
+        },
+        "end_gap": 0.31,
+        "intense_share": {
+          "drawn": 0.42,
+          "body": 0.47,
+          "gap": -0.05
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 195,
+          "to_sec": 360,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line and the estimate from your heart differ most over the last 3 minutes, where you drew it more excited. Overall you drew it more excited than the estimate."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": 0.002,
+        "mean_abs_gap": 0.071,
+        "peak_time_error_sec": 207,
+        "end_gap": -0.119,
+        "largest_divergence": {
+          "start_sec": 293,
+          "end_sec": 360,
+          "sign": "below",
+          "mean_gap": -0.119
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.46,
+        "mean_gap": 0,
+        "peak": {
+          "drawn_at_min": 3,
+          "body_at_min": 6,
+          "timing_error_min": 3,
+          "height_gap": 0.06
+        },
+        "end_gap": -0.12,
+        "intense_share": {
+          "drawn": 0.63,
+          "body": 0,
+          "gap": 0.63
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 293,
+          "to_sec": 360,
+          "sign": "below",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your unpleasant-to-pleasant line follows the estimate from your heart fairly closely. They differ most over the last minute, where you drew it a little more unpleasant."
+    }
+  },
+  "emotion_plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line and the estimate from your heart differ most over the first 2 minutes, where you drew it more unpleasant.",
+  "sketch_note": "from what i remember this was when kit was searching the graves for her husband's tombstone so that she can bury her son next to him, i remember feeling like a worrisome sense because she couldn't find it for a while and yellowleg was getting upset like dang she lied",
+  "valence_before": 2,
+  "trust_choice": "unsure",
+  "trust_choice_after": "between",
+  "description_before": "from what i remember this was when kit was searching the graves for her husband's tombstone so that she can bury her son next to him, i remember feeling like a worrisome sense because she couldn't find it for a while and yellowleg was getting upset like dang she lied",
+  "description_after": "kit first sends yellowleg to take a look for the tombstone of her late husband to which he doesn't find it and doubts her, this made me feel like she's been wronged and so i was worried maybe she is lying, but then yellowleg just as he's about to give up on her finds the tombstone and i was excited to see that maybe she'll get her happy ending, but then towards the end of the scene billy shows up for a showdown so i felt the rug be pulled from underneath me",
+  "description_diff": {
+    "added": "first sends yellowleg to take a look for … of … late husband … which he doesn't … and doubts her, this made me feel like she's been wronged … so i was worried maybe she is lying, but then … just as he's about to give up on her finds the tombstone and i … excited to see that maybe she'll get her happy ending, but then towards the end of the scene billy shows up for a showdown so i felt the rug be pulled from underneath me",
+    "removed": "from what i remember this was when … was searching … graves for her husband's … so that she can bury … son next … him, i remember feeling like a worrisome sense because she couldn't … for a while … getting upset like dang she lied"
+  },
+  "interaction": {
+    "sketch_redraws": 0,
+    "time_on_sketch_ms": 85490,
+    "time_on_reveal_ms": 9377,
+    "revise_redraws": 2,
+    "time_on_revise_ms": 131630
+  },
+  "reveal_features": {
+    "mean_signed_gap": 0.161,
+    "mean_abs_gap": 0.206,
+    "end_gap": -0.105,
+    "peak_time_error_sec": 159,
+    "valence_before": 2,
+    "checkin_feeling": 2.33,
+    "valence_gap": -0.33000000000000007,
+    "trust_choice": "unsure",
+    "text_flags": {
+      "catastrophizing": false,
+      "all_or_nothing": false,
+      "minimizing": false,
+      "strong_distress": false,
+      "quotes": [],
+      "note": "The text describes worry and someone getting upset, but not strong distress or distorted wording.",
+      "source": "model"
+    }
+  },
+  "turns": [],
+  "evidence": {
+    "checkin": {
+      "label": "Okay",
+      "feeling": 2.33,
+      "energy": 3.33
+    },
+    "night_recall": null,
+    "signals_summary": {
+      "episode_id": "JAD-2026-12-11-film1-e07",
+      "available": true,
+      "source": "body sensor (Galaxy Watch)",
+      "window": {
+        "start": "16:44",
+        "end": "16:50"
+      },
+      "heart_rate": {
+        "unit": "bpm",
+        "baseline_mean": 79,
+        "mean": 81,
+        "peak": 86,
+        "peak_time": "16:49",
+        "peak_above_baseline": 7,
+        "peak_z": 1.4,
+        "high_z": 1,
+        "minutes_above_usual": 1
+      },
+      "movement": {
+        "unit": "m/s²",
+        "mean": 0.12,
+        "peak": 0.24,
+        "level": "light"
+      },
+      "arousal": {
+        "mean": 0.11,
+        "peak": 0.56,
+        "level": "moderate",
+        "note": "Arousal combines heart rate and skin conductance relative to this person's usual levels; −1 calm … +1 activated."
+      },
+      "time_to_settle_minutes": 1
+    }
+  },
+  "chat_closed": false,
+  "completed": true,
+  "ended_reason": "completed",
+  "safety": null,
+  "prompt_version": "v0.9",
+  "model": "gpt-5.5",
+  "llm_provider": "live",
+  "started_at": "2026-12-13T04:54:05.980Z",
+  "updated_at": "2026-12-13T05:00:40.351Z",
+  "api_transcript": [],
+  "step_log": [
+    {
+      "step": "pick",
+      "ts": "2026-12-13T04:54:05.983Z"
+    },
+    {
+      "step": "sketch",
+      "ts": "2026-12-13T04:54:21.896Z"
+    },
+    {
+      "step": "reveal",
+      "ts": "2026-12-13T04:55:47.394Z"
+    },
+    {
+      "step": "chat",
+      "ts": "2026-12-13T04:56:05.900Z"
+    },
+    {
+      "step": "revise",
+      "ts": "2026-12-13T04:57:40.580Z"
+    },
+    {
+      "step": "final",
+      "ts": "2026-12-13T05:00:13.035Z"
+    },
+    {
+      "step": "done",
+      "ts": "2026-12-13T05:00:40.351Z"
+    }
+  ],
+  "recall_ratings": {
+    "reveal": {
+      "accurate": 4,
+      "granular": 3,
+      "time_ms": 14491,
+      "ts": "2026-12-13T04:56:20.405Z"
+    },
+    "chat": {
+      "accurate": 6,
+      "granular": 4,
+      "time_ms": 20814,
+      "ts": "2026-12-13T04:58:01.398Z"
+    },
+    "revise": {
+      "accurate": 6,
+      "granular": 5,
+      "time_ms": 15683,
+      "ts": "2026-12-13T05:00:28.726Z"
+    }
+  },
+  "clip_plays": [
+    "2026-12-13T04:56:23.801Z",
+    "2026-12-13T04:56:29.814Z",
+    "2026-12-13T04:56:30.889Z",
+    "2026-12-13T04:56:35.564Z",
+    "2026-12-13T04:56:36.123Z",
+    "2026-12-13T04:56:37.106Z",
+    "2026-12-13T04:56:43.347Z",
+    "2026-12-13T04:56:44.381Z",
+    "2026-12-13T04:56:50.564Z",
+    "2026-12-13T04:56:51.816Z",
+    "2026-12-13T04:57:07.290Z",
+    "2026-12-13T04:57:08.131Z",
+    "2026-12-13T04:57:09.231Z",
+    "2026-12-13T04:57:10.047Z",
+    "2026-12-13T04:57:12.605Z",
+    "2026-12-13T04:57:13.022Z",
+    "2026-12-13T04:57:13.464Z",
+    "2026-12-13T04:57:14.314Z",
+    "2026-12-13T04:57:17.531Z",
+    "2026-12-13T04:57:18.801Z"
+  ],
+  "self_review": {
+    "time_ms": 80168,
+    "clip_plays": 20,
+    "plays": [
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:56:23.800Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:56:29.814Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:56:30.889Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:56:35.564Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:56:36.123Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:56:37.106Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:56:43.347Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:56:44.381Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:56:50.564Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:56:51.816Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:57:07.289Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:57:08.131Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:57:09.231Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:57:10.047Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:57:12.605Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:57:13.022Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:57:13.464Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:57:14.314Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:57:17.531Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-13T04:57:18.801Z"
+      }
+    ]
+  },
+  "valence_after": 2
+}

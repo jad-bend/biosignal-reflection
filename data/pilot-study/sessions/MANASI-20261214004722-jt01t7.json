@@ -1,0 +1,3121 @@
+{
+  "session_id": "MANASI-20261214004722-jt01t7",
+  "pid": "MANASI",
+  "date": "2026-12-13",
+  "entry_point": "reflect_today",
+  "episode_id": "MANASI-2026-12-13-film1-e06",
+  "suggested_episodes": [
+    {
+      "id": "MANASI-2026-12-13-film1-e07",
+      "score": 0.113,
+      "rank": 1,
+      "features": {
+        "arousal_peak": 0.433,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 1.6,
+        "sc_peak_z": null,
+        "hr_high_z": 1.3,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.21,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": 4,
+        "source": "recorded"
+      },
+      "reason": "This one stood out in your day."
+    },
+    {
+      "id": "MANASI-2026-12-13-film1-e03",
+      "score": 0.062,
+      "rank": 2,
+      "features": {
+        "arousal_peak": 0.233,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.042,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 0.9,
+        "sc_peak_z": null,
+        "hr_high_z": 0.7,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.17,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 5,
+        "n_people": 0,
+        "settle_min": null,
+        "source": "recorded"
+      },
+      "reason": "This moment might be worth a second look."
+    },
+    {
+      "id": "MANASI-2026-12-13-film1-e01",
+      "score": 0.047,
+      "rank": 3,
+      "features": {
+        "arousal_peak": 0.167,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 0.9,
+        "sc_peak_z": null,
+        "hr_high_z": 0.5,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": -0.05,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": null,
+        "source": "recorded"
+      },
+      "reason": "There may be more to this one than you noticed."
+    }
+  ],
+  "user_override": false,
+  "step": "done",
+  "free_recall": {
+    "entries": [],
+    "time_ms": 0
+  },
+  "recall_match": {
+    "entries": [],
+    "remembered": [],
+    "missed": [
+      "MANASI-2026-12-13-film1",
+      "MANASI-2026-12-13-film1-e01",
+      "MANASI-2026-12-13-film1-e02",
+      "MANASI-2026-12-13-film1-e03",
+      "MANASI-2026-12-13-film1-e04",
+      "MANASI-2026-12-13-film1-e05",
+      "MANASI-2026-12-13-film1-e06",
+      "MANASI-2026-12-13-film1-e07",
+      "MANASI-2026-12-13-film1-e08"
+    ],
+    "unrecorded": [],
+    "by": "words"
+  },
+  "patterns": {
+    "participant_id": "MANASI",
+    "before": "2026-12-13",
+    "days_used": [
+      "2026-12-12"
+    ],
+    "chosen": [],
+    "candidates": [],
+    "rejected": [],
+    "by": "code",
+    "steps": [],
+    "model": null
+  },
+  "pick": {
+    "episode_id": "MANASI-2026-12-13-film1-e06",
+    "reason": "Julia being trapped brought up several questions and may be useful to unpack.",
+    "why": "Can_reflect_on true; no avoid topics. They spoke repeatedly about Julia's options and safety, smiled/leaned forward, and had two rating/body mismatches. This fits the profile recommendation to start from character situation rather than body-first prompts.",
+    "pattern_id": null,
+    "fit": null,
+    "remembered": false,
+    "by": "agent",
+    "alternatives": [
+      "MANASI-2026-12-13-film1-e07",
+      "MANASI-2026-12-13-film1-e03",
+      "MANASI-2026-12-13-film1-e01",
+      "MANASI-2026-12-13-film1-e05",
+      "MANASI-2026-12-13-film1-e04",
+      "MANASI-2026-12-13-film1-e02"
+    ],
+    "rule_pick": "MANASI-2026-12-13-film1-e07",
+    "precedent_mode": "none",
+    "precedent": null,
+    "steps": [],
+    "model": null,
+    "agent": "single",
+    "plan": [
+      {
+        "episode_id": "MANASI-2026-12-13-film1-e08",
+        "reason": "The final reveal may be a good place to revisit what shifted for you.",
+        "why": "Best overall: can_reflect_on true; no avoid topics; strongest heart-rate response of the day, central reveal/ending, and profile suggests endings and character outcomes are especially useful anchors for their reflections. No spontaneous speech here, so reflection may recover inner experience around a key plot turn.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "MANASI-2026-12-13-film1-e06",
+        "reason": "Julia being trapped brought up several questions and may be useful to unpack.",
+        "why": "Can_reflect_on true; no avoid topics. They spoke repeatedly about Julia's options and safety, smiled/leaned forward, and had two rating/body mismatches. This fits the profile recommendation to start from character situation rather than body-first prompts.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "MANASI-2026-12-13-film1-e03",
+        "reason": "The painting and bedroom scene sparked suspicion, weirdness, and disgust in your words.",
+        "why": "Can_reflect_on true; no avoid topics. They had multiple spontaneous comments with clear feeling words and theory-making, plus moderately elevated heart rate. Strong fit for their tendency to access feelings through plot clues and character danger.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "MANASI-2026-12-13-film1-e01",
+        "reason": "The gallery attack is a clear opening shock that may be worth revisiting.",
+        "why": "Can_reflect_on true; no avoid topics. Although they said nothing, their face showed wide eyes, mouth open, and hand over face, and there were two rating/body mismatches. A concrete scene anchor may help elicit what was felt.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "MANASI-2026-12-13-film1-e07",
+        "reason": "Brunieri’s confession raised doubt for you just before the ending.",
+        "why": "Can_reflect_on true; no avoid topics. High heart-rate response and several comments showed active skepticism about the confession. It bridges character outcome, false resolution, and the final reveal, which are likely useful anchors for this participant.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "MANASI-2026-12-13-film1-e05",
+        "reason": "Needles’ apartment prompted searching, surprise, and a tense warning in your words.",
+        "why": "Can_reflect_on true; no avoid topics. It includes a rating/body mismatch, several spoken observations, and a strong line during a threatening discovery. Lower priority than the reveal/trapped scenes but still a good inquiry moment.",
+        "pattern_id": null
+      }
+    ],
+    "plan_source": "carried"
+  },
+  "precedent_mode": "none",
+  "precedent": null,
+  "pattern_fit": [],
+  "run": {
+    "id": "MANASI-run-20261214004344-qypwx5",
+    "index": 2,
+    "planned": 4,
+    "exclude": [
+      "MANASI-2026-12-13-film1-e08"
+    ],
+    "conditions": [
+      "self",
+      "agent",
+      "self",
+      "agent"
+    ]
+  },
+  "review_mode": "agent",
+  "pattern_names": [],
+  "claims_before": {
+    "claims": [],
+    "counts": {
+      "supported": 0,
+      "contradicted": 0,
+      "unverifiable": 0
+    },
+    "by": "none"
+  },
+  "claims_after": null,
+  "details_before": {
+    "internal": {
+      "event": 0,
+      "time": 0,
+      "place": 0,
+      "perceptual": 0,
+      "emotion_thought": 0
+    },
+    "external": 0,
+    "total_internal": 0,
+    "words": 0,
+    "density": 0,
+    "by": "heuristic"
+  },
+  "details_after": null,
+  "accuracy_before": {
+    "shape_r": -0.28,
+    "mean_gap": 0.69,
+    "peak": {
+      "drawn_at_min": 2,
+      "body_at_min": 6,
+      "timing_error_min": 4,
+      "height_gap": 0.62
+    },
+    "end_gap": 0.6,
+    "intense_share": {
+      "drawn": 0.67,
+      "body": 0.3,
+      "gap": 0.37
+    },
+    "moving": [],
+    "focus": {
+      "from_sec": 0,
+      "to_sec": 360,
+      "sign": "above",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_after": {
+    "shape_r": -0.06,
+    "mean_gap": 0.5,
+    "peak": {
+      "drawn_at_min": 0,
+      "body_at_min": 6,
+      "timing_error_min": 6,
+      "height_gap": 0.37
+    },
+    "end_gap": 0.45,
+    "intense_share": {
+      "drawn": 0.58,
+      "body": 0.3,
+      "gap": 0.28
+    },
+    "moving": [],
+    "focus": {
+      "from_sec": 0,
+      "to_sec": 360,
+      "sign": "above",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_change": {
+    "shape": 0.22,
+    "peak_timing_min": -2,
+    "peak_height": 0.25,
+    "end": 0.15,
+    "intense_share": 0.09,
+    "overall": 0.19
+  },
+  "sketch_before": [
+    [
+      0,
+      0.776
+    ],
+    [
+      6,
+      0.906
+    ],
+    [
+      12,
+      0.906
+    ],
+    [
+      18,
+      0.91
+    ],
+    [
+      24,
+      0.911
+    ],
+    [
+      31,
+      0.913
+    ],
+    [
+      37,
+      0.914
+    ],
+    [
+      43,
+      0.915
+    ],
+    [
+      49,
+      0.917
+    ],
+    [
+      55,
+      0.919
+    ],
+    [
+      61,
+      0.92
+    ],
+    [
+      67,
+      0.922
+    ],
+    [
+      73,
+      0.921
+    ],
+    [
+      79,
+      0.923
+    ],
+    [
+      85,
+      0.955
+    ],
+    [
+      92,
+      1
+    ],
+    [
+      98,
+      0.986
+    ],
+    [
+      104,
+      0.946
+    ],
+    [
+      110,
+      0.892
+    ],
+    [
+      116,
+      0.867
+    ],
+    [
+      122,
+      0.881
+    ],
+    [
+      128,
+      0.906
+    ],
+    [
+      134,
+      0.923
+    ],
+    [
+      140,
+      0.93
+    ],
+    [
+      146,
+      0.915
+    ],
+    [
+      153,
+      0.853
+    ],
+    [
+      159,
+      0.8
+    ],
+    [
+      165,
+      0.828
+    ],
+    [
+      171,
+      0.868
+    ],
+    [
+      177,
+      0.91
+    ],
+    [
+      183,
+      0.911
+    ],
+    [
+      189,
+      0.886
+    ],
+    [
+      195,
+      0.862
+    ],
+    [
+      201,
+      0.851
+    ],
+    [
+      207,
+      0.854
+    ],
+    [
+      214,
+      0.862
+    ],
+    [
+      220,
+      0.895
+    ],
+    [
+      226,
+      0.934
+    ],
+    [
+      232,
+      0.93
+    ],
+    [
+      238,
+      0.925
+    ],
+    [
+      244,
+      0.915
+    ],
+    [
+      250,
+      0.911
+    ],
+    [
+      256,
+      0.905
+    ],
+    [
+      262,
+      0.902
+    ],
+    [
+      268,
+      0.9
+    ],
+    [
+      275,
+      0.914
+    ],
+    [
+      281,
+      0.924
+    ],
+    [
+      287,
+      0.919
+    ],
+    [
+      293,
+      0.88
+    ],
+    [
+      299,
+      0.858
+    ],
+    [
+      305,
+      0.86
+    ],
+    [
+      311,
+      0.899
+    ],
+    [
+      317,
+      0.914
+    ],
+    [
+      323,
+      0.905
+    ],
+    [
+      329,
+      0.878
+    ],
+    [
+      336,
+      0.822
+    ],
+    [
+      342,
+      0.765
+    ],
+    [
+      348,
+      0.795
+    ],
+    [
+      354,
+      0.814
+    ],
+    [
+      360,
+      0.817
+    ]
+  ],
+  "sketch_after": [
+    [
+      0,
+      0.75
+    ],
+    [
+      6,
+      0.75
+    ],
+    [
+      12,
+      0.744
+    ],
+    [
+      18,
+      0.74
+    ],
+    [
+      24,
+      0.737
+    ],
+    [
+      31,
+      0.735
+    ],
+    [
+      37,
+      0.731
+    ],
+    [
+      43,
+      0.727
+    ],
+    [
+      49,
+      0.723
+    ],
+    [
+      55,
+      0.719
+    ],
+    [
+      61,
+      0.717
+    ],
+    [
+      67,
+      0.715
+    ],
+    [
+      73,
+      0.713
+    ],
+    [
+      79,
+      0.711
+    ],
+    [
+      85,
+      0.709
+    ],
+    [
+      92,
+      0.707
+    ],
+    [
+      98,
+      0.704
+    ],
+    [
+      104,
+      0.702
+    ],
+    [
+      110,
+      0.702
+    ],
+    [
+      116,
+      0.691
+    ],
+    [
+      122,
+      0.688
+    ],
+    [
+      128,
+      0.702
+    ],
+    [
+      134,
+      0.72
+    ],
+    [
+      140,
+      0.722
+    ],
+    [
+      146,
+      0.724
+    ],
+    [
+      153,
+      0.721
+    ],
+    [
+      159,
+      0.715
+    ],
+    [
+      165,
+      0.704
+    ],
+    [
+      171,
+      0.702
+    ],
+    [
+      177,
+      0.696
+    ],
+    [
+      183,
+      0.694
+    ],
+    [
+      189,
+      0.689
+    ],
+    [
+      195,
+      0.688
+    ],
+    [
+      201,
+      0.686
+    ],
+    [
+      207,
+      0.686
+    ],
+    [
+      214,
+      0.686
+    ],
+    [
+      220,
+      0.686
+    ],
+    [
+      226,
+      0.686
+    ],
+    [
+      232,
+      0.686
+    ],
+    [
+      238,
+      0.686
+    ],
+    [
+      244,
+      0.686
+    ],
+    [
+      250,
+      0.682
+    ],
+    [
+      256,
+      0.675
+    ],
+    [
+      262,
+      0.668
+    ],
+    [
+      268,
+      0.644
+    ],
+    [
+      275,
+      0.643
+    ],
+    [
+      281,
+      0.649
+    ],
+    [
+      287,
+      0.662
+    ],
+    [
+      293,
+      0.675
+    ],
+    [
+      299,
+      0.686
+    ],
+    [
+      305,
+      0.691
+    ],
+    [
+      311,
+      0.695
+    ],
+    [
+      317,
+      0.697
+    ],
+    [
+      323,
+      0.699
+    ],
+    [
+      329,
+      0.699
+    ],
+    [
+      336,
+      0.699
+    ],
+    [
+      342,
+      0.699
+    ],
+    [
+      348,
+      0.699
+    ],
+    [
+      354,
+      0.699
+    ],
+    [
+      360,
+      0.712
+    ]
+  ],
+  "body_curve": [
+    [
+      0,
+      0.132
+    ],
+    [
+      6,
+      0.128
+    ],
+    [
+      12,
+      0.124
+    ],
+    [
+      18,
+      0.12
+    ],
+    [
+      24,
+      0.116
+    ],
+    [
+      31,
+      0.112
+    ],
+    [
+      37,
+      0.108
+    ],
+    [
+      43,
+      0.104
+    ],
+    [
+      49,
+      0.1
+    ],
+    [
+      55,
+      0.096
+    ],
+    [
+      61,
+      0.098
+    ],
+    [
+      67,
+      0.127
+    ],
+    [
+      73,
+      0.156
+    ],
+    [
+      79,
+      0.185
+    ],
+    [
+      85,
+      0.214
+    ],
+    [
+      92,
+      0.243
+    ],
+    [
+      98,
+      0.272
+    ],
+    [
+      104,
+      0.301
+    ],
+    [
+      110,
+      0.331
+    ],
+    [
+      116,
+      0.36
+    ],
+    [
+      122,
+      0.372
+    ],
+    [
+      128,
+      0.351
+    ],
+    [
+      134,
+      0.33
+    ],
+    [
+      140,
+      0.309
+    ],
+    [
+      146,
+      0.288
+    ],
+    [
+      153,
+      0.267
+    ],
+    [
+      159,
+      0.246
+    ],
+    [
+      165,
+      0.225
+    ],
+    [
+      171,
+      0.204
+    ],
+    [
+      177,
+      0.183
+    ],
+    [
+      183,
+      0.173
+    ],
+    [
+      189,
+      0.173
+    ],
+    [
+      195,
+      0.174
+    ],
+    [
+      201,
+      0.175
+    ],
+    [
+      207,
+      0.176
+    ],
+    [
+      214,
+      0.177
+    ],
+    [
+      220,
+      0.177
+    ],
+    [
+      226,
+      0.178
+    ],
+    [
+      232,
+      0.179
+    ],
+    [
+      238,
+      0.18
+    ],
+    [
+      244,
+      0.177
+    ],
+    [
+      250,
+      0.173
+    ],
+    [
+      256,
+      0.169
+    ],
+    [
+      262,
+      0.165
+    ],
+    [
+      268,
+      0.161
+    ],
+    [
+      275,
+      0.157
+    ],
+    [
+      281,
+      0.153
+    ],
+    [
+      287,
+      0.149
+    ],
+    [
+      293,
+      0.145
+    ],
+    [
+      299,
+      0.141
+    ],
+    [
+      305,
+      0.161
+    ],
+    [
+      311,
+      0.185
+    ],
+    [
+      317,
+      0.209
+    ],
+    [
+      323,
+      0.233
+    ],
+    [
+      329,
+      0.258
+    ],
+    [
+      336,
+      0.282
+    ],
+    [
+      342,
+      0.306
+    ],
+    [
+      348,
+      0.331
+    ],
+    [
+      354,
+      0.355
+    ],
+    [
+      360,
+      0.379
+    ]
+  ],
+  "body_curve_meta": {
+    "usual": 0.382,
+    "uses_skin": false,
+    "scale": {
+      "lo": -0.959,
+      "hi": 1.554,
+      "smoothing_min": 1
+    }
+  },
+  "divergence_before": {
+    "mean_signed_gap": 0.688,
+    "mean_abs_gap": 0.688,
+    "peak_time_error_sec": 268,
+    "end_gap": 0.602,
+    "largest_divergence": {
+      "start_sec": 0,
+      "end_sec": 360,
+      "sign": "above",
+      "mean_gap": 0.688
+    }
+  },
+  "divergence_after": {
+    "mean_signed_gap": 0.497,
+    "mean_abs_gap": 0.497,
+    "peak_time_error_sec": 360,
+    "end_gap": 0.447,
+    "largest_divergence": {
+      "start_sec": 0,
+      "end_sec": 360,
+      "sign": "above",
+      "mean_gap": 0.497
+    }
+  },
+  "divergence_plain": "You drew most of the  as more intense than your body's record shows; your heart was close to your usual then.",
+  "sketch_scale": "arousal",
+  "sketch_valence_before": [
+    [
+      0,
+      0.568
+    ],
+    [
+      6,
+      0.568
+    ],
+    [
+      12,
+      0.567
+    ],
+    [
+      18,
+      0.566
+    ],
+    [
+      24,
+      0.566
+    ],
+    [
+      31,
+      0.566
+    ],
+    [
+      37,
+      0.566
+    ],
+    [
+      43,
+      0.566
+    ],
+    [
+      49,
+      0.566
+    ],
+    [
+      55,
+      0.566
+    ],
+    [
+      61,
+      0.566
+    ],
+    [
+      67,
+      0.566
+    ],
+    [
+      73,
+      0.566
+    ],
+    [
+      79,
+      0.566
+    ],
+    [
+      85,
+      0.566
+    ],
+    [
+      92,
+      0.564
+    ],
+    [
+      98,
+      0.563
+    ],
+    [
+      104,
+      0.562
+    ],
+    [
+      110,
+      0.561
+    ],
+    [
+      116,
+      0.561
+    ],
+    [
+      122,
+      0.559
+    ],
+    [
+      128,
+      0.558
+    ],
+    [
+      134,
+      0.557
+    ],
+    [
+      140,
+      0.556
+    ],
+    [
+      146,
+      0.555
+    ],
+    [
+      153,
+      0.555
+    ],
+    [
+      159,
+      0.555
+    ],
+    [
+      165,
+      0.553
+    ],
+    [
+      171,
+      0.553
+    ],
+    [
+      177,
+      0.553
+    ],
+    [
+      183,
+      0.553
+    ],
+    [
+      189,
+      0.553
+    ],
+    [
+      195,
+      0.553
+    ],
+    [
+      201,
+      0.553
+    ],
+    [
+      207,
+      0.55
+    ],
+    [
+      214,
+      0.55
+    ],
+    [
+      220,
+      0.55
+    ],
+    [
+      226,
+      0.55
+    ],
+    [
+      232,
+      0.55
+    ],
+    [
+      238,
+      0.55
+    ],
+    [
+      244,
+      0.55
+    ],
+    [
+      250,
+      0.55
+    ],
+    [
+      256,
+      0.551
+    ],
+    [
+      262,
+      0.552
+    ],
+    [
+      268,
+      0.553
+    ],
+    [
+      275,
+      0.554
+    ],
+    [
+      281,
+      0.555
+    ],
+    [
+      287,
+      0.556
+    ],
+    [
+      293,
+      0.558
+    ],
+    [
+      299,
+      0.561
+    ],
+    [
+      305,
+      0.564
+    ],
+    [
+      311,
+      0.565
+    ],
+    [
+      317,
+      0.567
+    ],
+    [
+      323,
+      0.569
+    ],
+    [
+      329,
+      0.57
+    ],
+    [
+      336,
+      0.57
+    ],
+    [
+      342,
+      0.571
+    ],
+    [
+      348,
+      0.573
+    ],
+    [
+      354,
+      0.578
+    ],
+    [
+      360,
+      0.588
+    ]
+  ],
+  "sketch_valence_after": [
+    [
+      0,
+      0.499
+    ],
+    [
+      6,
+      0.499
+    ],
+    [
+      12,
+      0.494
+    ],
+    [
+      18,
+      0.492
+    ],
+    [
+      24,
+      0.49
+    ],
+    [
+      31,
+      0.485
+    ],
+    [
+      37,
+      0.482
+    ],
+    [
+      43,
+      0.48
+    ],
+    [
+      49,
+      0.478
+    ],
+    [
+      55,
+      0.477
+    ],
+    [
+      61,
+      0.476
+    ],
+    [
+      67,
+      0.475
+    ],
+    [
+      73,
+      0.475
+    ],
+    [
+      79,
+      0.475
+    ],
+    [
+      85,
+      0.475
+    ],
+    [
+      92,
+      0.475
+    ],
+    [
+      98,
+      0.475
+    ],
+    [
+      104,
+      0.475
+    ],
+    [
+      110,
+      0.476
+    ],
+    [
+      116,
+      0.477
+    ],
+    [
+      122,
+      0.479
+    ],
+    [
+      128,
+      0.48
+    ],
+    [
+      134,
+      0.481
+    ],
+    [
+      140,
+      0.483
+    ],
+    [
+      146,
+      0.485
+    ],
+    [
+      153,
+      0.488
+    ],
+    [
+      159,
+      0.49
+    ],
+    [
+      165,
+      0.492
+    ],
+    [
+      171,
+      0.494
+    ],
+    [
+      177,
+      0.496
+    ],
+    [
+      183,
+      0.497
+    ],
+    [
+      189,
+      0.499
+    ],
+    [
+      195,
+      0.501
+    ],
+    [
+      201,
+      0.503
+    ],
+    [
+      207,
+      0.504
+    ],
+    [
+      214,
+      0.506
+    ],
+    [
+      220,
+      0.508
+    ],
+    [
+      226,
+      0.509
+    ],
+    [
+      232,
+      0.507
+    ],
+    [
+      238,
+      0.504
+    ],
+    [
+      244,
+      0.501
+    ],
+    [
+      250,
+      0.499
+    ],
+    [
+      256,
+      0.497
+    ],
+    [
+      262,
+      0.496
+    ],
+    [
+      268,
+      0.495
+    ],
+    [
+      275,
+      0.495
+    ],
+    [
+      281,
+      0.495
+    ],
+    [
+      287,
+      0.495
+    ],
+    [
+      293,
+      0.499
+    ],
+    [
+      299,
+      0.504
+    ],
+    [
+      305,
+      0.508
+    ],
+    [
+      311,
+      0.511
+    ],
+    [
+      317,
+      0.511
+    ],
+    [
+      323,
+      0.513
+    ],
+    [
+      329,
+      0.514
+    ],
+    [
+      336,
+      0.515
+    ],
+    [
+      342,
+      0.517
+    ],
+    [
+      348,
+      0.519
+    ],
+    [
+      354,
+      0.52
+    ],
+    [
+      360,
+      0.523
+    ]
+  ],
+  "emotion_curves": {
+    "arousal": [
+      [
+        0,
+        0.743
+      ],
+      [
+        6,
+        0.741
+      ],
+      [
+        12,
+        0.74
+      ],
+      [
+        18,
+        0.739
+      ],
+      [
+        24,
+        0.738
+      ],
+      [
+        31,
+        0.737
+      ],
+      [
+        37,
+        0.736
+      ],
+      [
+        43,
+        0.735
+      ],
+      [
+        49,
+        0.734
+      ],
+      [
+        55,
+        0.733
+      ],
+      [
+        61,
+        0.733
+      ],
+      [
+        67,
+        0.736
+      ],
+      [
+        73,
+        0.739
+      ],
+      [
+        79,
+        0.742
+      ],
+      [
+        85,
+        0.745
+      ],
+      [
+        92,
+        0.748
+      ],
+      [
+        98,
+        0.751
+      ],
+      [
+        104,
+        0.754
+      ],
+      [
+        110,
+        0.757
+      ],
+      [
+        116,
+        0.76
+      ],
+      [
+        122,
+        0.762
+      ],
+      [
+        128,
+        0.762
+      ],
+      [
+        134,
+        0.762
+      ],
+      [
+        140,
+        0.762
+      ],
+      [
+        146,
+        0.761
+      ],
+      [
+        153,
+        0.761
+      ],
+      [
+        159,
+        0.761
+      ],
+      [
+        165,
+        0.761
+      ],
+      [
+        171,
+        0.76
+      ],
+      [
+        177,
+        0.76
+      ],
+      [
+        183,
+        0.761
+      ],
+      [
+        189,
+        0.762
+      ],
+      [
+        195,
+        0.764
+      ],
+      [
+        201,
+        0.765
+      ],
+      [
+        207,
+        0.767
+      ],
+      [
+        214,
+        0.768
+      ],
+      [
+        220,
+        0.77
+      ],
+      [
+        226,
+        0.771
+      ],
+      [
+        232,
+        0.773
+      ],
+      [
+        238,
+        0.774
+      ],
+      [
+        244,
+        0.774
+      ],
+      [
+        250,
+        0.774
+      ],
+      [
+        256,
+        0.773
+      ],
+      [
+        262,
+        0.772
+      ],
+      [
+        268,
+        0.771
+      ],
+      [
+        275,
+        0.771
+      ],
+      [
+        281,
+        0.77
+      ],
+      [
+        287,
+        0.769
+      ],
+      [
+        293,
+        0.768
+      ],
+      [
+        299,
+        0.768
+      ],
+      [
+        305,
+        0.769
+      ],
+      [
+        311,
+        0.771
+      ],
+      [
+        317,
+        0.773
+      ],
+      [
+        323,
+        0.774
+      ],
+      [
+        329,
+        0.776
+      ],
+      [
+        336,
+        0.778
+      ],
+      [
+        342,
+        0.78
+      ],
+      [
+        348,
+        0.781
+      ],
+      [
+        354,
+        0.783
+      ],
+      [
+        360,
+        0.785
+      ]
+    ],
+    "valence": [
+      [
+        0,
+        0.598
+      ],
+      [
+        6,
+        0.597
+      ],
+      [
+        12,
+        0.596
+      ],
+      [
+        18,
+        0.596
+      ],
+      [
+        24,
+        0.595
+      ],
+      [
+        31,
+        0.595
+      ],
+      [
+        37,
+        0.594
+      ],
+      [
+        43,
+        0.594
+      ],
+      [
+        49,
+        0.593
+      ],
+      [
+        55,
+        0.593
+      ],
+      [
+        61,
+        0.593
+      ],
+      [
+        67,
+        0.594
+      ],
+      [
+        73,
+        0.595
+      ],
+      [
+        79,
+        0.597
+      ],
+      [
+        85,
+        0.598
+      ],
+      [
+        92,
+        0.599
+      ],
+      [
+        98,
+        0.6
+      ],
+      [
+        104,
+        0.602
+      ],
+      [
+        110,
+        0.603
+      ],
+      [
+        116,
+        0.604
+      ],
+      [
+        122,
+        0.605
+      ],
+      [
+        128,
+        0.606
+      ],
+      [
+        134,
+        0.607
+      ],
+      [
+        140,
+        0.608
+      ],
+      [
+        146,
+        0.608
+      ],
+      [
+        153,
+        0.609
+      ],
+      [
+        159,
+        0.61
+      ],
+      [
+        165,
+        0.611
+      ],
+      [
+        171,
+        0.611
+      ],
+      [
+        177,
+        0.612
+      ],
+      [
+        183,
+        0.613
+      ],
+      [
+        189,
+        0.614
+      ],
+      [
+        195,
+        0.614
+      ],
+      [
+        201,
+        0.615
+      ],
+      [
+        207,
+        0.616
+      ],
+      [
+        214,
+        0.617
+      ],
+      [
+        220,
+        0.617
+      ],
+      [
+        226,
+        0.618
+      ],
+      [
+        232,
+        0.619
+      ],
+      [
+        238,
+        0.62
+      ],
+      [
+        244,
+        0.62
+      ],
+      [
+        250,
+        0.62
+      ],
+      [
+        256,
+        0.619
+      ],
+      [
+        262,
+        0.619
+      ],
+      [
+        268,
+        0.619
+      ],
+      [
+        275,
+        0.619
+      ],
+      [
+        281,
+        0.618
+      ],
+      [
+        287,
+        0.618
+      ],
+      [
+        293,
+        0.618
+      ],
+      [
+        299,
+        0.618
+      ],
+      [
+        305,
+        0.618
+      ],
+      [
+        311,
+        0.618
+      ],
+      [
+        317,
+        0.619
+      ],
+      [
+        323,
+        0.619
+      ],
+      [
+        329,
+        0.62
+      ],
+      [
+        336,
+        0.62
+      ],
+      [
+        342,
+        0.621
+      ],
+      [
+        348,
+        0.621
+      ],
+      [
+        354,
+        0.622
+      ],
+      [
+        360,
+        0.623
+      ]
+    ],
+    "personal": true,
+    "trust": {
+      "arousal": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it",
+      "valence": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+    },
+    "coverage": 1
+  },
+  "emotion_compare_before": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": 0.132,
+        "mean_abs_gap": 0.133,
+        "peak_time_error_sec": 268,
+        "end_gap": 0.075,
+        "largest_divergence": {
+          "start_sec": 6,
+          "end_sec": 146,
+          "sign": "above",
+          "mean_gap": 0.175
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.4,
+        "mean_gap": 0.13,
+        "peak": {
+          "drawn_at_min": 2,
+          "body_at_min": 6,
+          "timing_error_min": 4,
+          "height_gap": 0.21
+        },
+        "end_gap": 0.08,
+        "intense_share": {
+          "drawn": 0.67,
+          "body": 0.68,
+          "gap": -0.01
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 6,
+          "to_sec": 146,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line and the estimate from your heart differ most over the first 2 minutes, where you drew it more excited. Overall you drew it more excited than the estimate."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": -0.049,
+        "mean_abs_gap": 0.049,
+        "peak_time_error_sec": 0,
+        "end_gap": -0.05,
+        "largest_divergence": {
+          "start_sec": 92,
+          "end_sec": 360,
+          "sign": "below",
+          "mean_gap": -0.056
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.28,
+        "mean_gap": -0.05,
+        "peak": {
+          "drawn_at_min": 6,
+          "body_at_min": 6,
+          "timing_error_min": 0,
+          "height_gap": -0.04
+        },
+        "end_gap": -0.05,
+        "intense_share": {
+          "drawn": 0,
+          "body": 0,
+          "gap": 0
+        },
+        "moving": [],
+        "focus": null
+      },
+      "plain": "Your unpleasant-to-pleasant line follows the estimate from your heart closely."
+    }
+  },
+  "emotion_compare_after": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": -0.059,
+        "mean_abs_gap": 0.06,
+        "peak_time_error_sec": 360,
+        "end_gap": -0.08,
+        "largest_divergence": {
+          "start_sec": 262,
+          "end_sec": 287,
+          "sign": "below",
+          "mean_gap": -0.117
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.67,
+        "mean_gap": -0.06,
+        "peak": {
+          "drawn_at_min": 0,
+          "body_at_min": 6,
+          "timing_error_min": 6,
+          "height_gap": -0.04
+        },
+        "end_gap": -0.08,
+        "intense_share": {
+          "drawn": 0.58,
+          "body": 0.68,
+          "gap": -0.1
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 262,
+          "to_sec": 287,
+          "sign": "below",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line follows the estimate from your heart fairly closely. They differ most from 13:03 to 13:04, where you drew it a little calmer."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": -0.115,
+        "mean_abs_gap": 0.115,
+        "peak_time_error_sec": 0,
+        "end_gap": -0.107,
+        "largest_divergence": {
+          "start_sec": 12,
+          "end_sec": 354,
+          "sign": "below",
+          "mean_gap": -0.116
+        }
+      },
+      "accuracy": {
+        "shape_r": 0.81,
+        "mean_gap": -0.12,
+        "peak": {
+          "drawn_at_min": 6,
+          "body_at_min": 6,
+          "timing_error_min": 0,
+          "height_gap": -0.1
+        },
+        "end_gap": -0.11,
+        "intense_share": {
+          "drawn": 0,
+          "body": 0,
+          "gap": 0
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 12,
+          "to_sec": 354,
+          "sign": "below",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your unpleasant-to-pleasant line follows the estimate from your heart fairly closely. They differ most over most of the , where you drew it a little more unpleasant."
+    }
+  },
+  "emotion_plain": "Your calm-to-excited line and the estimate from your heart differ most over the first 2 minutes, where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart closely.",
+  "sketch_note": "",
+  "valence_before": 2,
+  "trust_choice": "between",
+  "trust_choice_after": "between",
+  "description_before": "A black-gloved intruder enters Sam and Julia’s apartment while Sam is away, cuts the phone line, and leaves a threat that Julia will not leave the house alive. Julia hides as the attacker cuts through the door, before Sam returns and finds her alive.",
+  "description_after": "",
+  "description_diff": {
+    "added": "",
+    "removed": "A black-gloved intruder enters Sam and Julia’s apartment while Sam is away, cuts the phone line, and leaves a threat that Julia will not leave the house alive. Julia hides as the attacker cuts through the door, before Sam returns and finds her alive."
+  },
+  "interaction": {
+    "sketch_redraws": 1,
+    "time_on_sketch_ms": 13857,
+    "time_on_reveal_ms": 7470,
+    "revise_redraws": 2,
+    "time_on_revise_ms": 9307
+  },
+  "reveal_features": {
+    "mean_signed_gap": 0.688,
+    "mean_abs_gap": 0.688,
+    "end_gap": 0.602,
+    "peak_time_error_sec": 268,
+    "valence_before": 2,
+    "checkin_feeling": 3.22,
+    "valence_gap": -1.2200000000000002,
+    "trust_choice": "between",
+    "text_flags": null
+  },
+  "turns": [
+    {
+      "index": 0,
+      "role": "agent",
+      "agent_turn": 1,
+      "turn_plan": "first",
+      "plan_reason": "first reply: ask about the largest divergence",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "Your calm-to-excited line starts higher than the estimate from your heart, while your heart stayed close to usual. In those first couple of minutes, what was happening with the intruder, and what was going on in you?",
+      "tool_calls": [
+        {
+          "name": "show_evidence_card",
+          "input": {
+            "episode_id": "MANASI-2026-12-13-film1-e06",
+            "type": "heart_rate",
+            "frame_index": null,
+            "at": null
+          },
+          "output": {
+            "shown": true,
+            "type": "heart_rate",
+            "source": "body sensor (Galaxy Watch)"
+          },
+          "is_error": false,
+          "ts": "2026-12-14T00:48:00.993Z"
+        }
+      ],
+      "evidence_cards": [
+        {
+          "type": "heart_rate",
+          "episode_id": "MANASI-2026-12-13-film1-e06",
+          "source": "body sensor (Galaxy Watch)",
+          "ts": "2026-12-14T00:48:00.993Z"
+        }
+      ],
+      "correction": false,
+      "ts": "2026-12-14T00:48:06.289Z",
+      "latency_ms": 7902,
+      "usage": [
+        {
+          "input_tokens": 18325,
+          "output_tokens": 94
+        }
+      ],
+      "word_count": 37,
+      "question_count": 1,
+      "has_question": true,
+      "move": "feeling",
+      "check": {
+        "counselling": false,
+        "move": "feeling",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": true,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 1,
+      "role": "user",
+      "text": "I was very worried for her life which is why I thought my heart rate would be more haywire than regular but doesn't look like it",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:48:36.599Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 1,
+          "emotion_thought": 2
+        },
+        "external": 0,
+        "total_internal": 3,
+        "words": 26,
+        "density": 1.2,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": true,
+        "quotes": [
+          "very worried for her life"
+        ],
+        "note": "The text clearly expresses intense worry about someone’s life.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 2,
+      "role": "agent",
+      "agent_turn": 2,
+      "turn_plan": "refine",
+      "plan_reason": "they named \"worried\"",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When you say worried for her life, what kind of worried was it for you as you watched her hiding from the intruder?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:48:44.432Z",
+      "latency_ms": 5010,
+      "usage": [
+        {
+          "input_tokens": 9133,
+          "output_tokens": 43
+        }
+      ],
+      "word_count": 23,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "worried",
+        "angle": "kind"
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 3,
+      "role": "user",
+      "text": "Questions, her wellbeing, the trauma this situation will cause her in the future, whether her boyfriend will arrive on time to save her or not, why the two detectives who were supposed to be outside were not intervening",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:49:30.311Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 38,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": true,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [
+          "the trauma this situation will cause her in the future",
+          "whether her boyfriend will arrive on time to save her or not"
+        ],
+        "note": "The text forecasts serious future harm and danger.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 4,
+      "role": "agent",
+      "agent_turn": 3,
+      "turn_plan": "refine",
+      "plan_reason": "their answer to the last refine named no new feeling",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "Was the worried feeling more like being on edge, more apprehensive, or something else?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:49:37.375Z",
+      "latency_ms": 4370,
+      "usage": [
+        {
+          "input_tokens": 9217,
+          "output_tokens": 35
+        }
+      ],
+      "word_count": 14,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "worried",
+        "angle": "options",
+        "options": [
+          "on edge",
+          "apprehensive"
+        ]
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 5,
+      "role": "user",
+      "text": "more like on the edge",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:49:45.078Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 5,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": true,
+        "quotes": [
+          "on the edge"
+        ],
+        "note": "The phrase suggests intense tension or distress.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 6,
+      "role": "agent",
+      "agent_turn": 4,
+      "turn_plan": "detail",
+      "plan_reason": "two refine replies in a row: another part of the moment",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "I’ve put up the still from the moment with the threat, “You will not leave this house alive.” Around that part, what do you remember noticing on screen or hearing, before she starts hiding?",
+      "tool_calls": [
+        {
+          "name": "show_evidence_card",
+          "input": {
+            "episode_id": "MANASI-2026-12-13-film1-e06",
+            "type": "frame",
+            "frame_index": null,
+            "at": "1:14:26"
+          },
+          "output": {
+            "shown": true,
+            "type": "frame",
+            "source": "the film",
+            "at": "1:14:26",
+            "note": "You cannot see the picture: ask what they notice in it and how it connects to what they felt, rather than describing it."
+          },
+          "is_error": false,
+          "ts": "2026-12-14T00:49:52.603Z"
+        },
+        {
+          "name": "get_scene",
+          "input": {
+            "episode_id": "MANASI-2026-12-13-film1-e06"
+          },
+          "output": {
+            "episode_id": "MANASI-2026-12-13-film1-e06",
+            "film": {
+              "title": "Watching The Bird with the Crystal Plumage — Atlantic"
+            },
+            "characters": [],
+            "scene": {
+              "screen": [
+                "In a very dark exterior, a shadowy figure moves past a building or wall.",
+                "A dim brick or stone wall with small openings is shown at night.",
+                "A black-gloved hand reaches across or grips a wooden surface in a dark space.",
+                "A blonde woman sits at a kitchen table beside a telephone, papers, and dishes.",
+                "The blonde woman walks past posters, a lamp, and shelves in an apartment room.",
+                "The blonde woman stands by a wooden door with posters on the wall behind her.",
+                "In a dark room, the blonde woman holds and looks at a sheet of paper beside a lamp.",
+                "A window with curtains is shown above a glowing round lamp in a dim room.",
+                "A silhouetted woman stands by a curtained window in a dark room while another figure sits nearby.",
+                "A woman crouches beside a wall and a closed dark door in a dim interior.",
+                "A woman’s face is seen between vertical bars in a dark space.",
+                "A blade or sharp tool protrudes through a dark wooden door or panel."
+              ],
+              "dialogue": [
+                "Sam",
+                "You will not leave this house alive",
+                "No!",
+                "Julia!",
+                "Did they get him?",
+                "No, he must have",
+                "Slipped out through the cellar or something"
+              ],
+              "source": "screen",
+              "timeline": [
+                {
+                  "film": "1:12:00",
+                  "screen": "In a very dark exterior, a shadowy figure moves past a building or wall."
+                },
+                {
+                  "film": "1:12:20",
+                  "screen": "A dim brick or stone wall with small openings is shown at night."
+                },
+                {
+                  "film": "1:12:40",
+                  "screen": "A black-gloved hand reaches across or grips a wooden surface in a dark space."
+                },
+                {
+                  "film": "1:13:00",
+                  "screen": "A blonde woman sits at a kitchen table beside a telephone, papers, and dishes."
+                },
+                {
+                  "film": "1:13:20",
+                  "screen": "The blonde woman walks past posters, a lamp, and shelves in an apartment room."
+                },
+                {
+                  "film": "1:13:38",
+                  "line": "Sam"
+                },
+                {
+                  "film": "1:13:40",
+                  "screen": "The blonde woman stands by a wooden door with posters on the wall behind her."
+                },
+                {
+                  "film": "1:14:00",
+                  "screen": "In a dark room, the blonde woman holds and looks at a sheet of paper beside a lamp."
+                },
+                {
+                  "film": "1:14:20",
+                  "screen": "A window with curtains is shown above a glowing round lamp in a dim room."
+                },
+                {
+                  "film": "1:14:26",
+                  "line": "You will not leave this house alive"
+                },
+                {
+                  "film": "1:14:33",
+                  "line": "No!"
+                },
+                {
+                  "film": "1:14:40",
+                  "screen": "A silhouetted woman stands by a curtained window in a dark room while another figure sits nearby."
+                },
+                {
+                  "film": "1:15:00",
+                  "screen": "A woman crouches beside a wall and a closed dark door in a dim interior."
+                },
+                {
+                  "film": "1:15:20",
+                  "screen": "A woman’s face is seen between vertical bars in a dark space."
+                },
+                {
+                  "film": "1:15:40",
+                  "screen": "A blade or sharp tool protrudes through a dark wooden door or panel."
+                },
+                {
+                  "film": "1:16:00",
+                  "screen": "A person is hunched low on the floor in a dark bathroom with a sink visible in the background."
+                },
+                {
+                  "film": "1:16:20",
+                  "screen": "The back of a blonde-haired person’s head is shown in a dark interior."
+                },
+                {
+                  "film": "1:16:40",
+                  "screen": "Hands grip a long knife in a dimly lit room."
+                },
+                {
+                  "film": "1:17:00",
+                  "screen": "A small jagged hole is visible in a dark surface with light showing through it."
+                },
+                {
+                  "film": "1:17:02",
+                  "line": "Julia!"
+                },
+                {
+                  "film": "1:17:20",
+                  "screen": "A blonde woman sits near a large gridded window with white curtains in a loft room."
+                },
+                {
+                  "film": "1:17:40",
+                  "screen": "A dark-haired man embraces the blonde woman in front of the window."
+                },
+                {
+                  "film": "1:17:53",
+                  "line": "Did they get him?"
+                },
+                {
+                  "film": "1:17:55",
+                  "line": "No, he must have"
+                },
+                {
+                  "film": "1:17:57",
+                  "line": "Slipped out through the cellar or something"
+                }
+              ]
+            },
+            "summary": "A black-gloved intruder enters Sam and Julia’s apartment while Sam is away, cuts the phone line, and leaves a threat that Julia will not leave the house alive. Julia hides as the attacker cuts through the door, before Sam returns and finds her alive.",
+            "stills": [
+              {
+                "frame_index": 0,
+                "time": "13:00",
+                "where": "near the start"
+              },
+              {
+                "frame_index": 1,
+                "time": "13:02",
+                "where": "in the middle"
+              },
+              {
+                "frame_index": 2,
+                "time": "13:04",
+                "where": "near the end"
+              }
+            ],
+            "can_cut": true,
+            "clip_of_whole_moment": true,
+            "note": "The film, not the person: never present it as what they felt. Ask about how they saw it then. A still can be shown with show_evidence_card (type frame, frame_index, at null). You can also cut the film yourself: show_evidence_card type frame or clip with at = a film time (\"m:ss\") from scene.timeline, to show exactly the line or shot that matters to what they said. A clip with at null plays the whole moment."
+          },
+          "is_error": false,
+          "ts": "2026-12-14T00:49:50+00:00"
+        },
+        {
+          "name": "body_arousal",
+          "input": {
+            "episode_id": "MANASI-2026-12-13-film1-e06"
+          },
+          "output": {
+            "episode_id": "MANASI-2026-12-13-film1-e06",
+            "minutes": [
+              {
+                "minute_ending": "13:00",
+                "arousal_estimate": 3.97,
+                "valence_estimate": 3.39,
+                "heart_rate": 82.3
+              },
+              {
+                "minute_ending": "13:01",
+                "arousal_estimate": 3.93,
+                "valence_estimate": 3.37,
+                "heart_rate": 81.8
+              },
+              {
+                "minute_ending": "13:02",
+                "arousal_estimate": 4.05,
+                "valence_estimate": 3.42,
+                "heart_rate": 85.4
+              },
+              {
+                "minute_ending": "13:03",
+                "arousal_estimate": 4.04,
+                "valence_estimate": 3.45,
+                "heart_rate": 82.8
+              },
+              {
+                "minute_ending": "13:04",
+                "arousal_estimate": 4.1,
+                "valence_estimate": 3.48,
+                "heart_rate": 82.9
+              },
+              {
+                "minute_ending": "13:05",
+                "arousal_estimate": 4.07,
+                "valence_estimate": 3.47,
+                "heart_rate": 82.4
+              },
+              {
+                "minute_ending": "13:06",
+                "arousal_estimate": 4.14,
+                "valence_estimate": 3.49,
+                "heart_rate": 85.4
+              }
+            ],
+            "estimate": {
+              "available": true,
+              "scale": "1 calm to 5 aroused, relative to this person's day",
+              "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it",
+              "accuracy": {
+                "personal_test_auroc_7class": 0.481,
+                "personal_test_auroc_high_vs_low": 0.491,
+                "personal_test_auroc_high_vs_low_within_film": 0.517,
+                "tested_on": "87 of this person's ratings (mean over random half splits stratified by film and high rating)",
+                "plain": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+              },
+              "window": "each minute's estimate covers the 5 minute(s) before it, so it lags",
+              "valence": {
+                "scale": "1 unpleasant to 5 pleasant",
+                "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it",
+                "accuracy": {
+                  "personal_test_auroc_7class": 0.477,
+                  "personal_test_auroc_high_vs_low": 0.532,
+                  "personal_test_auroc_high_vs_low_within_film": 0.569,
+                  "tested_on": "87 of this person's ratings (mean over random half splits stratified by film and high rating)",
+                  "plain": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+                }
+              },
+              "whose_model": "Chosen for this person by testing on their own ratings (charade, the-bird-with-the-crystal-plumage, the-deadly-companion): arousal calibrated on those ratings; valence calibrated on those ratings"
+            },
+            "note": "Estimates from heart rate and heart rate variability with this person's own models, still weak: use them to ask, never to tell them how they felt."
+          },
+          "is_error": false,
+          "ts": "2026-12-14T00:49:50+00:00"
+        }
+      ],
+      "evidence_cards": [
+        {
+          "type": "frame",
+          "episode_id": "MANASI-2026-12-13-film1-e06",
+          "source": "the film",
+          "at_s": 4466,
+          "ts": "2026-12-14T00:49:52.603Z"
+        }
+      ],
+      "correction": false,
+      "ts": "2026-12-14T00:49:55.729Z",
+      "latency_ms": 8184,
+      "usage": [
+        {
+          "input_tokens": 32091,
+          "output_tokens": 256
+        }
+      ],
+      "word_count": 34,
+      "question_count": 1,
+      "has_question": true,
+      "move": "detail",
+      "check": {
+        "counselling": false,
+        "move": "detail",
+        "film_only": true,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 7,
+      "role": "user",
+      "text": "yeah she starts freaking out",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:50:20.323Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 5,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": true,
+        "quotes": [
+          "freaking out"
+        ],
+        "note": "The text describes someone as strongly distressed.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 8,
+      "role": "agent",
+      "agent_turn": 5,
+      "turn_plan": "feeling",
+      "plan_reason": "no feeling named in their latest message",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When she starts freaking out, what did you feel in your own words as you watched that panic take over?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:50:26.656Z",
+      "latency_ms": 4092,
+      "usage": [
+        {
+          "input_tokens": 9258,
+          "output_tokens": 39
+        }
+      ],
+      "word_count": 20,
+      "question_count": 1,
+      "has_question": true,
+      "move": "feeling",
+      "check": {
+        "counselling": false,
+        "move": "feeling",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 9,
+      "role": "user",
+      "text": "I'm ready to remember it again.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ready_signal": true,
+      "ts": "2026-12-14T00:50:30.107Z"
+    },
+    {
+      "index": 10,
+      "role": "agent",
+      "agent_turn": 6,
+      "turn_plan": "closing",
+      "plan_reason": "the person chose to move on",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "So: the intruder threatened she would not leave alive, she started freaking out and hiding, and you were very worried for her life, her wellbeing and trauma, on edge about whether help would arrive. Your first drawing ran hotter than your heart record.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-14T00:50:34.365Z",
+      "latency_ms": 4254,
+      "usage": [
+        {
+          "input_tokens": 9260,
+          "output_tokens": 68
+        }
+      ],
+      "word_count": 43,
+      "question_count": 0,
+      "has_question": false,
+      "move": "other",
+      "check": {
+        "counselling": false,
+        "move": "other",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": true,
+        "is_summary": true,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    }
+  ],
+  "evidence": {
+    "checkin": {
+      "label": "Keyed up",
+      "feeling": 3.22,
+      "energy": 5
+    },
+    "night_recall": null,
+    "signals_summary": {
+      "episode_id": "MANASI-2026-12-13-film1-e06",
+      "available": true,
+      "source": "body sensor (Galaxy Watch)",
+      "window": {
+        "start": "12:59",
+        "end": "13:05"
+      },
+      "heart_rate": {
+        "unit": "bpm",
+        "baseline_mean": 85,
+        "mean": 83,
+        "peak": 85,
+        "peak_time": "13:01",
+        "peak_above_baseline": 0,
+        "peak_z": 0,
+        "high_z": -0.3,
+        "minutes_above_usual": 0
+      },
+      "movement": {
+        "unit": "m/s²",
+        "mean": 0.18,
+        "peak": 0.26,
+        "level": "still"
+      },
+      "arousal": {
+        "mean": -0.22,
+        "peak": 0,
+        "level": "calm",
+        "note": "Arousal combines heart rate and skin conductance relative to this person's usual levels; −1 calm … +1 activated."
+      },
+      "time_to_settle_minutes": null
+    }
+  },
+  "chat_closed": true,
+  "completed": true,
+  "ended_reason": "completed",
+  "safety": null,
+  "prompt_version": "v0.9",
+  "model": "gpt-5.5",
+  "llm_provider": "live",
+  "started_at": "2026-12-14T00:47:22.925Z",
+  "updated_at": "2026-12-14T00:51:19.692Z",
+  "api_transcript": [
+    {
+      "role": "user",
+      "content": "[Session start] Session id: MANASI-20261214004722-jt01t7. Episode id: MANASI-2026-12-13-film1-e06.\nTwo lines. Before seeing any data, the person drew how calm or excited they felt and how unpleasant or pleasant it felt through this moment. They have now seen each line next to an estimate of the same thing from their heart (from models chosen for them by testing on their own earlier ratings), with their heart rate beside the calm-to-excited one. Where they differ most: Your calm-to-excited line and the estimate from your heart differ most over the first 2 minutes, where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart closely. Against the heart-rate record alone: You drew most of the  as more intense than your body's record shows; your heart was close to your usual then. Asked which feels more right, they chose: somewhere in between.\nRead what you need with the tools, then reply."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 1 of at most 10.\nReply type: FIRST. This is your first reply. Point to where their drawing and what was recorded differ most (Your calm-to-excited line and the estimate from your heart differ most over the first 2 minutes, where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart closely. Against the heart-rate record alone: You drew most of the  as more intense than your body's record shows; your heart was close to your usual then.), in your own plain words (with two lines, pick the one difference most worth asking about), and ask one open question about what was going on then, in the film and in them. No validating opener. For example: \"Your line drops off halfway, but your heart stayed up until the end. What was happening in the second half, and what were you feeling?\""
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Your calm-to-excited line starts higher than the estimate from your heart, while your heart stayed close to usual. In those first couple of minutes, what was happening with the intruder, and what was going on in you?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I was very worried for her life which is why I thought my heart rate would be more haywire than regular but doesn't look like it"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 2 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"worried\" (angle: kind). Ask what kind of \"worried\" it was for them, in their own words. Don't offer words yet. Feeling words they have used so far, their own: worried (basic). In their latest message: worried (basic). Kinds of feeling near these that haven't come up (for your options only, never as a list): fear, interest."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When you say worried for her life, what kind of worried was it for you as you watched her hiding from the intruder?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Questions, her wellbeing, the trauma this situation will cause her in the future, whether her boyfriend will arrive on time to save her or not, why the two detectives who were supposed to be outside were not intervening"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 3 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"worried\" (angle: options). Their word is still broad. Offer two more specific words that could fit, \"on edge\" or \"apprehensive\", plus \"or something else?\", as your question. Feeling words they have used so far, their own: worried (basic). Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): fear, interest."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Was the worried feeling more like being on edge, more apprehensive, or something else?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "more like on the edge"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 4 of at most 10.\nReply type: DETAIL. Bring back more of what happened at a point of the moment not covered yet (just before, just after, another shot or line), and ask what they remember there: what was on screen or said, what they noticed. One piece of evidence fits here if it helps (a still, a clip, or where their heart rose). One question. Feeling words they have used so far, their own: worried (basic). Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): fear, interest."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "I’ve put up the still from the moment with the threat, “You will not leave this house alive.” Around that part, what do you remember noticing on screen or hearing, before she starts hiding?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "yeah she starts freaking out"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 5 of at most 10.\nReply type: FEELING. Ask what they felt at one specific point (name it from what they just said or from the scene). One question, about their feeling, not the film's plot. Ask for their own words; don't offer any yet. Feeling words they have used so far, their own: worried (basic). Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): fear, interest."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When she starts freaking out, what did you feel in your own words as you watched that panic take over?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "I'm ready to remember it again."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 6 of at most 10.\nReply type: CLOSING. This is your final reply. Give the closing recap: what happened at the points they remembered and the feeling words they used, in their own words and in the order the moment unfolded, ending with what changed compared to their first drawing. Under 45 words. No question, no evidence, no advice."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "So: the intruder threatened she would not leave alive, she started freaking out and hiding, and you were very worried for her life, her wellbeing and trauma, on edge about whether help would arrive. Your first drawing ran hotter than your heart record."
+        }
+      ]
+    }
+  ],
+  "step_log": [
+    {
+      "step": "pick",
+      "ts": "2026-12-14T00:47:22.929Z"
+    },
+    {
+      "step": "sketch",
+      "ts": "2026-12-14T00:47:33.024Z"
+    },
+    {
+      "step": "reveal",
+      "ts": "2026-12-14T00:47:46.892Z"
+    },
+    {
+      "step": "chat",
+      "ts": "2026-12-14T00:47:54.380Z"
+    },
+    {
+      "step": "revise",
+      "ts": "2026-12-14T00:51:00.124Z"
+    },
+    {
+      "step": "final",
+      "ts": "2026-12-14T00:51:12.524Z"
+    },
+    {
+      "step": "done",
+      "ts": "2026-12-14T00:51:19.692Z"
+    }
+  ],
+  "recall_ratings": {
+    "reveal": {
+      "accurate": 5,
+      "granular": 5,
+      "emotional": 5,
+      "time_ms": 3984,
+      "ts": "2026-12-14T00:47:58.373Z"
+    },
+    "chat": {
+      "accurate": 7,
+      "granular": 7,
+      "emotional": 7,
+      "time_ms": 3070,
+      "ts": "2026-12-14T00:51:03.207Z"
+    },
+    "revise": {
+      "accurate": 7,
+      "granular": 7,
+      "emotional": 7,
+      "time_ms": 3095,
+      "ts": "2026-12-14T00:51:15.624Z"
+    }
+  },
+  "user_model_seen": 1,
+  "valence_after": 2
+}

@@ -1,0 +1,3633 @@
+{
+  "session_id": "HYUNG-20261214040111-ij6a6d",
+  "pid": "HYUNG",
+  "date": "2026-12-11",
+  "entry_point": "reflect_today",
+  "episode_id": "HYUNG-2026-12-11-film1-e01",
+  "suggested_episodes": [
+    {
+      "id": "HYUNG-2026-12-11-film1-e01",
+      "score": 0.145,
+      "rank": 1,
+      "features": {
+        "arousal_peak": 0.567,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.033,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 2.1,
+        "sc_peak_z": null,
+        "hr_high_z": 1.7,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.27,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 4,
+        "n_people": 0,
+        "settle_min": 1,
+        "source": "recorded"
+      },
+      "reason": "This one stood out in your day."
+    },
+    {
+      "id": "HYUNG-2026-12-11-film1-e05",
+      "score": 0.011,
+      "rank": 2,
+      "features": {
+        "arousal_peak": 0.033,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.025,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 0.3,
+        "sc_peak_z": null,
+        "hr_high_z": 0.1,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": -0.19,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 3,
+        "n_people": 0,
+        "settle_min": null,
+        "source": "recorded"
+      },
+      "reason": "This moment might be worth a second look."
+    },
+    {
+      "id": "HYUNG-2026-12-11-film1-e03",
+      "score": 0.005,
+      "rank": 3,
+      "features": {
+        "arousal_peak": 0,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 0,
+        "sc_peak_z": null,
+        "hr_high_z": 0,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": -0.25,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": null,
+        "source": "recorded"
+      },
+      "reason": "There may be more to this one than you noticed."
+    }
+  ],
+  "user_override": false,
+  "step": "done",
+  "free_recall": {
+    "entries": [],
+    "time_ms": 0
+  },
+  "recall_match": {
+    "entries": [],
+    "remembered": [],
+    "missed": [
+      "HYUNG-2026-12-11-film1",
+      "HYUNG-2026-12-11-film1-e01",
+      "HYUNG-2026-12-11-film1-e02",
+      "HYUNG-2026-12-11-film1-e03",
+      "HYUNG-2026-12-11-film1-e04",
+      "HYUNG-2026-12-11-film1-e05",
+      "HYUNG-2026-12-11-film1-e06"
+    ],
+    "unrecorded": [],
+    "by": "words"
+  },
+  "patterns": {
+    "participant_id": "HYUNG",
+    "before": "2026-12-11",
+    "days_used": [],
+    "chosen": [],
+    "candidates": [],
+    "rejected": [],
+    "by": "code",
+    "steps": [],
+    "model": null
+  },
+  "pick": {
+    "episode_id": "HYUNG-2026-12-11-film1-e01",
+    "reason": "Yellowleg’s old wound may be a good place to explore curiosity, history, and revenge.",
+    "why": "Highest rule rank and strongest physiological standout of the available moments, with early peak heart rate and arousal estimate. It also fits this participant’s tendency to track plot mechanics and motives; no avoid topic flagged.",
+    "pattern_id": null,
+    "fit": null,
+    "remembered": false,
+    "by": "agent",
+    "alternatives": [
+      "HYUNG-2026-12-11-film1-e05",
+      "HYUNG-2026-12-11-film1-e03",
+      "HYUNG-2026-12-11-film1-e06",
+      "HYUNG-2026-12-11-film1-e02",
+      "HYUNG-2026-12-11-film1-e04"
+    ],
+    "rule_pick": "HYUNG-2026-12-11-film1-e01",
+    "precedent_mode": "contrasting",
+    "precedent": null,
+    "steps": [
+      {
+        "tool": "get_candidates",
+        "input": {},
+        "note": "Gathering the moments of your film",
+        "output": {
+          "events": [
+            {
+              "id": "HYUNG-2026-12-11-film1-e01",
+              "time": "20:30-20:35",
+              "minutes": 4,
+              "title": "Yellowleg’s old wound",
+              "film": "The Deadly Companion",
+              "summary": "A doctor examines Yellowleg’s shoulder and recognizes him as a former Union sergeant who had been badly cut by a Confederate soldier. Yellowleg admits he has been hunting that man for years, while the town meeting and church scene continue around him and his companions.",
+              "has": [
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 1,
+              "rule_score": 0.3,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 0.57,
+                "arousal_estimate_peak": 2.73,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 2
+              }
+            },
+            {
+              "id": "HYUNG-2026-12-11-film1-e02",
+              "time": "20:36-20:42",
+              "minutes": 6,
+              "title": "The boy is shot",
+              "film": "The Deadly Companion",
+              "summary": "During the bank incident, Yellowleg fires and the boy Meade is killed. Kit refuses the town’s offer of a local funeral and insists on taking her son’s body to Siringo despite the danger.",
+              "has": [
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 5,
+              "rule_score": 0.15,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.37,
+                "arousal_estimate_peak": 2.45,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 4
+              }
+            },
+            {
+              "id": "HYUNG-2026-12-11-film1-e03",
+              "time": "20:50-20:56",
+              "minutes": 6,
+              "title": "Trouble by the creek",
+              "film": "The Deadly Companion",
+              "summary": "At the creek camp, Kit remains wary of the men after unwanted advances, and tensions rise between Yellowleg and the others. Later, Yellowleg and Kit argue about guilt, hatred, and revenge as they continue the journey.",
+              "has": [
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 3,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.46,
+                "arousal_estimate_peak": 2.4,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 3
+              }
+            },
+            {
+              "id": "HYUNG-2026-12-11-film1-e04",
+              "time": "21:01-21:06",
+              "minutes": 5,
+              "title": "Night camp danger",
+              "film": "The Deadly Companion",
+              "summary": "At the night camp, one of the men approaches Kit despite her telling him to leave her alone, and the camp breaks into confusion in the darkness. The group is disrupted, and Kit and Yellowleg are later shown regrouping near the river and horses.",
+              "has": [
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 6,
+              "rule_score": 0.15,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.33,
+                "arousal_estimate_peak": 2.29,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 1
+              }
+            },
+            {
+              "id": "HYUNG-2026-12-11-film1-e05",
+              "time": "21:09-21:13",
+              "minutes": 4,
+              "title": "Kit’s story",
+              "film": "The Deadly Companion",
+              "summary": "Yellowleg and Kit observe signs of an ambushed stagecoach and stop at camp. Kit tells Yellowleg about her husband, Meade’s birth, and the way Gila City judged her and her son.",
+              "has": [
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 2,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.32,
+                "arousal_estimate_peak": 2.28,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 2
+              }
+            },
+            {
+              "id": "HYUNG-2026-12-11-film1-e06",
+              "time": "21:38-21:44",
+              "minutes": 6,
+              "title": "The Siringo showdown",
+              "film": "The Deadly Companion",
+              "summary": "In the ruined settlement, Billy and Turkey confront Yellowleg and Kit over the stolen money. Kit talks with Yellowleg about killing, love, and his scars before Turkey interrupts and the final gunfight begins.",
+              "has": [
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 4,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.87,
+                "arousal_estimate_peak": 2.25,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 1
+              }
+            }
+          ],
+          "note": "rule_rank is the app's own ranking (1 = its pick). code_scores are hints computed in code."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:27+00:00"
+      },
+      {
+        "tool": "get_profile",
+        "input": {},
+        "note": "Remembering what you told us",
+        "output": {
+          "traits": {
+            "extraversion": 1.5,
+            "agreeableness": 3.5,
+            "conscientiousness": 4.5,
+            "emotional_stability": 3,
+            "openness": 5,
+            "reappraisal": 3.67,
+            "suppression": 5.75,
+            "fantasy": 2.71
+          },
+          "summary": "",
+          "state_when_they_started": {
+            "sleep_hours": 2,
+            "caffeine_3h": false,
+            "exercise_1h": false,
+            "watch_wrist": "Left",
+            "view_context": "Alone",
+            "mood": {
+              "valence": 5,
+              "arousal": 5,
+              "scale": "1 to 9 (SAM)"
+            }
+          },
+          "scales": {
+            "personality": {
+              "instrument": "TIPI",
+              "scale": "1 to 7",
+              "extraversion": 1.5,
+              "agreeableness": 3.5,
+              "conscientiousness": 4.5,
+              "emotional_stability": 3,
+              "openness": 5
+            },
+            "emotion_regulation": {
+              "instrument": "ERQ",
+              "scale": "1 to 7",
+              "reappraisal": 3.67,
+              "suppression": 5.75
+            },
+            "immersion": {
+              "instrument": "IRI Fantasy subscale",
+              "scale": "0 to 4",
+              "fantasy": 2.71
+            }
+          },
+          "insights_from_earlier_reflections": [
+            {
+              "insight": "Their tension may be curious, positive anticipation about plot outcomes, not dread; theater details briefly pulled them into calmer memories of props.",
+              "their_words": "“more of anticipation… looking forward to how the plot turns out”",
+              "about": "feeling",
+              "date": "2026-12-11",
+              "episode_id": "HYUNG-2026-12-11-film2-e06",
+              "session_id": "HYUNG-20261213060538-x12rar",
+              "saved_at": "2026-12-13T06:20:38+00:00"
+            },
+            {
+              "insight": "The twist felt pleasantly surprising because it was unforeseeable but retroactively made sense, keeping them eager despite brief mild annoyance.",
+              "their_words": "“pleasantly surprised… did not foresee, yet was well done… makes sense retroactively”",
+              "about": "feeling",
+              "date": "2026-12-11",
+              "episode_id": "HYUNG-2026-12-11-film2-e05",
+              "session_id": "HYUNG-20261213063059-4yt6n2",
+              "saved_at": "2026-12-13T06:41:42+00:00"
+            }
+          ],
+          "user_model": {
+            "summary": "They often remember Charade moments through plot twists, reveals, and curiosity about what comes next. Their excitement is usually positive anticipation rather than dread, with side observations briefly pulling them out of the film.",
+            "how_they_remember": [
+              "They anchor feelings to twists and reveals, especially when a surprise makes sense afterward [stamps: \"unforeseeable, yet was well done\"].",
+              "Their tension often means curious anticipation, not fear [theater showdown: \"not in an anxious way\"].",
+              "They notice craft and plausibility details that can change the feeling [rooftop: \"no music\" corrected after rewatching].",
+              "They may remember intensity as shorter than the body trace, with peaks close in time [first recalls: intense share -0.09, peak error 1.25 min].",
+              "They can add many concrete plot details after review [internal details rose from 5.75 first-recall mean to 19 average after reflection]."
+            ],
+            "what_helps": [
+              "Ask for their own feeling words after naming the plot beat; it separated anticipation from dread [showdown: \"neutral sense... curious\"].",
+              "Use heart-rate mismatches to ask about later stretches without insisting memory is wrong [showdown: \"maybe the calming down wasn't as sudden\"].",
+              "Clips help when they cannot place the scene, prompting recall [stamps: \"Things are starting to come back\"].",
+              "Still frames can cue side thoughts and texture [showdown: theater wall reminded them of \"theatres and musical plays\"].",
+              "Let them rewatch closely; they self-correct specifics [rooftop: \"I was wrong about the no music part\"]."
+            ],
+            "what_to_avoid": [
+              "Do not overlabel their feeling as apprehension or dread; they softened it to positive anticipation [showdown: \"Less of dread or apprehension\"].",
+              "Avoid asserting scene details too confidently; they will correct errors [showdown: \"you might be mistaken there\"].",
+              "Do not treat high memory intensity as necessarily bodily arousal [stamps: heart close to usual, memory felt \"pleasantly surprised\"].",
+              "Avoid only asking global intensity; mixed moments include annoyance, smiling, and curiosity [stamps: \"mild annoyance\"; \"made me smile\"]."
+            ],
+            "how_they_talk": "They open with plot mechanics and twists, then refine feelings when asked. They are precise, willing to correct the guide, and often use moderate wording rather than strong emotion labels.",
+            "check_next": [
+              "When they say tense, check whether it means danger, curiosity, or positive anticipation.",
+              "Test whether craft observations repeatedly create brief calm or distance from the film.",
+              "See whether clips reliably increase detail and self-correction more than conversation alone.",
+              "Watch for moments where memory feels right despite body-record mismatch."
+            ],
+            "measured": {
+              "moments": 4,
+              "plain": [
+                "remembers the intense part as shorter than the body record (-0.09 of the moment)",
+                "places the peak 1.25 min from the body's peak on average",
+                "sketch and body rise and fall together somewhat (r = 0.37)",
+                "gives about 5.75 specific details of their own in a first description"
+              ],
+              "note": "From their first recalls only (before any data or conversation), in both conditions. Small numbers: hunches."
+            },
+            "version": 1,
+            "updated_at": "2026-12-13T06:41:55+00:00"
+          },
+          "note": "From their baseline survey and earlier reflections. Traits are self-reports, not facts."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:27+00:00"
+      },
+      {
+        "tool": "get_patterns",
+        "input": {},
+        "note": "",
+        "output": {
+          "patterns": [],
+          "note": "Hunches from earlier days, tested in code. Offer at most one, as a question."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:27+00:00"
+      },
+      {
+        "tool": "find_mismatches",
+        "input": {
+          "episode_id": null
+        },
+        "note": "Comparing your ratings with your heart",
+        "output": {
+          "mismatches": [
+            {
+              "time": "14:52",
+              "episode_id": null,
+              "kind": "rated calm, body aroused",
+              "rated": {
+                "arousal": 1.67,
+                "valence": 3
+              },
+              "body": {
+                "hr_z": 0.57,
+                "arousal_est": 2.51,
+                "arousal_est_vs_day": -0.03
+              },
+              "both_measures_agree": false,
+              "source": "mark"
+            },
+            {
+              "time": "15:28",
+              "episode_id": null,
+              "kind": "rated calm, body aroused",
+              "rated": {
+                "arousal": 1.67,
+                "valence": 3
+              },
+              "body": {
+                "hr_z": 0.91,
+                "arousal_est": 2.75,
+                "arousal_est_vs_day": 0.21
+              },
+              "both_measures_agree": false,
+              "source": "mark"
+            },
+            {
+              "time": "15:46",
+              "episode_id": null,
+              "kind": "rated calm, body aroused",
+              "rated": {
+                "arousal": 1.67,
+                "valence": 3
+              },
+              "body": {
+                "hr_z": 1.24,
+                "arousal_est": 2.82,
+                "arousal_est_vs_day": 0.28
+              },
+              "both_measures_agree": false,
+              "source": "mark"
+            },
+            {
+              "time": "16:04",
+              "episode_id": null,
+              "kind": "rated calm, body aroused",
+              "rated": {
+                "arousal": 1.67,
+                "valence": 3.67
+              },
+              "body": {
+                "hr_z": 1.35,
+                "arousal_est": 2.83,
+                "arousal_est_vs_day": 0.29
+              },
+              "both_measures_agree": false,
+              "source": "mark"
+            },
+            {
+              "time": "16:04",
+              "episode_id": null,
+              "kind": "rated calm, body aroused",
+              "rated": {
+                "arousal": 1.67,
+                "valence": 3.67
+              },
+              "body": {
+                "hr_z": 1.35,
+                "arousal_est": 2.83,
+                "arousal_est_vs_day": 0.29
+              },
+              "both_measures_agree": false,
+              "source": "asked"
+            }
+          ],
+          "note": "A rating at one end of the scale while heart rate or the arousal estimate sat at the other. The body measures are weak: a mismatch is a question to ask, not an error in their rating."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:27+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "HYUNG-2026-12-11-film1-e01"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "HYUNG-2026-12-11-film1-e01",
+          "time": "20:30-20:35",
+          "face": [
+            {
+              "text": "slight squint, looking at screen",
+              "time": "20:30"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "20:31"
+            },
+            {
+              "text": "neutral, head slightly tilted",
+              "time": "20:31"
+            },
+            {
+              "text": "neutral, looking downward",
+              "time": "20:32"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "20:32"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "20:33"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "20:33"
+            },
+            {
+              "text": "eyes closed, head slightly down",
+              "time": "20:34"
+            },
+            {
+              "text": "slight smile, head tilted",
+              "time": "20:34"
+            }
+          ],
+          "ratings": [
+            {
+              "valence": 3,
+              "arousal": 3,
+              "source": "asked",
+              "time": "20:32"
+            },
+            {
+              "valence": 3.67,
+              "arousal": 3.67,
+              "source": "mark",
+              "time": "20:34"
+            }
+          ],
+          "heart_rate": {
+            "mean": 96.2,
+            "peak": 109.9,
+            "day_median": 92.6,
+            "z": 0.57,
+            "peak_time": "20:31"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 2.63,
+            "arousal_peak": 2.73,
+            "peak_t": 1797039120,
+            "minutes": 6,
+            "how_far_to_trust": "better than chance for this person, though tested on few ratings, so it may follow a film's overall level more than moment-to-moment changes"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:30+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "HYUNG-2026-12-11-film1-e05"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "HYUNG-2026-12-11-film1-e05",
+          "time": "21:09-21:13",
+          "face": [
+            {
+              "text": "neutral, looking at screen",
+              "time": "21:09"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "21:10"
+            },
+            {
+              "text": "looking down, partially obscured",
+              "time": "21:10"
+            },
+            {
+              "text": "tilted head, looking down",
+              "time": "21:11"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "21:11"
+            },
+            {
+              "text": "neutral, sitting back",
+              "time": "21:12"
+            },
+            {
+              "text": "neutral, slight head tilt",
+              "time": "21:12"
+            }
+          ],
+          "ratings": [
+            {
+              "valence": 3,
+              "arousal": 3.67,
+              "source": "mark",
+              "time": "21:09"
+            },
+            {
+              "valence": 3,
+              "arousal": 3,
+              "source": "asked",
+              "time": "21:12"
+            }
+          ],
+          "heart_rate": {
+            "mean": 90.6,
+            "peak": 105,
+            "day_median": 92.6,
+            "z": -0.32,
+            "peak_time": "21:12"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 2.27,
+            "arousal_peak": 2.28,
+            "peak_t": 1797041400,
+            "minutes": 5,
+            "how_far_to_trust": "better than chance for this person, though tested on few ratings, so it may follow a film's overall level more than moment-to-moment changes"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:30+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "HYUNG-2026-12-11-film1-e03"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "HYUNG-2026-12-11-film1-e03",
+          "time": "20:50-20:56",
+          "face": [
+            {
+              "text": "neutral, looking at screen",
+              "time": "20:50"
+            },
+            {
+              "text": "slight frown, head tilted",
+              "time": "20:50"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "20:51"
+            },
+            {
+              "text": "slight frown, looking at screen",
+              "time": "20:51"
+            },
+            {
+              "text": "hand near mouth, looking down",
+              "time": "20:52"
+            },
+            {
+              "text": "hand over mouth, looking down",
+              "time": "20:52"
+            },
+            {
+              "text": "hand near mouth, looking at screen",
+              "time": "20:53"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "20:53"
+            },
+            {
+              "text": "neutral, head tilted",
+              "time": "20:54"
+            },
+            {
+              "text": "slight squint, looking at screen",
+              "time": "20:54"
+            },
+            {
+              "text": "neutral, leaning forward",
+              "time": "20:55"
+            },
+            {
+              "text": "head tilted, looking down",
+              "time": "20:55"
+            }
+          ],
+          "ratings": [
+            {
+              "valence": 3,
+              "arousal": 3.67,
+              "source": "asked",
+              "time": "20:52"
+            },
+            {
+              "valence": 3,
+              "arousal": 3,
+              "source": "mark",
+              "time": "20:54"
+            },
+            {
+              "valence": 2.33,
+              "arousal": 3.67,
+              "source": "mark",
+              "time": "20:56"
+            }
+          ],
+          "heart_rate": {
+            "mean": 89.7,
+            "peak": 99.4,
+            "day_median": 92.6,
+            "z": -0.46,
+            "peak_time": "20:52"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 2.32,
+            "arousal_peak": 2.4,
+            "peak_t": 1797040260,
+            "minutes": 7,
+            "how_far_to_trust": "better than chance for this person, though tested on few ratings, so it may follow a film's overall level more than moment-to-moment changes"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:30+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "HYUNG-2026-12-11-film1-e03"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "HYUNG-2026-12-11-film1-e03",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:30+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "HYUNG-2026-12-11-film1-e04"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "HYUNG-2026-12-11-film1-e04",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:30+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "HYUNG-2026-12-11-film1-e02"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "HYUNG-2026-12-11-film1-e02",
+          "time": "20:36-20:42",
+          "face": [
+            {
+              "text": "eyes closed, facing forward",
+              "time": "20:36"
+            },
+            {
+              "text": "eyes closed, head slightly down",
+              "time": "20:37"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "20:37"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "20:38"
+            },
+            {
+              "text": "head tilted, looking at screen",
+              "time": "20:38"
+            },
+            {
+              "text": "head tilted, neutral",
+              "time": "20:39"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "20:39"
+            },
+            {
+              "text": "slight squint, looking at screen",
+              "time": "20:40"
+            },
+            {
+              "text": "eyes partly closed, leaning back",
+              "time": "20:40"
+            },
+            {
+              "text": "head tilted, slight frown",
+              "time": "20:41"
+            },
+            {
+              "text": "neutral, looking down",
+              "time": "20:41"
+            }
+          ],
+          "ratings": [
+            {
+              "valence": 3,
+              "arousal": 3.67,
+              "source": "mark",
+              "time": "20:36"
+            },
+            {
+              "valence": 3,
+              "arousal": 3.67,
+              "source": "asked",
+              "time": "20:36"
+            },
+            {
+              "valence": 3.67,
+              "arousal": 3,
+              "source": "mark",
+              "time": "20:41"
+            },
+            {
+              "valence": 3.67,
+              "arousal": 3,
+              "source": "asked",
+              "time": "20:42"
+            }
+          ],
+          "heart_rate": {
+            "mean": 90.3,
+            "peak": 97,
+            "day_median": 92.6,
+            "z": -0.37,
+            "peak_time": "20:41"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 2.33,
+            "arousal_peak": 2.45,
+            "peak_t": 1797039420,
+            "minutes": 7,
+            "how_far_to_trust": "better than chance for this person, though tested on few ratings, so it may follow a film's overall level more than moment-to-moment changes"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:34+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "HYUNG-2026-12-11-film1-e04"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "HYUNG-2026-12-11-film1-e04",
+          "time": "21:01-21:06",
+          "face": [
+            {
+              "text": "neutral, hand on chin",
+              "time": "21:01"
+            },
+            {
+              "text": "neutral, hand on chin",
+              "time": "21:02"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "21:02"
+            },
+            {
+              "text": "neutral, hand on chin",
+              "time": "21:03"
+            },
+            {
+              "text": "hand over mouth, looking down",
+              "time": "21:03"
+            },
+            {
+              "text": "neutral, slight head tilt",
+              "time": "21:04"
+            },
+            {
+              "text": "looking down, head tilted",
+              "time": "21:04"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "21:05"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "21:05"
+            },
+            {
+              "text": "neutral, looking slightly down",
+              "time": "21:06"
+            }
+          ],
+          "ratings": [
+            {
+              "valence": 2.33,
+              "arousal": 3,
+              "source": "asked",
+              "time": "21:02"
+            }
+          ],
+          "heart_rate": {
+            "mean": 90.5,
+            "peak": 101.6,
+            "day_median": 92.6,
+            "z": -0.33,
+            "peak_time": "21:04"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 2.25,
+            "arousal_peak": 2.29,
+            "peak_t": 1797041220,
+            "minutes": 6,
+            "how_far_to_trust": "better than chance for this person, though tested on few ratings, so it may follow a film's overall level more than moment-to-moment changes"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:34+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "HYUNG-2026-12-11-film1-e06"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "HYUNG-2026-12-11-film1-e06",
+          "time": "21:38-21:44",
+          "face": [
+            {
+              "text": "neutral, looking at screen",
+              "time": "21:38"
+            },
+            {
+              "text": "hand covering nose, eyes closed",
+              "time": "21:38"
+            },
+            {
+              "text": "eyes closed, leaning slightly left",
+              "time": "21:39"
+            },
+            {
+              "text": "eyes closed, head tilted",
+              "time": "21:39"
+            },
+            {
+              "text": "hand over mouth, looking down",
+              "time": "21:40"
+            },
+            {
+              "text": "hand near mouth, looking at screen",
+              "time": "21:40"
+            },
+            {
+              "text": "hand near mouth, neutral",
+              "time": "21:41"
+            },
+            {
+              "text": "hand near mouth, looking at screen",
+              "time": "21:41"
+            },
+            {
+              "text": "neutral, head tilted",
+              "time": "21:42"
+            },
+            {
+              "text": "neutral, looking at screen",
+              "time": "21:42"
+            },
+            {
+              "text": "hand behind head, looking at screen",
+              "time": "21:43"
+            },
+            {
+              "text": "neutral, leaning slightly forward",
+              "time": "21:43"
+            }
+          ],
+          "ratings": [
+            {
+              "valence": 3,
+              "arousal": 3.67,
+              "source": "asked",
+              "time": "21:42"
+            }
+          ],
+          "heart_rate": {
+            "mean": 87.1,
+            "peak": 95.9,
+            "day_median": 92.6,
+            "z": -0.87,
+            "peak_time": "21:42"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 2.22,
+            "arousal_peak": 2.25,
+            "peak_t": 1797043260,
+            "minutes": 7,
+            "how_far_to_trust": "better than chance for this person, though tested on few ratings, so it may follow a film's overall level more than moment-to-moment changes"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:34+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "HYUNG-2026-12-11-film1-e02"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "HYUNG-2026-12-11-film1-e02",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:34+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "HYUNG-2026-12-11-film1-e06"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "HYUNG-2026-12-11-film1-e06",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:34+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "HYUNG-2026-12-11-film1-e01"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "HYUNG-2026-12-11-film1-e01",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:36+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "HYUNG-2026-12-11-film1-e05"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "HYUNG-2026-12-11-film1-e05",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-14T04:01:36+00:00"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "order": [
+            {
+              "episode_id": "HYUNG-2026-12-11-film1-e01",
+              "reason": "Yellowleg’s old wound may be a good place to explore curiosity, history, and revenge.",
+              "why": "Highest rule rank and strongest physiological standout of the available moments, with early peak heart rate and arousal estimate. It also fits this participant’s tendency to track plot mechanics and motives; no avoid topic flagged.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "HYUNG-2026-12-11-film1-e06",
+              "reason": "The final showdown could help unpack how suspense, scars, and closure landed for you.",
+              "why": "They rated the scene as fairly arousing while heart rate and model arousal were low, creating a useful body-rating disagreement to ask about gently. Face showed eyes closed/hand near mouth, suggesting engagement or processing; no avoid topic flagged.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "HYUNG-2026-12-11-film1-e03",
+              "reason": "The creek argument may reveal how tension, guilt, and revenge felt in the journey.",
+              "why": "Visible frowns and hand-over-mouth posture, plus relatively high reported arousal while heart rate/arousal estimate stayed low. The moment contains interpersonal tension and revenge themes likely to suit their reflective, plot-focused style; no avoid topic flagged.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "HYUNG-2026-12-11-film1-e02",
+              "reason": "The boy’s death is a major turn that may have shaped the rest of the film.",
+              "why": "Major narrative turning point with repeated moderate-high arousal ratings despite lower heart rate. Useful for exploring whether intensity came from shock, curiosity about consequences, or story structure; no avoid topic flagged.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "HYUNG-2026-12-11-film1-e05",
+              "reason": "Kit’s story may connect with judgment, backstory, and how motives became clearer.",
+              "why": "This backstory scene fits their known interest in reveals that make later plot choices meaningful. It had a peak heart-rate moment despite otherwise subdued facial affect and could support detailed recall; no avoid topic flagged.",
+              "pattern_id": null
+            }
+          ]
+        },
+        "note": "",
+        "output": [
+          {
+            "episode_id": "HYUNG-2026-12-11-film1-e01",
+            "reason": "Yellowleg’s old wound may be a good place to explore curiosity, history, and revenge.",
+            "why": "Highest rule rank and strongest physiological standout of the available moments, with early peak heart rate and arousal estimate. It also fits this participant’s tendency to track plot mechanics and motives; no avoid topic flagged.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "HYUNG-2026-12-11-film1-e06",
+            "reason": "The final showdown could help unpack how suspense, scars, and closure landed for you.",
+            "why": "They rated the scene as fairly arousing while heart rate and model arousal were low, creating a useful body-rating disagreement to ask about gently. Face showed eyes closed/hand near mouth, suggesting engagement or processing; no avoid topic flagged.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "HYUNG-2026-12-11-film1-e03",
+            "reason": "The creek argument may reveal how tension, guilt, and revenge felt in the journey.",
+            "why": "Visible frowns and hand-over-mouth posture, plus relatively high reported arousal while heart rate/arousal estimate stayed low. The moment contains interpersonal tension and revenge themes likely to suit their reflective, plot-focused style; no avoid topic flagged.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "HYUNG-2026-12-11-film1-e02",
+            "reason": "The boy’s death is a major turn that may have shaped the rest of the film.",
+            "why": "Major narrative turning point with repeated moderate-high arousal ratings despite lower heart rate. Useful for exploring whether intensity came from shock, curiosity about consequences, or story structure; no avoid topic flagged.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "HYUNG-2026-12-11-film1-e05",
+            "reason": "Kit’s story may connect with judgment, backstory, and how motives became clearer.",
+            "why": "This backstory scene fits their known interest in reveals that make later plot choices meaningful. It had a peak heart-rate moment despite otherwise subdued facial affect and could support detailed recall; no avoid topic flagged.",
+            "pattern_id": null
+          }
+        ],
+        "is_error": false,
+        "ts": "2026-12-14T04:01:46+00:00"
+      }
+    ],
+    "model": "gpt-5.5",
+    "agent": "single",
+    "plan": [
+      {
+        "episode_id": "HYUNG-2026-12-11-film1-e01",
+        "reason": "Yellowleg’s old wound may be a good place to explore curiosity, history, and revenge.",
+        "why": "Highest rule rank and strongest physiological standout of the available moments, with early peak heart rate and arousal estimate. It also fits this participant’s tendency to track plot mechanics and motives; no avoid topic flagged.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "HYUNG-2026-12-11-film1-e06",
+        "reason": "The final showdown could help unpack how suspense, scars, and closure landed for you.",
+        "why": "They rated the scene as fairly arousing while heart rate and model arousal were low, creating a useful body-rating disagreement to ask about gently. Face showed eyes closed/hand near mouth, suggesting engagement or processing; no avoid topic flagged.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "HYUNG-2026-12-11-film1-e03",
+        "reason": "The creek argument may reveal how tension, guilt, and revenge felt in the journey.",
+        "why": "Visible frowns and hand-over-mouth posture, plus relatively high reported arousal while heart rate/arousal estimate stayed low. The moment contains interpersonal tension and revenge themes likely to suit their reflective, plot-focused style; no avoid topic flagged.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "HYUNG-2026-12-11-film1-e02",
+        "reason": "The boy’s death is a major turn that may have shaped the rest of the film.",
+        "why": "Major narrative turning point with repeated moderate-high arousal ratings despite lower heart rate. Useful for exploring whether intensity came from shock, curiosity about consequences, or story structure; no avoid topic flagged.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "HYUNG-2026-12-11-film1-e05",
+        "reason": "Kit’s story may connect with judgment, backstory, and how motives became clearer.",
+        "why": "This backstory scene fits their known interest in reveals that make later plot choices meaningful. It had a peak heart-rate moment despite otherwise subdued facial affect and could support detailed recall; no avoid topic flagged.",
+        "pattern_id": null
+      }
+    ],
+    "plan_source": "new",
+    "agent_meta": {
+      "model": "gpt-5.5",
+      "seconds": 22.1,
+      "tools_used": [
+        "get_candidates",
+        "get_profile",
+        "get_patterns",
+        "find_mismatches",
+        "get_their_reaction",
+        "get_their_reaction",
+        "get_their_reaction",
+        "check_avoid",
+        "check_avoid",
+        "get_their_reaction",
+        "get_their_reaction",
+        "get_their_reaction",
+        "check_avoid",
+        "check_avoid",
+        "check_avoid",
+        "check_avoid",
+        "submit_plan"
+      ],
+      "usage": {
+        "input_tokens": 33989,
+        "output_tokens": 1343
+      }
+    }
+  },
+  "precedent_mode": "contrasting",
+  "precedent": null,
+  "pattern_fit": [],
+  "run": {
+    "id": "HYUNG-run-20261214040108-hzghg5",
+    "index": 1,
+    "planned": 4,
+    "exclude": [],
+    "conditions": [
+      "self",
+      "agent",
+      "agent",
+      "self"
+    ]
+  },
+  "review_mode": "self",
+  "pattern_names": [],
+  "claims_before": {
+    "claims": [
+      {
+        "text": "yellowleg's wound",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment title and description: “Yellowleg’s old wound”; a doctor examines Yellowleg’s shoulder and recognizes an old cut."
+      },
+      {
+        "text": "him refusing to take off the hat",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "records describe a doctor examining Yellowleg’s shoulder, but do not mention a hat or refusing to remove it."
+      },
+      {
+        "text": "when he does in anger",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "check-in during it: Okay; records do not say Yellowleg removed anything in anger."
+      },
+      {
+        "text": "it ends up not being a serious matter at all",
+        "type": "intensity",
+        "verdict": "contradicted",
+        "evidence": "moment description says Yellowleg had been badly cut by a Confederate soldier and had been hunting that man for years."
+      },
+      {
+        "text": "by Kit",
+        "type": "who",
+        "verdict": "unverifiable",
+        "evidence": "records do not list Kit or say who judged the wound."
+      }
+    ],
+    "counts": {
+      "supported": 1,
+      "contradicted": 1,
+      "unverifiable": 3
+    },
+    "by": "model"
+  },
+  "claims_after": {
+    "claims": [
+      {
+        "text": "it was mainly yellowlegs talking about his wounds",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment description: a doctor examines Yellowleg’s shoulder, recognizes an old wound, and Yellowleg admits he has been hunting the man who cut him."
+      },
+      {
+        "text": "and then his friends at the church",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment description: the town meeting and church scene continue around Yellowleg and his companions."
+      },
+      {
+        "text": "I don't recall feeling anything special",
+        "type": "feeling",
+        "verdict": "supported",
+        "evidence": "check-in during it: Okay, feeling 3.33/energy 3.33; end-of-day recall: none."
+      },
+      {
+        "text": "Perhaps getting curious about yellowleg's circumstances and him as a main character",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "records do not mention curiosity or interest during the moment; check-in only says Okay."
+      }
+    ],
+    "counts": {
+      "supported": 3,
+      "contradicted": 0,
+      "unverifiable": 1
+    },
+    "by": "model"
+  },
+  "details_before": {
+    "internal": {
+      "event": 4,
+      "time": 1,
+      "place": 0,
+      "perceptual": 0,
+      "emotion_thought": 1
+    },
+    "external": 1,
+    "total_internal": 6,
+    "words": 38,
+    "density": 1.6,
+    "by": "model"
+  },
+  "details_after": {
+    "internal": {
+      "event": 3,
+      "time": 1,
+      "place": 1,
+      "perceptual": 0,
+      "emotion_thought": 1
+    },
+    "external": 1,
+    "total_internal": 6,
+    "words": 40,
+    "density": 1.5,
+    "by": "model"
+  },
+  "accuracy_before": {
+    "shape_r": -0.04,
+    "mean_gap": -0.08,
+    "peak": {
+      "drawn_at_min": 3,
+      "body_at_min": 0,
+      "timing_error_min": 3,
+      "height_gap": -0.4
+    },
+    "end_gap": 0.09,
+    "intense_share": {
+      "drawn": 0.45,
+      "body": 0.28,
+      "gap": 0.17
+    },
+    "moving": [],
+    "focus": {
+      "from_sec": 0,
+      "to_sec": 94,
+      "sign": "below",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_after": {
+    "shape_r": -0.03,
+    "mean_gap": 0.02,
+    "peak": {
+      "drawn_at_min": 1,
+      "body_at_min": 0,
+      "timing_error_min": 1,
+      "height_gap": -0.3
+    },
+    "end_gap": 0.15,
+    "intense_share": {
+      "drawn": 0.37,
+      "body": 0.28,
+      "gap": 0.09
+    },
+    "moving": [],
+    "focus": {
+      "from_sec": 0,
+      "to_sec": 57,
+      "sign": "below",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_change": {
+    "shape": 0.01,
+    "peak_timing_min": 2,
+    "peak_height": 0.1,
+    "end": -0.06,
+    "intense_share": 0.08,
+    "overall": 0.06
+  },
+  "sketch_before": [
+    [
+      0,
+      0.46
+    ],
+    [
+      4,
+      0.46
+    ],
+    [
+      8,
+      0.46
+    ],
+    [
+      12,
+      0.455
+    ],
+    [
+      16,
+      0.45
+    ],
+    [
+      20,
+      0.446
+    ],
+    [
+      24,
+      0.441
+    ],
+    [
+      28,
+      0.441
+    ],
+    [
+      33,
+      0.432
+    ],
+    [
+      37,
+      0.427
+    ],
+    [
+      41,
+      0.423
+    ],
+    [
+      45,
+      0.413
+    ],
+    [
+      49,
+      0.409
+    ],
+    [
+      53,
+      0.404
+    ],
+    [
+      57,
+      0.404
+    ],
+    [
+      61,
+      0.4
+    ],
+    [
+      65,
+      0.395
+    ],
+    [
+      69,
+      0.39
+    ],
+    [
+      73,
+      0.39
+    ],
+    [
+      77,
+      0.39
+    ],
+    [
+      81,
+      0.39
+    ],
+    [
+      85,
+      0.39
+    ],
+    [
+      89,
+      0.386
+    ],
+    [
+      94,
+      0.386
+    ],
+    [
+      98,
+      0.386
+    ],
+    [
+      102,
+      0.386
+    ],
+    [
+      106,
+      0.39
+    ],
+    [
+      110,
+      0.395
+    ],
+    [
+      114,
+      0.404
+    ],
+    [
+      118,
+      0.409
+    ],
+    [
+      122,
+      0.418
+    ],
+    [
+      126,
+      0.432
+    ],
+    [
+      130,
+      0.437
+    ],
+    [
+      134,
+      0.446
+    ],
+    [
+      138,
+      0.455
+    ],
+    [
+      142,
+      0.464
+    ],
+    [
+      146,
+      0.474
+    ],
+    [
+      151,
+      0.483
+    ],
+    [
+      155,
+      0.487
+    ],
+    [
+      159,
+      0.487
+    ],
+    [
+      163,
+      0.492
+    ],
+    [
+      167,
+      0.492
+    ],
+    [
+      171,
+      0.497
+    ],
+    [
+      175,
+      0.497
+    ],
+    [
+      179,
+      0.497
+    ],
+    [
+      183,
+      0.497
+    ],
+    [
+      187,
+      0.497
+    ],
+    [
+      191,
+      0.497
+    ],
+    [
+      195,
+      0.497
+    ],
+    [
+      199,
+      0.497
+    ],
+    [
+      203,
+      0.492
+    ],
+    [
+      207,
+      0.474
+    ],
+    [
+      212,
+      0.464
+    ],
+    [
+      216,
+      0.446
+    ],
+    [
+      220,
+      0.427
+    ],
+    [
+      224,
+      0.404
+    ],
+    [
+      228,
+      0.386
+    ],
+    [
+      232,
+      0.386
+    ],
+    [
+      236,
+      0.386
+    ],
+    [
+      240,
+      0.386
+    ]
+  ],
+  "sketch_after": [
+    [
+      0,
+      0.531
+    ],
+    [
+      4,
+      0.531
+    ],
+    [
+      8,
+      0.527
+    ],
+    [
+      12,
+      0.518
+    ],
+    [
+      16,
+      0.518
+    ],
+    [
+      20,
+      0.518
+    ],
+    [
+      24,
+      0.518
+    ],
+    [
+      28,
+      0.518
+    ],
+    [
+      33,
+      0.518
+    ],
+    [
+      37,
+      0.518
+    ],
+    [
+      41,
+      0.518
+    ],
+    [
+      45,
+      0.518
+    ],
+    [
+      49,
+      0.518
+    ],
+    [
+      53,
+      0.518
+    ],
+    [
+      57,
+      0.522
+    ],
+    [
+      61,
+      0.531
+    ],
+    [
+      65,
+      0.541
+    ],
+    [
+      69,
+      0.55
+    ],
+    [
+      73,
+      0.564
+    ],
+    [
+      77,
+      0.573
+    ],
+    [
+      81,
+      0.587
+    ],
+    [
+      85,
+      0.592
+    ],
+    [
+      89,
+      0.592
+    ],
+    [
+      94,
+      0.582
+    ],
+    [
+      98,
+      0.578
+    ],
+    [
+      102,
+      0.573
+    ],
+    [
+      106,
+      0.573
+    ],
+    [
+      110,
+      0.573
+    ],
+    [
+      114,
+      0.573
+    ],
+    [
+      118,
+      0.573
+    ],
+    [
+      122,
+      0.573
+    ],
+    [
+      126,
+      0.569
+    ],
+    [
+      130,
+      0.569
+    ],
+    [
+      134,
+      0.569
+    ],
+    [
+      138,
+      0.564
+    ],
+    [
+      142,
+      0.559
+    ],
+    [
+      146,
+      0.555
+    ],
+    [
+      151,
+      0.545
+    ],
+    [
+      155,
+      0.545
+    ],
+    [
+      159,
+      0.541
+    ],
+    [
+      163,
+      0.536
+    ],
+    [
+      167,
+      0.531
+    ],
+    [
+      171,
+      0.527
+    ],
+    [
+      175,
+      0.527
+    ],
+    [
+      179,
+      0.518
+    ],
+    [
+      183,
+      0.513
+    ],
+    [
+      187,
+      0.504
+    ],
+    [
+      191,
+      0.499
+    ],
+    [
+      195,
+      0.499
+    ],
+    [
+      199,
+      0.499
+    ],
+    [
+      203,
+      0.499
+    ],
+    [
+      207,
+      0.499
+    ],
+    [
+      212,
+      0.494
+    ],
+    [
+      216,
+      0.494
+    ],
+    [
+      220,
+      0.494
+    ],
+    [
+      224,
+      0.494
+    ],
+    [
+      228,
+      0.494
+    ],
+    [
+      232,
+      0.504
+    ],
+    [
+      236,
+      0.504
+    ],
+    [
+      240,
+      0.504
+    ]
+  ],
+  "body_curve": [
+    [
+      0,
+      0.894
+    ],
+    [
+      4,
+      0.875
+    ],
+    [
+      8,
+      0.857
+    ],
+    [
+      12,
+      0.838
+    ],
+    [
+      16,
+      0.82
+    ],
+    [
+      20,
+      0.801
+    ],
+    [
+      24,
+      0.783
+    ],
+    [
+      28,
+      0.764
+    ],
+    [
+      33,
+      0.745
+    ],
+    [
+      37,
+      0.727
+    ],
+    [
+      41,
+      0.708
+    ],
+    [
+      45,
+      0.69
+    ],
+    [
+      49,
+      0.671
+    ],
+    [
+      53,
+      0.653
+    ],
+    [
+      57,
+      0.634
+    ],
+    [
+      61,
+      0.616
+    ],
+    [
+      65,
+      0.601
+    ],
+    [
+      69,
+      0.585
+    ],
+    [
+      73,
+      0.57
+    ],
+    [
+      77,
+      0.554
+    ],
+    [
+      81,
+      0.538
+    ],
+    [
+      85,
+      0.523
+    ],
+    [
+      89,
+      0.507
+    ],
+    [
+      94,
+      0.492
+    ],
+    [
+      98,
+      0.476
+    ],
+    [
+      102,
+      0.461
+    ],
+    [
+      106,
+      0.445
+    ],
+    [
+      110,
+      0.429
+    ],
+    [
+      114,
+      0.414
+    ],
+    [
+      118,
+      0.398
+    ],
+    [
+      122,
+      0.393
+    ],
+    [
+      126,
+      0.397
+    ],
+    [
+      130,
+      0.401
+    ],
+    [
+      134,
+      0.405
+    ],
+    [
+      138,
+      0.409
+    ],
+    [
+      142,
+      0.414
+    ],
+    [
+      146,
+      0.418
+    ],
+    [
+      151,
+      0.422
+    ],
+    [
+      155,
+      0.426
+    ],
+    [
+      159,
+      0.43
+    ],
+    [
+      163,
+      0.434
+    ],
+    [
+      167,
+      0.439
+    ],
+    [
+      171,
+      0.443
+    ],
+    [
+      175,
+      0.447
+    ],
+    [
+      179,
+      0.451
+    ],
+    [
+      183,
+      0.444
+    ],
+    [
+      187,
+      0.433
+    ],
+    [
+      191,
+      0.422
+    ],
+    [
+      195,
+      0.411
+    ],
+    [
+      199,
+      0.4
+    ],
+    [
+      203,
+      0.389
+    ],
+    [
+      207,
+      0.378
+    ],
+    [
+      212,
+      0.366
+    ],
+    [
+      216,
+      0.355
+    ],
+    [
+      220,
+      0.344
+    ],
+    [
+      224,
+      0.333
+    ],
+    [
+      228,
+      0.322
+    ],
+    [
+      232,
+      0.311
+    ],
+    [
+      236,
+      0.3
+    ],
+    [
+      240,
+      0.289
+    ]
+  ],
+  "body_curve_meta": {
+    "usual": 0.424,
+    "uses_skin": false,
+    "scale": {
+      "lo": -1.888,
+      "hi": 2.56,
+      "smoothing_min": 1
+    }
+  },
+  "divergence_before": {
+    "mean_signed_gap": -0.078,
+    "mean_abs_gap": 0.144,
+    "peak_time_error_sec": 171,
+    "end_gap": 0.087,
+    "largest_divergence": {
+      "start_sec": 0,
+      "end_sec": 94,
+      "sign": "below",
+      "mean_gap": -0.267
+    }
+  },
+  "divergence_after": {
+    "mean_signed_gap": 0.02,
+    "mean_abs_gap": 0.148,
+    "peak_time_error_sec": 85,
+    "end_gap": 0.148,
+    "largest_divergence": {
+      "start_sec": 0,
+      "end_sec": 57,
+      "sign": "below",
+      "mean_gap": -0.243
+    }
+  },
+  "divergence_plain": "You drew the first 2 minutes as calmer than your body's record; your heart stayed well above your usual then.",
+  "sketch_scale": "arousal",
+  "sketch_valence_before": [
+    [
+      0,
+      0.522
+    ],
+    [
+      4,
+      0.522
+    ],
+    [
+      8,
+      0.522
+    ],
+    [
+      12,
+      0.522
+    ],
+    [
+      16,
+      0.522
+    ],
+    [
+      20,
+      0.522
+    ],
+    [
+      24,
+      0.522
+    ],
+    [
+      28,
+      0.522
+    ],
+    [
+      33,
+      0.522
+    ],
+    [
+      37,
+      0.522
+    ],
+    [
+      41,
+      0.522
+    ],
+    [
+      45,
+      0.522
+    ],
+    [
+      49,
+      0.522
+    ],
+    [
+      53,
+      0.522
+    ],
+    [
+      57,
+      0.522
+    ],
+    [
+      61,
+      0.522
+    ],
+    [
+      65,
+      0.522
+    ],
+    [
+      69,
+      0.522
+    ],
+    [
+      73,
+      0.518
+    ],
+    [
+      77,
+      0.513
+    ],
+    [
+      81,
+      0.508
+    ],
+    [
+      85,
+      0.504
+    ],
+    [
+      89,
+      0.504
+    ],
+    [
+      94,
+      0.499
+    ],
+    [
+      98,
+      0.499
+    ],
+    [
+      102,
+      0.499
+    ],
+    [
+      106,
+      0.494
+    ],
+    [
+      110,
+      0.494
+    ],
+    [
+      114,
+      0.494
+    ],
+    [
+      118,
+      0.494
+    ],
+    [
+      122,
+      0.494
+    ],
+    [
+      126,
+      0.494
+    ],
+    [
+      130,
+      0.494
+    ],
+    [
+      134,
+      0.494
+    ],
+    [
+      138,
+      0.494
+    ],
+    [
+      142,
+      0.499
+    ],
+    [
+      146,
+      0.504
+    ],
+    [
+      151,
+      0.508
+    ],
+    [
+      155,
+      0.513
+    ],
+    [
+      159,
+      0.518
+    ],
+    [
+      163,
+      0.522
+    ],
+    [
+      167,
+      0.522
+    ],
+    [
+      171,
+      0.522
+    ],
+    [
+      175,
+      0.522
+    ],
+    [
+      179,
+      0.522
+    ],
+    [
+      183,
+      0.522
+    ],
+    [
+      187,
+      0.522
+    ],
+    [
+      191,
+      0.522
+    ],
+    [
+      195,
+      0.522
+    ],
+    [
+      199,
+      0.522
+    ],
+    [
+      203,
+      0.522
+    ],
+    [
+      207,
+      0.522
+    ],
+    [
+      212,
+      0.527
+    ],
+    [
+      216,
+      0.527
+    ],
+    [
+      220,
+      0.527
+    ],
+    [
+      224,
+      0.527
+    ],
+    [
+      228,
+      0.527
+    ],
+    [
+      232,
+      0.527
+    ],
+    [
+      236,
+      0.527
+    ],
+    [
+      240,
+      0.527
+    ]
+  ],
+  "sketch_valence_after": [
+    [
+      0,
+      0.501
+    ],
+    [
+      4,
+      0.492
+    ],
+    [
+      8,
+      0.487
+    ],
+    [
+      12,
+      0.483
+    ],
+    [
+      16,
+      0.478
+    ],
+    [
+      20,
+      0.474
+    ],
+    [
+      24,
+      0.474
+    ],
+    [
+      28,
+      0.474
+    ],
+    [
+      33,
+      0.474
+    ],
+    [
+      37,
+      0.478
+    ],
+    [
+      41,
+      0.483
+    ],
+    [
+      45,
+      0.487
+    ],
+    [
+      49,
+      0.497
+    ],
+    [
+      53,
+      0.497
+    ],
+    [
+      57,
+      0.511
+    ],
+    [
+      61,
+      0.529
+    ],
+    [
+      65,
+      0.538
+    ],
+    [
+      69,
+      0.543
+    ],
+    [
+      73,
+      0.548
+    ],
+    [
+      77,
+      0.548
+    ],
+    [
+      81,
+      0.548
+    ],
+    [
+      85,
+      0.543
+    ],
+    [
+      89,
+      0.543
+    ],
+    [
+      94,
+      0.543
+    ],
+    [
+      98,
+      0.543
+    ],
+    [
+      102,
+      0.543
+    ],
+    [
+      106,
+      0.543
+    ],
+    [
+      110,
+      0.543
+    ],
+    [
+      114,
+      0.543
+    ],
+    [
+      118,
+      0.543
+    ],
+    [
+      122,
+      0.543
+    ],
+    [
+      126,
+      0.543
+    ],
+    [
+      130,
+      0.538
+    ],
+    [
+      134,
+      0.538
+    ],
+    [
+      138,
+      0.538
+    ],
+    [
+      142,
+      0.538
+    ],
+    [
+      146,
+      0.543
+    ],
+    [
+      151,
+      0.543
+    ],
+    [
+      155,
+      0.548
+    ],
+    [
+      159,
+      0.548
+    ],
+    [
+      163,
+      0.548
+    ],
+    [
+      167,
+      0.548
+    ],
+    [
+      171,
+      0.548
+    ],
+    [
+      175,
+      0.543
+    ],
+    [
+      179,
+      0.534
+    ],
+    [
+      183,
+      0.534
+    ],
+    [
+      187,
+      0.529
+    ],
+    [
+      191,
+      0.529
+    ],
+    [
+      195,
+      0.529
+    ],
+    [
+      199,
+      0.529
+    ],
+    [
+      203,
+      0.529
+    ],
+    [
+      207,
+      0.52
+    ],
+    [
+      212,
+      0.511
+    ],
+    [
+      216,
+      0.501
+    ],
+    [
+      220,
+      0.497
+    ],
+    [
+      224,
+      0.492
+    ],
+    [
+      228,
+      0.483
+    ],
+    [
+      232,
+      0.474
+    ],
+    [
+      236,
+      0.474
+    ],
+    [
+      240,
+      0.474
+    ]
+  ],
+  "emotion_curves": {
+    "arousal": [
+      [
+        0,
+        0.433
+      ],
+      [
+        4,
+        0.432
+      ],
+      [
+        8,
+        0.431
+      ],
+      [
+        12,
+        0.43
+      ],
+      [
+        16,
+        0.43
+      ],
+      [
+        20,
+        0.429
+      ],
+      [
+        24,
+        0.428
+      ],
+      [
+        28,
+        0.428
+      ],
+      [
+        33,
+        0.427
+      ],
+      [
+        37,
+        0.426
+      ],
+      [
+        41,
+        0.426
+      ],
+      [
+        45,
+        0.425
+      ],
+      [
+        49,
+        0.424
+      ],
+      [
+        53,
+        0.424
+      ],
+      [
+        57,
+        0.423
+      ],
+      [
+        61,
+        0.422
+      ],
+      [
+        65,
+        0.422
+      ],
+      [
+        69,
+        0.421
+      ],
+      [
+        73,
+        0.421
+      ],
+      [
+        77,
+        0.42
+      ],
+      [
+        81,
+        0.42
+      ],
+      [
+        85,
+        0.419
+      ],
+      [
+        89,
+        0.419
+      ],
+      [
+        94,
+        0.418
+      ],
+      [
+        98,
+        0.418
+      ],
+      [
+        102,
+        0.417
+      ],
+      [
+        106,
+        0.417
+      ],
+      [
+        110,
+        0.416
+      ],
+      [
+        114,
+        0.416
+      ],
+      [
+        118,
+        0.415
+      ],
+      [
+        122,
+        0.415
+      ],
+      [
+        126,
+        0.414
+      ],
+      [
+        130,
+        0.414
+      ],
+      [
+        134,
+        0.414
+      ],
+      [
+        138,
+        0.413
+      ],
+      [
+        142,
+        0.413
+      ],
+      [
+        146,
+        0.413
+      ],
+      [
+        151,
+        0.412
+      ],
+      [
+        155,
+        0.412
+      ],
+      [
+        159,
+        0.412
+      ],
+      [
+        163,
+        0.411
+      ],
+      [
+        167,
+        0.411
+      ],
+      [
+        171,
+        0.411
+      ],
+      [
+        175,
+        0.41
+      ],
+      [
+        179,
+        0.41
+      ],
+      [
+        183,
+        0.409
+      ],
+      [
+        187,
+        0.407
+      ],
+      [
+        191,
+        0.405
+      ],
+      [
+        195,
+        0.404
+      ],
+      [
+        199,
+        0.402
+      ],
+      [
+        203,
+        0.4
+      ],
+      [
+        207,
+        0.399
+      ],
+      [
+        212,
+        0.397
+      ],
+      [
+        216,
+        0.395
+      ],
+      [
+        220,
+        0.393
+      ],
+      [
+        224,
+        0.392
+      ],
+      [
+        228,
+        0.39
+      ],
+      [
+        232,
+        0.388
+      ],
+      [
+        236,
+        0.387
+      ],
+      [
+        240,
+        0.385
+      ]
+    ],
+    "valence": [
+      [
+        0,
+        0.533
+      ],
+      [
+        4,
+        0.533
+      ],
+      [
+        8,
+        0.533
+      ],
+      [
+        12,
+        0.534
+      ],
+      [
+        16,
+        0.534
+      ],
+      [
+        20,
+        0.534
+      ],
+      [
+        24,
+        0.535
+      ],
+      [
+        28,
+        0.535
+      ],
+      [
+        33,
+        0.535
+      ],
+      [
+        37,
+        0.536
+      ],
+      [
+        41,
+        0.536
+      ],
+      [
+        45,
+        0.536
+      ],
+      [
+        49,
+        0.537
+      ],
+      [
+        53,
+        0.537
+      ],
+      [
+        57,
+        0.537
+      ],
+      [
+        61,
+        0.537
+      ],
+      [
+        65,
+        0.537
+      ],
+      [
+        69,
+        0.536
+      ],
+      [
+        73,
+        0.535
+      ],
+      [
+        77,
+        0.535
+      ],
+      [
+        81,
+        0.534
+      ],
+      [
+        85,
+        0.533
+      ],
+      [
+        89,
+        0.533
+      ],
+      [
+        94,
+        0.532
+      ],
+      [
+        98,
+        0.531
+      ],
+      [
+        102,
+        0.531
+      ],
+      [
+        106,
+        0.53
+      ],
+      [
+        110,
+        0.529
+      ],
+      [
+        114,
+        0.529
+      ],
+      [
+        118,
+        0.528
+      ],
+      [
+        122,
+        0.527
+      ],
+      [
+        126,
+        0.527
+      ],
+      [
+        130,
+        0.527
+      ],
+      [
+        134,
+        0.527
+      ],
+      [
+        138,
+        0.527
+      ],
+      [
+        142,
+        0.527
+      ],
+      [
+        146,
+        0.526
+      ],
+      [
+        151,
+        0.526
+      ],
+      [
+        155,
+        0.526
+      ],
+      [
+        159,
+        0.526
+      ],
+      [
+        163,
+        0.526
+      ],
+      [
+        167,
+        0.526
+      ],
+      [
+        171,
+        0.525
+      ],
+      [
+        175,
+        0.525
+      ],
+      [
+        179,
+        0.525
+      ],
+      [
+        183,
+        0.525
+      ],
+      [
+        187,
+        0.526
+      ],
+      [
+        191,
+        0.526
+      ],
+      [
+        195,
+        0.527
+      ],
+      [
+        199,
+        0.527
+      ],
+      [
+        203,
+        0.528
+      ],
+      [
+        207,
+        0.528
+      ],
+      [
+        212,
+        0.529
+      ],
+      [
+        216,
+        0.529
+      ],
+      [
+        220,
+        0.53
+      ],
+      [
+        224,
+        0.53
+      ],
+      [
+        228,
+        0.531
+      ],
+      [
+        232,
+        0.531
+      ],
+      [
+        236,
+        0.532
+      ],
+      [
+        240,
+        0.533
+      ]
+    ],
+    "personal": true,
+    "trust": {
+      "arousal": "better than chance for this person, though tested on few ratings, so it may follow a film's overall level more than moment-to-moment changes",
+      "valence": "a little better than chance for this person"
+    },
+    "coverage": 1
+  },
+  "emotion_compare_before": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": 0.023,
+        "mean_abs_gap": 0.039,
+        "peak_time_error_sec": 171,
+        "end_gap": 0.043,
+        "largest_divergence": {
+          "start_sec": 142,
+          "end_sec": 216,
+          "sign": "above",
+          "mean_gap": 0.079
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.08,
+        "mean_gap": 0.02,
+        "peak": {
+          "drawn_at_min": 3,
+          "body_at_min": 0,
+          "timing_error_min": 3,
+          "height_gap": 0.06
+        },
+        "end_gap": 0.04,
+        "intense_share": {
+          "drawn": 0.45,
+          "body": 0,
+          "gap": 0.45
+        },
+        "moving": [],
+        "focus": null
+      },
+      "plain": "Your calm-to-excited line follows the estimate from your heart closely."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": -0.016,
+        "mean_abs_gap": 0.016,
+        "peak_time_error_sec": 163,
+        "end_gap": -0.004,
+        "largest_divergence": {
+          "start_sec": 77,
+          "end_sec": 151,
+          "sign": "below",
+          "mean_gap": -0.03
+        }
+      },
+      "accuracy": {
+        "shape_r": 0.28,
+        "mean_gap": -0.02,
+        "peak": {
+          "drawn_at_min": 4,
+          "body_at_min": 1,
+          "timing_error_min": 3,
+          "height_gap": -0.01
+        },
+        "end_gap": 0,
+        "intense_share": {
+          "drawn": 0,
+          "body": 0,
+          "gap": 0
+        },
+        "moving": [],
+        "focus": null
+      },
+      "plain": "Your unpleasant-to-pleasant line follows the estimate from your heart closely."
+    }
+  },
+  "emotion_compare_after": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": 0.121,
+        "mean_abs_gap": 0.121,
+        "peak_time_error_sec": 85,
+        "end_gap": 0.104,
+        "largest_divergence": {
+          "start_sec": 61,
+          "end_sec": 183,
+          "sign": "above",
+          "mean_gap": 0.143
+        }
+      },
+      "accuracy": {
+        "shape_r": 0.4,
+        "mean_gap": 0.12,
+        "peak": {
+          "drawn_at_min": 1,
+          "body_at_min": 0,
+          "timing_error_min": 1,
+          "height_gap": 0.16
+        },
+        "end_gap": 0.1,
+        "intense_share": {
+          "drawn": 0.37,
+          "body": 0,
+          "gap": 0.37
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 61,
+          "to_sec": 183,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line and the estimate from your heart differ most from 20:32 to 20:34, where you drew it more excited. Overall you drew it more excited than the estimate."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": -0.011,
+        "mean_abs_gap": 0.025,
+        "peak_time_error_sec": 24,
+        "end_gap": -0.029,
+        "largest_divergence": {
+          "start_sec": 0,
+          "end_sec": 53,
+          "sign": "below",
+          "mean_gap": -0.051
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.53,
+        "mean_gap": -0.01,
+        "peak": {
+          "drawn_at_min": 1,
+          "body_at_min": 1,
+          "timing_error_min": 0,
+          "height_gap": 0.01
+        },
+        "end_gap": -0.03,
+        "intense_share": {
+          "drawn": 0.62,
+          "body": 0,
+          "gap": 0.62
+        },
+        "moving": [],
+        "focus": null
+      },
+      "plain": "Your unpleasant-to-pleasant line follows the estimate from your heart closely."
+    }
+  },
+  "emotion_plain": "Your calm-to-excited line follows the estimate from your heart closely. Your unpleasant-to-pleasant line follows the estimate from your heart closely.",
+  "sketch_note": "I cannot entirely recall... but for yellowleg's wound, I recall it being him refusing to take off the hat until when he does in anger, and it ends up not being a serious matter at all by Kit?",
+  "valence_before": 3,
+  "trust_choice": "between",
+  "trust_choice_after": "between",
+  "description_before": "I cannot entirely recall... but for yellowleg's wound, I recall it being him refusing to take off the hat until when he does in anger, and it ends up not being a serious matter at all by Kit?",
+  "description_after": "In this scene, it was mainly yellowlegs talking about his wounds, and then his friends at the church. Emotion-wise I don't recall feeling anything special. Perhaps getting curious about yellowleg's circumstances and him as a main character, was about it.",
+  "description_diff": {
+    "added": "In this scene, it was mainly yellowlegs talking about his wounds, and then his friends at the church. Emotion-wise … don't recall feeling anything special. Perhaps getting curious about … circumstances and … as … main character, was about it.",
+    "removed": "cannot entirely recall... but for … wound, I recall it being … refusing to take off the hat until when he does in anger, and it ends up not being … serious matter at all by Kit?"
+  },
+  "interaction": {
+    "sketch_redraws": 0,
+    "time_on_sketch_ms": 53934,
+    "time_on_reveal_ms": 10706,
+    "revise_redraws": 2,
+    "time_on_revise_ms": 53126
+  },
+  "reveal_features": {
+    "mean_signed_gap": -0.078,
+    "mean_abs_gap": 0.144,
+    "end_gap": 0.087,
+    "peak_time_error_sec": 171,
+    "valence_before": 3,
+    "checkin_feeling": 3.33,
+    "valence_gap": -0.33000000000000007,
+    "trust_choice": "between",
+    "text_flags": {
+      "catastrophizing": false,
+      "all_or_nothing": false,
+      "minimizing": false,
+      "strong_distress": false,
+      "quotes": [],
+      "note": "No clear cognitive distortion or strong distress is expressed.",
+      "source": "model"
+    }
+  },
+  "turns": [],
+  "evidence": {
+    "checkin": {
+      "label": "Okay",
+      "feeling": 3.33,
+      "energy": 3.33
+    },
+    "night_recall": null,
+    "signals_summary": {
+      "episode_id": "HYUNG-2026-12-11-film1-e01",
+      "available": true,
+      "source": "body sensor (Galaxy Watch)",
+      "window": {
+        "start": "20:31",
+        "end": "20:35"
+      },
+      "heart_rate": {
+        "unit": "bpm",
+        "baseline_mean": 93,
+        "mean": 97,
+        "peak": 104,
+        "peak_time": "20:31",
+        "peak_above_baseline": 11,
+        "peak_z": 2.1,
+        "high_z": 1.7,
+        "minutes_above_usual": 1
+      },
+      "movement": {
+        "unit": "m/s²",
+        "mean": 0.08,
+        "peak": 0.08,
+        "level": "light"
+      },
+      "arousal": {
+        "mean": 0.27,
+        "peak": 0.74,
+        "level": "activated",
+        "note": "Arousal combines heart rate and skin conductance relative to this person's usual levels; −1 calm … +1 activated."
+      },
+      "time_to_settle_minutes": 1
+    }
+  },
+  "chat_closed": false,
+  "completed": true,
+  "ended_reason": "completed",
+  "safety": null,
+  "prompt_version": "v0.9",
+  "model": "gpt-5.5",
+  "llm_provider": "live",
+  "started_at": "2026-12-14T04:01:11.445Z",
+  "updated_at": "2026-12-14T04:06:14.516Z",
+  "api_transcript": [],
+  "step_log": [
+    {
+      "step": "recall",
+      "ts": "2026-12-14T04:01:11.459Z"
+    },
+    {
+      "step": "pick",
+      "ts": "2026-12-14T04:01:45.914Z"
+    },
+    {
+      "step": "sketch",
+      "ts": "2026-12-14T04:02:10.039Z"
+    },
+    {
+      "step": "reveal",
+      "ts": "2026-12-14T04:03:03.987Z"
+    },
+    {
+      "step": "chat",
+      "ts": "2026-12-14T04:03:21.240Z"
+    },
+    {
+      "step": "revise",
+      "ts": "2026-12-14T04:05:03.571Z"
+    },
+    {
+      "step": "final",
+      "ts": "2026-12-14T04:06:04.744Z"
+    },
+    {
+      "step": "done",
+      "ts": "2026-12-14T04:06:14.516Z"
+    }
+  ],
+  "recall_ratings": {
+    "reveal": {
+      "accurate": 3,
+      "granular": 2,
+      "emotional": 2,
+      "time_ms": 24744,
+      "ts": "2026-12-14T04:03:45.994Z"
+    },
+    "chat": {
+      "accurate": 5,
+      "granular": 5,
+      "emotional": 2,
+      "time_ms": 8028,
+      "ts": "2026-12-14T04:05:11.608Z"
+    },
+    "revise": {
+      "accurate": 5,
+      "granular": 5,
+      "emotional": 4,
+      "time_ms": 6590,
+      "ts": "2026-12-14T04:06:11.344Z"
+    }
+  },
+  "clip_plays": [
+    "2026-12-14T04:03:48.738Z",
+    "2026-12-14T04:03:59.606Z",
+    "2026-12-14T04:04:01.030Z",
+    "2026-12-14T04:04:02.097Z",
+    "2026-12-14T04:04:03.396Z",
+    "2026-12-14T04:04:05.056Z",
+    "2026-12-14T04:04:14.051Z",
+    "2026-12-14T04:04:15.039Z",
+    "2026-12-14T04:04:47.550Z",
+    "2026-12-14T04:04:48.835Z",
+    "2026-12-14T04:04:50.272Z",
+    "2026-12-14T04:04:51.005Z",
+    "2026-12-14T04:04:52.234Z",
+    "2026-12-14T04:04:53.514Z",
+    "2026-12-14T04:04:54.265Z",
+    "2026-12-14T04:04:54.688Z",
+    "2026-12-14T04:04:55.106Z",
+    "2026-12-14T04:04:55.516Z",
+    "2026-12-14T04:04:55.883Z",
+    "2026-12-14T04:04:56.646Z",
+    "2026-12-14T04:04:57.750Z",
+    "2026-12-14T04:04:58.173Z",
+    "2026-12-14T04:04:59.652Z",
+    "2026-12-14T04:05:00.160Z"
+  ],
+  "self_review": {
+    "time_ms": 77566,
+    "clip_plays": 24,
+    "plays": [
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:03:48.738Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:03:59.606Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:01.030Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:02.097Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:03.395Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:05.056Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:14.051Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:15.039Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:47.550Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:48.835Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:50.272Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:51.005Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:52.234Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:53.514Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:54.265Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:54.688Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:55.106Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:55.516Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:55.883Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:56.646Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:57.750Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:58.172Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:04:59.652Z"
+      },
+      {
+        "what": "clip",
+        "ts": "2026-12-14T04:05:00.160Z"
+      }
+    ]
+  },
+  "valence_after": 3
+}

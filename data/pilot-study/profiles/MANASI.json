@@ -1,0 +1,238 @@
+{
+ "baseline": {
+  "personality": {
+   "instrument": "TIPI",
+   "scale": "1 to 7",
+   "extraversion": 6,
+   "agreeableness": 3.5,
+   "conscientiousness": 4.5,
+   "emotional_stability": 1.5,
+   "openness": 5.5
+  },
+  "emotion_regulation": {
+   "instrument": "ERQ",
+   "scale": "1 to 7",
+   "reappraisal": 4.5,
+   "suppression": 4.5
+  },
+  "immersion": {
+   "instrument": "IRI Fantasy subscale",
+   "scale": "0 to 4",
+   "fantasy": 2.86
+  },
+  "items": {
+   "TIPI": [
+    7,
+    6,
+    5,
+    7,
+    5,
+    3,
+    5,
+    4,
+    2,
+    2
+   ],
+   "ERQ": [
+    5,
+    4,
+    5,
+    6,
+    4,
+    3,
+    5,
+    3,
+    5,
+    5
+   ],
+   "IRI Fantasy subscale": [
+    4,
+    3,
+    1,
+    2,
+    3,
+    2,
+    3
+   ]
+  },
+  "state": {
+   "sleep_hours": 7,
+   "caffeine_3h": true,
+   "exercise_1h": false,
+   "watch_wrist": "Left",
+   "view_context": "Alone",
+   "mood": {
+    "valence": 5,
+    "arousal": 6,
+    "scale": "1 to 9 (SAM)"
+   },
+   "note": "No"
+  },
+  "source": {
+   "file": "20261212-043002_user+model+for+cog+agents_December+11,+2026_21.20-LABELS.zip",
+   "response_id": "R_7qHEuvh1Lf5RzEO",
+   "recorded": "2026-12-11 08:41:14",
+   "time_zone": "America/Denver"
+  },
+  "imported_at": "2026-12-12T04:30:12+00:00"
+ },
+ "traits": {
+  "extraversion": 6,
+  "agreeableness": 3.5,
+  "conscientiousness": 4.5,
+  "emotional_stability": 1.5,
+  "openness": 5.5,
+  "reappraisal": 4.5,
+  "suppression": 4.5,
+  "fantasy": 2.86
+ },
+ "updated_at": "2026-12-13T23:59:54.228Z",
+ "summary": "",
+ "user_model": {
+  "summary": "They remember films first as compact plot sequences: who is threatened, trapped, revealed, or saved. Their own feelings emerge when tied to character danger, blocked help, and suspicious clues, not as bodily sensations.",
+  "how_they_remember": [
+   "First recalls remain plot summaries with no own-body details [measured: internal_details 0 across 9 first recalls].",
+   "They still draw moments hotter and longer than the body record [measured: mean_gap +0.3; intense_share_gap +0.16 across 9].",
+   "Endings stay heightened in memory compared with the body record [measured: end_gap +0.36 across 9].",
+   "Their sketch shape still tracks body rise-and-fall weakly [measured: shape_r -0.12 across 9].",
+   "They remember feelings through threats, blocked rescue, and clues [Julia trapped: \"worried for her life\"; gallery attack: \"helplessness\"; Brunieri: \"incomplete story\"]."
+  ],
+  "what_helps": [
+   "Start from what happened onscreen, then ask what was going on in them [Julia trapped: \"worried for her life\" after intruder prompt].",
+   "Ask for their own words after a concrete stakes cue [gallery attack: door would not open; Person: \"helplessness\"].",
+   "Offer specific alternatives only after they name a feeling; it can sharpen wording [Julia trapped: \"more like on the edge\"].",
+   "Ask what exact clue set off suspense or realization [Brunieri: \"weird tone of his voice, unconvincing\"].",
+   "Brief recaps preserve their phrasing and stakes [guide recap: \"worried for her life... on edge\"; \"hidden facts\"]."
+  ],
+  "what_to_avoid": [
+   "Do not expect spontaneous bodily specifics in first recall [measured: internal_details 0 across 9 first recalls].",
+   "Do not push after they say they are ready to remember again [Julia trapped; gallery attack; Brunieri: \"I'm ready to remember it again.\"].",
+   "Do not rely on heart-rate evidence to make them choose the record; they now often choose between [which_felt_more_right: \"between\" in 5 new reflections].",
+   "Avoid body-first phrasing as the main route; they answer with plot or cognition [Brunieri body prompt: \"an AHA moment\"].",
+   "Do not rely on stills alone when verbal anchors work [Julia trapped frame prompt led only to \"yeah she starts freaking out\"]."
+  ],
+  "how_they_talk": "They open with concise chronological plot and stakes. They answer direct questions briefly, often with cognitive-emotional phrases like \"AHA moment,\" \"on the edge,\" \"helplessness,\" and \"hidden facts.\"",
+  "check_next": [
+   "Test whether threat-and-stakes cues keep working better than body-first prompts.",
+   "Check whether choosing \"between\" persists when heart evidence contradicts remembered intensity.",
+   "Look for whether endings keep being remembered hotter, especially reveal or realization endings.",
+   "See whether clue-focused questions elicit richer feeling words in mystery scenes."
+  ],
+  "changed": "Kept plot-first, hotter memory, heightened endings, weak shape tracking, and character-outcome cues because 9-moment measures support them. Revised heart-rate-help hunch: new reflections mostly chose \"between,\" not record.",
+  "measured": {
+   "moments": 9,
+   "with_body_record": 9,
+   "films": [
+    "2026-12-12",
+    "2026-12-13"
+   ],
+   "first_recall": {
+    "mean_gap": 0.3,
+    "intense_share_gap": 0.16,
+    "peak_timing_error_min": 3.11,
+    "end_gap": 0.36,
+    "shape_r": -0.12,
+    "internal_details": 0
+   },
+   "plain": [
+    "draws moments more intense than the body record on average (+0.3)",
+    "remembers the intense part as longer than the body record (+0.16 of the moment)",
+    "places the peak 3.11 min from the body's peak on average",
+    "remembers the end as more intense than recorded (+0.36)",
+    "sketch and body rise and fall together little (r = -0.12)",
+    "gives about 0 specific details of their own in a first description"
+   ],
+   "note": "From their first recalls only (before any data or conversation), in both conditions. Small numbers: hunches."
+  },
+  "sessions_seen": [
+   "MANASI-20261214002601-qeisph",
+   "MANASI-20261214003511-n9vxax",
+   "MANASI-20261214004110-j0v35d",
+   "MANASI-20261214004226-5jkj8z",
+   "MANASI-20261214004345-e6dpvw",
+   "MANASI-20261214004722-jt01t7",
+   "MANASI-20261214005121-bp22vm",
+   "MANASI-20261214005804-wvrbbh",
+   "MANASI-20261214010203-rlb2xy"
+  ],
+  "version": 2,
+  "updated_at": "2026-12-14T01:10:19+00:00",
+  "by": "gpt-5.5",
+  "from_sessions": [
+   "MANASI-20261214004345-e6dpvw",
+   "MANASI-20261214004722-jt01t7",
+   "MANASI-20261214005121-bp22vm",
+   "MANASI-20261214005804-wvrbbh",
+   "MANASI-20261214010203-rlb2xy"
+  ]
+ },
+ "user_model_history": [
+  {
+   "summary": "They remember films first as plot sequences and outcomes, with little spontaneous description of their own bodily feeling. When guided, they can name feelings through character situation, especially reveals, loss, and happy endings.",
+   "how_they_remember": [
+    "First recalls are plot summaries with almost no inner-state details [measured: internal_details 0 across 4 first recalls].",
+    "They often draw recalled intensity higher than the body record [measured: mean_gap +0.29; intense_share_gap +0.17].",
+    "Endings may feel especially heightened in memory [measured: end_gap +0.37].",
+    "Their sketch shape may not track body rise-and-fall well yet [measured: shape_r -0.2 across 4 moments].",
+    "Feelings come through character outcomes: curiosity, romance, death, loss [embassy reveal: \"YAY\"; Charles is dead: \"Sadness of death\"]."
+   ],
+   "what_helps": [
+    "Ask what was happening in the character’s situation before asking bodily feeling [Charles is dead: \"trapped with the body\"].",
+    "Offer concrete scene anchors like drawer, reveal, or line, then ask for their words [embassy reveal: \"the reveal\"; Charles is dead: \"drawer closes\"].",
+    "Gentle recaps help collect scattered feeling words into a usable memory [guide recap: \"curious, happy, 'YAY'\"].",
+    "Heart-rate evidence can help them choose the record as more right afterward [Rooftop gunfight and Attack: which_felt_more_right \"record\"]."
+   ],
+   "what_to_avoid": [
+    "Do not rely on images as the only cue; access may fail [embassy reveal: \"I am unable to see the movie image\"].",
+    "Avoid pushing too long after they signal readiness to stop [twice: \"I'm ready to remember it again.\"].",
+    "Do not expect spontaneous bodily specifics in first recall [measured: internal_details 0]."
+   ],
+   "how_they_talk": "They open with concise plot description, then answer direct, concrete questions. Their feeling words are brief and plain: \"curious,\" \"YAY,\" \"heartbroken,\" \"lapse.\"",
+   "check_next": [
+    "Test whether character-outcome cues keep eliciting feeling words better than body-first questions.",
+    "Check whether recalled endings continue to run hotter than the body record.",
+    "See if accessible stills help, or whether verbal scene anchors work better."
+   ],
+   "changed": "First model created from four Charade reflections and first-recall measures; no prior model to revise.",
+   "measured": {
+    "moments": 4,
+    "with_body_record": 4,
+    "films": [
+     "2026-12-12"
+    ],
+    "first_recall": {
+     "mean_gap": 0.29,
+     "intense_share_gap": 0.17,
+     "peak_timing_error_min": 3.25,
+     "end_gap": 0.37,
+     "shape_r": -0.2,
+     "internal_details": 0
+    },
+    "plain": [
+     "draws moments more intense than the body record on average (+0.29)",
+     "remembers the intense part as longer than the body record (+0.17 of the moment)",
+     "places the peak 3.25 min from the body's peak on average",
+     "remembers the end as more intense than recorded (+0.37)",
+     "sketch and body rise and fall together little (r = -0.2)",
+     "gives about 0 specific details of their own in a first description"
+    ],
+    "note": "From their first recalls only (before any data or conversation), in both conditions. Small numbers: hunches."
+   },
+   "sessions_seen": [
+    "MANASI-20261214002601-qeisph",
+    "MANASI-20261214003511-n9vxax",
+    "MANASI-20261214004110-j0v35d",
+    "MANASI-20261214004226-5jkj8z"
+   ],
+   "version": 1,
+   "updated_at": "2026-12-14T00:43:41+00:00",
+   "by": "gpt-5.5",
+   "from_sessions": [
+    "MANASI-20261214002601-qeisph",
+    "MANASI-20261214003511-n9vxax",
+    "MANASI-20261214004110-j0v35d",
+    "MANASI-20261214004226-5jkj8z"
+   ]
+  }
+ ]
+}

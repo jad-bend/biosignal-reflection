@@ -1,0 +1,4683 @@
+{
+  "session_id": "JAD-20261213233538-qpth5w",
+  "pid": "JAD",
+  "date": "2026-12-13",
+  "entry_point": "reflect_today",
+  "episode_id": "JAD-2026-12-13-film1-e06",
+  "suggested_episodes": [
+    {
+      "id": "JAD-2026-12-13-film1-e06",
+      "score": 0.255,
+      "rank": 1,
+      "features": {
+        "arousal_peak": 1,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.05,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 9.8,
+        "sc_peak_z": null,
+        "hr_high_z": 8.2,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.4,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 6,
+        "n_people": 0,
+        "settle_min": 2,
+        "source": "recorded"
+      },
+      "reason": "This one stood out in your day."
+    },
+    {
+      "id": "JAD-2026-12-11-film2-e01",
+      "score": 0.137,
+      "rank": 2,
+      "features": {
+        "arousal_peak": 0.533,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.042,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 1.8,
+        "sc_peak_z": null,
+        "hr_high_z": 1.6,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.41,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 5,
+        "n_people": 0,
+        "settle_min": 2,
+        "source": "recorded"
+      },
+      "reason": "This moment might be worth a second look."
+    },
+    {
+      "id": "JAD-2026-12-11-film2-e03",
+      "score": 0.096,
+      "rank": 3,
+      "features": {
+        "arousal_peak": 0.367,
+        "recall_gap": 0,
+        "negativity": 0,
+        "duration": 0.042,
+        "has_people": 0
+      },
+      "raw": {
+        "hr_peak_z": 1.4,
+        "sc_peak_z": null,
+        "hr_high_z": 1.1,
+        "sc_high_z": null,
+        "exertion": false,
+        "arousal_mean": 0.01,
+        "recall_gap_size": null,
+        "recall_diff": null,
+        "negative_score": null,
+        "negative_source": "checkin",
+        "duration_min": 5,
+        "n_people": 0,
+        "settle_min": 1,
+        "source": "recorded"
+      },
+      "reason": "There may be more to this one than you noticed."
+    }
+  ],
+  "user_override": false,
+  "step": "done",
+  "free_recall": {
+    "entries": [],
+    "time_ms": 0
+  },
+  "recall_match": {
+    "entries": [],
+    "remembered": [],
+    "missed": [
+      "JAD-2026-12-11-film2",
+      "JAD-2026-12-11-film2-e01",
+      "JAD-2026-12-11-film2-e02",
+      "JAD-2026-12-11-film2-e03",
+      "JAD-2026-12-11-film2-e04",
+      "JAD-2026-12-11-film2-e05",
+      "JAD-2026-12-11-film2-e06",
+      "JAD-2026-12-13-film1",
+      "JAD-2026-12-13-film1-e01",
+      "JAD-2026-12-13-film1-e02",
+      "JAD-2026-12-13-film1-e03",
+      "JAD-2026-12-13-film1-e04",
+      "JAD-2026-12-13-film1-e05",
+      "JAD-2026-12-13-film1-e06"
+    ],
+    "unrecorded": [],
+    "by": "words"
+  },
+  "patterns": {
+    "participant_id": "JAD",
+    "before": "2026-12-11",
+    "days_used": [],
+    "chosen": [],
+    "candidates": [],
+    "rejected": [],
+    "by": "code",
+    "steps": [],
+    "model": null
+  },
+  "pick": {
+    "episode_id": "JAD-2026-12-13-film1-e06",
+    "reason": "This reveal seemed like a strong turn, with Julia and Sam suddenly in danger.",
+    "why": "Highest physiological standout of the available moments, low valence/high arousal ratings, and a key misperception reveal. It may connect to her tendency to track vulnerable characters under threat, without forcing that interpretation.",
+    "pattern_id": null,
+    "fit": null,
+    "remembered": false,
+    "by": "agent",
+    "alternatives": [
+      "JAD-2026-12-11-film2-e01",
+      "JAD-2026-12-11-film2-e03",
+      "JAD-2026-12-11-film2-e04",
+      "JAD-2026-12-11-film2-e05",
+      "JAD-2026-12-13-film1-e03",
+      "JAD-2026-12-13-film1-e01",
+      "JAD-2026-12-11-film2-e02",
+      "JAD-2026-12-13-film1-e02",
+      "JAD-2026-12-13-film1-e04",
+      "JAD-2026-12-11-film2-e06",
+      "JAD-2026-12-13-film1-e05"
+    ],
+    "rule_pick": "JAD-2026-12-13-film1-e06",
+    "precedent_mode": "similar",
+    "precedent": {
+      "moment": {
+        "id": "JAD-2026-12-11-film1-e04",
+        "date": "2026-12-11",
+        "start": "16:13",
+        "end": "16:19",
+        "title": "Night at camp · The Deadly Companion",
+        "activity": "",
+        "place": "Study session",
+        "people": [],
+        "category": "leisure",
+        "time_of_day": "afternoon",
+        "checkin": {
+          "label": "Tense",
+          "feeling": 1.67,
+          "energy": 3
+        },
+        "recall": null,
+        "shift": null,
+        "body": {
+          "level": "activated",
+          "arousal": 0.24,
+          "hr_high_z": 1.1
+        },
+        "own_words": "billy basically assaults kit at the night at camp and it's quite jarring honestly the way its filmed also its so dark to the point of occlusion so you can really feel things viscerally, i think also just the tension of billy leaving the group and that other guy sneaking out in the middle of the night was there but to be honest i was a bit relieved knowing those troublemakers were gone, but then in the morning when yellowleg went to go chase them down i was getting nervous again cuz i was like how is he gonna just leave kit here alone"
+      },
+      "shared": [
+        {
+          "dim": "place",
+          "value": "Study session"
+        },
+        {
+          "dim": "category",
+          "value": "leisure"
+        },
+        {
+          "dim": "time_of_day",
+          "value": "afternoon"
+        },
+        {
+          "dim": "body",
+          "value": "activated"
+        }
+      ],
+      "pattern_id": null,
+      "relation": "your body was activated then"
+    },
+    "steps": [
+      {
+        "tool": "get_candidates",
+        "input": {},
+        "note": "Gathering the moments of your film",
+        "output": {
+          "events": [
+            {
+              "id": "JAD-2026-12-11-film2-e01",
+              "time": "13:42-13:47",
+              "minutes": 5,
+              "title": "The CIA warning",
+              "film": "Charade",
+              "summary": "At the American embassy, Bartholomew tells Regina that Charles was really Charles Voss and that he stole $250,000 from the U.S. government. He warns her that the men from the funeral are after the money and that she is in great danger.",
+              "has": [
+                "said",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 2,
+              "rule_score": 0.29,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 1.06,
+                "arousal_estimate_peak": 3.07,
+                "mismatches": 0,
+                "lines_said": 5,
+                "ratings": 1
+              }
+            },
+            {
+              "id": "JAD-2026-12-11-film2-e02",
+              "time": "13:50-13:56",
+              "minutes": 6,
+              "title": "The hotel attack",
+              "film": "Charade",
+              "summary": "At the nightclub, one of Charles’s former associates threatens Regina and tells her she could end up dead like Charles. Soon after, she returns to her room and a man breaks in, before Peter arrives and climbs out the window after him.",
+              "has": [
+                "said",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 8,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.34,
+                "arousal_estimate_peak": 2.7,
+                "mismatches": 0,
+                "lines_said": 19,
+                "ratings": 3
+              }
+            },
+            {
+              "id": "JAD-2026-12-11-film2-e03",
+              "time": "14:14-14:19",
+              "minutes": 5,
+              "title": "The rooftop fight",
+              "film": "Charade",
+              "summary": "Scobie forces Adam onto a rooftop at gunpoint and demands the missing money. The two men struggle around the neon sign and roof edge before Adam escapes and returns to Regina’s room injured.",
+              "has": [
+                "said",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 3,
+              "rule_score": 0.25,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 0.39,
+                "arousal_estimate_peak": 2.95,
+                "mismatches": 0,
+                "lines_said": 11,
+                "ratings": 1
+              }
+            },
+            {
+              "id": "JAD-2026-12-11-film2-e04",
+              "time": "14:41-14:46",
+              "minutes": 4,
+              "title": "Another pajama death",
+              "film": "Charade",
+              "summary": "In the middle of the night, Gideon is drawn out in his pajamas and later found dead, while Tex disappears. Adam and Regina then search Charles’s belongings again, trying to work out where the missing money could be hidden.",
+              "has": [
+                "said",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 4,
+              "rule_score": 0.24,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 0.32,
+                "arousal_estimate_peak": 2.77,
+                "mismatches": 0,
+                "lines_said": 8,
+                "ratings": 1
+              }
+            },
+            {
+              "id": "JAD-2026-12-11-film2-e05",
+              "time": "14:50-14:56",
+              "minutes": 6,
+              "title": "The stamp fortune",
+              "film": "Charade",
+              "summary": "Regina realizes the valuable missing money is connected to the envelope and stamps Charles carried. At the stamp market, Jean-Louis has traded the rare stamps away, and a dealer explains that the stamps are worth a fortune.",
+              "has": [
+                "said",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate",
+                "mismatches"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 5,
+              "rule_score": 0.19,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.03,
+                "arousal_estimate_peak": 2.6,
+                "mismatches": 1,
+                "lines_said": 8,
+                "ratings": 2
+              }
+            },
+            {
+              "id": "JAD-2026-12-11-film2-e06",
+              "time": "15:05-15:11",
+              "minutes": 6,
+              "title": "The final chase",
+              "film": "Charade",
+              "summary": "Regina is caught between Adam and Bartholomew among the Palais Royal columns, while both men argue over who is telling the truth. The chase moves into a theater, where the real killer is finally stopped.",
+              "has": [
+                "said",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate",
+                "mismatches"
+              ],
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 11,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.95,
+                "arousal_estimate_peak": 2.35,
+                "mismatches": 1,
+                "lines_said": 5,
+                "ratings": 1
+              }
+            },
+            {
+              "id": "JAD-2026-12-13-film1-e01",
+              "time": "11:51-11:56",
+              "minutes": 6,
+              "title": "Attack in the gallery",
+              "film": "The Bird with the Crystal Plumage",
+              "summary": "Sam sees a red-haired woman attacked inside a glass-fronted art gallery and is trapped outside the locked doors while trying to help. Police then question him at the scene and press him to remember what did not fit about what he saw.",
+              "has": [
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Manasi",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 7,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.06,
+                "arousal_estimate_peak": 2.44,
+                "mismatches": 0,
+                "lines_said": 0,
+                "ratings": 1
+              }
+            },
+            {
+              "id": "JAD-2026-12-13-film1-e02",
+              "time": "12:24-12:27",
+              "minutes": 3,
+              "title": "The killer calls",
+              "film": "The Bird with the Crystal Plumage",
+              "summary": "After a televised police interview, the inspector receives a whispered phone call from someone claiming the police are wrong and threatening another murder. The film then shifts back to Monica Ranieri and the investigation of suspects.",
+              "has": [
+                "said",
+                "others_said",
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Manasi",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 9,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 0.21,
+                "arousal_estimate_peak": 2.52,
+                "mismatches": 0,
+                "lines_said": 1,
+                "ratings": 2
+              }
+            },
+            {
+              "id": "JAD-2026-12-13-film1-e03",
+              "time": "12:29-12:35",
+              "minutes": 6,
+              "title": "Man in yellow",
+              "film": "The Bird with the Crystal Plumage",
+              "summary": "Sam is pursued through dark streets and industrial spaces by a man in a bright yellow jacket, then follows the trail to a gathering where many men are wearing similar jackets. Police later report that the man connected to the chase has died, and the investigation widens to track everyone at the convention.",
+              "has": [
+                "said",
+                "others_said",
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Manasi",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 6,
+              "rule_score": 0.18,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.01,
+                "arousal_estimate_peak": 2.53,
+                "mismatches": 0,
+                "lines_said": 7,
+                "ratings": 1
+              }
+            },
+            {
+              "id": "JAD-2026-12-13-film1-e04",
+              "time": "12:57-13:03",
+              "minutes": 6,
+              "title": "Julia trapped inside",
+              "film": "The Bird with the Crystal Plumage",
+              "summary": "After Sam calls Julia from a station, someone enters or approaches their apartment while she is alone. Julia is trapped inside as the attacker cuts through the door and she tries to hide and survive until Sam returns.",
+              "has": [
+                "said",
+                "others_said",
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Manasi",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 10,
+              "rule_score": 0.16,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 0.92,
+                "arousal_estimate_peak": 2.58,
+                "mismatches": 0,
+                "lines_said": 4,
+                "ratings": 2
+              }
+            },
+            {
+              "id": "JAD-2026-12-13-film1-e05",
+              "time": "13:06-13:09",
+              "minutes": 3,
+              "title": "Bruniere’s confession",
+              "film": "The Bird with the Crystal Plumage",
+              "summary": "Sam and the police reach the apartment connected to the rare bird call and confront a man with a knife. After a struggle and fall, the man confesses to the murders, but Sam soon notices that Julia is missing.",
+              "has": [
+                "said",
+                "others_said",
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Manasi",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 12,
+              "rule_score": 0.15,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": -0.33,
+                "arousal_estimate_peak": 2.61,
+                "mismatches": 0,
+                "lines_said": 3,
+                "ratings": 2
+              }
+            },
+            {
+              "id": "JAD-2026-12-13-film1-e06",
+              "time": "13:15-13:21",
+              "minutes": 6,
+              "title": "Monica’s reveal",
+              "film": "The Bird with the Crystal Plumage",
+              "summary": "Sam finds Julia bound in the dark gallery and realizes Monica Ranieri was the attacker he originally saw, not the victim. Monica threatens Sam with a blade before police arrive, and the final explanation links her murders to an old trauma and the painting.",
+              "has": [
+                "said",
+                "others_said",
+                "face",
+                "ratings",
+                "heart_rate",
+                "arousal_estimate"
+              ],
+              "watched_with": {
+                "people": 3,
+                "others": [
+                  "Manasi",
+                  "Hyung"
+                ]
+              },
+              "can_reflect_on": true,
+              "listed_by_them": false,
+              "rule_rank": 1,
+              "rule_score": 0.41,
+              "pattern": null,
+              "code_scores": {
+                "heart_rate_z": 4.46,
+                "arousal_estimate_peak": 4.18,
+                "mismatches": 0,
+                "lines_said": 2,
+                "ratings": 2
+              }
+            }
+          ],
+          "note": "rule_rank is the app's own ranking (1 = its pick). code_scores are hints computed in code."
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:49+00:00"
+      },
+      {
+        "tool": "get_profile",
+        "input": {},
+        "note": "Remembering what you told us",
+        "output": {
+          "traits": {
+            "extraversion": 5,
+            "agreeableness": 4.5,
+            "conscientiousness": 5,
+            "emotional_stability": 5.5,
+            "openness": 5.5,
+            "reappraisal": 5.83,
+            "suppression": 4.25,
+            "fantasy": 2.43
+          },
+          "summary": "",
+          "state_when_they_started": {
+            "sleep_hours": 7,
+            "caffeine_3h": true,
+            "exercise_1h": false,
+            "watch_wrist": "Left",
+            "view_context": "Alone",
+            "mood": {
+              "valence": 5,
+              "arousal": 3,
+              "scale": "1 to 9 (SAM)"
+            }
+          },
+          "scales": {
+            "personality": {
+              "instrument": "TIPI",
+              "scale": "1 to 7",
+              "extraversion": 5,
+              "agreeableness": 4.5,
+              "conscientiousness": 5,
+              "emotional_stability": 5.5,
+              "openness": 5.5
+            },
+            "emotion_regulation": {
+              "instrument": "ERQ",
+              "scale": "1 to 7",
+              "reappraisal": 5.83,
+              "suppression": 4.25
+            },
+            "immersion": {
+              "instrument": "IRI Fantasy subscale",
+              "scale": "0 to 4",
+              "fantasy": 2.43
+            }
+          },
+          "insights_from_earlier_reflections": [
+            {
+              "insight": "She may feel protective, pit-in-stomach concern when a grieving mother has to stay brave under men’s doubt and harassment.",
+              "their_words": "“a deep sense of concern for her as she had little time to grieve yet has to put on this brave face”",
+              "about": "feeling",
+              "date": "2026-12-11",
+              "episode_id": "JAD-2026-12-11-film1-e02",
+              "session_id": "JAD-20261213043518-qlu3a3",
+              "saved_at": "2026-12-13T04:52:28+00:00"
+            },
+            {
+              "insight": "Her memory sharpened around men piling onto Kit’s grief, bringing rage, “bruh” annoyance, and anticipatory agony for what Kit must endure.",
+              "their_words": "“i felt the rage of that ragebait and sympathy for her… anticipatory agony for this journey kit has to endure”",
+              "about": "feeling",
+              "date": "2026-12-11",
+              "episode_id": "JAD-2026-12-11-film1-e03",
+              "session_id": "JAD-20261213050045-u0h4rh",
+              "saved_at": "2026-12-13T05:24:01+00:00"
+            }
+          ],
+          "user_model": {
+            "summary": "They often remember films through Kit’s predicament and their protective reactions to her: concern, rage at being doubted, sympathy, and bodily unease. First recall can be sparse or uncertain, but clips and revisiting quickly produce many concrete scene details.",
+            "how_they_remember": [
+              "Tracks moral pressure on Kit more than neutral plot; details gather around men doubting, harassing, or burdening her [Leaving: “men were...harassing and mocking her”].",
+              "Names feelings in casual approximations, then refines them through examples: “pit in stomachy,” “bruh,” “ragebaiting” [Leaving: “idk what to call that”].",
+              "First recall may miss or blur the scene, but rewatching unlocks many details [Revenge speech: 0 to 15 internal details].",
+              "Remembered intensity can exceed or undershoot body record; sketch and body matched little in first recalls [all first recalls: shape r = 0.08].",
+              "Often places later consequences into the feeling: worry about what Kit must endure next [Revenge speech: “anticipatory agony for this journey”]."
+            ],
+            "what_helps": [
+              "Use clips when recall is uncertain; they moved from “don’t quite remember” to specific rage, gunshot, slumping, sympathy [Revenge speech].",
+              "Ask what exact line or action set it off; they identified Yellowleg doubting her as the trigger [Revenge speech: “the way he seemed to doubt her”].",
+              "Accept their own casual labels and build from them; “bruh” led to slumping and annoyance [Revenge speech: “bruh”].",
+              "Recap in their words at the end; it gathered concern, admiration, fear, pit-stomach, and disorientation without pushback [Leaving conversation].",
+              "Heart-record discrepancies can open later-memory questions, especially when paired with scene cues [Leaving: heart stayed up; “staredown...ominous vibes”]."
+            ],
+            "what_to_avoid": [
+              "Do not press too abstractly on inner feeling; they pushed back with confusion [Leaving: “what do you mean?”].",
+              "Avoid forcing one precise cause when they say it is mixed [Leaving: “a bit of everything idk if i can pin point it”].",
+              "Do not over-rely on body data as truth; they often chose “between” or “unsure” for what felt right [which_felt_more_right: between/unsure].",
+              "Avoid clinical or polished emotion words before theirs; they prefer approximate language like “dang,” “bruh,” “pit in stomachy” [multiple reflections]."
+            ],
+            "how_they_talk": "They open with plot uncertainty or a plain scene summary, then add feeling in casual language. Pace is exploratory, with many qualifiers like “maybe,” “idk,” and “to be honest.”",
+            "check_next": [
+              "When a scene involves someone vulnerable being doubted, see if concern/rage/sympathy recur without being suggested.",
+              "Test whether clips reliably increase internal details after an uncertain first recall.",
+              "Watch whether body-record mismatches help only when tied to concrete screen moments.",
+              "Check if they keep preferring “between/unsure” when sketch and body disagree."
+            ],
+            "measured": {
+              "moments": 4,
+              "plain": [
+                "remembers the intense part as longer than the body record (+0.18 of the moment)",
+                "places the peak 1.75 min from the body's peak on average",
+                "remembers the end as calmer than recorded (-0.11)",
+                "sketch and body rise and fall together little (r = 0.08)",
+                "gives about 6.25 specific details of their own in a first description"
+              ],
+              "note": "From their first recalls only (before any data or conversation), in both conditions. Small numbers: hunches."
+            },
+            "version": 1,
+            "updated_at": "2026-12-13T05:32:27+00:00"
+          },
+          "note": "From their baseline survey and earlier reflections. Traits are self-reports, not facts."
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:49+00:00"
+      },
+      {
+        "tool": "get_patterns",
+        "input": {},
+        "note": "",
+        "output": {
+          "patterns": [],
+          "note": "Hunches from earlier days, tested in code. Offer at most one, as a question."
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:49+00:00"
+      },
+      {
+        "tool": "find_mismatches",
+        "input": {
+          "episode_id": null
+        },
+        "note": "Comparing your ratings with your heart",
+        "output": {
+          "mismatches": [
+            {
+              "time": "14:51",
+              "episode_id": "JAD-2026-12-11-film2-e05",
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 4.33,
+                "valence": 4.33
+              },
+              "body": {
+                "hr_z": -0.75,
+                "arousal_est": 2.15,
+                "arousal_est_vs_day": -0.62
+              },
+              "both_measures_agree": true,
+              "source": "asked"
+            },
+            {
+              "time": "15:06",
+              "episode_id": "JAD-2026-12-11-film2-e06",
+              "kind": "rated aroused, body calm",
+              "rated": {
+                "arousal": 4.33,
+                "valence": 3.67
+              },
+              "body": {
+                "hr_z": -0.91,
+                "arousal_est": 2.3,
+                "arousal_est_vs_day": -0.47
+              },
+              "both_measures_agree": true,
+              "source": "asked"
+            }
+          ],
+          "note": "A rating at one end of the scale while heart rate or the arousal estimate sat at the other. The body measures are weak: a mismatch is a question to ask, not an error in their rating."
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:49+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "JAD-2026-12-13-film1-e06"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "JAD-2026-12-13-film1-e06",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:51+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "JAD-2026-12-11-film2-e05"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "JAD-2026-12-11-film2-e05",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:51+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "JAD-2026-12-11-film2-e06"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "JAD-2026-12-11-film2-e06",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:51+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "JAD-2026-12-11-film2-e01"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "JAD-2026-12-11-film2-e01",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:51+00:00"
+      },
+      {
+        "tool": "check_avoid",
+        "input": {
+          "episode_id": "JAD-2026-12-13-film1-e04"
+        },
+        "note": "",
+        "output": {
+          "episode_id": "JAD-2026-12-13-film1-e04",
+          "touches": false,
+          "matched_words": [],
+          "note": "Code checks shared words only; judge the meaning yourself too. A moment that touches a topic is never chosen."
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:51+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "JAD-2026-12-13-film1-e06"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "JAD-2026-12-13-film1-e06",
+          "time": "13:15-13:21",
+          "said": [
+            {
+              "text": "Yeah.",
+              "time": "13:19"
+            },
+            {
+              "text": "Someone can easily see her doing this.",
+              "time": "13:19"
+            }
+          ],
+          "others_said": [
+            {
+              "who": "Manasi",
+              "text": "But it's such an open gallery, I wonder how",
+              "time": "13:19"
+            },
+            {
+              "who": "Manasi",
+              "text": "Who needs",
+              "time": "13:20"
+            },
+            {
+              "who": "Manasi",
+              "text": "Delhi? I've never seen",
+              "time": "13:21"
+            }
+          ],
+          "face": [
+            {
+              "text": "smiling, leaning forward",
+              "time": "13:19"
+            }
+          ],
+          "ratings": [
+            {
+              "valence": 2.33,
+              "arousal": 3.67,
+              "source": "asked",
+              "time": "13:17"
+            },
+            {
+              "valence": 1.67,
+              "arousal": 3.67,
+              "source": "mark",
+              "time": "13:18"
+            }
+          ],
+          "heart_rate": {
+            "mean": 87.4,
+            "peak": 120.1,
+            "day_median": 68.9,
+            "z": 4.46,
+            "peak_time": "13:20"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 2.64,
+            "arousal_peak": 4.18,
+            "peak_t": 1797186060,
+            "minutes": 7,
+            "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail (in a group call, only while they were speaking)",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)",
+            "others_said": "what the others watching with them in the Zoom call said (Zoom's transcript, by first name): never their own words or feelings, only what they heard"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:54+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "JAD-2026-12-13-film1-e04"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "JAD-2026-12-13-film1-e04",
+          "time": "12:57-13:03",
+          "said": [
+            {
+              "text": "Run, run",
+              "time": "13:01"
+            },
+            {
+              "text": "I feel like she has so much time",
+              "time": "13:03"
+            },
+            {
+              "text": "I don't know, she's just, like, giving up, I feel like",
+              "time": "13:03"
+            },
+            {
+              "text": "Just gonna wait for him to carve a hole in the door, like, it's gonna take a while.",
+              "time": "13:03"
+            }
+          ],
+          "others_said": [
+            {
+              "who": "Manasi",
+              "text": "No",
+              "time": "13:00"
+            },
+            {
+              "who": "Manasi",
+              "text": "But didn't he say there were two detectives outside",
+              "time": "13:02"
+            },
+            {
+              "who": "Manasi",
+              "text": "But how will she go, and where will she go?",
+              "time": "13:03"
+            },
+            {
+              "who": "Manasi",
+              "text": "Because he got her phone line too, none of the windows are letting her.",
+              "time": "13:03"
+            }
+          ],
+          "face": [
+            {
+              "text": "laughing, leaning forward",
+              "time": "13:01"
+            },
+            {
+              "text": "smiling, hand on chest",
+              "time": "13:03"
+            },
+            {
+              "text": "slight smile, looking to side",
+              "time": "13:03"
+            }
+          ],
+          "ratings": [
+            {
+              "valence": 3.67,
+              "arousal": 3,
+              "source": "mark",
+              "time": "12:58"
+            },
+            {
+              "valence": 2.33,
+              "arousal": 3.67,
+              "source": "asked",
+              "time": "13:02"
+            }
+          ],
+          "heart_rate": {
+            "mean": 72.7,
+            "peak": 101.2,
+            "day_median": 68.9,
+            "z": 0.92,
+            "peak_time": "12:59"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 2.47,
+            "arousal_peak": 2.58,
+            "peak_t": 1797184980,
+            "minutes": 7,
+            "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail (in a group call, only while they were speaking)",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)",
+            "others_said": "what the others watching with them in the Zoom call said (Zoom's transcript, by first name): never their own words or feelings, only what they heard"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:54+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "JAD-2026-12-11-film2-e05"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "JAD-2026-12-11-film2-e05",
+          "time": "14:50-14:56",
+          "said": [
+            {
+              "text": "What does it mean?",
+              "time": "14:51"
+            },
+            {
+              "text": "Wow.",
+              "time": "14:53"
+            },
+            {
+              "text": "Oh!",
+              "time": "14:54"
+            },
+            {
+              "text": "Come on.",
+              "time": "14:55"
+            },
+            {
+              "text": "André?",
+              "time": "14:55"
+            },
+            {
+              "text": "Monsieur Félix?",
+              "time": "14:55"
+            },
+            {
+              "text": "This one.",
+              "time": "14:55"
+            },
+            {
+              "text": "Yes.",
+              "time": "14:55"
+            }
+          ],
+          "ratings": [
+            {
+              "valence": 4.33,
+              "arousal": 4.33,
+              "source": "asked",
+              "time": "14:51"
+            },
+            {
+              "valence": 3.67,
+              "arousal": 3.67,
+              "source": "asked",
+              "time": "14:56"
+            }
+          ],
+          "heart_rate": {
+            "mean": 77.6,
+            "peak": 87.2,
+            "day_median": 77.7,
+            "z": -0.03,
+            "peak_time": "14:56"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 2.32,
+            "arousal_peak": 2.6,
+            "peak_t": 1797105420,
+            "minutes": 7,
+            "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+          },
+          "mismatches": [
+            {
+              "t": 1797105111,
+              "episode_id": "JAD-2026-12-11-film2-e05",
+              "kind": "rated aroused, body calm",
+              "source": "asked",
+              "rated": {
+                "arousal": 4.33,
+                "valence": 4.33
+              },
+              "body": {
+                "hr_z": -0.75,
+                "arousal_est": 2.15,
+                "arousal_est_vs_day": -0.62
+              },
+              "agree": 2
+            }
+          ],
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:54+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "JAD-2026-12-11-film2-e06"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "JAD-2026-12-11-film2-e06",
+          "time": "15:05-15:11",
+          "said": [
+            {
+              "text": "Reggie, I beg you. Just trust me once more.",
+              "time": "15:05"
+            },
+            {
+              "text": "Oh.",
+              "time": "15:06"
+            },
+            {
+              "text": "Careful. He's going to shoot you.",
+              "time": "15:07"
+            },
+            {
+              "text": "Did that kill him or what? Because he looked like he landed on his feet.",
+              "time": "15:11"
+            },
+            {
+              "text": "I guess it's supposed to be killed him.",
+              "time": "15:11"
+            }
+          ],
+          "ratings": [
+            {
+              "valence": 3.67,
+              "arousal": 4.33,
+              "source": "asked",
+              "time": "15:06"
+            }
+          ],
+          "heart_rate": {
+            "mean": 72.8,
+            "peak": 86.1,
+            "day_median": 77.7,
+            "z": -0.95,
+            "peak_time": "15:06"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 2.24,
+            "arousal_peak": 2.35,
+            "peak_t": 1797106140,
+            "minutes": 7,
+            "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+          },
+          "mismatches": [
+            {
+              "t": 1797106011,
+              "episode_id": "JAD-2026-12-11-film2-e06",
+              "kind": "rated aroused, body calm",
+              "source": "asked",
+              "rated": {
+                "arousal": 4.33,
+                "valence": 3.67
+              },
+              "body": {
+                "hr_z": -0.91,
+                "arousal_est": 2.3,
+                "arousal_est_vs_day": -0.47
+              },
+              "agree": 2
+            }
+          ],
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:54+00:00"
+      },
+      {
+        "tool": "get_their_reaction",
+        "input": {
+          "episode_id": "JAD-2026-12-11-film2-e01"
+        },
+        "note": "Looking at how you reacted",
+        "output": {
+          "episode_id": "JAD-2026-12-11-film2-e01",
+          "time": "13:42-13:47",
+          "said": [
+            {
+              "text": "Now, just a moment. Have a good luck, though.",
+              "time": "13:44"
+            },
+            {
+              "text": "I do.",
+              "time": "13:44"
+            },
+            {
+              "text": "Right.",
+              "time": "13:45"
+            },
+            {
+              "text": "No.",
+              "time": "13:45"
+            },
+            {
+              "text": "Why didn't you telephone me to meet you on that corner over there?",
+              "time": "13:47"
+            }
+          ],
+          "ratings": [
+            {
+              "valence": 3.67,
+              "arousal": 4.33,
+              "source": "asked",
+              "time": "13:46"
+            }
+          ],
+          "heart_rate": {
+            "mean": 83.2,
+            "peak": 92.2,
+            "day_median": 77.7,
+            "z": 1.06,
+            "peak_time": "13:45"
+          },
+          "arousal_estimate": {
+            "arousal_mean": 2.89,
+            "arousal_peak": 3.07,
+            "peak_t": 1797101220,
+            "minutes": 6,
+            "how_far_to_trust": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it"
+          },
+          "sources": {
+            "said": "speech-to-text of their own microphone",
+            "heard": "the room's sound (film and them mixed)",
+            "face": "descriptions of their webcam or Zoom thumbnail",
+            "ratings": "1-5, given while watching (mark: their own, asked: prompted)"
+          }
+        },
+        "is_error": false,
+        "ts": "2026-12-13T23:35:54+00:00"
+      },
+      {
+        "tool": "submit_plan",
+        "input": {
+          "order": [
+            {
+              "episode_id": "JAD-2026-12-13-film1-e06",
+              "reason": "This reveal seemed like a strong turn, with Julia and Sam suddenly in danger.",
+              "why": "Highest physiological standout of the available moments, low valence/high arousal ratings, and a key misperception reveal. It may connect to her tendency to track vulnerable characters under threat, without forcing that interpretation.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "JAD-2026-12-13-film1-e04",
+              "reason": "Julia being trapped brought out a lot of in-the-moment reactions.",
+              "why": "She spoke repeatedly and visibly engaged during the scene, urging Julia to act and commenting on her choices. This fits her prior interest in vulnerable women under pressure, but with a more active/problem-solving flavor.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "JAD-2026-12-11-film2-e05",
+              "reason": "The stamp discovery had a curious, surprised feel that may be interesting to revisit.",
+              "why": "A clear rating/body mismatch: she rated the moment as arousing while heart rate and arousal estimate were calm. Her comments show curiosity and surprise, making it a gentle discrepancy to explore without correction.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "JAD-2026-12-11-film2-e06",
+              "reason": "The final chase asked you to decide who could be trusted.",
+              "why": "Another rating/body mismatch: she rated arousal higher while the body measures were calm. Her comments tracked danger and uncertainty, making it useful for reflection on suspense and trust.",
+              "pattern_id": null
+            },
+            {
+              "episode_id": "JAD-2026-12-11-film2-e01",
+              "reason": "The embassy warning set up danger and uncertainty for Regina.",
+              "why": "Moderate physiological standout with high prompted arousal and some spoken responses. It may connect to her earlier attention to women facing pressure and threat, but is less rich than the top picks.",
+              "pattern_id": null
+            }
+          ]
+        },
+        "note": "",
+        "output": [
+          {
+            "episode_id": "JAD-2026-12-13-film1-e06",
+            "reason": "This reveal seemed like a strong turn, with Julia and Sam suddenly in danger.",
+            "why": "Highest physiological standout of the available moments, low valence/high arousal ratings, and a key misperception reveal. It may connect to her tendency to track vulnerable characters under threat, without forcing that interpretation.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "JAD-2026-12-13-film1-e04",
+            "reason": "Julia being trapped brought out a lot of in-the-moment reactions.",
+            "why": "She spoke repeatedly and visibly engaged during the scene, urging Julia to act and commenting on her choices. This fits her prior interest in vulnerable women under pressure, but with a more active/problem-solving flavor.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "JAD-2026-12-11-film2-e05",
+            "reason": "The stamp discovery had a curious, surprised feel that may be interesting to revisit.",
+            "why": "A clear rating/body mismatch: she rated the moment as arousing while heart rate and arousal estimate were calm. Her comments show curiosity and surprise, making it a gentle discrepancy to explore without correction.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "JAD-2026-12-11-film2-e06",
+            "reason": "The final chase asked you to decide who could be trusted.",
+            "why": "Another rating/body mismatch: she rated arousal higher while the body measures were calm. Her comments tracked danger and uncertainty, making it useful for reflection on suspense and trust.",
+            "pattern_id": null
+          },
+          {
+            "episode_id": "JAD-2026-12-11-film2-e01",
+            "reason": "The embassy warning set up danger and uncertainty for Regina.",
+            "why": "Moderate physiological standout with high prompted arousal and some spoken responses. It may connect to her earlier attention to women facing pressure and threat, but is less rich than the top picks.",
+            "pattern_id": null
+          }
+        ],
+        "is_error": false,
+        "ts": "2026-12-13T23:36:01+00:00"
+      }
+    ],
+    "model": "gpt-5.5",
+    "agent": "single",
+    "plan": [
+      {
+        "episode_id": "JAD-2026-12-13-film1-e06",
+        "reason": "This reveal seemed like a strong turn, with Julia and Sam suddenly in danger.",
+        "why": "Highest physiological standout of the available moments, low valence/high arousal ratings, and a key misperception reveal. It may connect to her tendency to track vulnerable characters under threat, without forcing that interpretation.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "JAD-2026-12-13-film1-e04",
+        "reason": "Julia being trapped brought out a lot of in-the-moment reactions.",
+        "why": "She spoke repeatedly and visibly engaged during the scene, urging Julia to act and commenting on her choices. This fits her prior interest in vulnerable women under pressure, but with a more active/problem-solving flavor.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "JAD-2026-12-11-film2-e05",
+        "reason": "The stamp discovery had a curious, surprised feel that may be interesting to revisit.",
+        "why": "A clear rating/body mismatch: she rated the moment as arousing while heart rate and arousal estimate were calm. Her comments show curiosity and surprise, making it a gentle discrepancy to explore without correction.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "JAD-2026-12-11-film2-e06",
+        "reason": "The final chase asked you to decide who could be trusted.",
+        "why": "Another rating/body mismatch: she rated arousal higher while the body measures were calm. Her comments tracked danger and uncertainty, making it useful for reflection on suspense and trust.",
+        "pattern_id": null
+      },
+      {
+        "episode_id": "JAD-2026-12-11-film2-e01",
+        "reason": "The embassy warning set up danger and uncertainty for Regina.",
+        "why": "Moderate physiological standout with high prompted arousal and some spoken responses. It may connect to her earlier attention to women facing pressure and threat, but is less rich than the top picks.",
+        "pattern_id": null
+      }
+    ],
+    "plan_source": "new",
+    "agent_meta": {
+      "model": "gpt-5.5",
+      "seconds": 14.5,
+      "tools_used": [
+        "get_candidates",
+        "get_profile",
+        "get_patterns",
+        "find_mismatches",
+        "check_avoid",
+        "check_avoid",
+        "check_avoid",
+        "check_avoid",
+        "check_avoid",
+        "get_their_reaction",
+        "get_their_reaction",
+        "get_their_reaction",
+        "get_their_reaction",
+        "get_their_reaction",
+        "submit_plan"
+      ],
+      "usage": {
+        "input_tokens": 26475,
+        "output_tokens": 1016
+      }
+    }
+  },
+  "precedent_mode": "similar",
+  "precedent": {
+    "moment": {
+      "id": "JAD-2026-12-11-film1-e04",
+      "date": "2026-12-11",
+      "start": "16:13",
+      "end": "16:19",
+      "title": "Night at camp · The Deadly Companion",
+      "activity": "",
+      "place": "Study session",
+      "people": [],
+      "category": "leisure",
+      "time_of_day": "afternoon",
+      "checkin": {
+        "label": "Tense",
+        "feeling": 1.67,
+        "energy": 3
+      },
+      "recall": null,
+      "shift": null,
+      "body": {
+        "level": "activated",
+        "arousal": 0.24,
+        "hr_high_z": 1.1
+      },
+      "own_words": "billy basically assaults kit at the night at camp and it's quite jarring honestly the way its filmed also its so dark to the point of occlusion so you can really feel things viscerally, i think also just the tension of billy leaving the group and that other guy sneaking out in the middle of the night was there but to be honest i was a bit relieved knowing those troublemakers were gone, but then in the morning when yellowleg went to go chase them down i was getting nervous again cuz i was like how is he gonna just leave kit here alone"
+    },
+    "shared": [
+      {
+        "dim": "place",
+        "value": "Study session"
+      },
+      {
+        "dim": "category",
+        "value": "leisure"
+      },
+      {
+        "dim": "time_of_day",
+        "value": "afternoon"
+      },
+      {
+        "dim": "body",
+        "value": "activated"
+      }
+    ],
+    "pattern_id": null,
+    "relation": "your body was activated then"
+  },
+  "pattern_fit": [],
+  "run": {
+    "id": "JAD-run-20261213233535-k1s64j",
+    "index": 1,
+    "planned": 4,
+    "exclude": [],
+    "conditions": [
+      "agent",
+      "self",
+      "agent",
+      "self"
+    ]
+  },
+  "review_mode": "agent",
+  "pattern_names": [],
+  "claims_before": {
+    "claims": [
+      {
+        "text": "monica finally reveals herself as the killer",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment description: Sam realizes Monica Ranieri was the attacker; final explanation links her to the murders."
+      },
+      {
+        "text": "her husband died claiming he was the killer to cast suspicion away from her for good",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "records only mention the reveal and that Monica was linked to the murders; they do not say her husband died or claimed to be the killer."
+      },
+      {
+        "text": "in this scene ... the main characters friend [was] propped up with a knife in his neck",
+        "type": "what",
+        "verdict": "contradicted",
+        "evidence": "moment description says Sam finds Julia bound in the dark gallery and Monica threatens Sam with a blade; it does not describe a friend propped up with a knife in his neck."
+      },
+      {
+        "text": "i thought he was the killer for a second",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "records do not include this specific thought; check-in during it only says Tense."
+      },
+      {
+        "text": "it was mix of disorientation and excitement",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "check-in during it says Tense, but records do not mention disorientation or excitement."
+      }
+    ],
+    "counts": {
+      "supported": 1,
+      "contradicted": 1,
+      "unverifiable": 3
+    },
+    "by": "model"
+  },
+  "claims_after": {
+    "claims": [
+      {
+        "text": "the final chase between the MC and the villain Monica",
+        "type": "what",
+        "verdict": "unverifiable",
+        "evidence": "moment record says Monica threatens Sam with a blade before police arrive, but does not describe a final chase."
+      },
+      {
+        "text": "Monica ... unveils herself as the killer",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment record says Sam realizes Monica Ranieri was the attacker and the final explanation links her murders to the painting."
+      },
+      {
+        "text": "Monica topples this giant spiky wall onto the MC",
+        "type": "what",
+        "verdict": "contradicted",
+        "evidence": "moment record describes Monica threatening Sam with a blade; it does not describe a giant spiky wall being toppled onto him."
+      },
+      {
+        "text": "then proceeds to toy with his life",
+        "type": "order",
+        "verdict": "unverifiable",
+        "evidence": "record does not describe Monica toying with his life or the order after any wall toppling."
+      },
+      {
+        "text": "sit directly ontop of the wall further impaling him with the wall spikes",
+        "type": "what",
+        "verdict": "contradicted",
+        "evidence": "moment record describes Monica threatening Sam with a blade; it does not describe her sitting on a wall or impaling him with spikes."
+      },
+      {
+        "text": "I felt a mixture of grossed-outness out of sympathy",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "check-in during it says Tense, but does not say grossed-out or sympathy."
+      },
+      {
+        "text": "desperation for him to make his escape and go save his girlfriend",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "check-in during it says Tense, but does not mention desperation or wanting him to save his girlfriend."
+      },
+      {
+        "text": "anger or rage at Monica",
+        "type": "feeling",
+        "verdict": "unverifiable",
+        "evidence": "check-in during it says Tense, but does not mention anger or rage."
+      },
+      {
+        "text": "she duped everyone pretending to be one of the killer's victims all this time",
+        "type": "what",
+        "verdict": "supported",
+        "evidence": "moment record says Sam realizes Monica Ranieri was the attacker he originally saw, not the victim."
+      }
+    ],
+    "counts": {
+      "supported": 2,
+      "contradicted": 2,
+      "unverifiable": 5
+    },
+    "by": "model"
+  },
+  "details_before": {
+    "internal": {
+      "event": 2,
+      "time": 2,
+      "place": 0,
+      "perceptual": 2,
+      "emotion_thought": 4
+    },
+    "external": 6,
+    "total_internal": 10,
+    "words": 72,
+    "density": 1.4,
+    "by": "model"
+  },
+  "details_after": {
+    "internal": {
+      "event": 8,
+      "time": 3,
+      "place": 2,
+      "perceptual": 2,
+      "emotion_thought": 5
+    },
+    "external": 2,
+    "total_internal": 20,
+    "words": 95,
+    "density": 2.1,
+    "by": "model"
+  },
+  "accuracy_before": {
+    "shape_r": 0.91,
+    "mean_gap": 0.29,
+    "peak": {
+      "drawn_at_min": 5,
+      "body_at_min": 5,
+      "timing_error_min": 0,
+      "height_gap": -0.21
+    },
+    "end_gap": -0.1,
+    "intense_share": {
+      "drawn": 0.67,
+      "body": 0.4,
+      "gap": 0.27
+    },
+    "moving": [],
+    "focus": {
+      "from_sec": 0,
+      "to_sec": 232,
+      "sign": "above",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_after": {
+    "shape_r": 0.93,
+    "mean_gap": 0.15,
+    "peak": {
+      "drawn_at_min": 6,
+      "body_at_min": 5,
+      "timing_error_min": 1,
+      "height_gap": -0.06
+    },
+    "end_gap": 0,
+    "intense_share": {
+      "drawn": 0.3,
+      "body": 0.4,
+      "gap": -0.1
+    },
+    "moving": [],
+    "focus": {
+      "from_sec": 0,
+      "to_sec": 207,
+      "sign": "above",
+      "skipped_moving": false
+    }
+  },
+  "accuracy_change": {
+    "shape": 0.02,
+    "peak_timing_min": -1,
+    "peak_height": 0.15,
+    "end": 0.1,
+    "intense_share": 0.17,
+    "overall": 0.14
+  },
+  "sketch_before": [
+    [
+      0,
+      0.639
+    ],
+    [
+      6,
+      0.616
+    ],
+    [
+      12,
+      0.616
+    ],
+    [
+      18,
+      0.616
+    ],
+    [
+      24,
+      0.616
+    ],
+    [
+      31,
+      0.618
+    ],
+    [
+      37,
+      0.621
+    ],
+    [
+      43,
+      0.626
+    ],
+    [
+      49,
+      0.631
+    ],
+    [
+      55,
+      0.636
+    ],
+    [
+      61,
+      0.639
+    ],
+    [
+      67,
+      0.643
+    ],
+    [
+      73,
+      0.647
+    ],
+    [
+      79,
+      0.65
+    ],
+    [
+      85,
+      0.654
+    ],
+    [
+      92,
+      0.66
+    ],
+    [
+      98,
+      0.663
+    ],
+    [
+      104,
+      0.666
+    ],
+    [
+      110,
+      0.67
+    ],
+    [
+      116,
+      0.683
+    ],
+    [
+      122,
+      0.713
+    ],
+    [
+      128,
+      0.713
+    ],
+    [
+      134,
+      0.713
+    ],
+    [
+      140,
+      0.713
+    ],
+    [
+      146,
+      0.716
+    ],
+    [
+      153,
+      0.716
+    ],
+    [
+      159,
+      0.716
+    ],
+    [
+      165,
+      0.716
+    ],
+    [
+      171,
+      0.716
+    ],
+    [
+      177,
+      0.716
+    ],
+    [
+      183,
+      0.716
+    ],
+    [
+      189,
+      0.716
+    ],
+    [
+      195,
+      0.716
+    ],
+    [
+      201,
+      0.716
+    ],
+    [
+      207,
+      0.72
+    ],
+    [
+      214,
+      0.728
+    ],
+    [
+      220,
+      0.737
+    ],
+    [
+      226,
+      0.749
+    ],
+    [
+      232,
+      0.755
+    ],
+    [
+      238,
+      0.762
+    ],
+    [
+      244,
+      0.768
+    ],
+    [
+      250,
+      0.773
+    ],
+    [
+      256,
+      0.779
+    ],
+    [
+      262,
+      0.78
+    ],
+    [
+      268,
+      0.78
+    ],
+    [
+      275,
+      0.78
+    ],
+    [
+      281,
+      0.786
+    ],
+    [
+      287,
+      0.786
+    ],
+    [
+      293,
+      0.786
+    ],
+    [
+      299,
+      0.786
+    ],
+    [
+      305,
+      0.786
+    ],
+    [
+      311,
+      0.786
+    ],
+    [
+      317,
+      0.786
+    ],
+    [
+      323,
+      0.78
+    ],
+    [
+      329,
+      0.778
+    ],
+    [
+      336,
+      0.775
+    ],
+    [
+      342,
+      0.773
+    ],
+    [
+      348,
+      0.767
+    ],
+    [
+      354,
+      0.76
+    ],
+    [
+      360,
+      0.738
+    ]
+  ],
+  "sketch_after": [
+    [
+      0,
+      0.378
+    ],
+    [
+      6,
+      0.378
+    ],
+    [
+      12,
+      0.378
+    ],
+    [
+      18,
+      0.378
+    ],
+    [
+      24,
+      0.378
+    ],
+    [
+      31,
+      0.384
+    ],
+    [
+      37,
+      0.389
+    ],
+    [
+      43,
+      0.398
+    ],
+    [
+      49,
+      0.405
+    ],
+    [
+      55,
+      0.412
+    ],
+    [
+      61,
+      0.418
+    ],
+    [
+      67,
+      0.422
+    ],
+    [
+      73,
+      0.424
+    ],
+    [
+      79,
+      0.426
+    ],
+    [
+      85,
+      0.431
+    ],
+    [
+      92,
+      0.435
+    ],
+    [
+      98,
+      0.438
+    ],
+    [
+      104,
+      0.44
+    ],
+    [
+      110,
+      0.44
+    ],
+    [
+      116,
+      0.44
+    ],
+    [
+      122,
+      0.44
+    ],
+    [
+      128,
+      0.442
+    ],
+    [
+      134,
+      0.463
+    ],
+    [
+      140,
+      0.473
+    ],
+    [
+      146,
+      0.483
+    ],
+    [
+      153,
+      0.501
+    ],
+    [
+      159,
+      0.512
+    ],
+    [
+      165,
+      0.522
+    ],
+    [
+      171,
+      0.537
+    ],
+    [
+      177,
+      0.542
+    ],
+    [
+      183,
+      0.547
+    ],
+    [
+      189,
+      0.549
+    ],
+    [
+      195,
+      0.551
+    ],
+    [
+      201,
+      0.554
+    ],
+    [
+      207,
+      0.557
+    ],
+    [
+      214,
+      0.561
+    ],
+    [
+      220,
+      0.564
+    ],
+    [
+      226,
+      0.574
+    ],
+    [
+      232,
+      0.592
+    ],
+    [
+      238,
+      0.624
+    ],
+    [
+      244,
+      0.644
+    ],
+    [
+      250,
+      0.656
+    ],
+    [
+      256,
+      0.675
+    ],
+    [
+      262,
+      0.685
+    ],
+    [
+      268,
+      0.693
+    ],
+    [
+      275,
+      0.713
+    ],
+    [
+      281,
+      0.734
+    ],
+    [
+      287,
+      0.776
+    ],
+    [
+      293,
+      0.801
+    ],
+    [
+      299,
+      0.817
+    ],
+    [
+      305,
+      0.829
+    ],
+    [
+      311,
+      0.847
+    ],
+    [
+      317,
+      0.863
+    ],
+    [
+      323,
+      0.877
+    ],
+    [
+      329,
+      0.892
+    ],
+    [
+      336,
+      0.906
+    ],
+    [
+      342,
+      0.916
+    ],
+    [
+      348,
+      0.927
+    ],
+    [
+      354,
+      0.936
+    ],
+    [
+      360,
+      0.869
+    ]
+  ],
+  "body_curve": [
+    [
+      0,
+      0.038
+    ],
+    [
+      6,
+      0.045
+    ],
+    [
+      12,
+      0.052
+    ],
+    [
+      18,
+      0.06
+    ],
+    [
+      24,
+      0.067
+    ],
+    [
+      31,
+      0.074
+    ],
+    [
+      37,
+      0.081
+    ],
+    [
+      43,
+      0.089
+    ],
+    [
+      49,
+      0.096
+    ],
+    [
+      55,
+      0.103
+    ],
+    [
+      61,
+      0.11
+    ],
+    [
+      67,
+      0.115
+    ],
+    [
+      73,
+      0.119
+    ],
+    [
+      79,
+      0.123
+    ],
+    [
+      85,
+      0.128
+    ],
+    [
+      92,
+      0.132
+    ],
+    [
+      98,
+      0.137
+    ],
+    [
+      104,
+      0.141
+    ],
+    [
+      110,
+      0.146
+    ],
+    [
+      116,
+      0.15
+    ],
+    [
+      122,
+      0.155
+    ],
+    [
+      128,
+      0.161
+    ],
+    [
+      134,
+      0.167
+    ],
+    [
+      140,
+      0.172
+    ],
+    [
+      146,
+      0.178
+    ],
+    [
+      153,
+      0.184
+    ],
+    [
+      159,
+      0.19
+    ],
+    [
+      165,
+      0.195
+    ],
+    [
+      171,
+      0.201
+    ],
+    [
+      177,
+      0.207
+    ],
+    [
+      183,
+      0.235
+    ],
+    [
+      189,
+      0.286
+    ],
+    [
+      195,
+      0.337
+    ],
+    [
+      201,
+      0.388
+    ],
+    [
+      207,
+      0.439
+    ],
+    [
+      214,
+      0.49
+    ],
+    [
+      220,
+      0.541
+    ],
+    [
+      226,
+      0.592
+    ],
+    [
+      232,
+      0.643
+    ],
+    [
+      238,
+      0.694
+    ],
+    [
+      244,
+      0.731
+    ],
+    [
+      250,
+      0.76
+    ],
+    [
+      256,
+      0.789
+    ],
+    [
+      262,
+      0.819
+    ],
+    [
+      268,
+      0.848
+    ],
+    [
+      275,
+      0.878
+    ],
+    [
+      281,
+      0.907
+    ],
+    [
+      287,
+      0.936
+    ],
+    [
+      293,
+      0.966
+    ],
+    [
+      299,
+      0.995
+    ],
+    [
+      305,
+      0.976
+    ],
+    [
+      311,
+      0.948
+    ],
+    [
+      317,
+      0.919
+    ],
+    [
+      323,
+      0.891
+    ],
+    [
+      329,
+      0.862
+    ],
+    [
+      336,
+      0.834
+    ],
+    [
+      342,
+      0.806
+    ],
+    [
+      348,
+      0.777
+    ],
+    [
+      354,
+      0.749
+    ],
+    [
+      360,
+      0.72
+    ]
+  ],
+  "body_curve_meta": {
+    "usual": 0.107,
+    "uses_skin": false,
+    "scale": {
+      "lo": -1.165,
+      "hi": 9.77,
+      "smoothing_min": 1
+    }
+  },
+  "divergence_before": {
+    "mean_signed_gap": 0.287,
+    "mean_abs_gap": 0.342,
+    "peak_time_error_sec": 18,
+    "end_gap": -0.095,
+    "largest_divergence": {
+      "start_sec": 0,
+      "end_sec": 232,
+      "sign": "above",
+      "mean_gap": 0.481
+    }
+  },
+  "divergence_after": {
+    "mean_signed_gap": 0.154,
+    "mean_abs_gap": 0.217,
+    "peak_time_error_sec": 55,
+    "end_gap": 0.003,
+    "largest_divergence": {
+      "start_sec": 0,
+      "end_sec": 207,
+      "sign": "above",
+      "mean_gap": 0.296
+    }
+  },
+  "divergence_plain": "You drew most of the  as more intense than your body's record shows; your heart was close to your usual then.",
+  "sketch_scale": "arousal",
+  "sketch_valence_before": [
+    [
+      0,
+      0.408
+    ],
+    [
+      6,
+      0.408
+    ],
+    [
+      12,
+      0.408
+    ],
+    [
+      18,
+      0.408
+    ],
+    [
+      24,
+      0.408
+    ],
+    [
+      31,
+      0.408
+    ],
+    [
+      37,
+      0.408
+    ],
+    [
+      43,
+      0.408
+    ],
+    [
+      49,
+      0.408
+    ],
+    [
+      55,
+      0.408
+    ],
+    [
+      61,
+      0.408
+    ],
+    [
+      67,
+      0.408
+    ],
+    [
+      73,
+      0.408
+    ],
+    [
+      79,
+      0.408
+    ],
+    [
+      85,
+      0.408
+    ],
+    [
+      92,
+      0.406
+    ],
+    [
+      98,
+      0.401
+    ],
+    [
+      104,
+      0.394
+    ],
+    [
+      110,
+      0.388
+    ],
+    [
+      116,
+      0.386
+    ],
+    [
+      122,
+      0.394
+    ],
+    [
+      128,
+      0.395
+    ],
+    [
+      134,
+      0.395
+    ],
+    [
+      140,
+      0.395
+    ],
+    [
+      146,
+      0.395
+    ],
+    [
+      153,
+      0.395
+    ],
+    [
+      159,
+      0.396
+    ],
+    [
+      165,
+      0.398
+    ],
+    [
+      171,
+      0.398
+    ],
+    [
+      177,
+      0.398
+    ],
+    [
+      183,
+      0.398
+    ],
+    [
+      189,
+      0.398
+    ],
+    [
+      195,
+      0.398
+    ],
+    [
+      201,
+      0.398
+    ],
+    [
+      207,
+      0.395
+    ],
+    [
+      214,
+      0.387
+    ],
+    [
+      220,
+      0.377
+    ],
+    [
+      226,
+      0.372
+    ],
+    [
+      232,
+      0.368
+    ],
+    [
+      238,
+      0.356
+    ],
+    [
+      244,
+      0.334
+    ],
+    [
+      250,
+      0.327
+    ],
+    [
+      256,
+      0.319
+    ],
+    [
+      262,
+      0.319
+    ],
+    [
+      268,
+      0.319
+    ],
+    [
+      275,
+      0.319
+    ],
+    [
+      281,
+      0.321
+    ],
+    [
+      287,
+      0.324
+    ],
+    [
+      293,
+      0.33
+    ],
+    [
+      299,
+      0.332
+    ],
+    [
+      305,
+      0.336
+    ],
+    [
+      311,
+      0.339
+    ],
+    [
+      317,
+      0.35
+    ],
+    [
+      323,
+      0.362
+    ],
+    [
+      329,
+      0.372
+    ],
+    [
+      336,
+      0.382
+    ],
+    [
+      342,
+      0.388
+    ],
+    [
+      348,
+      0.399
+    ],
+    [
+      354,
+      0.402
+    ],
+    [
+      360,
+      0.433
+    ]
+  ],
+  "sketch_valence_after": [
+    [
+      0,
+      0.462
+    ],
+    [
+      6,
+      0.462
+    ],
+    [
+      12,
+      0.462
+    ],
+    [
+      18,
+      0.462
+    ],
+    [
+      24,
+      0.462
+    ],
+    [
+      31,
+      0.462
+    ],
+    [
+      37,
+      0.462
+    ],
+    [
+      43,
+      0.462
+    ],
+    [
+      49,
+      0.462
+    ],
+    [
+      55,
+      0.462
+    ],
+    [
+      61,
+      0.462
+    ],
+    [
+      67,
+      0.462
+    ],
+    [
+      73,
+      0.462
+    ],
+    [
+      79,
+      0.462
+    ],
+    [
+      85,
+      0.462
+    ],
+    [
+      92,
+      0.462
+    ],
+    [
+      98,
+      0.462
+    ],
+    [
+      104,
+      0.462
+    ],
+    [
+      110,
+      0.462
+    ],
+    [
+      116,
+      0.462
+    ],
+    [
+      122,
+      0.462
+    ],
+    [
+      128,
+      0.462
+    ],
+    [
+      134,
+      0.455
+    ],
+    [
+      140,
+      0.448
+    ],
+    [
+      146,
+      0.445
+    ],
+    [
+      153,
+      0.429
+    ],
+    [
+      159,
+      0.411
+    ],
+    [
+      165,
+      0.395
+    ],
+    [
+      171,
+      0.385
+    ],
+    [
+      177,
+      0.376
+    ],
+    [
+      183,
+      0.364
+    ],
+    [
+      189,
+      0.354
+    ],
+    [
+      195,
+      0.352
+    ],
+    [
+      201,
+      0.361
+    ],
+    [
+      207,
+      0.37
+    ],
+    [
+      214,
+      0.381
+    ],
+    [
+      220,
+      0.384
+    ],
+    [
+      226,
+      0.386
+    ],
+    [
+      232,
+      0.386
+    ],
+    [
+      238,
+      0.386
+    ],
+    [
+      244,
+      0.385
+    ],
+    [
+      250,
+      0.379
+    ],
+    [
+      256,
+      0.367
+    ],
+    [
+      262,
+      0.359
+    ],
+    [
+      268,
+      0.354
+    ],
+    [
+      275,
+      0.354
+    ],
+    [
+      281,
+      0.353
+    ],
+    [
+      287,
+      0.35
+    ],
+    [
+      293,
+      0.344
+    ],
+    [
+      299,
+      0.342
+    ],
+    [
+      305,
+      0.342
+    ],
+    [
+      311,
+      0.343
+    ],
+    [
+      317,
+      0.352
+    ],
+    [
+      323,
+      0.376
+    ],
+    [
+      329,
+      0.386
+    ],
+    [
+      336,
+      0.39
+    ],
+    [
+      342,
+      0.413
+    ],
+    [
+      348,
+      0.437
+    ],
+    [
+      354,
+      0.459
+    ],
+    [
+      360,
+      0.481
+    ]
+  ],
+  "emotion_curves": {
+    "arousal": [
+      [
+        0,
+        0.185
+      ],
+      [
+        6,
+        0.189
+      ],
+      [
+        12,
+        0.192
+      ],
+      [
+        18,
+        0.196
+      ],
+      [
+        24,
+        0.199
+      ],
+      [
+        31,
+        0.203
+      ],
+      [
+        37,
+        0.206
+      ],
+      [
+        43,
+        0.21
+      ],
+      [
+        49,
+        0.213
+      ],
+      [
+        55,
+        0.217
+      ],
+      [
+        61,
+        0.22
+      ],
+      [
+        67,
+        0.223
+      ],
+      [
+        73,
+        0.226
+      ],
+      [
+        79,
+        0.229
+      ],
+      [
+        85,
+        0.232
+      ],
+      [
+        92,
+        0.234
+      ],
+      [
+        98,
+        0.237
+      ],
+      [
+        104,
+        0.24
+      ],
+      [
+        110,
+        0.243
+      ],
+      [
+        116,
+        0.246
+      ],
+      [
+        122,
+        0.249
+      ],
+      [
+        128,
+        0.254
+      ],
+      [
+        134,
+        0.259
+      ],
+      [
+        140,
+        0.264
+      ],
+      [
+        146,
+        0.268
+      ],
+      [
+        153,
+        0.273
+      ],
+      [
+        159,
+        0.278
+      ],
+      [
+        165,
+        0.283
+      ],
+      [
+        171,
+        0.288
+      ],
+      [
+        177,
+        0.293
+      ],
+      [
+        183,
+        0.309
+      ],
+      [
+        189,
+        0.337
+      ],
+      [
+        195,
+        0.365
+      ],
+      [
+        201,
+        0.393
+      ],
+      [
+        207,
+        0.421
+      ],
+      [
+        214,
+        0.449
+      ],
+      [
+        220,
+        0.477
+      ],
+      [
+        226,
+        0.505
+      ],
+      [
+        232,
+        0.533
+      ],
+      [
+        238,
+        0.561
+      ],
+      [
+        244,
+        0.585
+      ],
+      [
+        250,
+        0.608
+      ],
+      [
+        256,
+        0.631
+      ],
+      [
+        262,
+        0.654
+      ],
+      [
+        268,
+        0.677
+      ],
+      [
+        275,
+        0.7
+      ],
+      [
+        281,
+        0.723
+      ],
+      [
+        287,
+        0.745
+      ],
+      [
+        293,
+        0.768
+      ],
+      [
+        299,
+        0.791
+      ],
+      [
+        305,
+        0.775
+      ],
+      [
+        311,
+        0.752
+      ],
+      [
+        317,
+        0.728
+      ],
+      [
+        323,
+        0.704
+      ],
+      [
+        329,
+        0.681
+      ],
+      [
+        336,
+        0.657
+      ],
+      [
+        342,
+        0.633
+      ],
+      [
+        348,
+        0.61
+      ],
+      [
+        354,
+        0.586
+      ],
+      [
+        360,
+        0.563
+      ]
+    ],
+    "valence": [
+      [
+        0,
+        0.485
+      ],
+      [
+        6,
+        0.485
+      ],
+      [
+        12,
+        0.485
+      ],
+      [
+        18,
+        0.485
+      ],
+      [
+        24,
+        0.485
+      ],
+      [
+        31,
+        0.485
+      ],
+      [
+        37,
+        0.485
+      ],
+      [
+        43,
+        0.485
+      ],
+      [
+        49,
+        0.485
+      ],
+      [
+        55,
+        0.485
+      ],
+      [
+        61,
+        0.485
+      ],
+      [
+        67,
+        0.485
+      ],
+      [
+        73,
+        0.485
+      ],
+      [
+        79,
+        0.485
+      ],
+      [
+        85,
+        0.485
+      ],
+      [
+        92,
+        0.485
+      ],
+      [
+        98,
+        0.485
+      ],
+      [
+        104,
+        0.485
+      ],
+      [
+        110,
+        0.485
+      ],
+      [
+        116,
+        0.485
+      ],
+      [
+        122,
+        0.485
+      ],
+      [
+        128,
+        0.485
+      ],
+      [
+        134,
+        0.484
+      ],
+      [
+        140,
+        0.484
+      ],
+      [
+        146,
+        0.484
+      ],
+      [
+        153,
+        0.484
+      ],
+      [
+        159,
+        0.483
+      ],
+      [
+        165,
+        0.483
+      ],
+      [
+        171,
+        0.483
+      ],
+      [
+        177,
+        0.483
+      ],
+      [
+        183,
+        0.483
+      ],
+      [
+        189,
+        0.483
+      ],
+      [
+        195,
+        0.483
+      ],
+      [
+        201,
+        0.483
+      ],
+      [
+        207,
+        0.483
+      ],
+      [
+        214,
+        0.483
+      ],
+      [
+        220,
+        0.483
+      ],
+      [
+        226,
+        0.483
+      ],
+      [
+        232,
+        0.483
+      ],
+      [
+        238,
+        0.483
+      ],
+      [
+        244,
+        0.483
+      ],
+      [
+        250,
+        0.484
+      ],
+      [
+        256,
+        0.485
+      ],
+      [
+        262,
+        0.485
+      ],
+      [
+        268,
+        0.486
+      ],
+      [
+        275,
+        0.487
+      ],
+      [
+        281,
+        0.488
+      ],
+      [
+        287,
+        0.488
+      ],
+      [
+        293,
+        0.489
+      ],
+      [
+        299,
+        0.49
+      ],
+      [
+        305,
+        0.49
+      ],
+      [
+        311,
+        0.49
+      ],
+      [
+        317,
+        0.489
+      ],
+      [
+        323,
+        0.489
+      ],
+      [
+        329,
+        0.489
+      ],
+      [
+        336,
+        0.489
+      ],
+      [
+        342,
+        0.488
+      ],
+      [
+        348,
+        0.488
+      ],
+      [
+        354,
+        0.488
+      ],
+      [
+        360,
+        0.488
+      ]
+    ],
+    "personal": true,
+    "trust": {
+      "arousal": "no better than chance at telling this person's higher and lower ratings apart: do not rely on it",
+      "valence": "a little better than chance for this person"
+    },
+    "coverage": 1
+  },
+  "emotion_compare_before": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": 0.297,
+        "mean_abs_gap": 0.297,
+        "peak_time_error_sec": 18,
+        "end_gap": 0.088,
+        "largest_divergence": {
+          "start_sec": 0,
+          "end_sec": 268,
+          "sign": "above",
+          "mean_gap": 0.369
+        }
+      },
+      "accuracy": {
+        "shape_r": 0.91,
+        "mean_gap": 0.3,
+        "peak": {
+          "drawn_at_min": 5,
+          "body_at_min": 5,
+          "timing_error_min": 0,
+          "height_gap": -0.01
+        },
+        "end_gap": 0.09,
+        "intense_share": {
+          "drawn": 0.67,
+          "body": 0.38,
+          "gap": 0.29
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 0,
+          "to_sec": 268,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": -0.104,
+        "mean_abs_gap": 0.104,
+        "peak_time_error_sec": 61,
+        "end_gap": -0.12,
+        "largest_divergence": {
+          "start_sec": 220,
+          "end_sec": 336,
+          "sign": "below",
+          "mean_gap": -0.144
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.38,
+        "mean_gap": -0.1,
+        "peak": {
+          "drawn_at_min": 6,
+          "body_at_min": 5,
+          "timing_error_min": 1,
+          "height_gap": -0.06
+        },
+        "end_gap": -0.12,
+        "intense_share": {
+          "drawn": 0.7,
+          "body": 0,
+          "gap": 0.7
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 220,
+          "to_sec": 336,
+          "sign": "below",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your unpleasant-to-pleasant line follows the estimate from your heart fairly closely. They differ most over the last 2 minutes, where you drew it a little more unpleasant."
+    }
+  },
+  "emotion_compare_after": {
+    "arousal": {
+      "divergence": {
+        "mean_signed_gap": 0.164,
+        "mean_abs_gap": 0.164,
+        "peak_time_error_sec": 55,
+        "end_gap": 0.186,
+        "largest_divergence": {
+          "start_sec": 0,
+          "end_sec": 214,
+          "sign": "above",
+          "mean_gap": 0.197
+        }
+      },
+      "accuracy": {
+        "shape_r": 0.92,
+        "mean_gap": 0.16,
+        "peak": {
+          "drawn_at_min": 6,
+          "body_at_min": 5,
+          "timing_error_min": 1,
+          "height_gap": 0.15
+        },
+        "end_gap": 0.19,
+        "intense_share": {
+          "drawn": 0.3,
+          "body": 0.38,
+          "gap": -0.08
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 0,
+          "to_sec": 214,
+          "sign": "above",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your calm-to-excited line and the estimate from your heart differ most over the first 4 minutes, where you drew it more excited. Overall you drew it more excited than the estimate."
+    },
+    "valence": {
+      "divergence": {
+        "mean_signed_gap": -0.072,
+        "mean_abs_gap": 0.072,
+        "peak_time_error_sec": 61,
+        "end_gap": -0.1,
+        "largest_divergence": {
+          "start_sec": 250,
+          "end_sec": 329,
+          "sign": "below",
+          "mean_gap": -0.131
+        }
+      },
+      "accuracy": {
+        "shape_r": -0.19,
+        "mean_gap": -0.07,
+        "peak": {
+          "drawn_at_min": 6,
+          "body_at_min": 5,
+          "timing_error_min": 1,
+          "height_gap": -0.01
+        },
+        "end_gap": -0.1,
+        "intense_share": {
+          "drawn": 0.5,
+          "body": 0,
+          "gap": 0.5
+        },
+        "moving": [],
+        "focus": {
+          "from_sec": 250,
+          "to_sec": 329,
+          "sign": "below",
+          "skipped_moving": false
+        }
+      },
+      "plain": "Your unpleasant-to-pleasant line follows the estimate from your heart fairly closely. They differ most over the last 2 minutes, where you drew it a little more unpleasant."
+    }
+  },
+  "emotion_plain": "Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart fairly closely. They differ most over the last 2 minutes, where you drew it a little more unpleasant.",
+  "sketch_note": "monica finally reveals herself as the killer and i remember being like oh my gosh because her husband died claiming he was the killer to cast suspicion away from her for good, but also in this scene i remember there was the main characters friend propped up with a knife in his neck so i thought he was the killer for a second but yea it was mix of disorientation and excitement",
+  "valence_before": 3,
+  "trust_choice": "record",
+  "trust_choice_after": "memory",
+  "description_before": "monica finally reveals herself as the killer and i remember being like oh my gosh because her husband died claiming he was the killer to cast suspicion away from her for good, but also in this scene i remember there was the main characters friend propped up with a knife in his neck so i thought he was the killer for a second but yea it was mix of disorientation and excitement",
+  "description_after": "Basically this is the final chase between the MC and the villain Monica after she unveils herself as the killer. Monica topples this giant spiky wall onto the MC and then proceeds to toy with his life and sit directly ontop of the wall further impaling him with the wall spikes. I felt a mixture of grossed-outness out of sympathy, desperation for him to make his escape and go save his girlfriend, and sort of anger or rage at Monica cuz she duped everyone pretending to be one of the killer's victims all this time.",
+  "description_diff": {
+    "added": "Basically this is the final chase between the MC and the villain Monica after she unveils … killer. Monica topples this giant spiky wall onto the MC … then proceeds … toy with his life and sit directly ontop of … wall further impaling him … wall spikes. I felt … mixture of grossed-outness out … sympathy, desperation for him to make his escape and go save his girlfriend, … sort of anger or rage at Monica cuz she duped everyone pretending to be one of the killer's victims all this time.",
+    "removed": "monica finally reveals … killer … i remember being like oh my gosh because her husband died claiming he was the killer … cast suspicion away from her for good, but also in this scene i remember there was … main characters friend propped up … a knife in his neck so i thought he was … killer for … second but yea it was mix … disorientation … excitement"
+  },
+  "interaction": {
+    "sketch_redraws": 1,
+    "time_on_sketch_ms": 101485,
+    "time_on_reveal_ms": 22941,
+    "revise_redraws": 3,
+    "time_on_revise_ms": 120485
+  },
+  "reveal_features": {
+    "mean_signed_gap": 0.287,
+    "mean_abs_gap": 0.342,
+    "end_gap": -0.095,
+    "peak_time_error_sec": 18,
+    "valence_before": 3,
+    "checkin_feeling": 2,
+    "valence_gap": 1,
+    "trust_choice": "record",
+    "text_flags": {
+      "catastrophizing": false,
+      "all_or_nothing": false,
+      "minimizing": false,
+      "strong_distress": false,
+      "quotes": [],
+      "note": "The text describes confusion and excitement without the target patterns.",
+      "source": "model"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "role": "agent",
+      "agent_turn": 1,
+      "turn_plan": "first",
+      "plan_reason": "first reply: ask about the largest divergence",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "Your calm-to-excited line stayed higher than the estimate from your heart for most of this scene, even though your heart was closer to usual in parts. What was happening during that reveal, and what felt exciting or disorienting in you then?",
+      "tool_calls": [
+        {
+          "name": "show_evidence_card",
+          "input": {
+            "episode_id": "JAD-2026-12-13-film1-e06",
+            "type": "heart_rate",
+            "frame_index": null,
+            "at": null
+          },
+          "output": {
+            "shown": true,
+            "type": "heart_rate",
+            "source": "body sensor (Galaxy Watch)"
+          },
+          "is_error": false,
+          "ts": "2026-12-13T23:40:02.665Z"
+        }
+      ],
+      "evidence_cards": [
+        {
+          "type": "heart_rate",
+          "episode_id": "JAD-2026-12-13-film1-e06",
+          "source": "body sensor (Galaxy Watch)",
+          "ts": "2026-12-13T23:40:02.665Z"
+        }
+      ],
+      "correction": false,
+      "ts": "2026-12-13T23:40:06.046Z",
+      "latency_ms": 6042,
+      "usage": [
+        {
+          "input_tokens": 18711,
+          "output_tokens": 98
+        }
+      ],
+      "word_count": 41,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": true,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 1,
+      "role": "user",
+      "text": "Ah i see i had the wrong scene in mind, yea this was very distressing with this spiky wall and her sitting on it toying with him, i was like are all those spikes thru his body i felt like i was feeling it myself",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:41:03.791Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 2
+        },
+        "external": 0,
+        "total_internal": 2,
+        "words": 45,
+        "density": 0.4,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": true,
+        "quotes": [
+          "very distressing",
+          "i felt like i was feeling it myself"
+        ],
+        "note": "The text clearly expresses strong distress about the scene.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 2,
+      "role": "agent",
+      "agent_turn": 2,
+      "turn_plan": "feeling",
+      "plan_reason": "no feeling named in their latest message",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When you pictured those spikes going through him and “feeling it yourself,” what was that feeling like in your own words right then?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:41:10.826Z",
+      "latency_ms": 4690,
+      "usage": [
+        {
+          "input_tokens": 9315,
+          "output_tokens": 44
+        }
+      ],
+      "word_count": 23,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 3,
+      "role": "user",
+      "text": "yea just like the crawly feeling in my skin like oof i was sympathizing with that",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:42:14.819Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 1
+        },
+        "external": 0,
+        "total_internal": 1,
+        "words": 16,
+        "density": 0.6,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No clear cognitive distortion or strong distress is expressed.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 4,
+      "role": "agent",
+      "agent_turn": 3,
+      "turn_plan": "feeling",
+      "plan_reason": "still no feeling named: offer words",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When she was sitting on the spiky wall and you had that “oof” crawly skin reaction, was it closer to grossed-out sympathy, alarm, relief that it wasn’t what you first thought, or something else?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:42:22.723Z",
+      "latency_ms": 5625,
+      "usage": [
+        {
+          "input_tokens": 9390,
+          "output_tokens": 64
+        }
+      ],
+      "word_count": 34,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 5,
+      "role": "user",
+      "text": "yea grossed-out sympathy is exactly it",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:42:39.876Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 6,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No listed cognitive distortion or strong distress is clearly present.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 6,
+      "role": "agent",
+      "agent_turn": 4,
+      "turn_plan": "refine",
+      "plan_reason": "they named \"grossed out\", \"sympathetic\"",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "What exactly set off the sympathetic part in that moment: the spikes themselves, his position on the wall, her toying with him, or something else about him?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:42:46.409Z",
+      "latency_ms": 5175,
+      "usage": [
+        {
+          "input_tokens": 9491,
+          "output_tokens": 50
+        }
+      ],
+      "word_count": 27,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "sympathetic",
+        "angle": "cause"
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 7,
+      "role": "user",
+      "text": "yea a little bit of both, this film had like 3 near deaths that didnt result in deaths happen so i wasnt sure if this was it for him so i was kinda on the edge of my seat and just the concept of her putting her whole body weight into the spikes yikes",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:43:40.992Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 1,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 1,
+        "words": 54,
+        "density": 0.2,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "The text describes suspense and discomfort but not a labeled distortion or strong distress.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 8,
+      "role": "agent",
+      "agent_turn": 5,
+      "turn_plan": "refine",
+      "plan_reason": "their answer to the last refine named no new feeling",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When you say you were sympathizing with him on the spikes, was that closer to sympathetic, closer to heartbroken, or something else?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:43:50.102Z",
+      "latency_ms": 6745,
+      "usage": [
+        {
+          "input_tokens": 9580,
+          "output_tokens": 45
+        }
+      ],
+      "word_count": 22,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "sympathetic",
+        "angle": "contrast",
+        "options": [
+          "heartbroken"
+        ]
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 9,
+      "role": "user",
+      "text": "yea just like ouch",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:44:01.873Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 4,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No clear distortions or strong distress are expressed.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 10,
+      "role": "agent",
+      "agent_turn": 6,
+      "turn_plan": "detail",
+      "plan_reason": "two refine replies in a row: another part of the moment",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "I’m putting beside this the camp scene from Dec 11: another Study session moment with a vulnerable body, dark/visceral filming, and your body picked up then too. Was this spike-wall moment the same kind of “you can feel it” scene, or different in what you noticed on screen?",
+      "tool_calls": [
+        {
+          "name": "get_precedent",
+          "input": {
+            "episode_id": "JAD-2026-12-13-film1-e06"
+          },
+          "output": {
+            "available": true,
+            "date": "2026-12-11",
+            "time": "16:13–16:19",
+            "title": "Night at camp · The Deadly Companion",
+            "people": [],
+            "place": "Study session",
+            "shared_with_this_moment": "time at Study session, leisure moments",
+            "how_it_went_then": "your body was activated then",
+            "their_words_then": "billy basically assaults kit at the night at camp and it's quite jarring honestly the way its filmed also its so dark to the point of occlusion so you can really feel things viscerally, i think also just the tension of billy leaving the group and that other guy sneaking out in the middle of the night was there but to be honest i was a bit relieved knowing those troublemakers were gone, but then in the morning when yellowleg went to go chase them down i was getting nervous again cuz i was like how is he gonna just leave kit here alone",
+            "source": "an earlier moment from their days"
+          },
+          "is_error": false,
+          "ts": "2026-12-13T23:44:05.969Z"
+        },
+        {
+          "name": "show_evidence_card",
+          "input": {
+            "episode_id": "JAD-2026-12-13-film1-e06",
+            "type": "precedent",
+            "frame_index": null,
+            "at": null
+          },
+          "output": {
+            "shown": true,
+            "type": "precedent",
+            "source": "an earlier moment from your days"
+          },
+          "is_error": false,
+          "ts": "2026-12-13T23:44:07.523Z"
+        }
+      ],
+      "evidence_cards": [
+        {
+          "type": "precedent",
+          "episode_id": "JAD-2026-12-13-film1-e06",
+          "source": "an earlier moment from your days",
+          "ts": "2026-12-13T23:44:07.523Z"
+        }
+      ],
+      "correction": false,
+      "ts": "2026-12-13T23:44:11.916Z",
+      "latency_ms": 8606,
+      "usage": [
+        {
+          "input_tokens": 29661,
+          "output_tokens": 242
+        }
+      ],
+      "word_count": 48,
+      "question_count": 1,
+      "has_question": true,
+      "move": "detail",
+      "check": {
+        "counselling": false,
+        "move": "detail",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": true,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": [
+        "11"
+      ]
+    },
+    {
+      "index": 11,
+      "role": "user",
+      "text": "oh interesting yeah i feel like definitely maybe i tend to watch with my body if that makes sense",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:45:39.556Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 1
+        },
+        "external": 0,
+        "total_internal": 1,
+        "words": 19,
+        "density": 0.5,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "No clear cognitive distortion or strong distress is expressed.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 12,
+      "role": "agent",
+      "agent_turn": 7,
+      "turn_plan": "feeling",
+      "plan_reason": "no feeling named in their latest message",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "regenerated": [
+        {
+          "text": "When you say you “watch with your body,” what did you feel in your body at the spike-wall part, right as you imagined her weight pressing into the spikes?",
+          "problems": [
+            "opens the same way as an earlier reply (\"when you say you…\"); open differently"
+          ]
+        }
+      ],
+      "agent": "single",
+      "text": "That “watch with my body” part: when she was putting her weight into the spikes, what did you feel in your body besides the “ouch,” in your own words?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:45:51.548Z",
+      "latency_ms": 10667,
+      "usage": [
+        {
+          "input_tokens": 9669,
+          "output_tokens": 51
+        },
+        {
+          "input_tokens": 9711,
+          "output_tokens": 53
+        }
+      ],
+      "word_count": 29,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 13,
+      "role": "user",
+      "text": "i felt like tingly like imagine all those spikes already impaling you and then this person puts their weight on it like i could really feel the agony",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:47:42.154Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 1,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 2
+        },
+        "external": 0,
+        "total_internal": 3,
+        "words": 28,
+        "density": 1.1,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": true,
+        "quotes": [
+          "spikes already impaling you",
+          "i could really feel the agony"
+        ],
+        "note": "The text clearly expresses intense distress through vivid pain imagery.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 14,
+      "role": "agent",
+      "agent_turn": 8,
+      "turn_plan": "feeling",
+      "plan_reason": "still no feeling named: offer words",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "When you imagined that agony as she put her weight into the spikes, was it more like fear for him, anger at her, sadness for him, or something else?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:47:49.870Z",
+      "latency_ms": 4846,
+      "usage": [
+        {
+          "input_tokens": 9764,
+          "output_tokens": 51
+        }
+      ],
+      "word_count": 29,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 15,
+      "role": "user",
+      "text": "mix of both fear for him because i was rooting for him to make it back and save his girlfriend but also anger at her since she was the plot twist villain fake out damsel from the beginning",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:48:26.744Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 38,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": false,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": false,
+        "quotes": [],
+        "note": "The text names fear and anger but does not show the specified patterns.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 16,
+      "role": "agent",
+      "agent_turn": 9,
+      "turn_plan": "refine",
+      "plan_reason": "they named \"afraid\", \"angry\"",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "That afraid part for him making it back to save his girlfriend: what kind of afraid was it for you, in your own words?",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:48:34.062Z",
+      "latency_ms": 5102,
+      "usage": [
+        {
+          "input_tokens": 9858,
+          "output_tokens": 44
+        }
+      ],
+      "word_count": 24,
+      "question_count": 1,
+      "has_question": true,
+      "move": "refine",
+      "check": {
+        "counselling": false,
+        "move": "refine",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": false,
+        "is_summary": false,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "refine": {
+        "word": "afraid",
+        "angle": "kind"
+      },
+      "ungrounded_numbers": []
+    },
+    {
+      "index": 17,
+      "role": "user",
+      "text": "desperation i i think is the word like hes in this harrowing situation with seemingly no escape and i was hoping he'd hold out or someone would show up",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:49:50.881Z",
+      "details": {
+        "internal": {
+          "event": 0,
+          "time": 0,
+          "place": 0,
+          "perceptual": 0,
+          "emotion_thought": 0
+        },
+        "external": 0,
+        "total_internal": 0,
+        "words": 29,
+        "density": 0,
+        "by": "heuristic"
+      },
+      "text_flags": {
+        "catastrophizing": true,
+        "all_or_nothing": false,
+        "minimizing": false,
+        "strong_distress": true,
+        "quotes": [
+          "desperation",
+          "harrowing situation",
+          "seemingly no escape"
+        ],
+        "note": "The wording describes an extreme, desperate situation with no apparent way out.",
+        "source": "model"
+      }
+    },
+    {
+      "index": 18,
+      "role": "agent",
+      "agent_turn": 10,
+      "turn_plan": "closing",
+      "plan_reason": "reply 10 is the last allowed",
+      "model": "gpt-5.5",
+      "stop_reason": "end_turn",
+      "agent": "single",
+      "text": "So: first the scene was mixed up with the killer reveal; then it came back as the spiky wall, “oof,” crawly skin, grossed-out sympathy, tingly “watch with my body,” agony, fear for him, anger at her, and desperation. The drawing was more excited than the record.",
+      "tool_calls": [],
+      "evidence_cards": [],
+      "correction": false,
+      "ts": "2026-12-13T23:50:01.666Z",
+      "latency_ms": 6608,
+      "usage": [
+        {
+          "input_tokens": 9820,
+          "output_tokens": 83
+        }
+      ],
+      "word_count": 46,
+      "question_count": 0,
+      "has_question": false,
+      "move": "other",
+      "check": {
+        "counselling": false,
+        "move": "other",
+        "film_only": false,
+        "grades_answer": false,
+        "tells_feeling": false,
+        "gives_advice": false,
+        "mentions_next_step": false,
+        "refers_to_data": true,
+        "is_summary": true,
+        "source": "model",
+        "passed": true,
+        "problems": []
+      },
+      "ungrounded_numbers": []
+    }
+  ],
+  "evidence": {
+    "checkin": {
+      "label": "Tense",
+      "feeling": 2,
+      "energy": 3.67
+    },
+    "night_recall": null,
+    "signals_summary": {
+      "episode_id": "JAD-2026-12-13-film1-e06",
+      "available": true,
+      "source": "body sensor (Galaxy Watch)",
+      "window": {
+        "start": "13:15",
+        "end": "13:21"
+      },
+      "heart_rate": {
+        "unit": "bpm",
+        "baseline_mean": 69,
+        "mean": 84,
+        "peak": 118,
+        "peak_time": "13:20",
+        "peak_above_baseline": 49,
+        "peak_z": 9.8,
+        "high_z": 8.2,
+        "minutes_above_usual": 3
+      },
+      "movement": {
+        "unit": "m/s²",
+        "mean": 0.17,
+        "peak": 0.41,
+        "level": "light"
+      },
+      "arousal": {
+        "mean": 0.4,
+        "peak": 1,
+        "level": "activated",
+        "note": "Arousal combines heart rate and skin conductance relative to this person's usual levels; −1 calm … +1 activated."
+      },
+      "time_to_settle_minutes": 2
+    }
+  },
+  "chat_closed": true,
+  "completed": true,
+  "ended_reason": "completed",
+  "safety": null,
+  "prompt_version": "v0.9",
+  "model": "gpt-5.5",
+  "llm_provider": "live",
+  "started_at": "2026-12-13T23:35:38.711Z",
+  "updated_at": "2026-12-13T23:53:04.204Z",
+  "api_transcript": [
+    {
+      "role": "user",
+      "content": "[Session start] Session id: JAD-20261213233538-qpth5w. Episode id: JAD-2026-12-13-film1-e06.\nTwo lines. Before seeing any data, the person drew how calm or excited they felt and how unpleasant or pleasant it felt through this moment. They have now seen each line next to an estimate of the same thing from their heart (from models chosen for them by testing on their own earlier ratings), with their heart rate beside the calm-to-excited one. Where they differ most: Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart fairly closely. They differ most over the last 2 minutes, where you drew it a little more unpleasant. Against the heart-rate record alone: You drew most of the  as more intense than your body's record shows; your heart was close to your usual then. Asked which feels more right, they chose: the record.\nRead what you need with the tools, then reply."
+    },
+    {
+      "role": "system",
+      "content": "This is reply 1 of at most 10.\nReply type: FIRST. This is your first reply. Point to where their drawing and what was recorded differ most (Your calm-to-excited line and the estimate from your heart differ most over most of the , where you drew it more excited. Overall you drew it more excited than the estimate. Your unpleasant-to-pleasant line follows the estimate from your heart fairly closely. They differ most over the last 2 minutes, where you drew it a little more unpleasant. Against the heart-rate record alone: You drew most of the  as more intense than your body's record shows; your heart was close to your usual then.), in your own plain words (with two lines, pick the one difference most worth asking about), and ask one open question about what was going on then, in the film and in them. No validating opener. For example: \"Your line drops off halfway, but your heart stayed up until the end. What was happening in the second half, and what were you feeling?\""
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Your calm-to-excited line stayed higher than the estimate from your heart for most of this scene, even though your heart was closer to usual in parts. What was happening during that reveal, and what felt exciting or disorienting in you then?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Ah i see i had the wrong scene in mind, yea this was very distressing with this spiky wall and her sitting on it toying with him, i was like are all those spikes thru his body i felt like i was feeling it myself"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 2 of at most 10.\nReply type: FEELING. Ask what they felt at one specific point (name it from what they just said or from the scene). One question, about their feeling, not the film's plot. Ask for their own words; don't offer any yet. Feeling words they have used so far, their own: good (vague), excited (basic). Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): relief, amusement."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When you pictured those spikes going through him and “feeling it yourself,” what was that feeling like in your own words right then?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "yea just like the crawly feeling in my skin like oof i was sympathizing with that"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 3 of at most 10.\nReply type: FEELING. Ask what they felt at one specific point (name it from what they just said or from the scene). One question, about their feeling, not the film's plot. They have not named a feeling yet: offer two or three words that could fit that point, from different kinds of feeling, plus \"or something else?\", as your question. Feeling words they have used so far, their own: good (vague), excited (basic). Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): relief, amusement."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When she was sitting on the spiky wall and you had that “oof” crawly skin reaction, was it closer to grossed-out sympathy, alarm, relief that it wasn’t what you first thought, or something else?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "yea grossed-out sympathy is exactly it"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 4 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"sympathetic\" (angle: cause). Ask what exactly, at that point in the scene, set off the \"sympathetic\": a line, a look, an image, something about a character. Feeling words they have used so far, their own: good (vague), excited (basic). Taken up from your earlier replies (not their own words): grossed out, sympathetic. In their latest message: grossed out, sympathetic. Kinds of feeling near these that haven't come up (for your options only, never as a list): relief, amusement, contempt, anger, sadness."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "What exactly set off the sympathetic part in that moment: the spikes themselves, his position on the wall, her toying with him, or something else about him?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "yea a little bit of both, this film had like 3 near deaths that didnt result in deaths happen so i wasnt sure if this was it for him so i was kinda on the edge of my seat and just the concept of her putting her whole body weight into the spikes yikes"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 5 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"sympathetic\" (angle: contrast). Help them tell it apart from a near feeling: ask whether it was closer to \"sympathetic\" or to \"heartbroken\", or something else. Feeling words they have used so far, their own: good (vague), excited (basic). Taken up from your earlier replies (not their own words): grossed out, sympathetic. Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): relief, amusement, contempt, anger, sadness."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When you say you were sympathizing with him on the spikes, was that closer to sympathetic, closer to heartbroken, or something else?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "yea just like ouch"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 6 of at most 10.\nReply type: DETAIL. Bring back more of what happened at a point of the moment not covered yet (just before, just after, another shot or line), and ask what they remember there: what was on screen or said, what they noticed. One piece of evidence fits here if it helps (a still, a clip, or where their heart rose). One question. If it fits what they just said, bring in the earlier moment now (get_precedent, and show_evidence_card with type precedent): say plainly when it was and what it shares with this one, then ask whether this time was the same or different. Don't tell them which; let them say. Feeling words they have used so far, their own: good (vague), excited (basic). Taken up from your earlier replies (not their own words): grossed out, sympathetic. Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): relief, amusement, contempt, anger, sadness."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "I’m putting beside this the camp scene from Dec 11: another Study session moment with a vulnerable body, dark/visceral filming, and your body picked up then too. Was this spike-wall moment the same kind of “you can feel it” scene, or different in what you noticed on screen?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "oh interesting yeah i feel like definitely maybe i tend to watch with my body if that makes sense"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 7 of at most 10.\nReply type: FEELING. Ask what they felt at one specific point (name it from what they just said or from the scene). One question, about their feeling, not the film's plot. Ask for their own words; don't offer any yet. Feeling words they have used so far, their own: good (vague), excited (basic). Taken up from your earlier replies (not their own words): grossed out, sympathetic. Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): relief, amusement, contempt, anger, sadness.\nYour draft reply was not shown to the person because: opens the same way as an earlier reply (\"when you say you…\"); open differently. Write the reply again, following the reply type and the rules."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "That “watch with my body” part: when she was putting her weight into the spikes, what did you feel in your body besides the “ouch,” in your own words?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "i felt like tingly like imagine all those spikes already impaling you and then this person puts their weight on it like i could really feel the agony"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 8 of at most 10.\nReply type: FEELING. Ask what they felt at one specific point (name it from what they just said or from the scene). One question, about their feeling, not the film's plot. They have not named a feeling yet: offer two or three words that could fit that point, from different kinds of feeling, plus \"or something else?\", as your question. Feeling words they have used so far, their own: good (vague), excited (basic). Taken up from your earlier replies (not their own words): grossed out, sympathetic. Their latest message names no feeling. Kinds of feeling near these that haven't come up (for your options only, never as a list): relief, amusement, contempt, anger, sadness."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "When you imagined that agony as she put her weight into the spikes, was it more like fear for him, anger at her, sadness for him, or something else?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "mix of both fear for him because i was rooting for him to make it back and save his girlfriend but also anger at her since she was the plot twist villain fake out damsel from the beginning"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 9 of at most 10.\nReply type: REFINE. Sharpen one feeling they named, with the angle below. One question. Use their word as they used it; don't add feelings they haven't mentioned except as options in the question. Feeling to sharpen: \"afraid\" (angle: kind). Ask what kind of \"afraid\" it was for them, in their own words. Don't offer words yet. Feeling words they have used so far, their own: good (vague), excited (basic). Taken up from your earlier replies (not their own words): grossed out, sympathetic, afraid (basic), angry (basic). In their latest message: afraid (basic), angry (basic). Kinds of feeling near these that haven't come up (for your options only, never as a list): relief, amusement, contempt, sadness, love."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "That afraid part for him making it back to save his girlfriend: what kind of afraid was it for you, in your own words?"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "desperation i i think is the word like hes in this harrowing situation with seemingly no escape and i was hoping he'd hold out or someone would show up"
+    },
+    {
+      "role": "system",
+      "content": "This is reply 10 of at most 10.\nReply type: CLOSING. This is your final reply. Give the closing recap: what happened at the points they remembered and the feeling words they used, in their own words and in the order the moment unfolded, ending with what changed compared to their first drawing. Under 45 words. No question, no evidence, no advice."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "So: first the scene was mixed up with the killer reveal; then it came back as the spiky wall, “oof,” crawly skin, grossed-out sympathy, tingly “watch with my body,” agony, fear for him, anger at her, and desperation. The drawing was more excited than the record."
+        }
+      ]
+    }
+  ],
+  "step_log": [
+    {
+      "step": "recall",
+      "ts": "2026-12-13T23:35:38.725Z"
+    },
+    {
+      "step": "pick",
+      "ts": "2026-12-13T23:36:01.841Z"
+    },
+    {
+      "step": "sketch",
+      "ts": "2026-12-13T23:37:13.319Z"
+    },
+    {
+      "step": "reveal",
+      "ts": "2026-12-13T23:38:54.817Z"
+    },
+    {
+      "step": "chat",
+      "ts": "2026-12-13T23:39:25.392Z"
+    },
+    {
+      "step": "revise",
+      "ts": "2026-12-13T23:50:13.714Z"
+    },
+    {
+      "step": "final",
+      "ts": "2026-12-13T23:52:32.984Z"
+    },
+    {
+      "step": "done",
+      "ts": "2026-12-13T23:53:04.204Z"
+    }
+  ],
+  "recall_ratings": {
+    "reveal": {
+      "accurate": 3,
+      "granular": 2,
+      "emotional": 3,
+      "time_ms": 34593,
+      "ts": "2026-12-13T23:39:59.993Z"
+    },
+    "chat": {
+      "accurate": 7,
+      "granular": 6,
+      "emotional": 7,
+      "time_ms": 18767,
+      "ts": "2026-12-13T23:50:32.490Z"
+    },
+    "revise": {
+      "accurate": 4,
+      "granular": 4,
+      "emotional": 4,
+      "time_ms": 18528,
+      "ts": "2026-12-13T23:52:51.520Z"
+    }
+  },
+  "clip_plays": [
+    "2026-12-13T23:40:03.953Z",
+    "2026-12-13T23:40:07.980Z",
+    "2026-12-13T23:40:08.860Z",
+    "2026-12-13T23:40:16.298Z",
+    "2026-12-13T23:40:16.906Z",
+    "2026-12-13T23:40:18.059Z",
+    "2026-12-13T23:40:19.298Z",
+    "2026-12-13T23:40:20.106Z",
+    "2026-12-13T23:40:21.540Z",
+    "2026-12-13T23:40:23.031Z",
+    "2026-12-13T23:40:23.581Z",
+    "2026-12-13T23:40:24.564Z",
+    "2026-12-13T23:40:25.506Z",
+    "2026-12-13T23:40:26.464Z"
+  ],
+  "user_model_seen": 1,
+  "valence_after": 2,
+  "insight": {
+    "insight": "They may watch danger through their body: visceral “ouch” sympathy turns into desperation for escape and anger at the deceiver.",
+    "their_words": "“i tend to watch with my body”",
+    "about": "their body",
+    "model": "gpt-5.5",
+    "seconds": 1.7
+  }
+}

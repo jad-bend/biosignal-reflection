@@ -1,0 +1,77 @@
+{
+ "id": "pilot",
+ "name": "Pilot (movie-watching days)",
+ "short_name": "Pilot",
+ "description": "The pilot participants' own study days: the films they watched (one viewing export each, with Biosignal Live's heart rate and their ratings) and the Zoom recording, processed into film events (tools/process_pilot_day.py).",
+ "synthetic": false,
+ "signals_simulated": false,
+ "dates_nominal": false,
+ "devices": [
+  {
+   "kind": "watch",
+   "model": "Samsung Galaxy Watch",
+   "streams": [
+    "hr",
+    "accel"
+   ]
+  }
+ ],
+ "device_label": "Galaxy Watch",
+ "signals": [
+  "hr",
+  "motion"
+ ],
+ "participants": [
+  {
+   "id": "JAD",
+   "name": "JAD",
+   "has_physio": true,
+   "physio_simulated": false,
+   "days": [
+    {
+     "date": "2026-12-11",
+     "label": "The Deadly Companion and Charade",
+     "episodes": 14,
+     "has_physio": true
+    },
+    {
+     "date": "2026-12-13",
+     "label": "The Bird with the Crystal Plumage",
+     "episodes": 6,
+     "has_physio": true
+    }
+   ]
+  },
+  {
+   "id": "MANASI",
+   "name": "MANASI",
+   "has_physio": true,
+   "physio_simulated": false,
+   "days": [
+    {
+     "date": "2026-12-12",
+     "label": "Old Time Movie Show: Charade (1963) : ECAT : Free Download, Borrow, and Streaming : Internet Archive",
+     "episodes": 8,
+     "has_physio": true
+    },
+    {
+     "date": "2026-12-13",
+     "label": "Watching The Bird with the Crystal Plumage — Atlantic",
+     "episodes": 8,
+     "has_physio": true
+    }
+   ]
+  }
+ ],
+ "generator": "memory-palace/pilot (tools/process_pilot_day.py)",
+ "reflect": {
+  "min_minutes": 3,
+  "max_minutes": 30,
+  "smoothing_min": 1,
+  "awake_hours": [
+   0,
+   24
+  ]
+ },
+ "tz_offset_min": -300
+}
