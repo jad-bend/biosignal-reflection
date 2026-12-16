@@ -25,17 +25,9 @@ __pycache__/
 data/egolife/
 data/study/
 data/pilot/
-# emotion models trained in part on EmoWatch (unpublished): weights stay local, except the participants' personal
-# 7-class models, committed at the researchers' decision (2026-12-12)
-data/models/*
-!data/models/emotion/
-data/models/emotion/*
-!data/models/emotion/personal/
-data/models/emotion/personal/*
-!data/models/emotion/personal/*/
-data/models/emotion/personal/*/*
-!data/models/emotion/personal/*/arousal_7class.lr.json
-!data/models/emotion/personal/*/valence_7class.lr.json
+# emotion model weights (general: trained in part on EmoWatch, unpublished; personal: fitted on participants'
+# heart data) stay local: copy them to data/models/emotion/ to compute arousal estimates
+data/models/
 data/movienet/
 
 # worktree link to the main checkout's node_modules
