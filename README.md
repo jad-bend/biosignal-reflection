@@ -7,9 +7,9 @@ People watch a film wearing a smartwatch. Later, they pick a moment from it, ske
 
 | | |
 |---|---|
-| Final report | *to be added* |
-| Presentation | [docs/EmoRef_presentation.pdf](docs/EmoRef_presentation.pdf) |
-| 30-second demo video | *to be added* |
+| Final report | [PROJECT_DOCUMENTS/EmoRef.pdf](PROJECT_DOCUMENTS/EmoRef.pdf) |
+| Presentation | [PROJECT_DOCUMENTS/EmoRef_presentation.pdf](PROJECT_DOCUMENTS/EmoRef_presentation.pdf) |
+| 30-second demo video | [PROJECT_DOCUMENTS/EmoRef_video.mp4](PROJECT_DOCUMENTS/EmoRef_video.mp4) |
 
 ## The study in brief
 
